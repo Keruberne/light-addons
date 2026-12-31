@@ -88,7 +88,24 @@ Buy button at a vendor for what is missing	Köpknapp hos handlare för det som s
 Show in tooltips what beasts, ore, herbs and gear give	Visa i rutor vad djur, malm, örter och saker ger
 Auction House prices, if you have Auctionator	Priser från Auktionshuset, om du har Auctionator
 Beside it: only the profession I open	Bredvid det: bara yrket jag öppnar
-Frame like the game's own windows	Ram som spelets egna fönster
+Map and arrow buttons at places	Knappar för karta och pil vid platser
+Show it on the map	Visa på kartan
+Pathlight's arrow leads you there	Pathlights pil visar vägen dit
+the arrow leads to %s.	pilen visar vägen till %s.
+Pathlight can't lead there now.	Pathlight kan inte visa vägen dit nu.
+the map can be opened after combat, or press M.	kartan kan öppnas efter striden, eller tryck M.
+Make now	Gör nu
+Materials	Material
+Recipes to get	Recept att skaffa
+Next rank	Nästa nivå
+Cook first	Laga först
+What to do	Vad du ska göra
+Quests	Uppdrag
+to skill %d	till %d i skicklighet
+from skill %d	från %d i skicklighet
+taught by %s	lärs ut av %s
+sold by %s	säljs av %s
+Reward, choose one:	Belöning, välj en:
 Button at the profession window	Knapp vid yrkesfönstret
 Click to close	Klicka för att stänga
 Click to see what to make next	Klicka för att se vad du ska göra härnäst

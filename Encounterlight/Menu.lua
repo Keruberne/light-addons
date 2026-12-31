@@ -289,6 +289,50 @@ do -- each of them keeps the choice: the latest counts
 end
 function ns.Language() return M.sv and "Language: Svenska" or "Language: English" end
 function ns.SwapLanguage() M.Speak(not M.sv) end
+-- The looks of the game's own windows: its metal frame and title bar, and the dark ground of its recipe list. Without it a plain one.
+local panels = {}
+local function atlas(name) return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) and true or false end
+local function wear(p)
+	local on = ns.db and ns.db.frame ~= false
+	if on and not p.skin and not p.failed then
+		local ok, skin = pcall(CreateFrame, "Frame", nil, p.f, "DefaultPanelTemplate")
+		if ok and skin and skin.NineSlice and skin.Bg then
+			skin:SetAllPoints()
+			skin:EnableMouse(false)
+			skin:SetFrameLevel(p.f:GetFrameLevel())
+			if atlas("Professions-background-summarylist") then
+				skin.Bg:SetHorizTile(false)
+				skin.Bg:SetVertTile(false)
+				skin.Bg:SetAtlas("Professions-background-summarylist")
+				if skin.TopTileStreaks then skin.TopTileStreaks:Hide() end
+			end
+			p.skin = skin
+		else p.failed = true end
+	end
+	if p.skin then p.skin:SetShown(on) end
+	p.plain:SetAlpha(on and p.skin and 0 or 1)
+end
+function ns.GameFrame(f, title, close)
+	local p = { f = f, plain = f:CreateTexture(nil, "BACKGROUND") }
+	p.plain:SetAllPoints()
+	p.plain:SetColorTexture(0.04, 0.05, 0.07, 0.92)
+	local top = CreateFrame("Frame", nil, f) -- above the metal
+	top:SetPoint("TOPLEFT")
+	top:SetPoint("TOPRIGHT")
+	top:SetHeight(20)
+	top:SetFrameLevel(511)
+	local t = top:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	t:SetPoint("TOP", 0, -5)
+	t:SetText(title)
+	local x = CreateFrame("Button", nil, top, "UIPanelCloseButton")
+	x:SetFrameLevel(512)
+	x:ClearAllPoints()
+	x:SetPoint("TOPRIGHT", f, "TOPRIGHT", 1, 0)
+	x:SetScript("OnClick", close)
+	panels[#panels + 1] = p
+	wear(p)
+end
+function ns.WearFrames() for _, p in ipairs(panels) do wear(p) end end
 function ns.Menu(e)
 	M.list[#M.list + 1] = e
 	table.sort(M.list, function(a, b) return a.order < b.order end)

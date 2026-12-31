@@ -295,7 +295,17 @@ function ns.Plan(line)
 	elseif r then
 		local from = math.max(rank, r.from)
 		local n = math.max(1, math.ceil(r.count * (r.to - from) / math.max(1, r.to - r.from)))
-		p.craft = { name = r.name, n = n, to = r.to, note = r.note, mats = needs(r, n), known = known(r.spell), sold = r.sold, who = nearest(r.who) }
+		p.craft = { name = r.name, spell = r.spell, n = n, to = r.to, note = r.note, mats = needs(r, n), known = known(r.spell), sold = r.sold, who = nearest(r.who) }
+	end
+	-- The next recipes of the way that are not learned yet, as far as this rank goes.
+	p.next = {}
+	local seen, on = { [r and r.name or ""] = true }, false
+	for _, s in ipairs(d.rows) do
+		if s == r then on = true
+		elseif on and s.name and not seen[s.name] and s.from <= max and mine(s.race) and (s.way == "" or s.way == (ns.db.fish and "fish" or "meat")) then
+			seen[s.name] = true
+			if known(s.spell) ~= true and #p.next < 3 then p.next[#p.next + 1] = { name = s.name, spell = s.spell, from = s.from, sold = s.sold, who = nearest(s.who) } end
+		end
 	end
 	if not r and #d.rows > 0 then p.rare = line == 197 and "Runecloth Shoulders or Wizardweave Turban" or "one that is still orange or yellow" end
 	for _, g in ipairs(d.gather) do

@@ -3,10 +3,10 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.7.1"
-local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, why = true, chat = true, mini = true, sound = false, lock = false }
+ns.VERSION = "0.8.0"
+local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, why = true, chat = true, mini = true, sound = false, frame = true, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
-local function frame(name, w, h, strata, alpha)
+local function frame(name, w, h, strata, title, close)
 	local f = CreateFrame("Frame", name, UIParent)
 	f:SetSize(w, h)
 	f:SetFrameStrata(strata)
@@ -15,9 +15,7 @@ local function frame(name, w, h, strata, alpha)
 	f:EnableMouse(true)
 	f:RegisterForDrag("LeftButton")
 	f:Hide()
-	local bg = f:CreateTexture(nil, "BACKGROUND")
-	bg:SetAllPoints()
-	bg:SetColorTexture(0.04, 0.05, 0.07, alpha)
+	ns.GameFrame(f, title, close)
 	return f
 end
 local function text(f, font, x, y, w)
@@ -36,25 +34,23 @@ local function button(f, str, w, x, y, fn)
 end
 
 ---------------------------------------------------------------- the reminder
-local W = 340
-local note = frame("TalentlightFrame", W, 60, "HIGH", 0.9)
-local body = text(note, "GameFontHighlightSmall", 10, -8, W - 96)
+local W = 380
+local shut -- its red cross
+local note = frame("TalentlightFrame", W, 80, "HIGH", "Talentlight", function() shut() end)
+local body = text(note, "GameFontHighlight", 14, -30, W - 110)
 body:SetSpacing(3)
 local closed, shown = nil, nil -- the points it was closed at; what it last told
-button(note, "Plan", 48, W - 80, -6, function() ns.Toggle() end)
+button(note, "Plan", 74, W - 86, -28, function() ns.Toggle() end)
 -- Opens the game's talent window. The game must see its own button pressed: opened by an addon, the window may refuse to spend
 -- points. Such a button also ties the reminder's hands in a fight, so nothing here touches the reminder then.
 local open = CreateFrame("Button", "TalentlightOpen", note, "UIPanelButtonTemplate,SecureActionButtonTemplate")
 open:SetSize(74, 20)
-open:SetPoint("TOPLEFT", W - 82, -30)
+open:SetPoint("TOPLEFT", W - 86, -52)
 open:SetText("Talents")
 open:RegisterForClicks("AnyUp")
 open:SetAttribute("useOnKeyDown", false) -- once a press, or it would open and close
 open:SetAttribute("type", "click")
 open:Hide()
-local x = CreateFrame("Button", nil, note, "UIPanelCloseButton")
-x:SetSize(22, 22)
-x:SetPoint("TOPRIGHT", -3, -5)
 
 function ns.Place(reset)
 	if reset then ns.db.at = nil end
@@ -177,13 +173,13 @@ local function remind()
 	local spend = game and T and not closed and points(T) > 0 or false
 	if spend then open:SetAttribute("clickbutton", game) end
 	open:SetShown(spend)
-	note:SetHeight(math.max(spend and 58 or 34, body:GetStringHeight() + 18))
+	note:SetHeight(math.max(spend and 82 or 58, body:GetStringHeight() + 42))
 	note:Show()
 	speak(sum, T, L, lessons)
 	if ns.db.sound and (not shown or sum > shown) then PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_OPEN or 875) end
 	shown = sum
 end
-x:SetScript("OnClick", function()
+function shut()
 	closed = points(ns.db.talents and ns.talents or nil) + points(ns.db.legacy and ns.legacy or nil)
 	local t = ns.train
 	if t and #t.now > 0 then
@@ -192,7 +188,7 @@ x:SetScript("OnClick", function()
 	end
 	wide = false
 	if not InCombatLockdown() then note:Hide() end
-end)
+end
 
 ---------------------------------------------------------------- the marks in the game's own windows
 local marks, frames = {}, {} -- button -> its ring; the talent windows seen
@@ -237,7 +233,7 @@ end
 
 ---------------------------------------------------------------- the window
 local win, left, right, third, build, goal, ticks
-local LW, RW, TW = 300, 300, 260
+local LW, RW, TW = 310, 330, 300
 local function lines(s)
 	local out = {}
 	for _, r in ipairs(s.rows) do
@@ -297,28 +293,33 @@ local function turn(list, key)
 	return list[at + 1] and list[at + 1].key or nil
 end
 local function make()
-	win = frame("TalentlightWindow", LW + RW + TW + 64, 400, "DIALOG", 1)
+	win = frame("TalentlightWindow", LW + RW + TW + 64, 400, "DIALOG", "Talentlight", function() win:Hide() end)
 	win:SetPoint("CENTER")
 	win:SetScript("OnDragStart", win.StartMoving)
 	win:SetScript("OnDragStop", win.StopMovingOrSizing)
-	text(win, "GameFontNormalLarge", 16, -12):SetText("Talentlight")
-	button(win, "Close", 60, LW + RW + TW - 12, -10, function() win:Hide() end)
-	text(win, "GameFontNormal", 16, -46):SetText("Talents")
-	build = button(win, "", 170, 90, -43, function() ns.db.build = turn(ns.list or {}, ns.db.build); ns.Refresh() end)
-	left = text(win, "GameFontHighlightSmall", 16, -74, LW)
+	text(win, "GameFontNormalLarge", 16, -36):SetText("Talents")
+	build = button(win, "", 196, 110, -34, function() ns.db.build = turn(ns.list or {}, ns.db.build); ns.Refresh() end)
+	left = text(win, "GameFontHighlight", 16, -74, LW)
 	left:SetSpacing(4)
 	local x0 = LW + 32
-	text(win, "GameFontNormal", x0, -46):SetText("Legacy")
-	goal = button(win, "", 200, x0 + 66, -43, function() ns.db.legacyPlan = turn(ns.Legacy, ns.db.legacyPlan); ns.Refresh() end)
-	right = text(win, "GameFontHighlightSmall", x0, -74, RW)
+	text(win, "GameFontNormalLarge", x0, -36):SetText("Legacy")
+	goal = button(win, "", 220, x0 + 86, -34, function() ns.db.legacyPlan = turn(ns.Legacy, ns.db.legacyPlan); ns.Refresh() end)
+	right = text(win, "GameFontHighlight", x0, -74, RW)
 	right:SetSpacing(4)
 	local x1 = x0 + RW + 16
-	text(win, "GameFontNormal", x1, -46):SetText("At your class trainer")
-	third = text(win, "GameFontHighlightSmall", x1, -74, TW)
+	text(win, "GameFontNormalLarge", x1, -36):SetText("At your class trainer")
+	third = text(win, "GameFontHighlight", x1, -74, TW)
 	third:SetSpacing(4)
+	for _, at in ipairs({ x0 - 9, x1 - 9 }) do -- between the columns
+		local l = win:CreateTexture(nil, "ARTWORK")
+		l:SetPoint("TOPLEFT", at, -34)
+		l:SetPoint("BOTTOMLEFT", at, 14)
+		l:SetWidth(1)
+		l:SetColorTexture(0.6, 0.48, 0.28, 0.5)
+	end
 	-- Options, from the bottom up.
 	local list = { { "talents", "Tell me when I have talent points" }, { "legacy", "Tell me when I have Legacy points" }, { "train", "Tell me when my trainer has something new" }, { "marks", "Mark the next one in the game's talent window" },
-		{ "why", "Say why" }, { "chat", "Say it in the chat too" }, { "sound", "Sound with a new point" }, { "mini", "Menu button by the minimap" }, { "lock", "Lock the reminder in place" } }
+		{ "why", "Say why" }, { "chat", "Say it in the chat too" }, { "sound", "Sound with a new point" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" }, { "lock", "Lock the reminder in place" } }
 	ticks = #list * 24 + 34
 	for i, o in ipairs(list) do
 		local b = CreateFrame("Button", nil, win)
@@ -338,7 +339,7 @@ local function make()
 			ns.db[o[1]] = not ns.db[o[1]]
 			tick:SetShown(ns.db[o[1]])
 			closed = nil
-			if o[1] == "mini" then ns.ShareButton() end
+			if o[1] == "mini" then ns.ShareButton() elseif o[1] == "frame" then ns.WearFrames() end
 			ns.Refresh()
 		end)
 	end
@@ -383,7 +384,7 @@ events:SetScript("OnEvent", function(_, e)
 		for k, v in pairs(DEFAULTS) do if ns.db[k] == nil then ns.db[k] = v end end
 		local _, class = UnitClass("player")
 		ns.Start(class); ns.StartTrain(class)
-		ns.Place(); ns.PlaceButton()
+		ns.WearFrames(); ns.Place(); ns.PlaceButton()
 		for _, n in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "TRAIT_CONFIG_UPDATED", "TRAIT_NODE_CHANGED",
 			"TRAIT_TREE_CURRENCY_INFO_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE",
 			"LEARNED_SPELL_IN_SKILL_LINE", "LEARNED_SPELL_IN_TAB", "TRAINER_SHOW", "TRAINER_UPDATE", "TRAINER_CLOSED", "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS" }) do pcall(events.RegisterEvent, events, n) end

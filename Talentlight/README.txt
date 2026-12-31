@@ -1,4 +1,4 @@
-Talentlight 0.7.1
+Talentlight 0.8.0
 Tells you which talent and which Legacy point to take next. It never spends a point for you.
 It also tells you what your class trainer has for you, what it costs and where the nearest one is.
 

@@ -152,4 +152,5 @@ First: %s	Först: %s
 %s, from level %d	%s, från nivå %d
 nothing	inget
 %s, %s	%s, %s
+Frame like the game's own windows	Ram som spelets egna fönster
 ]==]

@@ -271,6 +271,11 @@ local function tick(_, dt)
 	if planAt >= 2 then -- whether to fly there, looked at every other second
 		planAt, slow = 0, 1 -- the text below follows in the same go
 		local now, travel
+		if target.wish and c == target.c and sqrt((target[1] - x) ^ 2 + (target[2] - y) ^ 2) < (ns.db.wish and ns.db.wish.npc and 12 or 50) then
+			ns.Say(("you are there: %s."):format(ns.db.wish and ns.db.wish.name or ""))
+			ns.db.wish = nil
+			return ns.Refresh()
+		end
 		if target.healer then
 			ns.homeward, ns.picking = nil, nil
 			now, travel = ns.GhostLeg(x, y, c, target, leg), target.healer .. ns.Flagged()
@@ -487,7 +492,17 @@ local function aim(rows)
 		end
 		if not target and not looking then looking = true; C_Timer.After(1, look) end
 	end
-	if rows and ns.db.arrow and not dead then
+	local wish = ns.db.wish
+	if wish and not dead and ns.db.arrow then -- a place asked for with a button: before the quests, until one is there or presses Skip
+		local b = ns.MapBounds(wish.map)
+		if b then
+			target = { c = b[1], map = wish.map, b[4] + (b[5] - b[4]) * wish.y / 100, b[2] + (b[3] - b[2]) * wish.x / 100, wish = true }
+			local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(wish.map)
+			goalNpc, ns.nearKind, ns.TargetName = wish.npc and wish.name or nil, nil, wish.name
+			goalText = wish.name .. "\n|cff999999" .. (info and readable(info.name) or "") .. "|r"
+		else ns.db.wish, wish = nil, nil end
+	end
+	if rows and ns.db.arrow and not dead and not wish then
 		for _, r in ipairs(rows) do
 			if r.state == "open" and not r.along and not r.wait then
 				local w = ns.Points(r.goal)
@@ -646,7 +661,8 @@ function ns.DrawText()
 		local hunt = ns.hunt and ns.rows[1].goal.text -- "Get Flatland Prowler Claw x4 (Flatland Prowler)"
 		title:SetText(hunt and "While you are here: " .. (hunt:match("%(([^()]+)%)$") or hunt:gsub("^%a+ ", ""):gsub(" x%d+$", ""))
 			or step.title ~= "" and step.title or g.t)
-		if ns.travel then out[1] = (ns.homeward and "|T" .. ns.STONE .. ":14:14|t " or "|cff7fd4ff>|r ") .. "|cff7fd4ff" .. ns.travel .. "|r" end
+		if db.wish then out[1] = "|cffffd100" .. ("Now to %s, as you asked. Skip: back to your quests."):format(db.wish.name) .. "|r" end
+		if ns.travel then out[#out + 1] = (ns.homeward and "|T" .. ns.STONE .. ":14:14|t " or "|cff7fd4ff>|r ") .. "|cff7fd4ff" .. ns.travel .. "|r" end
 		local danger = ns.Danger()
 		ns.dangerNow = danger
 		if ns.elsewhere and ns.rows and ns.rows[1] then
@@ -948,6 +964,15 @@ if not ns.Pad then
 end
 
 -- The game's own addon list by the minimap: shows or hides the window.
+-- For the other Light addons: lead to a place. { name, map, x, y (percent), npc: a person who stands there }.
+function PathlightTo(place)
+	if not (ns.db and ns.cur and type(place) == "table" and place.name and place.map and ns.MapBounds(place.map)) then return false end
+	ns.db.wish = { name = place.name, map = place.map, x = place.x, y = place.y, npc = place.npc and true or false }
+	ns.db.arrow = true
+	if not ns.db.shown then ns.db.shown = true end
+	ns.Refresh()
+	return true
+end
 function Pathlight_OnCompartment() command("") end
 ns.Menu({ name = "Pathlight", order = 1, db = function() return ns.db end,
 	{ function() return ns.Shown() and "Hide" or "Show" end, function() command("") end },

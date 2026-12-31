@@ -251,6 +251,7 @@ local function newPath(x, y, c, now, target, gate)
 	return id
 end
 function ns.SkipPath()
+	if ns.db.wish then ns.db.wish = nil; return true end
 	if ns.homing then ns.away = ns.away or {}; ns.away[ns.homing.key], ns.homing = true, nil; return true end
 	if ns.errand then ns.errand, ns.sold = nil, GetTime(); return true end
 	if ns.book then ns.noBook = ns.noBook or {}; ns.noBook[ns.bookNow], ns.book = true, nil; return true end

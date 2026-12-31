@@ -4,9 +4,9 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.20.0"
-local DEFAULTS = { beside = true, only = true, frame = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
-local W, PAD, TOP = 380, 14, 52 -- TOP: the title bar and the row of buttons
+ns.VERSION = "0.21.0"
+local DEFAULTS = { beside = true, only = true, frame = true, go = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
+local W, PAD, TOP = 420, 14, 52 -- TOP: the title bar and the row of buttons
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
 function ns.Each(id)
 	local api = ns.db.cost and type(Auctionator) == "table" and type(Auctionator.API) == "table" and Auctionator.API.v1
@@ -40,51 +40,7 @@ win:SetMovable(true)
 win:EnableMouse(true)
 win:RegisterForDrag("LeftButton")
 win:Hide()
--- The looks of the game's own windows: its metal frame and title bar, and the dark ground of its recipe list. Without it a plain one.
-local panels = {}
-local function atlas(name) return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) and true or false end
-local function wear(p)
-	local on = ns.db and ns.db.frame ~= false
-	if on and not p.skin and not p.failed then
-		local ok, skin = pcall(CreateFrame, "Frame", nil, p.f, "DefaultPanelTemplate")
-		if ok and skin and skin.NineSlice and skin.Bg then
-			skin:SetAllPoints()
-			skin:EnableMouse(false)
-			skin:SetFrameLevel(p.f:GetFrameLevel())
-			if atlas("Professions-background-summarylist") then
-				skin.Bg:SetHorizTile(false)
-				skin.Bg:SetVertTile(false)
-				skin.Bg:SetAtlas("Professions-background-summarylist")
-				if skin.TopTileStreaks then skin.TopTileStreaks:Hide() end
-			end
-			p.skin = skin
-		else p.failed = true end
-	end
-	if p.skin then p.skin:SetShown(on) end
-	p.plain:SetAlpha(on and p.skin and 0 or 1)
-end
-local function panel(f, title, close)
-	local p = { f = f, plain = f:CreateTexture(nil, "BACKGROUND") }
-	p.plain:SetAllPoints()
-	p.plain:SetColorTexture(0.04, 0.05, 0.07, 0.92)
-	local top = CreateFrame("Frame", nil, f) -- above the metal
-	top:SetPoint("TOPLEFT")
-	top:SetPoint("TOPRIGHT")
-	top:SetHeight(20)
-	top:SetFrameLevel(511)
-	local t = top:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	t:SetPoint("TOP", 0, -5)
-	t:SetText(title)
-	local x = CreateFrame("Button", nil, top, "UIPanelCloseButton")
-	x:SetFrameLevel(512)
-	x:ClearAllPoints()
-	x:SetPoint("TOPRIGHT", f, "TOPRIGHT", 1, 0)
-	x:SetScript("OnClick", close)
-	panels[#panels + 1] = p
-	wear(p)
-end
-function ns.Wear() for _, p in ipairs(panels) do wear(p) end end
-panel(win, "Professionlight", function() ns.Toggle() end)
+ns.GameFrame(win, "Professionlight", function() ns.Toggle() end)
 local docked = false -- beside the open profession window
 local function visible() return docked or ns.db.shown end
 win:SetScript("OnDragStart", function(self) if not ns.db.lock and not docked then self:StartMoving() end end)
@@ -122,12 +78,27 @@ local function train(t)
 	return (t.now and "|cffffd100" or "|cff4de06a") .. s .. "|r"
 end
 -- -> the lines of a plan, the place it leads to, more for the tooltip
+-- One profession alone is laid out in parts, each under its own heading.
+local function heading(out, text) out[#out + 1] = (#out > 0 and "\n" or "") .. "|cffffd100" .. text .. "|r" end
+local function picture(file) file = readable(file); return file and ("|T%s:16:16:0:0|t "):format(file) or "" end
+local function entry(out, text, goal, npc) -- a line about a place: with its map and arrow
+	out[#out + 1] = goal and goal.map and goal.map > 0 and { text = text, goal = goal, npc = npc } or text
+end
+local function pic(id) -- of an item
+	local ok, file = pcall(C_Item and C_Item.GetItemIconByID or tostring, id)
+	return id and ok and file ~= tostring(id) and picture(file) or ""
+end
+local function made(spell) -- of what a recipe makes
+	local ok, i = pcall(C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo or tostring, spell)
+	return ok and type(i) == "table" and picture(i.icon) or ""
+end
 ns.lacks = {} -- item -> how many a plan still wants, and what for
-function ns.Words(p)
+function ns.Words(p, big)
 	local out, goal, more = {}, nil, {}
 	if p.done then return { "|cff66bb66Finished: 300.|r" }, nil, more end
 	if p.train and (p.train.now or not p.train.soon) then
-		out[1] = train(p.train)
+		if big then heading(out, "Next rank") end
+		if big then entry(out, "   " .. train(p.train), p.train.who, true) else out[#out + 1] = train(p.train) end
 		if not p.train.soon then goal = p.train.who end
 	end
 	if p.train and p.train.now then
@@ -136,20 +107,30 @@ function ns.Words(p)
 	end
 	if p.tool then out[#out + 1] = "|cffff8040You need: " .. p.tool .. "|r" end
 	if p.disenchant then out[#out + 1] = ("Disenchant green items to %d"):format(p.disenchant) end
+	if big and p.first and p.first[1] then heading(out, "Cook first") end
 	for _, f in ipairs(p.first or {}) do
+		if big then
+			out[#out + 1] = ("   |cffffffff%d x %s|r  |cff999999to about %d|r"):format(f.n, f.name, f.to)
+		else
 		out[#out + 1] = ("|cff66bb66Cook first:|r |cffffffff%d %s|r  |cff999999to about %d|r"):format(f.n, f.name, f.to)
+		end
 		for _, m in ipairs(f.mats) do
 			if m.have < m.need then out[#out + 1] = ("   |cffd0d0d0%d/%d %s|r  |cff999999shop|r"):format(m.have, m.need, m.name) end
 		end
 	end
 	local c = p.craft
 	if c then
-		out[#out + 1] = ("Make about |cffffffff%d %s|r  |cff999999to %d|r"):format(c.n, c.name, c.to)
+		if big then
+			heading(out, "Make now")
+			out[#out + 1] = ("   %s|cffffffff%d x %s|r  |cff999999to skill %d|r"):format(made(c.spell), c.n, c.name, c.to)
+		else out[#out + 1] = ("Make about |cffffffff%d %s|r  |cff999999to %d|r"):format(c.n, c.name, c.to) end
 		if c.known == false and c.who then
-			out[#out + 1] = ("|cffff8040%s: %s|r"):format(c.sold and "Buy the recipe" or "Learn it first", place(c.who))
+			local text = (big and "   " or "") .. ("|cffff8040%s: %s|r"):format(c.sold and "Buy the recipe" or "Learn it first", place(c.who))
+			if big then entry(out, text, c.who, true) else out[#out + 1] = text end
 			goal = goal or c.who
 		elseif c.known == nil and c.who then more[#more + 1] = (c.sold and "Recipe sold by " or "Recipe taught by ") .. place(c.who) end
 		local shown, sale = {}, nil
+		if big and #c.mats > 0 then heading(out, "Materials") end
 		for _, m in ipairs(c.mats) do
 			local enough = m.have >= m.need
 			if not enough and m.id then
@@ -176,15 +157,17 @@ function ns.Words(p)
 					how = "  |cff999999" .. ((m.from == "s" or m.name:find("Leather$")) and "skin beasts" or m.from == "d" and "drops from" or "gather") .. cost(m, ", or buy for ") .. "|cff999999:|r"
 				end
 			elseif not enough and not m.make and m.from == "a" then goal = goal or ns.Auction() end
-			out[#out + 1] = ("   |c%s%d/%d %s|r%s%s"):format(colour, math.min(m.have, m.need), m.need, m.name, banked(m), how)
+			if big then out[#out + 1] = ("   %s|c%s%d/%d %s|r%s%s"):format(pic(m.id), enough and colour or "ffffffff", math.min(m.have, m.need), m.need, m.name, banked(m), how)
+			else out[#out + 1] = ("   |c%s%d/%d %s|r%s%s"):format(colour, math.min(m.have, m.need), m.need, m.name, banked(m), how) end
 			if spots and not buy then
 				for i = 1, math.min(2, #spots) do
 					local s = spots[i]
 					local key = s.name .. s.map
 					if not shown[key] then
 						shown[key] = true
-						out[#out + 1] = ("      |c%s%s|r|cff999999, %s (%s)%s|r"):format(s.hard and "ffff8040" or "ffffffff", s.name, ns.Zone(s.map) or "?", s.lo == s.hi and s.lo or s.lo .. "-" .. s.hi,
+						local text = (big and "      " or "") .. ("      |c%s%s|r|cff999999, %s (%s)%s|r"):format(s.hard and "ffff8040" or big and "ffd0d0d0" or "ffffffff", s.name, ns.Zone(s.map) or "?", s.lo == s.hi and s.lo or s.lo .. "-" .. s.hi,
 							s.far and (s.far < 1090 and (" %d m"):format(math.floor(s.far * 0.09144 + 0.5) * 10) or (" %.1f km"):format(s.far * 0.0009144)) or "")
+						if big then entry(out, text, s) else out[#out + 1] = text end
 					end
 				end
 				goal = goal or spots[1]
@@ -192,33 +175,83 @@ function ns.Words(p)
 			if not enough and m.from == "v" and #m.sellers > 0 then
 				local at = ns.Nearest(m.sellers)
 				goal = goal or at
-				more[#more + 1] = m.name .. ": " .. (place(at) or "shops")
+				if big then entry(out, "            |cffd0d0d0" .. (place(at) or "shops") .. "|r", at, true)
+				else more[#more + 1] = m.name .. ": " .. (place(at) or "shops") end
 			end
 		end
 		if sale then
 			local ah = ns.Auction()
-			out[#out + 1] = "   |cff999999Auction House" .. (ah and ", " .. (ns.Zone(ah.map) or "?") or "") .. "|r" .. (sale.n > 1 and "|cff999999: in all|r " .. ns.Coins(sale.sum) or "")
+			local text = "   |cff999999Auction House" .. (ah and ", " .. (ns.Zone(ah.map) or "?") or "") .. "|r" .. (sale.n > 1 and "|cff999999: in all|r " .. ns.Coins(sale.sum) or "")
+			if big then entry(out, text, ah) else out[#out + 1] = text end
 		end
 		if c.note ~= "" and not (p.max > 75 and c.note:find("past 75", 1, true)) then more[#more + 1] = c.note end
 	end
 	if p.rare then out[#out + 1] = "The last points need a rare recipe from the Auction House: " .. p.rare .. "." end
 	local g = p.gather
 	if g then
-		out[#out + 1] = ("%s  |cff999999to %d|r"):format(g.title, g.to)
+		if big then heading(out, "What to do") end
+		out[#out + 1] = (big and "   " or "") .. ("%s  |cff999999to %d|r"):format(g.title, g.to)
 		if ns.db.spots then
 			for i, s in ipairs(g.spots) do
 				local level = s.lo == s.hi and s.lo or s.lo .. "-" .. s.hi
-				out[#out + 1] = ("   |c%s%s|r|cff999999, %s (%s)|r"):format(s.hard and "ffff8040" or i == 1 and "ffffffff" or "ffd0d0d0", s.name, ns.Zone(s.map) or "?", level)
+				local text = (big and "      " or "") .. ("   |c%s%s|r|cff999999, %s (%s)|r"):format(s.hard and "ffff8040" or i == 1 and "ffffffff" or "ffd0d0d0", s.name, ns.Zone(s.map) or "?", level)
+				if big then entry(out, text, s) else out[#out + 1] = text end
 			end
 		end
 		goal = goal or g.spots[1]
 		if g.tip ~= "" then more[#more + 1] = g.tip end
 	end
+	if big and p.next and p.next[1] then
+		heading(out, "Recipes to get")
+		local last
+		for i, n in ipairs(p.next) do
+			out[#out + 1] = ("   %s|cffffffff%s|r  |cff999999from skill %d|r"):format(made(n.spell), n.name, n.from)
+			local who, after = place(n.who), p.next[i + 1]
+			if who and not (after and place(after.who) == who and after.sold == n.sold) then -- one teacher for several: said once, below them
+				entry(out, ("            |cffd0d0d0%s %s|r"):format(n.sold and "sold by" or "taught by", who), n.who, true)
+			end
+		end
+	end
+	if big and p.train and p.train.soon then
+		heading(out, "Next rank")
+		entry(out, "   " .. train(p.train), p.train.who, true)
+	end
 	return out, goal, more
+end
+-- "choose: this (+1 Agility), that or those" -> one each
+local function rewards(gives)
+	local pick, rest = gives:match("^(choose): (.+)$")
+	local t, deep, from = {}, 0, 1
+	rest = (rest or gives):gsub(" or ", ", ")
+	for i = 1, #rest + 1 do
+		local c = rest:sub(i, i)
+		if c == "(" then deep = deep + 1 elseif c == ")" then deep = deep - 1 end
+		if c == "" or c == "," and deep == 0 then t[#t + 1] = rest:sub(from, i - 1); from = i + 2 end
+	end
+	return pick and true or false, t
 end
 
 -- Quests of the trainers: two in the window, the rest when pointing at it.
-function ns.QuestWords(line, out, goal, more)
+function ns.QuestWords(line, out, goal, more, big)
+	if big then
+		local list = ns.db.quests and ns.Quests(line) or {}
+		if #list > 0 then heading(out, "Quests") end
+		for i, e in ipairs(list) do
+			if i > 2 then more[#more + 1] = ("|cffffd100!|r %s |cff999999(%d), %s|r"):format(e.title, e.level, place(e.who) or "a trainer")
+			else
+				out[#out + 1] = e.on and ("   |cffffd100?|r |cffffffff%s|r  |cff999999in your quest log|r"):format(e.title)
+					or ("   |cffffd100!|r |cffffffff%s|r |cff999999(%d)|r"):format(e.title, e.level)
+				if not e.on then entry(out, "            |cffd0d0d0" .. (place(e.who) or "a trainer") .. "|r", e.who, true) end
+				if e.gives then
+					local pick, each = rewards(e.gives)
+					out[#out + 1] = "            |cff4de06a" .. (pick and "Reward, choose one:" or "Reward:") .. "|r"
+					for _, g in ipairs(each) do out[#out + 1] = "               |cff999999" .. g .. "|r" end
+				end
+			end
+			if not e.on then goal = goal or e.who end
+		end
+		return out, goal, more
+	end
 	for i, e in ipairs(ns.db.quests and ns.Quests(line) or {}) do
 		local gives = e.gives and "\n    |cff4de06aReward:|r |cff999999" .. e.gives .. "|r" or ""
 		local s = e.on and ("|cffffd100?|r %s  |cff999999in your quest log|r%s"):format(e.title, gives)
@@ -334,7 +367,7 @@ local function block(i)
 	b.rule:SetPoint("TOPLEFT", 0, 9)
 	b.rule:SetPoint("TOPRIGHT", 0, 9)
 	b.rule:SetHeight(2)
-	if atlas("Options_HorizontalDivider") then b.rule:SetAtlas("Options_HorizontalDivider") else b.rule:SetColorTexture(0.5, 0.4, 0.25, 0.5) end
+	if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("Options_HorizontalDivider") then b.rule:SetAtlas("Options_HorizontalDivider") else b.rule:SetColorTexture(0.5, 0.4, 0.25, 0.5) end
 	b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	b.text:SetWidth(W - 2 * PAD)
 	b.text:SetJustifyH("LEFT")
@@ -379,6 +412,72 @@ local function block(i)
 	blocks[i] = b
 	return b
 end
+-- One profession alone: every line stands by itself, so that a place can have its two buttons and long lines keep their margin.
+local lines, used = {}, 0
+local function little(row, file, name, fn)
+	local b = CreateFrame("Button", nil, row)
+	b:SetSize(17, 17)
+	local t = b:CreateTexture(nil, "ARTWORK")
+	t:SetAllPoints()
+	t:SetTexture(file)
+	b.pic = t
+	local hl = b:CreateTexture(nil, "HIGHLIGHT")
+	hl:SetAllPoints()
+	hl:SetColorTexture(1, 1, 1, 0.3)
+	b:SetScript("OnClick", function() fn(row) end)
+	b:SetScript("OnEnter", function(self)
+		if not GameTooltip then return end
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		ns.TipText(GameTooltip, name)
+		ns.AddLine(GameTooltip, row.goal.name, 0.8, 0.8, 0.8)
+		GameTooltip:Show()
+	end)
+	b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+	return b
+end
+function ns.ShowMap(goal) -- the map with a pin on it
+	if not pinned(goal) then ns.Go(goal) end
+	if InCombatLockdown and InCombatLockdown() then return ns.Say("the map can be opened after combat, or press M.") end
+	if C_Map and C_Map.OpenWorldMap then C_Map.OpenWorldMap(goal.map) end
+end
+local function write(y, item)
+	used = used + 1
+	local row = lines[used]
+	if not row then
+		row = CreateFrame("Frame", nil, win)
+		row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		row.text:SetJustifyH("LEFT")
+		row.arrow = little(row, "Interface\\AddOns\\Pathlight\\arrow", "Pathlight's arrow leads you there", function(self)
+			if PathlightTo({ name = self.goal.name, map = self.goal.map, x = self.goal.x, y = self.goal.y, npc = self.npc }) then
+				ns.Say(("the arrow leads to %s."):format(self.goal.name))
+			else ns.Say("Pathlight can't lead there now.") end
+		end)
+		row.arrow:SetPoint("TOPRIGHT", 0, 1)
+		row.arrow.pic:SetVertexColor(1, 0.82, 0.2)
+		row.map = little(row, "Interface\\Icons\\INV_Misc_Map_01", "Show it on the map", function(self) ns.ShowMap(self.goal) end)
+		row.map:SetPoint("TOPRIGHT", -22, 1)
+		lines[used] = row
+	end
+	local text, goal = item, nil
+	if type(item) == "table" then text, goal, row.npc = item.text, ns.db.go and item.goal or nil, item.npc end
+	row.goal = goal
+	if text:sub(1, 1) == "\n" then y, text = y - 9, text:sub(2) end
+	local pad = #text:match("^ *") * 3.3
+	local file, _, flags = row.text:GetFont()
+	if readable(file) then row.text:SetFont(file, 12, flags) end
+	row.text:ClearAllPoints()
+	row.text:SetPoint("TOPLEFT", pad, 0)
+	row.text:SetWidth(W - 2 * PAD - pad - (goal and 46 or 0))
+	row.text:SetText((text:gsub("^ +", "")))
+	row.map:SetShown(goal ~= nil)
+	row.arrow:SetShown(goal ~= nil and PathlightTo ~= nil)
+	local h = math.max(row.text:GetStringHeight(), 12) + 4
+	row:SetSize(W - 2 * PAD, h)
+	row:ClearAllPoints()
+	row:SetPoint("TOPLEFT", PAD, y)
+	row:Show()
+	return y - h
+end
 local function inside() return IsInInstance and readable((IsInInstance())) and true or false end
 local placed = false
 -- The profession open in the game's window, when ours stands beside it. nil: its overview, or none.
@@ -391,24 +490,34 @@ function ns.Refresh()
 	if not ns.db then return end
 	if not visible() or inside() and not docked then return win:Hide() end
 	ns.lacks = {}
+	local only = open()
+	if only and not ns.Plan(only) then only = nil end
+	local big = only ~= nil -- one alone has room for the larger letters
 	local y, n = -TOP, 0
+	used = 0
 	local function add(name, title, out, goal, more, line)
 		n = n + 1
 		local b = block(n)
 		b.name, b.goal, b.more = name, goal, more
-		b.title:SetFontObject(big and "GameFontNormal" or "GameFontNormalSmall")
-		b.text:SetFontObject(big and "GameFontHighlight" or "GameFontHighlightSmall")
-		b.text:SetPoint("TOPLEFT", 0, big and -19 or -15)
+		local file, _, flags = b.text:GetFont()
+		if readable(file) then b.title:SetFont(file, big and 15 or 10, flags); b.text:SetFont(file, big and 12 or 10, flags) end
+		b.text:SetSpacing(big and 3 or 2)
+		b.text:SetPoint("TOPLEFT", 0, big and -24 or -15)
 		b.rule:SetShown(n > 1)
 		b.title:SetText(title)
-		b.text:SetText(table.concat(out, "\n"))
+		b.text:SetText(big and "" or table.concat(out, "\n"))
 		b.line = line
 		b.farm:SetShown(line ~= nil); b.sale:SetShown(line ~= nil)
 		if line then
 			choose(b.farm, not ns.db.auction[line])
 			choose(b.sale, ns.db.auction[line] == true)
 		end
-		local h = (big and 19 or 15) + b.text:GetStringHeight() + 14
+		local h = 15 + b.text:GetStringHeight() + 14
+		if big then
+			local low = y - 24
+			for _, item in ipairs(out) do low = write(low, item) end
+			h = y - low + 12
+		end
 		b:SetHeight(h)
 		b:ClearAllPoints()
 		b:SetPoint("TOPLEFT", PAD, y)
@@ -416,15 +525,13 @@ function ns.Refresh()
 		b:Show()
 		y = y - h
 	end
-	local only = open()
-	if only and not ns.Plan(only) then only = nil end
-	local big = only ~= nil -- one alone has room for the larger letters
 	for _, line in ipairs(ns.Order) do
 		local want = ns.Secondary[line] and ns.db.others or not ns.Secondary[line] and ns.db.main
 		if only then want = line == only end
 		local p = want and ns.Plan(line)
 		if p then
-			local out, goal, more = ns.QuestWords(line, ns.Words(p))
+			local out, goal, more = ns.Words(p, big)
+			out, goal, more = ns.QuestWords(line, out, goal, more, big)
 			if line == 393 then
 				more[#more + 1] = "What beasts give, by their level:"
 				for _, s in ipairs(ns.Skins) do
@@ -447,6 +554,7 @@ function ns.Refresh()
 	end
 	if camp then add("Camping", "Camping", ns.CampWords(camp)) end
 	for i = n + 1, #blocks do blocks[i]:Hide() end
+	for i = used + 1, #lines do lines[i]:Hide() end
 	if n == 0 then
 		local b = block(1)
 		b.farm:Hide(); b.sale:Hide()
@@ -504,7 +612,7 @@ function ns.ToggleList()
 		list:SetPoint("TOPLEFT", win, "TOPRIGHT", 8, 0)
 		list:SetClampedToScreen(true)
 		list:EnableMouse(true)
-		panel(list, "Still to get", function() list:Hide() end)
+		ns.GameFrame(list, "Still to get", function() list:Hide() end)
 		list.text = list:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		list.text:SetPoint("TOPLEFT", 16, -30)
 		list.text:SetWidth(300)
@@ -522,18 +630,18 @@ function ns.ToggleOptions()
 	if list then list:Hide() end
 	if not options then
 		options = CreateFrame("Frame", "ProfessionlightOptions", win)
-		options:SetSize(340, 450)
+		options:SetSize(340, 474)
 		options:SetPoint("TOPLEFT", win, "TOPRIGHT", 8, 0)
 		options:SetClampedToScreen(true)
 		options:EnableMouse(true)
-		panel(options, "Options", function() options:Hide() end)
+		ns.GameFrame(options, "Options", function() options:Hide() end)
 		for i, o in ipairs({ { "main", "Main professions" }, { "others", "Cooking, First Aid and Fishing" }, { "camp", "Camping" }, { "quests", "Quests of the profession trainers" }, { "spots", "Good places to gather" },
-			{ "fish", "Cook fish instead of meat" }, { "alert", "Tell me when I can train the next rank" }, { "buy", "Buy button at a vendor for what is missing" }, { "skins", "Show in tooltips what beasts, ore, herbs and gear give" }, { "cost", "Auction House prices, if you have Auctionator" }, { "mini", "Menu button by the minimap" }, { "beside", "Button at the profession window" }, { "only", "Beside it: only the profession I open" }, { "frame", "Frame like the game's own windows" }, { "lock", "Lock the window in place" } }) do
+			{ "fish", "Cook fish instead of meat" }, { "alert", "Tell me when I can train the next rank" }, { "buy", "Buy button at a vendor for what is missing" }, { "skins", "Show in tooltips what beasts, ore, herbs and gear give" }, { "cost", "Auction House prices, if you have Auctionator" }, { "mini", "Menu button by the minimap" }, { "beside", "Button at the profession window" }, { "only", "Beside it: only the profession I open" }, { "go", "Map and arrow buttons at places" }, { "frame", "Frame like the game's own windows" }, { "lock", "Lock the window in place" } }) do
 			local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
 			c:SetSize(22, 22)
 			c:SetPoint("TOPLEFT", 12, -6 - i * 24)
 			c:SetChecked(ns.db[o[1]])
-			c:SetScript("OnClick", function(self) ns.db[o[1]] = self:GetChecked() and true or false; if o[1] == "mini" then ns.ShareButton() end if o[1] == "beside" then ns.Place() end if o[1] == "frame" then ns.Wear() end ns.Refresh() end)
+			c:SetScript("OnClick", function(self) ns.db[o[1]] = self:GetChecked() and true or false; if o[1] == "mini" then ns.ShareButton() end if o[1] == "beside" then ns.Place() end if o[1] == "frame" then ns.WearFrames() end ns.Refresh() end)
 			local s = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 			s:SetPoint("LEFT", c, "RIGHT", 4, 0)
 			s:SetText(o[2])
@@ -1070,7 +1178,7 @@ f:SetScript("OnEvent", function(_, e, msg)
 		ns.db.auction = ns.db.auction or {} -- professions whose materials come from the Auction House
 		ns.db.learned = ns.db.learned or {} -- camping blueprints
 		ns.level, ns.race = UnitLevel("player"), select(2, UnitRace("player"))
-		ns.Wear()
+		ns.WearFrames()
 		ns.Place()
 		ns.PlaceButton()
 		ns.Built()
