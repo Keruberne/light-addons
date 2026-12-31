@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
-local _, ns = ...
-local VERSION = 2
+local addon, ns = ...
+local VERSION = 3
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -111,9 +111,8 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			button:SetFrameStrata("MEDIUM")
 			button:SetFrameLevel(8)
 			local icon = button:CreateTexture(nil, "BACKGROUND")
-			icon:SetTexture("Interface\\Icons\\INV_Misc_Lantern_01")
-			icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-			icon:SetSize(18, 18)
+			icon:SetTexture("Interface\\AddOns\\" .. addon .. "\\sun.tga") -- the sun between two horns; each of them carries it
+			icon:SetSize(20, 20)
 			icon:SetPoint("CENTER", 0, 1)
 			local ring = button:CreateTexture(nil, "OVERLAY")
 			ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
