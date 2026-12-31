@@ -3,14 +3,14 @@ def mk(cls,level,items,worn,skills=()):
     lua=L.LuaRuntime(unpack_returned_tuples=True); lua.execute(test.MOCK); g=lua.globals()
     lua.execute('''ITEMS,WORN,SK,LOOT={},{},{},{} UISpecialFrames={} Enum={TooltipDataType={Item=0}} SOUNDS=0 function PlaySound() SOUNDS=SOUNDS+1 end
     local function id(l) return tonumber(tostring(l):match("item:(%d+)")) end
-    C_Item={GetItemInfo=function(l) local i=ITEMS[id(l)] if not i or i.late then return nil end return i.name,l,2,1,i.min,"","",1,i.loc,1,i.price or 1,i.class,i.sub end,GetItemInfoInstant=function(l) local i=ITEMS[id(l)] return id(l),"","",i.loc end,GetItemIconByID=function() return 1 end}
+    C_Item={GetItemInfo=function(l) local i=ITEMS[id(l)] if not i or i.late then return nil end return i.name,l,2,1,i.min,"","",1,i.loc,1,i.price or 1,i.class,i.sub end,GetItemInfoInstant=function(l) local i=ITEMS[id(l)] return id(l),"","",i.loc,1,i.class,i.sub end,GetItemIconByID=function() return 1 end}
     C_TooltipInfo={GetHyperlink=function(l) local i=ITEMS[id(l)] if i.late then return {lines={{leftText="Retrieving item information"}}} end local o={{leftText=i.name}} for x in i.tip:gmatch("[^\\n]+") do o[#o+1]={leftText=x} end return {lines=o} end}
     function GetInventoryItemLink(u,s) return WORN[s] and LK(WORN[s]) end function LK(i) return "|cff1eff00|Hitem:"..i..":0:0:0|h["..ITEMS[i].name.."]|h|r" end
     function GetNumSkillLines() return #SK end function GetSkillLineInfo(i) return SK[i] end
     function GetLootRollItemLink(r) return LK(r) end function GetNumLootItems() return #LOOT end function GetLootSlotLink(i) return LK(LOOT[i]) end
     TooltipDataProcessor={AddTooltipPostCall=function(t,f) TIP=f end} GameTooltip=setmetatable({GetItem=function(s) return "x",s.l end,AddLine=function(s,t) s.t=t end},{__index=function() return function() end end})''')
     lua.execute("function InCombatLockdown() return FIGHT or false end function UnitName() return ME or \"Testar\" end function GetRealmName() return \"R\" end function UnitFactionGroup() return \"Horde\" end")
-    for i,(n,loc,c,s,m,tip) in items.items(): g.ITEMS[i]=lua.table(name=n,loc=loc,sub=s,min=m,tip=tip,**{'class':c})
+    for i,(n,loc,c,s,m,tip) in items.items(): g.ITEMS[i]=lua.table(name=n,loc=loc,sub=s,min=m,tip=tip or ('Use: Something.' if c==0 else ''),**{'class':c})
     for k,v in worn.items(): g.WORN[k]=v
     for i,s in enumerate(skills): g.SK[i+1]=s
     g.W['class']=cls; g.W.level=level

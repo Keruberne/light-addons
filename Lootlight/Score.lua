@@ -132,13 +132,14 @@ local function read(link)
 	for _, l in ipairs(lines) do
 		local raw = readable(l.leftText)
 		if type(raw) == "string" and raw ~= "" then
-			local t = raw:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):lower()
+			local t = raw:gsub("|cn[^:]*:", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):lower()
 			if t:find("retrieving item") then return nil end
 			local list = t:match("^classes: (.+)")
 			if list then s.classes = list end
 			s.learned = s.learned or tonumber(t:match("^requires comprehension %((%d+)%)"))
 			if t:find("^unique") then s.unique = true end
-			if t:find("^use:") then s.xp = tonumber(t:match("experience gained from kills is increased by (%d+)%%")) or s.xp end
+			if t:find("^use:") then s.use = true end
+			s.xp = tonumber(t:match("experience gained from kills is increased by (%d+)%%")) or s.xp
 			if t == "relic" then s.relic = true end
 			-- Set bonuses and what only works on some enemies are not the item's own.
 			if not t:find("^%(?%d*%)? ?set:") and not t:find(" against ") and not t:find("when fighting") then
@@ -166,6 +167,13 @@ local function read(link)
 				if not found and (t:find("^equip:") or t:find("^chance on hit:") or t:find("^use:")) then s.special = true; s.text = (s.text or "") .. " " .. t end
 			elseif t:find("^equip:") then s.special = true end
 		end
+	end
+	-- Food and potions: the game fetches what they do a moment after the rest. Without it nothing is known yet, nor kept.
+	if not s.use and select(6, C_Item.GetItemInfoInstant(link)) == 0 then
+		s.thin = true
+		local ok, _, spell = pcall(C_Item.GetItemSpell or tostring, link)
+		if ok and spell and C_Spell and C_Spell.RequestLoadSpellData then pcall(C_Spell.RequestLoadSpellData, spell) end
+		return s
 	end
 	if cached > 300 then cache, cached = {}, 0 end
 	cache[link], cached = s, cached + 1
@@ -325,7 +333,8 @@ function ns.Spec()
 	return list[1]
 end
 
-function ns.FoodXP(link) local s = read(plain(link)); return s and s.xp end -- "experience gained from kills is increased by 5%"
+-- -> percent, or nil and whether the game does not know the text yet
+function ns.FoodXP(link) local s = read(plain(link)); return s and s.xp, not s or s.thin end -- "experience gained from kills is increased by 5%"
 function ns.Effect(link) local s = read(plain(link)); return s ~= nil, s and s.special or false end
 local function score(link, slot)
 	local s = read(plain(link))

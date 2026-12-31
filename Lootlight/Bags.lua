@@ -263,6 +263,7 @@ end
 ---------------------------------------------------------------- the verdict
 local TOOLS = {} -- skinning knife, mining pick, hammers, rods, fishing poles, flint, Hearthstone, totems...
 for id in ("6948,7005,2901,5956,6256,6365,6366,6367,12225,19022,19970,6219,10498,4471,4470,6218,6339,11130,11145,16207,5175,5176,5177,5178,5060,9149"):gmatch("%d+") do TOOLS[tonumber(id)] = true end
+local asked = {} -- food whose text the game had not fetched: how often it was looked at
 local KNOWN = { [211527] = { "keep", "Your own bed: a minute in it and you earn more experience. Never sell it" },
 	[281040] = { "go", "What was left of Traditions of the Bluff: only for show. Burn it for fun, or delete it" } }
 ---------------------------------------------------------------- Mangletooth's blessings for Blood Shards
@@ -578,8 +579,14 @@ function judge(link, count, bound, opens)
 	elseif class == 0 then
 		if SPEED[id] then return say("keep", "Runs you out of trouble") end
 		-- Camp and kitchen food: however little it heals, it makes levelling quicker.
-		local xp = level < 60 and ns.FoodXP(link)
+		local xp, late
+		if level < 60 then xp, late = ns.FoodXP(link) end
 		if xp then return say("keep", ("Eat it before you hunt: %d%% more experience from kills%s"):format(xp, min > level and ", from level " .. min or "")) end
+		if late then -- look again in a moment; never call it weak without having read it
+			asked[id] = (asked[id] or 0) + 1
+			if asked[id] <= 8 then return false end
+			return say("keep", "To use")
+		end
 		if min > 0 and min < level - 20 then return say("go", "Weak for your level: " .. vendor(price)) end
 		local good, raises, lowers = ns.Boost(link)
 		if good == false then

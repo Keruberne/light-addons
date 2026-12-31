@@ -9,4 +9,11 @@ for cls in('DRUID','MAGE'):
     for i in(6290,900091,900092): v=ns.Keep(g.LK(i),4,False,False); print(cls,I[i][0],v.act,strip(v.text)); assert (v.act=='keep')==(i!=900091),v.act
     assert '5% more experience' in ns.Keep(g.LK(6290),4,False,False).text and 'from level 35' in ns.Keep(g.LK(900092),1,False,False).text
 g.W.level=60; assert 'experience' not in ns.Keep(g.LK(6290),4,False,False).text
+# the game knows the item, but fetches what the food does a moment later
+g.W.level=22; ns.db.mine=None
+lua,g,ns,fire=mk('DRUID',22,I,{},('Staves',))
+full=g.ITEMS[6290].tip; g.ITEMS[6290].price=1; g.ITEMS[6290].tip='Item Level 10\nSell Price: 18'
+assert ns.Keep(g.LK(6290),20,False,False) is False; assert ns.Keep(g.LK(6290),20,False,False) is False
+g.ITEMS[6290].tip='|cnGREEN_FONT_COLOR:'+full+' (1 Sec Cooldown)|r'; v=ns.Keep(g.LK(6290),20,False,False); print(v.act,strip(v.text)); assert v.act=='keep' and '5% more experience' in v.text
+g.ITEMS[900091].tip='Item Level 10'; r=[ns.Keep(g.LK(900091),1,False,False) for _ in range(12)]; assert r[7] is False and r[8].act=='keep'
 print('food ok')
