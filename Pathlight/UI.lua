@@ -86,7 +86,7 @@ local function quiet()
 	voice.tex:SetVertexColor(1, 1, 1)
 end
 local function sound() -- of the step that is shown: its name and length
-	local step = ns.db and ns.db.voice and type(PathlightVoice) == "table" and ns.cur and ns.steps and ns.steps[ns.cur]
+	local step = ns.db and ns.db.speak and type(PathlightVoice) == "table" and ns.cur and ns.steps and ns.steps[ns.cur]
 	local text = step and (step.said or step.note)
 	if not text or text == "" then return nil end
 	if not keys[step] then keys[step] = voiceKey(text) end
@@ -841,7 +841,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, voice = true, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0
