@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.18.3"
+ns.VERSION = "0.18.4"
 local DEFAULTS = { beside = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
 local W, PAD = 330, 10
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
@@ -539,7 +539,15 @@ local function tabs(w)
 		local d = a.t - last.t
 		if d > last.h * 0.8 and d < last.h * 1.6 and (not step or d < step) then step = d end
 	end
-	return out / s, { f = last.f, x = (last.l - right) / s, y = (last.t - top - (step or last.h + 2 * s)) / s, w = last.w / s, h = last.h / s }
+	local seen = {}
+	for _, a in ipairs(all) do seen[a.f] = true end
+	return out / s, { seen = seen, f = last.f, x = (last.l - right) / s, y = (last.t - top - (step or last.h + 2 * s)) / s, w = last.w / s, h = last.h / s }
+end
+-- The lowest of the game's own tabs there, by the names it gives them. Ours hangs on it, so nothing has to be measured.
+local function own(w)
+	local f = w.ProfessionsOverviewTab
+	for _, t in ipairs(type(w.rightProfessionTabs) == "table" and w.rightProfessionTabs or {}) do if t:IsShown() then f = t end end
+	return f and f:IsShown() and { f = f, hang = true, x = 0, w = f:GetWidth(), h = f:GetHeight() } or nil
 end
 -- The looks of another tab, for ours: its frame and glow, and where its icon sits.
 local function copy(from, to, layer)
@@ -628,12 +636,13 @@ local function tab(w, last)
 	end
 	-- No tab found: where it was the last time, else at the bottom of the edge, where it covers no other and none covers it.
 	local at = last or knob.last or { x = 2, y = 50 - (tonumber(readable(w:GetHeight())) or 500), w = 40, h = 40 }
-	if last then knob.last = { x = last.x, y = last.y, w = last.w, h = last.h } end
+	if last and not last.hang then knob.last = { x = last.x, y = last.y, w = last.w, h = last.h } end
 	local x, wide = at.x, at.w
 	knob:SetParent(w)
 	knob:SetSize(wide, at.h)
 	knob:ClearAllPoints()
-	knob:SetPoint("TOPLEFT", w, "TOPRIGHT", x, at.y)
+	if at.hang then knob:SetPoint("TOPLEFT", at.f, "BOTTOMLEFT", 0, -2)
+	else knob:SetPoint("TOPLEFT", w, "TOPRIGHT", x, at.y) end
 	if last and not knob.dressed and (knob.tries or 0) < 3 then
 		knob.tries = (knob.tries or 0) + 1
 		local ok, done = pcall(dress, last)
@@ -679,6 +688,8 @@ local function hook()
 		end
 	end
 end
+-- The overview of all professions opens without a word: the window is watched from the moment the game has built it.
+function ns.Built() hook(); if ns.db and ns.db.beside and bench() then ns.Beside() end end
 function ns.Beside() -- when a profession window opens or closes; the game may build it only now, and others add their tabs a moment later
 	C_Timer.After(0.05, function() hook(); again() end)
 	for _, t in ipairs({ 0.4, 1 }) do C_Timer.After(t, function() if ns.db.beside and bench() then again() end end) end
@@ -691,7 +702,10 @@ function ns.Place()
 	if w then
 		local ok, far, last = pcall(tabs, w)
 		out = ok and far or 0
-		local fine, mine = pcall(tab, w, ok and last or nil)
+		last = ok and last or nil
+		local had, game = pcall(own, w)
+		if had and game and not (last and last.f ~= game.f and last.seen[game.f]) then last = game end -- unless another addon has one below
+		local fine, mine = pcall(tab, w, last)
 		if fine then out = math.max(out, mine) end
 	elseif knob then knob:Hide() end
 	win:ClearAllPoints()
@@ -997,6 +1011,10 @@ f:SetScript("OnEvent", function(_, e, msg)
 		ns.level, ns.race = UnitLevel("player"), select(2, UnitRace("player"))
 		ns.Place()
 		ns.PlaceButton()
+		ns.Built()
+		local early = CreateFrame("Frame") -- the game builds that window when it is first opened
+		early:RegisterEvent("ADDON_LOADED")
+		early:SetScript("OnEvent", function(self, _, name) if name == "Blizzard_Professions" then self:UnregisterAllEvents(); ns.Built() end end)
 		for _, n in ipairs({ "SKILL_LINES_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "NEW_RECIPE_LEARNED", "CHAT_MSG_SYSTEM", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE" }) do pcall(f.RegisterEvent, f, n) end
 		soon(true)
 	elseif e == "CHAT_MSG_SYSTEM" then -- "You have learned how to create a new item: Repair Bot."

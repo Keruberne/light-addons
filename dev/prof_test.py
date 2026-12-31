@@ -143,3 +143,13 @@ ns.Place(); print('with a secret frame:',T.at[5],y); assert T.at[5]==y
 lua.execute('KEEP=ALL ALL={PF}'); ns.Place(); assert T.at[5]==y, T.at[5]
 T.last=None; ns.Place(); print('no tab ever seen:',T.at[5]); assert T.at[5]<-300; lua.execute('ALL=KEEP'); ns.Place(); assert T.at[5]==y
 print('tab ok')
+# the window as the game builds it: its tabs by name. Ours hangs on the lowest one that shows
+lua.execute("""GT=function(on) local f=CreateFrame("Frame") f.shown=on f.GetLeft=function() end f.IsShown=function(s) return s.shown end f.GetWidth=function() return 50 end f.GetHeight=function() return 48 end return f end
+PF.ProfessionsOverviewTab=GT(true) PF.rightProfessionTabs={GT(true),GT(true),GT(false)} KEEP=ALL ALL={PF}""")
+on=lambda i: lua.eval('ProfessionlightTab.at[2]==PF.rightProfessionTabs[%d]'%i)
+ns.Place(); assert on(2) and T.at[3]=='BOTTOMLEFT' and T.at[5]==-2 and T.tall==48 and T.shown
+g.PF.rightProfessionTabs[3].shown=True; ns.Place(); assert on(3)
+# straight to the overview after a login: no word from the game but that the window is built
+g.PF.shown=False; g.PF.onOnHide(g.PF); flush(); assert not T.shown; lua.execute('for i=1,90 do local n,v=debug.getupvalue(NS.Built,i) if n=="hook" then for j=1,9 do local m,h=debug.getupvalue(v,j) if m=="hooked" then for k in pairs(h) do h[k]=nil end end end end end PF.onOnShow=nil')
+fire('ADDON_LOADED','Blizzard_Professions'); flush(); assert not T.shown; g.PF.shown=True; g.PF.onOnShow(g.PF); flush(); assert T.shown
+print('own tabs ok')
