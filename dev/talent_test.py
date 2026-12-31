@@ -104,6 +104,10 @@ if __name__=='__main__':
     ns.Refresh(); assert not g.TalentlightFrame.shown; g.FREE=5; ns.Refresh(); assert g.TalentlightFrame.shown
     g.FIGHT=True; g.fire('PLAYER_REGEN_DISABLED'); assert not g.TalentlightFrame.shown; ns.Refresh(); assert not g.TalentlightFrame.shown
     g.FIGHT=False; g.fire('PLAYER_REGEN_ENABLED'); g.flush(); assert g.TalentlightFrame.shown
+    # the way to the game's talent window: its own button is pressed, never by us, and nothing is touched in a fight
+    lua.execute('TalentMicroButton={}'); g.FREE=5; ns.Refresh(); o=g.TalentlightOpen; print('open',o.shown); assert o.shown
+    lua.execute('HID=0 local h=TalentlightFrame.Hide TalentlightFrame.Hide=function(s) if FIGHT then HID=HID+1 end return h(s) end'); g.FIGHT=True; ns.Refresh(); ns.Place(); assert g.HID==0; g.FIGHT=False
+    lua.execute('TalentMicroButton=nil'); ns.Refresh(); assert not o.shown
     ns.db.talents=False; ns.Refresh(); assert not g.TalentlightFrame.shown; ns.db.talents=True
     g.FREE=0; ns.Refresh(); assert not g.TalentlightFrame.shown
     # marks in the talent window

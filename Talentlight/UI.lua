@@ -3,7 +3,7 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.6.1"
+ns.VERSION = "0.7.0"
 local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, why = true, chat = true, mini = true, sound = false, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
 local function frame(name, w, h, strata, alpha)
@@ -42,18 +42,30 @@ local body = text(note, "GameFontHighlightSmall", 10, -8, W - 96)
 body:SetSpacing(3)
 local closed, shown = nil, nil -- the points it was closed at; what it last told
 button(note, "Plan", 48, W - 80, -6, function() ns.Toggle() end)
+-- Opens the game's talent window. The game must see its own button pressed: opened by an addon, the window may refuse to spend
+-- points. Such a button also ties the reminder's hands in a fight, so nothing here touches the reminder then.
+local open = CreateFrame("Button", "TalentlightOpen", note, "UIPanelButtonTemplate,SecureActionButtonTemplate")
+open:SetSize(74, 20)
+open:SetPoint("TOPLEFT", W - 82, -30)
+open:SetText("Talents")
+open:RegisterForClicks("AnyUp")
+open:SetAttribute("useOnKeyDown", false) -- once a press, or it would open and close
+open:SetAttribute("type", "click")
+open:Hide()
 local x = CreateFrame("Button", nil, note, "UIPanelCloseButton")
 x:SetSize(22, 22)
 x:SetPoint("TOPRIGHT", -3, -5)
 
 function ns.Place(reset)
 	if reset then ns.db.at = nil end
+	if InCombatLockdown() then return end
 	note:ClearAllPoints()
 	if ns.db.at then note:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", ns.db.at[1], ns.db.at[2])
 	else note:SetPoint("TOP", UIParent, "TOP", 0, -120) end
 end
-note:SetScript("OnDragStart", function(self) if not ns.db.lock then self:StartMoving() end end)
+note:SetScript("OnDragStart", function(self) if not ns.db.lock and not InCombatLockdown() then self:StartMoving() end end)
 note:SetScript("OnDragStop", function(self)
+	if InCombatLockdown() then return end
 	self:StopMovingOrSizing()
 	local l, t = self:GetLeft(), self:GetTop()
 	if l and t then ns.db.at = { l, t }; ns.Place() end
@@ -157,9 +169,15 @@ local function remind()
 	if ns.db.train then lesson(out) end
 	local lessons = #out > before
 	points0 = math.min(points0, sum) -- spent: the next one is new
-	if #out == 0 or inTheWay() or InCombatLockdown() then note:Hide(); if #out == 0 then shown = nil end return end
+	if #out == 0 then shown = nil end
+	if InCombatLockdown() then return end -- hidden since the fight began, and not to be touched
+	if #out == 0 or inTheWay() then note:Hide() return end
 	body:SetText(table.concat(out, "\n"))
-	note:SetHeight(math.max(34, body:GetStringHeight() + 18))
+	local game = TalentMicroButton or PlayerSpellsMicroButton
+	local spend = game and T and not closed and points(T) > 0 or false
+	if spend then open:SetAttribute("clickbutton", game) end
+	open:SetShown(spend)
+	note:SetHeight(math.max(spend and 58 or 34, body:GetStringHeight() + 18))
 	note:Show()
 	speak(sum, T, L, lessons)
 	if ns.db.sound and (not shown or sum > shown) then PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_OPEN or 875) end
@@ -173,7 +191,7 @@ x:SetScript("OnClick", function()
 		if wide then ns.db.nearOff = t.top .. ":" .. #t.now end
 	end
 	wide = false
-	note:Hide()
+	if not InCombatLockdown() then note:Hide() end
 end)
 
 ---------------------------------------------------------------- the marks in the game's own windows
