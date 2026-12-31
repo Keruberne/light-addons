@@ -87,6 +87,10 @@ Only in a dungeon's own list, under Sections.	Bara i en dungeons egen lista, und
 Travel	Resor
 Use flights, zeppelins and boats when they are quicker	Använd flyg, zeppelinare och båtar när det går fortare
 Flight times, and the time left in the air	Flygtider, och tiden som är kvar i luften
+Name strong enemies close to my quest	Berätta om starka fiender nära mitt uppdrag
+Watch out: %s can turn up here.	Se upp: %s kan dyka upp här.
+Watch out: %s walks around here.	Se upp: %s går omkring här.
+Watch out: %s is close by.	Se upp: %s finns nära.
 Warn in zones far above my level	Varna i områden som är för svåra för mig
 When the zeppelin comes (learned on your rides)	När zeppelinaren kommer (lär sig när du åker)
 Pin on the flight map where to fly	Nål på flygkartan dit jag ska

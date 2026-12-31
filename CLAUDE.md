@@ -22,6 +22,7 @@ Five addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 |---|---|
 | convert.py (with dungeons, caves, gather, hunts, spread, walk) | Pathlight/Routes.lua and Walk.lua |
 | ways.py (4 minutes, needs Walk.lua) | Pathlight/Ways.lua: the real way to each pass. The arrow only bends round mountains (`approach` in Travel.lua); in open land it points straight, as the owner dodges enemies himself |
+| roam.py (needs classic-db, as drops.py) | Pathlight/Roam.lua: strong named enemies and where they walk |
 | inside.py, streets.py, stand.py, books.py | parts of Pathlight's Engine, Walk, Stand and Travel |
 | keep.py (with food.py) | Lootlight/Keep.lua |
 | drops.py (says at its top what it needs: classic-db and pfQuest) | Lootlight/Drops.lua |

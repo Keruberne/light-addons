@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.23.0"
+ns.VERSION = "0.24.0"
 local COL, GAP, ROW = 340, 20, 23 -- column width, space round the columns, row height
 local W = COL * 2 + GAP * 3
 local panel, x, y
@@ -127,6 +127,7 @@ local function build()
 	check("fly", "Use flights, zeppelins and boats when they are quicker")
 	check("flyTime", "Flight times, and the time left in the air", nil, ns.Refresh)
 	check("danger", "Warn in zones far above my level", nil, ns.Refresh)
+	check("strong", "Name strong enemies close to my quest", nil, ns.Refresh)
 	check("sailTime", "When the zeppelin comes (learned on your rides)", nil, ns.Refresh)
 	check("flyPin", "Pin on the flight map where to fly")
 	check("autoFly", "Take that flight for me", "Hold Shift at the flight master to choose yourself.")

@@ -596,6 +596,45 @@ local function row(r, rows)
 	return "|cffffd100-|r " .. text
 end
 
+-- Strong named enemies close to where the step leads: one line each, two at most. Looked up when the step's rows change.
+local CLOSE = 120 -- yards
+local watched, watch
+local function strong(rows)
+	local key = { ns.level }
+	for _, r in ipairs(rows) do if r.state == "open" then key[#key + 1] = r.goal.mapf .. r.goal.pts .. r.goal.text end end
+	key = table.concat(key, "|")
+	if key == watched then return watch end
+	local found, places, names = {}, {}, ""
+	for _, r in ipairs(rows) do
+		local w = r.state == "open" and ns.Points(r.goal)
+		if w and w[1] then places[#places + 1] = w; names = names .. r.goal.text .. (r.goal.who or "") .. "\n" end
+	end
+	for c, level, name, elite, kind, wide, at in (places[1] and ns.RoamText or ""):gmatch("(%d+)\t(%d+)\t([^\t]+)\t(%d)\t(%a)\t(%d+)\t([^\n]+)\n") do
+		c, level = tonumber(c), tonumber(level)
+		if level >= (ns.level or 60) + (elite == "1" and -2 or 2) and not names:find(name, 1, true) then
+			local best
+			for _, w in ipairs(places) do
+				if w.c == c then
+					for x, y in at:gmatch("(%-?%d+),(%-?%d+)") do
+						x, y = tonumber(x), tonumber(y)
+						for i = 1, #w, 2 do
+							local d = (w[i] - x) ^ 2 + (w[i + 1] - y) ^ 2
+							if not best or d < best then best = d end
+						end
+					end
+				end
+			end
+			if best and best < (CLOSE + tonumber(wide)) ^ 2 then
+				found[#found + 1] = { best, (kind == "r" and "Watch out: %s can turn up here." or kind == "w" and "Watch out: %s walks around here." or "Watch out: %s is close by.")
+					:format(name .. " (" .. level .. (elite == "1" and ", elite)" or ")")) }
+			end
+		end
+	end
+	table.sort(found, function(a, b) return a[1] < b[1] end)
+	watched, watch = key, found
+	return found
+end
+
 -- The window's text alone; ns.Show also turns the arrow, the pins and the item button to the step.
 function ns.DrawText()
 	local db, g = ns.db, G[ns.db.id]
@@ -632,6 +671,10 @@ function ns.DrawText()
 			if good then out[#out + 1] = "   |cff4de06a" .. good .. "|r" end
 		end
 		for _, h in ipairs(later) do out[#out + 1] = h end
+		if db.strong and not ns.isDungeon then
+			local list = strong(ns.rows)
+			for i = 1, math.min(2, #list) do out[#out + 1] = "|cffff9040" .. list[i][2] .. "|r" end
+		end
 		if db.tips and step.note ~= "" and not hunt then out[#out + 1] = "\n|cffbbbbbb" .. step.note .. "|r" end
 	else
 		title:SetText("Nothing left here for you")
@@ -841,7 +884,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0
