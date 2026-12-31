@@ -3,12 +3,14 @@
 #   bash update.sh            update
 #   bash update.sh --install  also make a "Update Light addons" icon in the app menu and on the desktop
 #   bash update.sh --voice    also get the voice that reads Pathlight's tips aloud (English); from then on it is kept up to date
+#   bash update.sh --data     also say each time whether there is newer game data than the addons are built from; --no-data: no longer
 #   bash update.sh --folder "/path/to/Interface/AddOns"   use this folder from now on
 # The folders it replaces are kept in ~/.local/share/light-addons/before. Settings in the game are never touched.
 set -euo pipefail
 REPO="Keruberne/light-addons"
 URL="${LIGHT_URL:-https://github.com/$REPO/archive/refs/heads/main.tar.gz}"
 VOICE="${LIGHT_VOICE:-https://github.com/$REPO/archive/refs/heads/voice.tar.gz}"
+API="${LIGHT_API:-https://api.github.com/repos/Polestar-Guides/polestar/commits}"
 VOICETOC="${LIGHT_VOICETOC:-https://raw.githubusercontent.com/$REPO/voice/Pathlight_Voice/Pathlight_Voice.toc}"
 ADDONS=(Pathlight Lootlight Professionlight Talentlight Encounterlight)
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/light-addons/folder"
@@ -16,11 +18,14 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}/light-addons"
 SELF="$DATA/update.sh"
 install=no
 voice=no
+data=""
 folder=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--install) install=yes ;;
 		--voice) voice=yes ;;
+		--data) data=yes ;;
+		--no-data) data=no ;;
 		--folder) folder="${2:-}"; shift ;;
 		*) echo "I don't know \"$1\"."; exit 2 ;;
 	esac
@@ -106,6 +111,33 @@ if [ "$voice" = yes ] || [ -d "$V" ]; then
 			echo "  Voice: ${from:-not there} -> $(version "$V/Pathlight_Voice.toc")"
 			changed=$((changed + 1)); restart=yes
 		else echo "  Voice: the download failed, so it stays as it is"; fi
+	fi
+fi
+
+# ---- only where it was asked for: is there newer game data? It looks, it changes nothing.
+WANT="$(dirname "$CONF")/data"
+if [ "$data" = yes ]; then : > "$WANT"; elif [ "$data" = no ]; then rm -f "$WANT"; fi
+if [ -f "$WANT" ]; then
+	since="$(sed -n 's/^since //p' "$tmp/new/dev/data.txt" 2>/dev/null | tr -d '\r' | head -n 1)"
+	day() { LC_ALL=C date -u -d "$1" '+%-d %B %Y' 2>/dev/null || echo "${1%%T*}"; }
+	if [[ "$since" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]]; then
+		echo
+		echo "Game data in the addons: from $(day "$since")"
+		news=0
+		while IFS=$'\t' read -r what path; do
+			[ -n "$path" ] || continue
+			if ! got="$(curl -fsS --retry 1 --max-time 15 "$API?path=$path&since=$since&per_page=50" 2>/dev/null)" || [ "${got:0:1}" != "[" ]; then
+				printf '  %-14s %s\n' "$what:" "can't be checked right now"; continue
+			fi
+			last="$(grep -oE '"date": *"[^"]+"' <<<"$got" | grep -oE '[0-9]{4}-[0-9T:-]+Z' | sort | tail -n 1 || true)"
+			if [ -z "$last" ]; then printf '  %-14s %s\n' "$what:" "nothing new"
+			else
+				n="$(grep -o '"comment_count"' <<<"$got" | wc -l)"
+				[ "$n" -ge 50 ] && n="50 or more"
+				printf '  %-14s %s\n' "$what:" "NEW, $n change$([ "$n" = 1 ] || echo s), the last on $(day "$last")"; news=1
+			fi
+		done < <(grep -v -e '^#' -e '^since ' "$tmp/new/dev/data.txt" | tr -d '\r')
+		[ $news = 0 ] || echo "  Ask Claude to look at what is new. Your addons stay as they are until then."
 	fi
 fi
 

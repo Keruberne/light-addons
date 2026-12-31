@@ -30,6 +30,8 @@ Five addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 | sv/build.py, from sv/txt/*.txt | Svenska.lua in every addon |
 | nav.py | Polestar's walking router, offline |
 
+`dev/setup.sh` names the Polestar commit the data is from, `dev/data.txt` its time. Raise both when the data is built again: the updater's `--data` and the monthly check compare with them.
+
 ## Swedish
 - The code thinks and writes English. `Menu.lua` translates on the way to the screen (`ns.T`), piece by piece, with `ns.SvText`. Use `ns.CreateFrame`, `ns.print`, `ns.AddLine`, `ns.TipText`, `ns.AddTwo` (the top of each file does the first two).
 - A new or changed text needs its line in `sv/txt/<addon>.txt` (English, tab, Swedish; `%s` and `%d` as in the code, `{2}` to change the order; no colour codes), then `python3 sv/build.py`. Without it the text stays English.

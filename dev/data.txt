@@ -1,0 +1,7 @@
+# What the addons are built from, for "update.sh --data": the time of the Polestar commit named in setup.sh, then name, tab, path there.
+# Raise the time together with the commit in setup.sh when the data is built again.
+since 2026-12-24T11:15:23Z
+Drop rates	data/codex/recorded.json
+Quests, items	forever-db/data
+Guides	addon/Polestar_Guides_Horde
+Talents	talents/forever
