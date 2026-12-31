@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.18.0"
+ns.VERSION = "0.18.1"
 local DEFAULTS = { beside = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
 local W, PAD = 330, 10
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.

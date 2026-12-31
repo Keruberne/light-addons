@@ -7,7 +7,7 @@ lua.execute('LightMenu.sv=true'); T=lua.eval('NS.T')
 if __name__=='__main__':
     N={x.lower() for x in json.load(open('/tmp/names.json'))}
     sec=None; seen=set()
-    KEY=['horde/02-the-barrens','horde/troll/01-durotar','horde/tauren/01-mulgore','class/hunter/taming-the-beast-horde','class/druid/bear-form','class/druid/cure-poison','class/druid/cat-form','class/druid/aquatic-form','miscellaneous/cozy-sleeping-bag','miscellaneous/stalk-with-the-earthmother','events/winter-veil']
+    KEY=['horde/02-the-barrens','horde/03-silverpine-forest','horde/05-stonetalon-mountains','horde/06-hillsbrad-foothills','horde/04-the-barrens','horde/07-ashenvale','horde/troll/01-durotar','horde/tauren/01-mulgore','class/hunter/taming-the-beast-horde','class/druid/bear-form','class/druid/cure-poison','class/druid/cat-form','class/druid/aquatic-form','miscellaneous/cozy-sleeping-bag','miscellaneous/stalk-with-the-earthmother','events/winter-veil']
     for l in open(ROUTES,encoding='utf8'):
         m=re.match(r'G\["([^"]+)"\]',l)
         if m: sec=m[1]

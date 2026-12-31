@@ -188,6 +188,7 @@ local function inner(s, depth) -- numbers and links stand as "\1" and a letter
 					local same = true
 					for i, g in ipairs(got) do
 						if #g > 2 then got[i] = inner(g, depth + 1) end
+						if #g > 40 and got[i] == g and g:find("%l%l%l[^%.]*%.$") then return s end -- a tip without Swedish: not half of it
 						if got[i] ~= g or g:find("\1", 1, true) then same = false end
 					end
 					-- "Of Coursers and Riders" is a name; "Mining and Skinning" is not.
