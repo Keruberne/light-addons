@@ -4,7 +4,7 @@ I.update({900050:('Feathered Arrow','',6,2,30,''),900052:('Bow','INVTYPE_RANGED'
 lua,g,ns,fire=mk('DRUID',18,I,{},('Staves',))
 for i in I: g.ITEMS[i].price=8
 lua.execute('''function UnitClass() return "Druid","DRUID",11 end C_SkillInfo={GetSkillLineInfoByID=function() end}
-LootlightAccount={chars={["Sakima-R-Wildmane"]={name="Sakima",last="Wildmane",class="Hunter",token="HUNTER",level=26,side="Horde",spec="ranged",skills={},gear={[18]=LK(900052)}}}}
+LootlightAccount={chars={["Salvia-R-Wildfern"]={name="Salvia",last="Wildfern",class="Hunter",token="HUNTER",level=26,side="Horde",spec="ranged",skills={},gear={[18]=LK(900052)}}}}
 BAGS={[0]={{900050,200},{900050,200},{118,5},{900050,40}}} LOCK={} SOLD={} HAND=nil
 C_Container={GetContainerNumSlots=function(b) return BAGS[b] and 16 or 0 end,GetContainerItemInfo=function(b,s) local e=BAGS[b][s] return e and {hyperlink=LK(e[1]),stackCount=e[2],isBound=false,isLocked=LOCK[s] or false} end,
  PickupContainerItem=function(b,s) assert(not LOCK[s]) HAND=s end,UseContainerItem=function(b,s) SOLD[#SOLD+1]=s BAGS[b][s]=nil end}
@@ -15,10 +15,10 @@ MailFrame=F(true) MerchantFrame=F(false) SendMailFrame=F(false) MailFrameTab2={C
 function BTN(x) for _,b in ipairs(BT) do if b.shown and b.text==x and b.e then return b end end end function RUN() for i=1,4 do local t=W.timers W.timers={} for _,f in ipairs(t) do f() end end end W.timers={}''')
 fire('MAIL_SHOW'); g.RUN(); assert g.LootlightBags.shown
 b=g.BTN('Add to mail'); assert b; b.onOnClick(b); g.RUN()
-assert list(g.MAILS.values())==[1,2,4] and g.SendMailFrame.s and g.SendMailNameEditBox.t=='Sakima Wildmane'
+assert list(g.MAILS.values())==[1,2,4] and g.SendMailFrame.s and g.SendMailNameEditBox.t=='Salvia Wildfern'
 print('in the mail:',list(g.MAILS.values()),g.SendMailNameEditBox.t); assert list(g.MAILS.values())==[1,2,4] and not g.BTN('Add to mail')
 # a name typed by the player stays; an unknown last name is said, never guessed; a full mail
-lua.execute('LOCK={} MAILS={} SendMailNameEditBox.t="Drak Cindermaw"'); fire('MAIL_SEND_INFO_UPDATE'); g.RUN(); b=g.BTN('Add to mail'); b.onOnClick(b); g.RUN(); assert g.SendMailNameEditBox.t=='Drak Cindermaw'
+lua.execute('LOCK={} MAILS={} SendMailNameEditBox.t="Dorn Cinderfox"'); fire('MAIL_SEND_INFO_UPDATE'); g.RUN(); b=g.BTN('Add to mail'); b.onOnClick(b); g.RUN(); assert g.SendMailNameEditBox.t=='Dorn Cinderfox'
 lua.execute('LOCK={} MAILS={} SendMailNameEditBox.t="" for _,c in pairs(LootlightAccount.chars) do c.last=nil end'); fire('MAIL_SEND_INFO_UPDATE'); g.RUN(); b=g.BTN('Add to mail'); b.onOnClick(b); g.RUN(); print(strip(g.SAY[len(g.SAY)])); assert g.SendMailNameEditBox.t=='' and 'last name' in g.SAY[len(g.SAY)]
 lua.execute('LOCK={} for i=1,12 do MAILS[i]=99 end'); fire('MAIL_SEND_INFO_UPDATE'); g.RUN(); b=g.BTN('Add to mail'); b.onOnClick(b); assert 'full' in g.SAY[len(g.SAY)]
 # room for one of the three piles: that one goes, the rest is said

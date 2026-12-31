@@ -20,14 +20,14 @@ def char(name,cls,level,skills='',gear={},side='Horde'):
     for key,c in src.items():
         if key.startswith(name): g.LootlightAccount.chars[key]=conv(c)
 char('Ally','HUNTER',60,side='Alliance'); assert k(900050)[0]=='go'
-char('Sakima','HUNTER',26,'[164]=150',{18:900052}); char('Zug','MAGE',12)
+char('Salvia','HUNTER',26,'[164]=150',{18:900052}); char('Zug','MAGE',12)
 ns.NoteSelf(); assert len(list(g.LootlightAccount.chars.keys()))==4
-a=k(900050); assert a[0]=='send' and 'Sakima (hunter) shoots them, from level 30' in a[1] and 'Auction' in a[1]
+a=k(900050); assert a[0]=='send' and 'Salvia (hunter) shoots them, from level 30' in a[1] and 'Auction' in a[1]
 assert k(900051)[0]=='go'            # shot, but has a bow
 assert k(900050,True)[0]=='go'       # soulbound
 a=k(900060); assert a[0]=='send' and 'Zug (mage) can use it' in a[1]; assert 'Slow Fall' in k(17056)[1]; assert 'Blacksmithing' in k(900004)[1]
 assert k(900001)[0]!='send' or True; assert k(118)[0]!='send'
-b=k(900054); assert b[0]=='send' and 'Sakima' in b[1]
+b=k(900054); assert b[0]=='send' and 'Salvia' in b[1]
 assert ns['class']=='DRUID'; v=ns.Judge(g.LK(900053)); print('own judging still',strip(v.text))
 # at a mailbox
 lua.execute('''BAGS={[0]={{900050,200},{118,5}}} C_Container={GetContainerNumSlots=function(b) return BAGS[b] and #BAGS[b] or 0 end,GetContainerItemInfo=function(b,s) local e=BAGS[b][s] return e and {hyperlink=LK(e[1]),stackCount=e[2],isBound=false} end}
@@ -44,19 +44,19 @@ for c in ('WARLOCK','SHAMAN'):
 import types
 lua,g,ns,fire=mk('DRUID',18,I,{},('Staves',))
 lua.execute('function UnitClass() return "Druid","DRUID",11 end C_SkillInfo={GetSkillLineInfoByID=function() end}')
-char('Sakima','HUNTER',26,'',{}); a=k(900054); assert a[0]=='ask' and "haven't seen which bow" in a[1] and 'nothing there' not in a[1]
-char('Sakima','HUNTER',26,'',{16:900052}); a=k(900054); assert a[0]=='send' and 'nothing there' not in a[1] and "haven't seen" not in a[1],a
-char('Sakima','HUNTER',26,'',{16:900054}); assert k(900052)[0]!='send'
+char('Salvia','HUNTER',26,'',{}); a=k(900054); assert a[0]=='ask' and "haven't seen which bow" in a[1] and 'nothing there' not in a[1]
+char('Salvia','HUNTER',26,'',{16:900052}); a=k(900054); assert a[0]=='send' and 'nothing there' not in a[1] and "haven't seen" not in a[1],a
+char('Salvia','HUNTER',26,'',{16:900054}); assert k(900052)[0]!='send'
 # worn, but the game can't name it yet
 l,g3,n3,f3=mk('HUNTER',26,I,{18:900054})
-l.execute('ME="Sakima" function UnitClass() return "h","HUNTER",3 end function GetInventoryItemID(u,s) return s==18 and 900054 or nil end')
+l.execute('ME="Salvia" function UnitClass() return "h","HUNTER",3 end function GetInventoryItemID(u,s) return s==18 and 900054 or nil end')
 n3.NoteSelf(); one=lambda: [c for c in g3.LootlightAccount.chars.values()][0].gear[18]
 full=one(); l.execute('GetInventoryItemLink=function() end'); n3.NoteSelf(); assert one()==full
 l.execute('LootlightAccount=nil'); n3.NoteSelf(); assert one()=='item:900054'
 l.execute('GetInventoryItemID=function() end'); n3.NoteSelf(); assert one()=='item:900054'
 # the line in the chat
 l,g4,n4,f4=mk('HUNTER',26,I,{18:900054,4:900053,6:900053})
-l.execute('OUT={} print=function(t) OUT[#OUT+1]=t end ME="Sakima" function UnitClass() return "h","HUNTER",3 end SKILL={[164]=1,[185]=1} C_SkillInfo={GetSkillLineInfoByID=function(l) return SKILL[l] and {rank=1,maxRank=75} or nil end}')
+l.execute('OUT={} print=function(t) OUT[#OUT+1]=t end ME="Salvia" function UnitClass() return "h","HUNTER",3 end SKILL={[164]=1,[185]=1} C_SkillInfo={GetSkillLineInfoByID=function(l) return SKILL[l] and {rank=1,maxRank=75} or nil end}')
 run=lambda: l.execute('local t=W.timers W.timers={} for _,f in ipairs(t) do f() end')
 out=lambda: [strip(x) for x in l.eval('OUT').values()]
 f4('PLAYER_ENTERING_WORLD',True,False); run()
@@ -69,11 +69,11 @@ l.execute('LootlightAccount=nil GetInventoryItemLink=function() end OUT={}'); n4
 # the tooltip in the bags says what the list says
 lua,g,ns,fire=mk('DRUID',18,I,{},('Staves',))
 lua.execute('function UnitClass() return "Druid","DRUID",11 end C_SkillInfo={GetSkillLineInfoByID=function() end} TIP={} T={AddLine=function(s,t) TIP[#TIP+1]=t end}')
-char('Sinkima','WARRIOR',18,'[172]=1',{})
+char('Sirrel','WARRIOR',18,'[172]=1',{})
 def tip(i,*l): lua.execute('TIP={}'); ns.BagTip(g.T,g.LK(i),True,lua.table_from({'lines':lua.table_from([lua.table_from({'leftText':x}) for x in ('Good Bow',)+l])})); return [strip(x) for x in g.TIP.values()]
-a=tip(900054,'Binds when equipped'); print(a); assert len(a)==1 and a[0].startswith('For Sinkima (warrior)') and 'learn bows first' in a[0]
+a=tip(900054,'Binds when equipped'); print(a); assert len(a)==1 and a[0].startswith('For Sirrel (warrior)') and 'learn bows first' in a[0]
 assert strip(ns.Keep(g.LK(900054),1).text)=='Send it: '+a[0][4:]
 assert tip(900054,'Soulbound')==[]
-char('Sinkima','WARRIOR',18,'[172]=1,[45]=1',{}); assert 'learn bows' not in tip(900054)[0]
+char('Sirrel','WARRIOR',18,'[172]=1,[45]=1',{}); assert 'learn bows' not in tip(900054)[0]
 g.LootlightAccount.chars[[k for k in g.LootlightAccount.chars.keys()][0]].arms=None; assert 'learn bows' not in tip(900054)[0]  # noted before: not known, not said
 print('alts ok')

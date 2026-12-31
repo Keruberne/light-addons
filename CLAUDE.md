@@ -23,6 +23,7 @@ Five addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 | convert.py (with dungeons, caves, gather, hunts, spread, walk) | Pathlight/Routes.lua and Walk.lua |
 | inside.py, streets.py, stand.py, books.py | parts of Pathlight's Engine, Walk, Stand and Travel |
 | keep.py (with food.py) | Lootlight/Keep.lua |
+| drops.py (says at its top what it needs: classic-db and pfQuest) | Lootlight/Drops.lua |
 | prof.py, made.py | Professionlight/Data.lua. Its last block, `ns.DishText`, was made from food.py by hand: keep it when prof.py is run again |
 | live.py, talents.py, train.py | Talentlight |
 | tank.py, with Encounterlight/source/*.txt | Encounterlight/Data.lua |

@@ -4,7 +4,7 @@ I.update({900050:('Feathered Arrow','',6,2,30,''),900052:('Bow','INVTYPE_RANGED'
 lua,g,ns,fire=mk('DRUID',18,I,{},('Staves',))
 for i in I: g.ITEMS[i].price=8
 lua.execute('''function UnitClass() return "Druid","DRUID",11 end C_SkillInfo={GetSkillLineInfoByID=function() end}
-LootlightAccount={chars={["Sakima-R-Wildmane"]={name="Sakima",last="Wildmane",class="Hunter",token="HUNTER",level=26,side="Horde",spec="ranged",skills={},gear={[18]=LK(900052)}}}}
+LootlightAccount={chars={["Salvia-R-Wildfern"]={name="Salvia",last="Wildfern",class="Hunter",token="HUNTER",level=26,side="Horde",spec="ranged",skills={},gear={[18]=LK(900052)}}}}
 BAGS={[0]={{900050,200},{900050,200},{118,5},{900050,40}}} LOCK={} SOLD={} HAND=nil
 C_Container={GetContainerNumSlots=function(b) return BAGS[b] and 16 or 0 end,GetContainerItemInfo=function(b,s) local e=BAGS[b][s] return e and {hyperlink=LK(e[1]),stackCount=e[2],isBound=false,isLocked=LOCK[s] or false} end,
  PickupContainerItem=function(b,s) assert(not LOCK[s]) HAND=s end,UseContainerItem=function(b,s) SOLD[#SOLD+1]=s BAGS[b][s]=nil end}
@@ -40,8 +40,8 @@ b.onOnClick(b); assert len(g.SOLD)==0 and b.text=='Sure?'; b.onOnClick(b); asser
 ns.db.market=False; lua.execute('BAGS={[0]={{900052,1}}}'); assert 'or try the Auction House' in k(900052).text
 # for someone else
 ns.db.market=True
-lua.execute('LootlightAccount={chars={["S-R-W"]={name="Sakima",class="Hunter",token="HUNTER",level=26,side="Horde",spec="ranged",skills={},gear={[18]=LK(900052)}}}} AUC[900050]=50')
-t=strip(k(900050,200).text); print(t); assert t.startswith('Send it: Sakima') and t.endswith('. Or the Auction House about 95s')
+lua.execute('LootlightAccount={chars={["S-R-W"]={name="Salvia",class="Hunter",token="HUNTER",level=26,side="Horde",spec="ranged",skills={},gear={[18]=LK(900052)}}}} AUC[900050]=50')
+t=strip(k(900050,200).text); print(t); assert t.startswith('Send it: Salvia') and t.endswith('. Or the Auction House about 95s')
 # worth more there: not sold by itself
 lua.execute('AUC[900070]=5000'); assert ns.Market(g.LK(900070))[0]==5000
 print('price ok')

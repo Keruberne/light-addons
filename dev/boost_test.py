@@ -14,11 +14,11 @@ ns.db.spec='bear'; assert ns.Keep(g.LK(1),5,False,False).act=='go'
 lua.execute('RW={NS.Rewards({{link=LK(1),count=5},{link=LK(2),count=1}})} RT="" for _,v in ipairs(RW) do if type(v)=="table" then for _,r in ipairs(v) do RT=RT..tostring(r.v and r.v.text).." # " end end end'); print('rewards:',strip(g.RT)); assert 'Does nothing for Bear tank' in g.RT
 lua.execute('LootlightAccount={chars={["Zug-R"]={name="Zug",class="Mage",token="MAGE",level=12,side="Horde",spec="frost",skills={},gear={}}}}'); v=ns.Keep(g.LK(1),5,False,False); print(v.act,strip(v.text)); assert v.act=='send' and 'Zug' in v.text
 ch=lambda n,c,t,l,s:'["%s-R"]={name="%s",class="%s",token="%s",level=%d,side="Horde",spec="%s",skills={},gear={}},'%(n,n,c,t,l,s)
-S=ch('Sakima','Hunter','HUNTER',25,'ranged'); D=ch('Drak','Warlock','WARLOCK',21,'caster')
+S=ch('Salvia','Hunter','HUNTER',25,'ranged'); D=ch('Dorn','Warlock','WARLOCK',21,'caster')
 lua.execute('LootlightAccount={chars={'+S+'}}'); v=ns.Keep(g.LK(1),5,False,False); print(v.act,strip(v.text)); assert v.act=='go'
-lua.execute('LootlightAccount={chars={'+S+D+'}}'); v=ns.Keep(g.LK(1),5,False,False); print(v.act,strip(v.text)); assert v.act=='send' and 'Drak' in v.text
-K=ch('Karnash','Mage','MAGE',10,'any')
-lua.execute('LootlightAccount={chars={'+S+D+K+'}}'); v=ns.Keep(g.LK(1),5,False,False); print(strip(v.text)); assert 'Karnash (mage) or Drak (warlock) can use it' in v.text and 'Sakima' not in v.text
+lua.execute('LootlightAccount={chars={'+S+D+'}}'); v=ns.Keep(g.LK(1),5,False,False); print(v.act,strip(v.text)); assert v.act=='send' and 'Dorn' in v.text
+K=ch('Karlow','Mage','MAGE',10,'any')
+lua.execute('LootlightAccount={chars={'+S+D+K+'}}'); v=ns.Keep(g.LK(1),5,False,False); print(strip(v.text)); assert 'Karlow (mage) or Dorn (warlock) can use it' in v.text and 'Salvia' not in v.text
 go('HUNTER',20,{1:'go',2:'keep',3:'go',4:'keep',5:'go',8:'keep',9:'go'})
 go('MAGE',18,{2:'go',9:'go',8:'go',5:'keep',3:'keep',6:'keep',1:'keep'}); go('WARRIOR',18,{1:'go',5:'go',9:'keep',2:'keep'}); go('SHAMAN',18)
 print('boost ok')

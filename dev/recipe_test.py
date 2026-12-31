@@ -14,9 +14,9 @@ assert roll(3)==('Greed: you know it already',0); assert not g.LootlightFrame.sh
 g.HAVE[1]=1; assert roll(1)==('Greed: you have one already, not learned yet',0); lua.execute('LOOT={1,3}'); fire('LOOT_OPENED'); assert not g.LootlightFrame.shown; g.HAVE[1]=None
 lua.execute('LOOT={}'); fire('LOOT_CLOSED'); lua.execute('local t=W.timers W.timers={} for _,f in ipairs(t) do f() end')
 assert roll(4)[0]=='' and roll(5)[0]==''
-lua.execute('LootlightAccount.chars["Sakima-R"]={name="Sakima",class="Hunter",token="HUNTER",level=25,side="Horde",spec="bm",skills={[164]=true},gear={}}')
-r=roll(4); print(r); assert r==('Greed: Sakima (hunter) has Blacksmithing',0)
-lua.execute('LOOT={4,1,3}'); fire('LOOT_OPENED'); t=strip(txt()); print(t); assert t=='Keep it: Sakima (hunter) has Blacksmithing\nNew recipe for your Leatherworking'
+lua.execute('LootlightAccount.chars["Salvia-R"]={name="Salvia",class="Hunter",token="HUNTER",level=25,side="Horde",spec="bm",skills={[164]=true},gear={}}')
+r=roll(4); print(r); assert r==('Greed: Salvia (hunter) has Blacksmithing',0)
+lua.execute('LOOT={4,1,3}'); fire('LOOT_OPENED'); t=strip(txt()); print(t); assert t=='Keep it: Salvia (hunter) has Blacksmithing\nNew recipe for your Leatherworking'
 lua.execute('LOOT={}'); fire('LOOT_CLOSED'); lua.execute('local t=W.timers W.timers={} for _,f in ipairs(t) do f() end')
 assert any('New recipe' in x for x in g.SAY.values())
 g.ITEMS[1].late=True; assert roll(1)[0]==''; g.ITEMS[1].late=None

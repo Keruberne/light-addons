@@ -8,7 +8,7 @@ BAGS={[0]={}} for i=1,7 do BAGS[0][i]={900080,1} end LOCK={}''')
 lua.execute("""BAGS={[0]={{900080,1},{118,5}},[6]={{900080,1},{900080,1},{2318,20},{2318,20},{765,10}},[7]={{765,3}}} FREE=5 USED={} LOCK={}
 Enum=Enum or {} Enum.BagIndex={Backpack=0,Bag_1=1,ReagentBag=5,CharacterBankTab_1=6,CharacterBankTab_2=7,AccountBankTab_1=12}
 C_Container.GetContainerNumFreeSlots=function(b) return b==0 and FREE or 0 end C_Container.UseContainerItem=function(b,s) USED[#USED+1]=b*100+s BAGS[b][s]=nil FREE=FREE-1 end
-LootlightAccount.chars.D={name="Drak",last="C",class="Warlock",token="WARLOCK",level=21,side="Horde",spec="x",skills={[171]=true},ranks={[171]=20},gear={}} SKILLS={[165]=71}
+LootlightAccount.chars.D={name="Dorn",last="C",class="Warlock",token="WARLOCK",level=21,side="Horde",spec="x",skills={[171]=true},ranks={[171]=20},gear={}} SKILLS={[165]=71}
 C_SkillInfo={GetSkillLineInfoByID=function(l) return SKILLS[l] and {rank=SKILLS[l],maxRank=150} or nil end}""")
 def lists(): o,_=ns.Collect(); return {a:[(e.link.split('item:')[1].split(':')[0],e.n,e.bank or False) for e in o[a].values()] for a in('go','send','use','ask','keep')}
 a=lists(); print(a); assert not any(x[2] for l in a.values() for x in l)            # away from the bank: only the bags

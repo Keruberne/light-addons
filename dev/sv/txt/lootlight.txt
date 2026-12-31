@@ -264,6 +264,11 @@ Help me choose quest rewards	Hjälp mig välja belöning för uppdrag
 Show upgrades I find in a loot window	Visa bättre saker som jag hittar
 Line in item tooltips	Rad i sakernas rutor
 Also for other things: keep it or not, and why	Även för annat: behålla eller inte, och varför
+Who drops it, where and how often	Vem som tappar det, var och hur ofta
+Drops: many enemies, level %d to %d	Tappas av: många fiender, nivå %d till %d
+Drops: any enemy in %s	Tappas av: alla fiender i %s
+Drops: %s	Tappas av: %s
+rare	sällsynt
 Tell me of recipes my professions can use	Säg till om recept som mina yrken kan använda
 Show what can go when I open a vendor	Visa vad som kan bort när jag öppnar en handlare
 Sell my worse gear when I open a vendor	Sälj sämre utrustning när jag öppnar en handlare

@@ -177,7 +177,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 		ns.class = select(2, UnitClass("player"))
 		LootlightDB = LootlightDB or {}
 		ns.db = LootlightDB
-		for k, v in pairs({ rolls = true, quest = true, loot = true, tip = true, keep = true, shop = true, sell = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, worse = false }) do
+		for k, v in pairs({ rolls = true, quest = true, loot = true, tip = true, source = true, keep = true, shop = true, sell = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, worse = false }) do
 			if ns.db[k] == nil then ns.db[k] = v end
 		end
 		if not ns.Pad then
@@ -278,7 +278,7 @@ function ns.HookTips()
 	local P, T = TooltipDataProcessor, Enum and Enum.TooltipDataType
 	if not (P and P.AddTooltipPostCall and T and T.Item) then return end
 	P.AddTooltipPostCall(T.Item, function(tip, data)
-		if not ns.db.tip or (tip ~= GameTooltip and tip ~= ItemRefTooltip) then return end
+		if not (ns.db.tip or ns.db.source) or (tip ~= GameTooltip and tip ~= ItemRefTooltip) then return end
 		if tip.IsForbidden and tip:IsForbidden() then return end
 		local get = TooltipUtil and TooltipUtil.GetDisplayedItem or tip.GetItem
 		local ok, _, link = pcall(get, tip)
@@ -290,6 +290,7 @@ function ns.HookTips()
 			if type(own) ~= "string" or tonumber(own:match("item:(%d+)")) ~= id then own = readable((select(2, C_Item.GetItemInfo(id)))) end
 			link = type(own) == "string" and own or nil
 		end
+		if not ns.db.tip then return ns.SourceTip and ns.SourceTip(tip, id or link and tonumber(link:match("item:(%d+)"))) end
 		local v = link and ns.Judge(link)
 		if v and not isWorn(tip, data) then
 			ns.AddLine(tip, "|cffffd100" .. ns.Spec().name .. ":|r |c" .. ns.COLOR[v.kind] .. v.text .. "|r")
@@ -299,5 +300,6 @@ function ns.HookTips()
 			if w and (has or w.kind == "up") then ns.AddLine(tip, "|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r") end
 		end
 		if link and v ~= false then ns.BagTip(tip, link, v ~= nil, data) end
+		if ns.db.source and ns.SourceTip then ns.SourceTip(tip, id or link and tonumber(link:match("item:(%d+)"))) end
 	end)
 end

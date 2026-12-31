@@ -12,15 +12,15 @@ assert k(2592)==('keep','For your First Aid'); assert k(2318)[0]=='keep'
 lua.execute('NS.db.uses={["First Aid"]={[2589]={"Linen Bandage","Heavy Linen Bandage"},[2592]={"Wool Bandage"}}}'); assert k(2589)[0]=='ask'; assert 'Wool Bandage' in k(2592)[1]
 def alt(name,lvl,cls,sk):
     lua.execute('LootlightAccount.chars["%s"]={name="%s",class="%s",token="%s",level=%d,side="Horde",spec="x",gear={},skills={%s},ranks={%s}}'%(name,name,cls,cls.upper(),lvl,','.join('[%d]=true'%l for l in sk),','.join('[%d]=%s'%(l,r) for l,r in sk.items() if r)))
-alt('Drak',21,'Warlock',{197:45,333:60}); a=k(2589); assert a[0]=='send' and a[1].startswith('Send it: Drak (warlock) gets Tailoring points from it (now 45). Keep 3 for a First Aid Kit')
+alt('Dorn',21,'Warlock',{197:45,333:60}); a=k(2589); assert a[0]=='send' and a[1].startswith('Send it: Dorn (warlock) gets Tailoring points from it (now 45). Keep 3 for a First Aid Kit')
 alt('Semias',12,'Priest',{197:5}); a=k(2589); assert 'Also for Semias' in a[1] or 'Semias' in a[1]
-alt('Drak',21,'Warlock',{197:90}); lua.execute('LootlightAccount.chars.Semias=nil'); assert k(2589)[0]=='ask'     # he is past it as well
-alt('Drak',21,'Warlock',{197:None}); a=k(2589); assert a[0]=='ask' and 'Drak (warlock) has Tailoring, but I don' in a[1]                       # noted before ranks were
-alt('Drak',21,'Warlock',{197:60}); lua.execute('KN[129]={230,300}'); a=k(4306); assert 'can use it for Tailoring from 100 (now 60)' in a[1]
-# his case: Sakima's First Aid not known, Drak's Tailoring is: Drak; both known: the tailor before First Aid, and nobody who is past it
-lua.execute('KN[129]={116,150}'); alt('Sakima',25,'Hunter',{129:None,165:120}); alt('Drak',21,'Warlock',{197:45}); a=k(2589); assert a[0]=='send' and a[1].startswith('Send it: Drak')
-alt('Sakima',25,'Hunter',{129:60}); a=k(2589); assert a[1].startswith('Send it: Drak') and 'Also for Sakima' in a[1]
-alt('Sakima',25,'Hunter',{129:120}); a=k(2589); assert 'Sakima' not in a[1]
+alt('Dorn',21,'Warlock',{197:90}); lua.execute('LootlightAccount.chars.Semias=nil'); assert k(2589)[0]=='ask'     # he is past it as well
+alt('Dorn',21,'Warlock',{197:None}); a=k(2589); assert a[0]=='ask' and 'Dorn (warlock) has Tailoring, but I don' in a[1]                       # noted before ranks were
+alt('Dorn',21,'Warlock',{197:60}); lua.execute('KN[129]={230,300}'); a=k(4306); assert 'can use it for Tailoring from 100 (now 60)' in a[1]
+# his case: Salvia's First Aid not known, Dorn's Tailoring is: Dorn; both known: the tailor before First Aid, and nobody who is past it
+lua.execute('KN[129]={116,150}'); alt('Salvia',25,'Hunter',{129:None,165:120}); alt('Dorn',21,'Warlock',{197:45}); a=k(2589); assert a[0]=='send' and a[1].startswith('Send it: Dorn')
+alt('Salvia',25,'Hunter',{129:60}); a=k(2589); assert a[1].startswith('Send it: Dorn') and 'Also for Salvia' in a[1]
+alt('Salvia',25,'Hunter',{129:120}); a=k(2589); assert 'Salvia' not in a[1]
 # whoever it is sent to keeps it: no going round in circles, whatever the skill
 for line,p in ((129,'First Aid'),(197,'Tailoring')):
     for item in (2589,2592,4306):
@@ -44,18 +44,18 @@ lua.execute('TIP={} T={AddLine=function(s,t) TIP[#TIP+1]=t end}'); ns.BagTip(g.T
 # the tooltip knows how many there are, and that a kit is ready
 lua.execute('TIP={} CNT={[2589]=20} C_Item.GetItemCount=function(i) return CNT[tonumber(i) or tonumber(tostring(i):match("item:(%d+)"))] or 0 end'); ns.BagTip(g.T,g.LK(2589),False); assert 'has outgrown it' in strip(g.TIP[1])
 lua.execute('CNT[279968]=1'); a=k(2589); assert 'Keep' not in a[1]; assert k(2589,3)[0]=='ask'
-# gems: Drak the tailor and enchanter, Sinkima the blacksmith
+# gems: Dorn the tailor and enchanter, Sirrel the blacksmith
 I2=[(818,'Tigerseye'),(774,'Malachite'),(3182,'Silk')]
 lua.execute('Auctionator=nil CNT={} KN={[197]={45,75},[333]={60,75}} LootlightAccount.chars={} ITEMS[818]={} for k,v in pairs(ITEMS[2589]) do ITEMS[818][k]=v end ITEMS[818].name="Tigerseye"')
 o=lua.eval('function(i,c,s) local f=C_Item.GetItemInfo C_Item.GetItemInfo=function(l) local t={f(l)} if tostring(l):match("item:(%d+)")==tostring(i) or l==i then t[12]=c t[13]=s end return unpack(t,1,14) end end'); o(818,3,7)
 def g1(): v=ns.Keep(g.LK(818),3); t=strip(v.text); print('  Tigerseye',v.act,t); return v.act,t
 a=g1(); assert a[0]=='go' and 'Blacksmithing or Engineering' in a[1]
-alt('Sinkima',14,'Warrior',{164:52}); a=g1(); assert a[0]=='send' and 'Sinkima (warrior) gets Blacksmithing points from it (now 52)' in a[1]
+alt('Sirrel',14,'Warrior',{164:52}); a=g1(); assert a[0]=='send' and 'Sirrel (warrior) gets Blacksmithing points from it (now 52)' in a[1]
 lua.execute('KN={[164]={52,75}}'); assert g1()==('keep','For your Blacksmithing')
 # to the others, or for the money
 lua.execute('KN={[165]={71,150},[129]={116,150}} LootlightAccount.chars={} P=100 Auctionator={API={v1={GetAuctionPriceByItemLink=function(c,l) return P end}}}')
-alt('Drak',21,'Warlock',{197:45}); a=k(2589); assert a[0]=='send' and a[1].endswith('Or the Auction House about 19s')     # as before
-A=g.LootlightAccount; A.profit=500; a=k(2589); assert a[0]=='go' and a[1].startswith('Auction House about 19s. Or send it: Drak (warlock) gets Tailoring points')
+alt('Dorn',21,'Warlock',{197:45}); a=k(2589); assert a[0]=='send' and a[1].endswith('Or the Auction House about 19s')     # as before
+A=g.LootlightAccount; A.profit=500; a=k(2589); assert a[0]=='go' and a[1].startswith('Auction House about 19s. Or send it: Dorn (warlock) gets Tailoring points')
 assert ns.Keep(g.LK(2589),20).ah==1900
 A.profit=2000; assert k(2589)[0]=='send'; assert k(2589,40)[0]=='go'          # by what all of it brings
 A.profit=500; lua.execute('P=nil'); assert k(2589)[0]=='send'                 # no price: sent
