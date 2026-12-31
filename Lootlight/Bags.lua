@@ -213,6 +213,14 @@ local function cook(id)
 		knows and "You can cook it now" or "You can learn it now" .. (source and ": " .. source or ""), e.to, r)
 end
 -- What the item's own tooltip says of it.
+function ns.BagSize(link) -- how many slots an ordinary bag has
+	local ok, data = pcall(C_TooltipInfo and C_TooltipInfo.GetHyperlink or tostring, link)
+	for _, l in ipairs(ok and type(data) == "table" and data.lines or {}) do
+		local t = readable(l.leftText)
+		local n = type(t) == "string" and t:lower():match("^(%d+) slot bag$")
+		if n then return tonumber(n) end
+	end
+end
 local function says(link, what)
 	local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
 	for _, l in ipairs(ok and type(data) == "table" and data.lines or {}) do
@@ -475,6 +483,7 @@ function whose(link, count, bound, opens, spare)
 		if classes:find(ns.class:lower(), 1, true) then return v end
 		kind, lines = "class", classes
 	elseif class == 6 then kind = "ammo"
+	elseif class == 1 and sub == 0 then sub = ns.BagSize(link); kind = sub and "bag"
 	elseif class == 0 then kind = "drink"
 	elseif id == 17056 then kind = "feather"
 	elseif class == 2 or class == 4 then kind = "gear"
@@ -633,6 +642,12 @@ function judge(link, count, bound, opens)
 		end
 		if h == false then return say("go", ("For %s, which you don't have: %s%s"):format(p, vendor(price), trade)) end
 		return say("ask", "A recipe or book. " .. vendor(price):gsub("^%l", string.upper))
+	elseif class == 1 and sub == 0 and ns.BagSize(link) and ns.WornBags() then
+		local size = ns.BagSize(link)
+		local least = ns.SmallBag(ns.WornBags(), size)
+		if least == 0 then return say("use", "Put it on: you have room for one more bag") end
+		if least then return say("use", ("Put it on: %d slots, your smallest bag has %d"):format(size, least)) end
+		return say("ask", "No bigger than the bags you wear. The bank may have room for a bag. " .. vendor(price):gsub("^%l", string.upper))
 	elseif class == 1 or class == 11 then return say("ask", "A bag: bigger than one you wear? Then put it on. " .. vendor(price):gsub("^%l", string.upper))
 	elseif class == 5 then return say("keep", "Spells use it up")
 	elseif class == 6 then
@@ -683,6 +698,7 @@ function ns.LooseGear()
 end
 local function collect()
 	ns.Stale()
+	ns.NoteBags()
 	local C, out, late, at = C_Container, { go = {}, send = {}, use = {}, ask = {}, keep = {} }, false, {}
 	local bags = { 0, 1, 2, 3, 4, 5 } -- 5: the reagent bag
 	for _, bag in ipairs(banking and bankBags() or {}) do if bag < 0 or bag > 5 then bags[#bags + 1] = bag end end
@@ -896,7 +912,7 @@ local function attach(e)
 	if put == 0 then return end
 	local c, to = e.to, SendMailNameEditBox
 	if not (c and to) then return end
-	if e.gear then mailed[#mailed + 1] = { c = c, id = e.link:match("item:(%d+)") } end
+	if e.gear or select(6, C_Item.GetItemInfoInstant(e.link)) == 1 then mailed[#mailed + 1] = { c = c, id = e.link:match("item:(%d+)") } end
 	local full = c.last and c.name .. " " .. c.last
 	if (to:GetText() or "") ~= "" then return end -- a name is there: the player's choice
 	if full then to:SetText(full)

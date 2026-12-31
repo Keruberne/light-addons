@@ -148,6 +148,12 @@ You know it already: %s	Du kan det redan: %s
 Learn it, for your %s	Lär dig det, till %s
 For %s, which you don't have: %s	För %s, som du inte kan: %s
 A recipe or book. %s	Ett recept eller en bok. %s
+Put it on: you have room for one more bag	Ta på den: du har plats för en väska till
+Put it on: %d slots, your smallest bag has %d	Ta på den: %d platser, din minsta väska har %d
+No bigger than the bags you wear. The bank may have room for a bag. %s	Inte större än väskorna du har. Banken kan ha plats för en väska. %s
+%s has room for one more bag	%s har plats för en väska till
+%s wears a smaller one, with %d slots	%s har en mindre väska, med %d platser
+%s may want it, but I haven't seen which bags are worn. Log in there once to let me look	%s kanske vill ha den, men jag vet inte vilka väskor som används. Logga in där en gång så att jag får se
 A bag: bigger than one you wear? Then put it on. %s	En väska: större än en du har? Byt då. %s
 Spells use it up	Används till trollformler
 Ammunition	Ammunition

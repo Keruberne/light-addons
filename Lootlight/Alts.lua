@@ -12,6 +12,33 @@ local function last()
 	return type(l) == "string" and l ~= "" and l or nil
 end
 local function me() local l = last(); return l and old() .. "-" .. l or old() end
+-- How many places the four worn bags have; 0: no bag there, false: one for special things. nil: the game does not say now.
+function ns.WornBags()
+	local C = C_Container
+	if not (C and C.GetContainerNumSlots and C.ContainerIDToInventoryID) or (tonumber(readable(C.GetContainerNumSlots(0))) or 0) == 0 then return nil end
+	local t = {}
+	for b = 1, 4 do
+		local n = tonumber(readable(C.GetContainerNumSlots(b))) or 0
+		local ok, at = pcall(C.ContainerIDToInventoryID, b)
+		local link = ok and at and readable(GetInventoryItemLink("player", at))
+		if not link and n > 0 then return nil end
+		if link then
+			local class, sub = select(6, C_Item.GetItemInfoInstant(link))
+			t[b] = readable(class) == 1 and readable(sub) == 0 and n > 0 and n
+		else t[b] = 0 end
+	end
+	return t
+end
+function ns.NoteBags()
+	local c = LootlightAccount and LootlightAccount.chars and LootlightAccount.chars[me()]
+	if c then c.bags = ns.WornBags() or c.bags end
+end
+-- The smallest of them, which a bag of this size would replace; nil: none is smaller.
+function ns.SmallBag(bags, size)
+	local least
+	for b = 1, 4 do local n = bags[b]; if n and n < size and (not least or n < least) then least = n end end
+	return least
+end
 function ns.NoteSelf(leaving)
 	LootlightAccount = LootlightAccount or {}
 	local all = LootlightAccount
@@ -21,6 +48,7 @@ function ns.NoteSelf(leaving)
 	local c = { name = readable((UnitName("player"))), last = last(), class = readable(class), token = token, level = readable(UnitLevel("player")) or 1, side = UnitFactionGroup and readable((UnitFactionGroup("player"))),
 		spec = spec.key, skills = {}, gear = {}, arms = ns.Arms(), ranks = {}, seen = not leaving or nil }
 	local before = all.chars[me()] or all.chars[old()]
+	c.bags = not leaving and ns.WornBags() or before and before.token == token and before.bags or nil
 	before = before and before.token == token and before.gear or {}
 	for slot = 1, 18 do
 		local link = readable(GetInventoryItemLink("player", slot))
@@ -151,6 +179,12 @@ function ns.ForOther(link, kind, sub, min, lines)
 		elseif kind == "drink" then
 			local good, _, _, much = ns.Boost(link, ns.SpecOf(c))
 			if good and min <= c.level then gain, does = much, " can use it" end
+		elseif kind == "bag" and not onWay(c, link) then
+			if not c.bags then gain, does = 0.5, " may want it, but I haven't seen which bags are worn. Log in there once to let me look"
+			else
+				local least = ns.SmallBag(c.bags, sub)
+				if least then gain, does = sub - least, least == 0 and " has room for one more bag" or (" wears a smaller one, with %d slots"):format(least) end
+			end
 		elseif kind == "feather" then
 			if c.token == "MAGE" or c.token == "PRIEST" then gain, does = 1, c.token == "MAGE" and " needs them for Slow Fall" or " needs them for Levitate" end
 		elseif kind == "class" then
@@ -186,6 +220,7 @@ function ns.ForOther(link, kind, sub, min, lines)
 	if #list == 0 then return nil end
 	table.sort(list, function(a, b) if a.gain ~= b.gain then return a.gain > b.gain end return a.at < b.at end)
 	local top = list[1]
+	if kind == "bag" and top.gain > 0.5 then while list[#list].gain == 0.5 do list[#list] = nil end end
 	-- The others it is good for as well: in one breath when the same goes for them, else after it. Three names at most.
 	local names, also = called(top.c), nil
 	for i = 2, math.min(3, #list) do
