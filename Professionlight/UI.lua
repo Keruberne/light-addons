@@ -4,9 +4,9 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.19.0"
-local DEFAULTS = { beside = true, only = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
-local W, PAD = 330, 10
+ns.VERSION = "0.20.0"
+local DEFAULTS = { beside = true, only = true, frame = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
+local W, PAD, TOP = 380, 14, 52 -- TOP: the title bar and the row of buttons
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
 function ns.Each(id)
 	local api = ns.db.cost and type(Auctionator) == "table" and type(Auctionator.API) == "table" and Auctionator.API.v1
@@ -40,9 +40,51 @@ win:SetMovable(true)
 win:EnableMouse(true)
 win:RegisterForDrag("LeftButton")
 win:Hide()
-local bg = win:CreateTexture(nil, "BACKGROUND")
-bg:SetAllPoints()
-bg:SetColorTexture(0.04, 0.05, 0.07, 0.85)
+-- The looks of the game's own windows: its metal frame and title bar, and the dark ground of its recipe list. Without it a plain one.
+local panels = {}
+local function atlas(name) return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) and true or false end
+local function wear(p)
+	local on = ns.db and ns.db.frame ~= false
+	if on and not p.skin and not p.failed then
+		local ok, skin = pcall(CreateFrame, "Frame", nil, p.f, "DefaultPanelTemplate")
+		if ok and skin and skin.NineSlice and skin.Bg then
+			skin:SetAllPoints()
+			skin:EnableMouse(false)
+			skin:SetFrameLevel(p.f:GetFrameLevel())
+			if atlas("Professions-background-summarylist") then
+				skin.Bg:SetHorizTile(false)
+				skin.Bg:SetVertTile(false)
+				skin.Bg:SetAtlas("Professions-background-summarylist")
+				if skin.TopTileStreaks then skin.TopTileStreaks:Hide() end
+			end
+			p.skin = skin
+		else p.failed = true end
+	end
+	if p.skin then p.skin:SetShown(on) end
+	p.plain:SetAlpha(on and p.skin and 0 or 1)
+end
+local function panel(f, title, close)
+	local p = { f = f, plain = f:CreateTexture(nil, "BACKGROUND") }
+	p.plain:SetAllPoints()
+	p.plain:SetColorTexture(0.04, 0.05, 0.07, 0.92)
+	local top = CreateFrame("Frame", nil, f) -- above the metal
+	top:SetPoint("TOPLEFT")
+	top:SetPoint("TOPRIGHT")
+	top:SetHeight(20)
+	top:SetFrameLevel(511)
+	local t = top:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	t:SetPoint("TOP", 0, -5)
+	t:SetText(title)
+	local x = CreateFrame("Button", nil, top, "UIPanelCloseButton")
+	x:SetFrameLevel(512)
+	x:ClearAllPoints()
+	x:SetPoint("TOPRIGHT", f, "TOPRIGHT", 1, 0)
+	x:SetScript("OnClick", close)
+	panels[#panels + 1] = p
+	wear(p)
+end
+function ns.Wear() for _, p in ipairs(panels) do wear(p) end end
+panel(win, "Professionlight", function() ns.Toggle() end)
 local docked = false -- beside the open profession window
 local function visible() return docked or ns.db.shown end
 win:SetScript("OnDragStart", function(self) if not ns.db.lock and not docked then self:StartMoving() end end)
@@ -54,9 +96,6 @@ local function hold() -- by its top left corner, so that only the lower edge mov
 	ns.db.at = { x, y }
 end
 win:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); if not docked then hold() end end)
-local head = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-head:SetPoint("TOPLEFT", PAD, -8)
-head:SetText("Professionlight")
 
 local function press(parent, str, w, fn)
 	local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -65,9 +104,8 @@ local function press(parent, str, w, fn)
 	b:SetScript("OnClick", fn)
 	return b
 end
-press(win, "Hide", 44, function() ns.Toggle() end):SetPoint("TOPRIGHT", -6, -6)
-press(win, "Options", 60, function() ns.ToggleOptions() end):SetPoint("TOPRIGHT", -52, -6)
-press(win, "Shopping list", 90, function() ns.ToggleList() end):SetPoint("TOPRIGHT", -114, -6)
+press(win, "Shopping list", 104, function() ns.ToggleList() end):SetPoint("TOPLEFT", PAD - 2, -27)
+press(win, "Options", 74, function() ns.ToggleOptions() end):SetPoint("TOPRIGHT", -PAD + 2, -27)
 
 ---------------------------------------------------------------- one profession in words
 local function place(p) -- "Una, Thunder Bluff"
@@ -292,8 +330,12 @@ local function block(i)
 	b:SetWidth(W - 2 * PAD)
 	b.title = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	b.title:SetPoint("TOPLEFT")
+	b.rule = b:CreateTexture(nil, "ARTWORK") -- between one profession and the next
+	b.rule:SetPoint("TOPLEFT", 0, 9)
+	b.rule:SetPoint("TOPRIGHT", 0, 9)
+	b.rule:SetHeight(2)
+	if atlas("Options_HorizontalDivider") then b.rule:SetAtlas("Options_HorizontalDivider") else b.rule:SetColorTexture(0.5, 0.4, 0.25, 0.5) end
 	b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	b.text:SetPoint("TOPLEFT", 0, -14)
 	b.text:SetWidth(W - 2 * PAD)
 	b.text:SetJustifyH("LEFT")
 	b.text:SetSpacing(2)
@@ -349,11 +391,15 @@ function ns.Refresh()
 	if not ns.db then return end
 	if not visible() or inside() and not docked then return win:Hide() end
 	ns.lacks = {}
-	local y, n = -30, 0
+	local y, n = -TOP, 0
 	local function add(name, title, out, goal, more, line)
 		n = n + 1
 		local b = block(n)
 		b.name, b.goal, b.more = name, goal, more
+		b.title:SetFontObject(big and "GameFontNormal" or "GameFontNormalSmall")
+		b.text:SetFontObject(big and "GameFontHighlight" or "GameFontHighlightSmall")
+		b.text:SetPoint("TOPLEFT", 0, big and -19 or -15)
+		b.rule:SetShown(n > 1)
 		b.title:SetText(title)
 		b.text:SetText(table.concat(out, "\n"))
 		b.line = line
@@ -362,7 +408,7 @@ function ns.Refresh()
 			choose(b.farm, not ns.db.auction[line])
 			choose(b.sale, ns.db.auction[line] == true)
 		end
-		local h = 14 + b.text:GetStringHeight() + 8
+		local h = (big and 19 or 15) + b.text:GetStringHeight() + 14
 		b:SetHeight(h)
 		b:ClearAllPoints()
 		b:SetPoint("TOPLEFT", PAD, y)
@@ -372,6 +418,7 @@ function ns.Refresh()
 	end
 	local only = open()
 	if only and not ns.Plan(only) then only = nil end
+	local big = only ~= nil -- one alone has room for the larger letters
 	for _, line in ipairs(ns.Order) do
 		local want = ns.Secondary[line] and ns.db.others or not ns.Secondary[line] and ns.db.main
 		if only then want = line == only end
@@ -405,6 +452,8 @@ function ns.Refresh()
 		b.farm:Hide(); b.sale:Hide()
 		b.name, b.goal, b.more = "No professions yet", nil, { "Gathering ones, like Skinning or Mining, cost nothing and earn money while levelling." }
 		b.title:SetText("No professions yet")
+		b.text:SetPoint("TOPLEFT", 0, -15)
+		b.rule:Hide()
 		b.text:SetText("|cff999999Learn one at a trainer in any city, and it shows up here.|r")
 		b:SetHeight(40)
 		b:ClearAllPoints()
@@ -412,7 +461,7 @@ function ns.Refresh()
 		b:Show()
 		y = y - 40
 	end
-	win:SetHeight(-y + 4)
+	win:SetHeight(-y + 2)
 	win:Show()
 	if not placed and not docked then placed = true; hold() end
 	ns.BuyButtons()
@@ -445,28 +494,22 @@ function ns.DrawList()
 		end
 	end
 	list.text:SetText(#out > 0 and table.concat(out, "\n") or "You have all you need up to your next rank.")
-	list:SetHeight(list.text:GetStringHeight() + 42)
+	list:SetHeight(list.text:GetStringHeight() + 46)
 end
 function ns.ToggleList()
 	if list and list:IsShown() then return list:Hide() end
 	if not list then
 		list = CreateFrame("Frame", "ProfessionlightList", win)
-		list:SetWidth(320)
-		list:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0)
+		list:SetWidth(332)
+		list:SetPoint("TOPLEFT", win, "TOPRIGHT", 8, 0)
 		list:SetClampedToScreen(true)
 		list:EnableMouse(true)
-		local b = list:CreateTexture(nil, "BACKGROUND")
-		b:SetAllPoints()
-		b:SetColorTexture(0.04, 0.05, 0.07, 0.95)
-		local t = list:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-		t:SetPoint("TOPLEFT", 10, -8)
-		t:SetText("Still to get")
+		panel(list, "Still to get", function() list:Hide() end)
 		list.text = list:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		list.text:SetPoint("TOPLEFT", 10, -28)
+		list.text:SetPoint("TOPLEFT", 16, -30)
 		list.text:SetWidth(300)
 		list.text:SetJustifyH("LEFT")
 		list.text:SetSpacing(2)
-		press(list, "Close", 50, function() list:Hide() end):SetPoint("TOPRIGHT", -6, -6)
 	end
 	if options and options:IsShown() then options:Hide() end
 	list:Show()
@@ -479,24 +522,18 @@ function ns.ToggleOptions()
 	if list then list:Hide() end
 	if not options then
 		options = CreateFrame("Frame", "ProfessionlightOptions", win)
-		options:SetSize(320, 418)
-		options:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0)
+		options:SetSize(340, 450)
+		options:SetPoint("TOPLEFT", win, "TOPRIGHT", 8, 0)
 		options:SetClampedToScreen(true)
 		options:EnableMouse(true)
-		local b = options:CreateTexture(nil, "BACKGROUND")
-		b:SetAllPoints()
-		b:SetColorTexture(0.04, 0.05, 0.07, 0.95)
-		local t = options:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-		t:SetPoint("TOPLEFT", 10, -8)
-		t:SetText("Options")
-		press(options, "Close", 50, function() options:Hide() end):SetPoint("TOPRIGHT", -6, -6)
+		panel(options, "Options", function() options:Hide() end)
 		for i, o in ipairs({ { "main", "Main professions" }, { "others", "Cooking, First Aid and Fishing" }, { "camp", "Camping" }, { "quests", "Quests of the profession trainers" }, { "spots", "Good places to gather" },
-			{ "fish", "Cook fish instead of meat" }, { "alert", "Tell me when I can train the next rank" }, { "buy", "Buy button at a vendor for what is missing" }, { "skins", "Show in tooltips what beasts, ore, herbs and gear give" }, { "cost", "Auction House prices, if you have Auctionator" }, { "mini", "Menu button by the minimap" }, { "beside", "Button at the profession window" }, { "only", "Beside it: only the profession I open" }, { "lock", "Lock the window in place" } }) do
+			{ "fish", "Cook fish instead of meat" }, { "alert", "Tell me when I can train the next rank" }, { "buy", "Buy button at a vendor for what is missing" }, { "skins", "Show in tooltips what beasts, ore, herbs and gear give" }, { "cost", "Auction House prices, if you have Auctionator" }, { "mini", "Menu button by the minimap" }, { "beside", "Button at the profession window" }, { "only", "Beside it: only the profession I open" }, { "frame", "Frame like the game's own windows" }, { "lock", "Lock the window in place" } }) do
 			local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
 			c:SetSize(22, 22)
-			c:SetPoint("TOPLEFT", 8, -6 - i * 24)
+			c:SetPoint("TOPLEFT", 12, -6 - i * 24)
 			c:SetChecked(ns.db[o[1]])
-			c:SetScript("OnClick", function(self) ns.db[o[1]] = self:GetChecked() and true or false; if o[1] == "mini" then ns.ShareButton() end if o[1] == "beside" then ns.Place() end ns.Refresh() end)
+			c:SetScript("OnClick", function(self) ns.db[o[1]] = self:GetChecked() and true or false; if o[1] == "mini" then ns.ShareButton() end if o[1] == "beside" then ns.Place() end if o[1] == "frame" then ns.Wear() end ns.Refresh() end)
 			local s = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 			s:SetPoint("LEFT", c, "RIGHT", 4, 0)
 			s:SetText(o[2])
@@ -688,12 +725,12 @@ local function dock(w, out)
 	local side
 	pcall(function() -- to the left only when it fits there and not to the right
 		local s, mine, wide = w:GetEffectiveScale(), W * win:GetEffectiveScale(), UIParent:GetWidth() * UIParent:GetEffectiveScale()
-		side = (w:GetRight() + out + 4) * s + mine > wide and w:GetLeft() * s - 4 >= mine
+		side = (w:GetRight() + out + 8) * s + mine > wide and w:GetLeft() * s - 8 >= mine
 	end)
 	-- An anchor's distance counts in the measure of the window that is moved.
 	local k = w:GetEffectiveScale() / win:GetEffectiveScale()
 	ok = pcall(function()
-		if side then win:SetPoint("TOPRIGHT", w, "TOPLEFT", -4, 0) else win:SetPoint("TOPLEFT", w, "TOPRIGHT", out * k + 4, 0) end
+		if side then win:SetPoint("TOPRIGHT", w, "TOPLEFT", -8, 0) else win:SetPoint("TOPLEFT", w, "TOPRIGHT", out * k + 8, 0) end
 	end)
 	return ok and win:GetLeft() ~= nil
 end
@@ -1033,6 +1070,7 @@ f:SetScript("OnEvent", function(_, e, msg)
 		ns.db.auction = ns.db.auction or {} -- professions whose materials come from the Auction House
 		ns.db.learned = ns.db.learned or {} -- camping blueprints
 		ns.level, ns.race = UnitLevel("player"), select(2, UnitRace("player"))
+		ns.Wear()
 		ns.Place()
 		ns.PlaceButton()
 		ns.Built()

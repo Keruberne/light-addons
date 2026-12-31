@@ -259,7 +259,12 @@ end)
 local function isWorn(tip, data)
 	local id = type(data) == "table" and readable(data.guid)
 	if id and C_Item and C_Item.GetItemGUID and ItemLocation then
-		for slot = 1, 18 do
+		for i = 1, 23 do -- the last five: the bags
+			local slot = i
+			if i > 18 then
+				local fine, at = pcall(C_Container and C_Container.ContainerIDToInventoryID or tostring, i - 18)
+				slot = fine and tonumber(readable(at)) or 0
+			end
 			local ok, worn = pcall(function()
 				local at = ItemLocation:CreateFromEquipmentSlot(slot)
 				return C_Item.DoesItemExist(at) and C_Item.GetItemGUID(at)
@@ -270,7 +275,7 @@ local function isWorn(tip, data)
 	end
 	local owner = tip.GetOwner and tip:GetOwner()
 	local name = owner and owner.GetName and owner:GetName()
-	return type(name) == "string" and name:find("^Character.+Slot$") ~= nil
+	return type(name) == "string" and (name:find("^Character.+Slot$") or name:find("^Character.*Bag%d.*Slot$")) ~= nil
 end
 
 -- One line in every item's tooltip.
@@ -299,7 +304,9 @@ function ns.HookTips()
 			local w, name, has = ns.JudgeSecond(link)
 			if w and (has or w.kind == "up") then ns.AddLine(tip, "|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r") end
 		end
-		if link and v ~= false then ns.BagTip(tip, link, v ~= nil, data) end
+		local class = link and v == nil and select(6, C_Item.GetItemInfoInstant(link))
+		local worn = (class == 1 or class == 11) and isWorn(tip, data) -- a bag in use needs no advice
+		if link and v ~= false and not worn then ns.BagTip(tip, link, v ~= nil, data) end
 		if ns.db.source and ns.SourceTip then ns.SourceTip(tip, id or link and tonumber(link:match("item:(%d+)"))) end
 	end)
 end

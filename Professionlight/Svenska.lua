@@ -91,6 +91,7 @@ Buy button at a vendor for what is missing	Köpknapp hos handlare för det som s
 Show in tooltips what beasts, ore, herbs and gear give	Visa i rutor vad djur, malm, örter och saker ger
 Auction House prices, if you have Auctionator	Priser från Auktionshuset, om du har Auctionator
 Beside it: only the profession I open	Bredvid det: bara yrket jag öppnar
+Frame like the game's own windows	Ram som spelets egna fönster
 Button at the profession window	Knapp vid yrkesfönstret
 Click to close	Klicka för att stänga
 Click to see what to make next	Klicka för att se vad du ska göra härnäst

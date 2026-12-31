@@ -112,7 +112,7 @@ ns.Toggle(True); assert not win.shown
 fire('TRADE_SKILL_SHOW'); g.ProfessionsFrame=g.PF; g.PF.shown=True; flush(); T=g.ProfessionlightTab
 assert T.shown and T.size==50 and T.at[4]==2 and T.at[5]==-122 and not win.shown and not T.dressed and T.icon,(T.size,list(T.at.values())) # under the lowest tab; the window waits
 click=lambda: T.onOnClick(T)
-click(); assert win.shown and beside() and win.at[3]=='TOPRIGHT' and win.at[4]==56,list(win.at.values())
+click(); assert win.shown and beside() and win.at[3]=='TOPRIGHT' and win.at[4]==58+2,list(win.at.values())
 win.onOnDragStart(win); assert not win.moved; win.onOnDragStop(win); assert ns.db.at[1]==60
 pf(False); assert not win.shown and not T.shown
 pf(True); assert win.shown and beside()          # it remembers
@@ -122,7 +122,7 @@ pf(False); ns.Toggle(True); assert win.shown and win.at[4]==60
 pf(True); assert win.shown and win.at[4]==60     # out already: stays where it is until the button is pressed
 click(); assert beside(); lua.execute('OLD=ProfessionlightFrame.GetLeft ProfessionlightFrame.GetLeft=function() end'); ns.Place(); assert win.at[4]==60 and win.shown; lua.execute('ProfessionlightFrame.GetLeft=OLD')
 ns.db.beside=False; ns.Place(); assert win.at[4]==60 and not T.shown
-ns.db.beside=True; g.TAB.shown=False; ns.Place(); assert T.shown and T.size==50 and T.at[5]==-122 and win.at[4]==56 # where it was the last time
+ns.db.beside=True; g.TAB.shown=False; ns.Place(); assert T.shown and T.size==50 and T.at[5]==-122 and win.at[4]==58+2 # where it was the last time
 lua.execute('PF.GetLeft=function() return 1200 end PF.GetRight=function() return 1870 end'); ns.Place(); assert win.at[1]=='TOPRIGHT' and win.at[3]=='TOPLEFT'
 # two tabs with looks: ours takes the same step down, their frame, their cut corners and their glow
 lua.execute('''local function reg(kind,l,t,w,h,atlas,file) local r={shown=true,GetObjectType=function() return kind end,GetLeft=function() return l end,GetTop=function() return t end,GetWidth=function() return w end,GetHeight=function() return h end,GetAtlas=function() return atlas end,GetTexture=function() return file end,GetTexCoord=function() return 0,1 end} return r end

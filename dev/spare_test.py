@@ -18,6 +18,10 @@ chars(Zug=('MAGE',12,'fire','nil'),Dorn=('WARLOCK',21,'destro','{8,6,8,8}'),Salv
 chars(Dorn=('WARLOCK',21,'destro','{8,6,8,8}'),Salvia=('HUNTER',26,'ranged','{10,10,0,false}')); a=k(900201); assert a[1].startswith('Send it: Salvia (hunter) has room for one more bag. Also for Dorn')
 g.LootlightAccount.chars.Salvia.sent=lua.table_from({'900201':True}); assert 'Dorn (warlock) wears' in k(900201)[1]
 chars(Dorn=('WARLOCK',21,'destro','{8,8,8,8}')); assert k(900201)[0]=='ask' # nobody needs it
+# the tooltip of a bag in use gives no advice, one like it in the bags does
+lua.execute('''ItemLocation={CreateFromEquipmentSlot=function(s,i) return i end} C_Item.DoesItemExist=function(i) return i>=20 and i<=23 end C_Item.GetItemGUID=function(i) return "worn"..i end''')
+def tip(guid): g.GameTooltip.l=g.LK(900201); g.GameTooltip.t=''; g.TIP(g.GameTooltip,lua.table_from({'id':900201,'guid':guid})); return strip(g.GameTooltip.t)
+a,b=tip('worn21'),tip('other'); print([a,b]); assert 'bag' not in a and 'bag' in b
 # what is noted: at a login and when bags change, not from an empty reading on the way out
 ns.NoteSelf(); me=[x for x in g.LootlightAccount.chars.values() if x.token=='DRUID'][0]; assert list(me.bags.values())==[10,10,10,8]
 wear(900203,900203,900203,900203); ns.NoteBags(); assert list(me.bags.values())==[10]*4
