@@ -4,8 +4,8 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.18.4"
-local DEFAULTS = { beside = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
+ns.VERSION = "0.19.0"
+local DEFAULTS = { beside = true, only = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
 local W, PAD = 330, 10
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
 function ns.Each(id)
@@ -211,7 +211,8 @@ function ns.CampWords(c)
 		end
 	end
 	if c.tool then out[1] = "|cffff8040You need: Flint and Tinder|r  |cff999999shop|r" end
-	if c.fire.has > 0 then out[#out + 1] = ("|cff66bb66Campfire kits in your bags: %d|r"):format(c.fire.has)
+	if not c.fire then -- one profession's part of it
+	elseif c.fire.has > 0 then out[#out + 1] = ("|cff66bb66Campfire kits in your bags: %d|r"):format(c.fire.has)
 	else out[#out + 1] = "Make |cffffffffBasic Campfire Kit|r"; mats(c.fire) end
 	for _, r in ipairs(c.own) do
 		if r.has > 0 then out[#out + 1] = ("|cff66bb66%s ready|r  |cff999999%s|r"):format(r.name, r.what)
@@ -338,6 +339,12 @@ local function block(i)
 end
 local function inside() return IsInInstance and readable((IsInInstance())) and true or false end
 local placed = false
+-- The profession open in the game's window, when ours stands beside it. nil: its overview, or none.
+local function open()
+	local w = docked and ns.db.only and ProfessionsFrame
+	local line = w and not (type(w.BookPage) == "table" and w.BookPage:IsShown()) and readable(w.selectedSkillLine)
+	return line and ns.Name[line] and line or nil
+end
 function ns.Refresh()
 	if not ns.db then return end
 	if not visible() or inside() and not docked then return win:Hide() end
@@ -363,8 +370,11 @@ function ns.Refresh()
 		b:Show()
 		y = y - h
 	end
+	local only = open()
+	if only and not ns.Plan(only) then only = nil end
 	for _, line in ipairs(ns.Order) do
 		local want = ns.Secondary[line] and ns.db.others or not ns.Secondary[line] and ns.db.main
+		if only then want = line == only end
 		local p = want and ns.Plan(line)
 		if p then
 			local out, goal, more = ns.QuestWords(line, ns.Words(p))
@@ -378,6 +388,16 @@ function ns.Refresh()
 		end
 	end
 	local camp = ns.db.camp and ns.Camping()
+	if camp and only then -- what this profession puts there; Cooking has the fire as well
+		local function mine(list)
+			local t = {}
+			for _, e in ipairs(list) do if e.line == only or e.line == 0 and only == 185 then t[#t + 1] = e end end
+			return t
+		end
+		camp.own, camp.later = mine(camp.own), mine(camp.later)
+		if only ~= 185 then camp.fire, camp.tool = nil, nil end
+		if not camp.fire and #camp.own == 0 then camp = nil end
+	end
 	if camp then add("Camping", "Camping", ns.CampWords(camp)) end
 	for i = n + 1, #blocks do blocks[i]:Hide() end
 	if n == 0 then
@@ -404,8 +424,9 @@ local list, options
 function ns.DrawList()
 	if not (list and list:IsShown()) then return end
 	local out = {}
+	local only = open()
 	for _, line in ipairs(ns.Order) do
-		if ns.Secondary[line] and ns.db.others or not ns.Secondary[line] and ns.db.main then
+		if only and line == only or not only and (ns.Secondary[line] and ns.db.others or not ns.Secondary[line] and ns.db.main) then
 			local all, max = ns.Shopping(line)
 			if #all > 0 then
 				out[#out + 1] = ("|cffffd100%s, up to %d|r"):format(ns.Name[line], max)
@@ -458,7 +479,7 @@ function ns.ToggleOptions()
 	if list then list:Hide() end
 	if not options then
 		options = CreateFrame("Frame", "ProfessionlightOptions", win)
-		options:SetSize(320, 394)
+		options:SetSize(320, 418)
 		options:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0)
 		options:SetClampedToScreen(true)
 		options:EnableMouse(true)
@@ -470,7 +491,7 @@ function ns.ToggleOptions()
 		t:SetText("Options")
 		press(options, "Close", 50, function() options:Hide() end):SetPoint("TOPRIGHT", -6, -6)
 		for i, o in ipairs({ { "main", "Main professions" }, { "others", "Cooking, First Aid and Fishing" }, { "camp", "Camping" }, { "quests", "Quests of the profession trainers" }, { "spots", "Good places to gather" },
-			{ "fish", "Cook fish instead of meat" }, { "alert", "Tell me when I can train the next rank" }, { "buy", "Buy button at a vendor for what is missing" }, { "skins", "Show in tooltips what beasts, ore, herbs and gear give" }, { "cost", "Auction House prices, if you have Auctionator" }, { "mini", "Menu button by the minimap" }, { "beside", "Button at the profession window" }, { "lock", "Lock the window in place" } }) do
+			{ "fish", "Cook fish instead of meat" }, { "alert", "Tell me when I can train the next rank" }, { "buy", "Buy button at a vendor for what is missing" }, { "skins", "Show in tooltips what beasts, ore, herbs and gear give" }, { "cost", "Auction House prices, if you have Auctionator" }, { "mini", "Menu button by the minimap" }, { "beside", "Button at the profession window" }, { "only", "Beside it: only the profession I open" }, { "lock", "Lock the window in place" } }) do
 			local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
 			c:SetSize(22, 22)
 			c:SetPoint("TOPLEFT", 8, -6 - i * 24)
@@ -684,6 +705,9 @@ local function hook()
 		if w and w.HookScript and not hooked[w] then
 			hooked[w] = true
 			w:HookScript("OnShow", function() C_Timer.After(0, again) end)
+			if w.RightTabSelected and hooksecurefunc then -- another profession, or the overview
+				hooksecurefunc(w, "RightTabSelected", function() C_Timer.After(0, function() if docked then ns.Refresh() end end) end)
+			end
 			w:HookScript("OnHide", function() C_Timer.After(0.25, again) end) -- from one profession to the next it may close and open again
 		end
 	end

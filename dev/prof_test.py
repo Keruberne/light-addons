@@ -153,3 +153,16 @@ g.PF.rightProfessionTabs[3].shown=True; ns.Place(); assert on(3)
 g.PF.shown=False; g.PF.onOnHide(g.PF); flush(); assert not T.shown; lua.execute('for i=1,90 do local n,v=debug.getupvalue(NS.Built,i) if n=="hook" then for j=1,9 do local m,h=debug.getupvalue(v,j) if m=="hooked" then for k in pairs(h) do h[k]=nil end end end end end PF.onOnShow=nil')
 fire('ADDON_LOADED','Blizzard_Professions'); flush(); assert not T.shown; g.PF.shown=True; g.PF.onOnShow(g.PF); flush(); assert T.shown
 print('own tabs ok')
+# only the profession that is open; the overview shows them all
+lua.execute('SK[165]={82,150} SK[393]={152,225} SK[185]={71,150} SK[129]={116,150} SK[356]={38,75}'); g.ProfessionsFrame=g.PF; ns.db.open=True; g.PF.BookPage=lua.table(IsShown=lua.eval('function(s) return s.on end'),on=True); ns.Place(); ns.Refresh()
+HEADS=lua.eval("""function() local o,bl={} for i=1,40 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="blocks" then bl=v end end for _,b in ipairs(bl) do if b.shown then o[#o+1]=b.name end end return table.concat(o,",") end""")
+heads=lambda: HEADS().split(',')
+every=heads(); print('overview:',every); assert len(every)>2 and 'Camping' in every
+g.PF.BookPage.on=False
+for line in list(ns.Order.values()):
+    if ns.Name[line] not in every: continue
+    g.PF.selectedSkillLine=line; ns.Refresh(); h=heads(); print(ns.Name[line],'->',h); assert h[0]==ns.Name[line] and set(h)<={ns.Name[line],'Camping'}
+ns.db.only=False; ns.Refresh(); assert heads()==every; ns.db.only=True
+g.PF.selectedSkillLine=None; ns.Refresh(); assert heads()==every
+g.PF.selectedSkillLine=185; g.PF.shown=False; ns.db.shown=True; ns.Place(); ns.Refresh(); assert heads()==every # not beside it: all of them, as always
+print('only ok')
