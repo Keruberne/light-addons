@@ -1,0 +1,7 @@
+Combolight 0.1.0 (World of Warcraft: Forever, English game client)
+
+Your combo points on the enemy you have targeted, as five lights below your character. All of them burn when you have five: time for a finisher.
+For rogues, and for druids in cat form. Nobody else sees anything of it.
+The menu by the minimap has the options. While they are open, drag the lights to where you want them; at other times they let every click through.
+The game may hide the number from addons in a fight. It fills the lights itself then, so they are right all the same.
+Copyright (C) 2026. Combolight is GPL-3.0-only: see LICENSE. The pictures are our own.

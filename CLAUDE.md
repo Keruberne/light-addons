@@ -1,6 +1,6 @@
 # Light addons: how to work on them
 
-Five addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lootlight, Professionlight, Talentlight, Encounterlight. This repository is public: no names of people, characters or places from the owner's life in code, tests, comments or commits.
+Six addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lootlight, Professionlight, Talentlight, Encounterlight, Combolight. This repository is public: no names of people, characters or places from the owner's life in code, tests, comments or commits.
 
 ## Start
 1. `bash dev/setup.sh` lays out `/home/claude/build`, where the work is done. Polestar goes to `/home/claude/src/polestar` (setup says how).
@@ -14,8 +14,9 @@ Five addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 - Secret values: in fights (health and mana always) the game gives values that may only be passed on: `SetText`, `SetFormattedText`, `SetAlpha`, curves. No `if v`, no comparing, no joining. Use `ns.readable()` first. Names, GUIDs and spells of enemies can be secret too.
 - Characters have surnames; shared data is keyed name-realm-surname. `*DB` is per character, `*Account` is shared.
 - World x is north and y is west. `NS.F[map]` = continent, left, right, top, bottom.
-- `ns.Menu` in Menu.lua is the same file in all five and is loaded first.
+- `ns.Menu` in Menu.lua is the same file in all six and is loaded first.
 - `GetItemCount(id, true)` counts the bank too.
+- A number that may be secret can still be shown: a status bar from n-1 to n lights up by itself (Combolight). The game's own interface code: https://github.com/Gethe/wow-ui-source, branch `forever`.
 
 ## What builds what
 | Script | Makes |

@@ -1,6 +1,6 @@
 # Light addons
 
-Five small addons for World of Warcraft: Forever (Horde, English game client). They are light on the computer, work together, and everything can be turned off in their options.
+Six small addons for World of Warcraft: Forever (Horde, English game client). They are light on the computer, work together, and everything can be turned off in their options.
 
 They speak English or Swedish: press the button by the minimap, then **Language**. Names of quests, enemies and items stay English, as in the game.
 
@@ -11,6 +11,7 @@ They speak English or Swedish: press the button by the minimap, then **Language*
 | **Professionlight** | Says what to make, gather, cook or train next |
 | **Talentlight** | Shows where the next talent point goes |
 | **Encounterlight** | Dungeon tips for each boss, and a warning when enemies cast |
+| **Combolight** | Combo points as five lights below your character, for rogues and druids in cat form |
 
 ## Install and update on Linux
 
@@ -20,7 +21,7 @@ Open a terminal and paste this line:
 curl -fsSL https://raw.githubusercontent.com/Keruberne/light-addons/main/update.sh -o /tmp/light.sh && bash /tmp/light.sh --install
 ```
 
-It finds the AddOns folder, puts the five addons there, and makes an icon called **Update Light addons**. From then on, open that icon to get the newest version. Your settings in the game are not touched, and the version you had is kept in `~/.local/share/light-addons/before`.
+It finds the AddOns folder, puts the six addons there, and makes an icon called **Update Light addons**. From then on, open that icon to get the newest version. Your settings in the game are not touched, and the version you had is kept in `~/.local/share/light-addons/before`.
 
 If it can't find the folder, give it: `bash /tmp/light.sh --install --folder "/path/to/Interface/AddOns"`
 
@@ -50,7 +51,7 @@ bash ~/.local/share/light-addons/update.sh --data
 
 ## Install by hand
 
-Press **Code**, then **Download ZIP**. Copy the five addon folders into `Interface/AddOns`.
+Press **Code**, then **Download ZIP**. Copy the six addon folders into `Interface/AddOns`.
 
 ## For developers
 

@@ -1,0 +1,52 @@
+-- The Swedish texts, made by dev/sv/build.py. English, tab, Swedish; Menu.lua looks them up. Copyright (C) 2026, GPL-3.0-only.
+local _, ns = ...
+ns.SvText = [==[
+Drag the lights to where you want them. They stay put when this window is closed.	Dra lamporna dit du vill ha dem. De stannar där när du stänger fönstret.
+Energy bar below	Energimätare under
+Show the number too	Visa siffran också
+Show without an enemy too	Visa också utan fiende
+Light addons	Light-tillägg
+Click: the menu	Klicka: menyn
+Drag: move the button	Dra: flytta knappen
+To hide it: the options of any of them	Dölja den: valen i något av dem
+Language	Språk
+Options	Val
+Close	Stäng
+Show	Visa
+Hide	Dölj
+Back	Bakåt
+Next	Nästa
+Skip	Hoppa
+Cancel	Avbryt
+Menu button by the minimap	Menyknapp vid minikartan
+Reset position	Återställ plats
+Lock the window in place	Lås fönstret på plats
+Size %d%%	Storlek %d%%
+Auction House	Auktionshuset
+the Auction House	Auktionshuset
+Alliance	Alliansen
+Horde	Horden
+shop	affär
+Auto: %s	Auto: %s
+%s and %s	%s och %s
+%s and %d more	%s och %d till
+Say it in the chat too	Skriv det i chatten också
+First Aid	Första hjälpen
+Engineering	Ingenjörskonst
+Tailoring	Skrädderi
+Leatherworking	Läderarbete
+Blacksmithing	Smide
+Cooking	Matlagning
+Alchemy	Alkemi
+Enchanting	Förtrollning
+Fishing	Fiske
+Herbalism	Örtkunskap
+Mining	Gruvdrift
+Skinning	Flåning
+First: %s	Först: %s
+%s, from level %d.	%s, från nivå %d.
+%s, from level %d	%s, från nivå %d
+nothing	inget
+%s, %s	%s, %s
+Frame like the game's own windows	Ram som spelets egna fönster
+]==]
