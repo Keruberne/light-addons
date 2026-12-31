@@ -143,12 +143,22 @@ function Update-All {
 
 	$self = Join-Path $data "update.ps1"
 	if (Test-Path -LiteralPath (Join-Path $src "update.ps1")) { Copy-Item -LiteralPath (Join-Path $src "update.ps1") -Destination $self -Force }
+	$icon = "shell32.dll,238"
+	try {
+		$ico = Join-Path $data "updater.ico"
+		if (Test-Path -LiteralPath (Join-Path $src "art/updater.ico")) { Copy-Item -LiteralPath (Join-Path $src "art/updater.ico") -Destination $ico -Force; $icon = "$ico,0" }
+		$lnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "Update Light addons.lnk"
+		if (-not $Install -and (Test-Path -LiteralPath $lnk)) { # made before it had its own picture
+			$old = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+			if ($old.IconLocation -like "*shell32.dll,238") { $old.IconLocation = $icon; $old.Save() }
+		}
+	} catch { }
 	if ($Install) { try {
 		$shell = New-Object -ComObject WScript.Shell
-		$link = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath("Desktop")) "Update Light addons.lnk"))
+		$link = $shell.CreateShortcut($lnk)
 		$link.TargetPath = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
 		$link.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$self`" -Wait"
-		$link.IconLocation = "shell32.dll,238"
+		$link.IconLocation = $icon
 		$link.Save()
 		Write-Host "The icon `"Update Light addons`" is on the desktop."
 	} catch { Write-Host "The addons are in place, but the icon could not be made." } }

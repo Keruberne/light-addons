@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!-- The icon of the Light addons' updater: the sun between two horns, over the mesas at dawn. Our own drawing, GPL-3.0. -->
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20385f"/><stop offset=".55" stop-color="#a8492f"/><stop offset="1" stop-color="#e88a35"/></linearGradient>
+<radialGradient id="sun" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffd84f"/><stop offset="1" stop-color="#f59a1c"/></radialGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffdf7a" stop-opacity=".85"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+<linearGradient id="horn" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#ead2a6"/><stop offset="1" stop-color="#a87844"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset="1" stop-color="#4c2c18"/></linearGradient>
+<clipPath id="in"><rect x="14" y="14" width="228" height="228" rx="46"/></clipPath>
+</defs>
+<rect x="4" y="4" width="248" height="248" rx="56" fill="url(#rim)"/>
+<g clip-path="url(#in)">
+<rect width="256" height="256" fill="url(#sky)"/>
+<circle cx="128" cy="112" r="112" fill="url(#glow)"/>
+<path d="M0 206 L20 204 L28 178 L74 178 L84 206 L112 210 L150 208 L166 200 L176 172 L226 172 L236 200 L256 204 L256 256 L0 256 Z" fill="#6d2f22"/>
+<path d="M0 226 C50 212 92 222 128 228 C170 234 214 216 256 222 L256 256 L0 256 Z" fill="#3c5a2c"/>
+</g>
+<path d="M119.5 62.7 L128.0 26.0 L136.5 62.7 Z M141.0 63.7 L154.8 47.3 L153.0 68.7 Z M156.9 71.2 L188.8 51.2 L168.8 83.1 Z M171.3 87.0 L192.7 85.2 L176.3 99.0 Z M177.3 103.5 L214.0 112.0 L177.3 120.5 Z M176.3 125.0 L192.7 138.8 L171.3 137.0 Z M168.8 140.9 L188.8 172.8 L156.9 152.8 Z M99.1 152.8 L67.2 172.8 L87.2 140.9 Z M84.7 137.0 L63.3 138.8 L79.7 125.0 Z M78.7 120.5 L42.0 112.0 L78.7 103.5 Z M79.7 99.0 L63.3 85.2 L84.7 87.0 Z M87.2 83.1 L67.2 51.2 L99.1 71.2 Z M103.0 68.7 L101.2 47.3 L115.0 63.7 Z" fill="#ffc53a" stroke="#b9601a" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="128" cy="112" r="46" fill="url(#sun)" stroke="#b9601a" stroke-width="4"/>
+<g stroke="#4c2c18" stroke-width="6" stroke-linejoin="round">
+<path d="M118 184 C70 186 28 158 27 92 C27 72 33 56 43 42 C44 86 62 128 118 146 Z" fill="url(#horn)"/>
+<path d="M118 184 C70 186 28 158 27 92 C27 72 33 56 43 42 C44 86 62 128 118 146 Z" fill="url(#horn)" transform="matrix(-1 0 0 1 256 0)"/>
+</g>
+<g fill="none" stroke="#8a5a34" stroke-width="5" stroke-linecap="round" opacity=".8">
+<path d="M74 172 C78 160 84 148 92 138"/><path d="M56 158 C62 146 70 134 78 126"/>
+<path d="M182 172 C178 160 172 148 164 138"/><path d="M200 158 C194 146 186 134 178 126"/>
+</g>
+<g stroke="#4c2c18" stroke-width="6" stroke-linejoin="round">
+<path d="M104 142 H152 V188 H104 Z" fill="#b23a2a"/><path d="M104 165 H152" stroke="#ffcf5a" stroke-width="7"/><path d="M104 142 H152 V188 H104 Z" fill="none"/>
+</g>
+</svg>

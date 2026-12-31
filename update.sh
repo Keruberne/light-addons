@@ -143,6 +143,12 @@ fi
 
 # ---- this updater itself, and its icon
 if [ -s "$tmp/new/update.sh" ]; then cp "$tmp/new/update.sh" "$SELF.new" && mv "$SELF.new" "$SELF"; fi
+icon="system-software-update"
+if [ -s "$tmp/new/art/updater.png" ]; then cp "$tmp/new/art/updater.png" "$DATA/updater.png" && icon="$DATA/updater.png"; fi
+desk="$(command -v xdg-user-dir >/dev/null && xdg-user-dir DESKTOP || echo "$HOME/Desktop")"
+for d in "${XDG_DATA_HOME:-$HOME/.local/share}/applications/light-addons.desktop" "$desk/light-addons.desktop"; do # made before it had its own picture
+	if [ -f "$d" ] && [ ! -L "$d" ] && grep -q '^Icon=system-software-update$' "$d"; then sed -i "s|^Icon=system-software-update\$|Icon=$icon|" "$d" || true; fi
+done
 if [ "$install" = yes ]; then
 	apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 	mkdir -p "$apps"
@@ -152,11 +158,10 @@ Type=Application
 Name=Update Light addons
 Comment=Gets the newest Light addons for World of Warcraft
 Exec=bash -c "bash '$SELF'; echo; read -r -p 'Press Enter to close. '"
-Icon=system-software-update
+Icon=$icon
 Terminal=true
 Categories=Game;
 EOF
-	desk="$(command -v xdg-user-dir >/dev/null && xdg-user-dir DESKTOP || echo "$HOME/Desktop")"
 	if [ -d "$desk" ] && [ "$desk" != "$HOME" ]; then cp "$apps/light-addons.desktop" "$desk/"; chmod +x "$desk/light-addons.desktop"; fi
 	echo "The icon \"Update Light addons\" is ready."
 fi
