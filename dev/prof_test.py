@@ -122,7 +122,7 @@ pf(False); ns.Toggle(True); assert win.shown and win.at[4]==60
 pf(True); assert win.shown and win.at[4]==60     # out already: stays where it is until the button is pressed
 click(); assert beside(); lua.execute('OLD=ProfessionlightFrame.GetLeft ProfessionlightFrame.GetLeft=function() end'); ns.Place(); assert win.at[4]==60 and win.shown; lua.execute('ProfessionlightFrame.GetLeft=OLD')
 ns.db.beside=False; ns.Place(); assert win.at[4]==60 and not T.shown
-ns.db.beside=True; g.TAB.shown=False; ns.Place(); assert T.shown and T.size==40 and win.at[4]==46
+ns.db.beside=True; g.TAB.shown=False; ns.Place(); assert T.shown and T.size==50 and T.at[5]==-122 and win.at[4]==56 # where it was the last time
 lua.execute('PF.GetLeft=function() return 1200 end PF.GetRight=function() return 1870 end'); ns.Place(); assert win.at[1]=='TOPRIGHT' and win.at[3]=='TOPLEFT'
 # two tabs with looks: ours takes the same step down, their frame, their cut corners and their glow
 lua.execute('''local function reg(kind,l,t,w,h,atlas,file) local r={shown=true,GetObjectType=function() return kind end,GetLeft=function() return l end,GetTop=function() return t end,GetWidth=function() return w end,GetHeight=function() return h end,GetAtlas=function() return atlas end,GetTexture=function() return file end,GetTexCoord=function() return 0,1 end} return r end
@@ -137,3 +137,9 @@ click(); assert T.glow.shown and win.shown and len(g.MADE)==4
 g.PF.shown=False; g.PF.onOnHide(g.PF); g.PF.shown=True; g.PF.onOnShow(g.PF); flush(); assert win.shown and beside() # to another profession
 ns.ToggleOptions()
 print('beside ok')
+# a frame that will not be asked, as after a fight, does not end the search; and without any tab the button stays where it was
+g.PF.GetHeight=lua.eval('function() return 600 end'); g.PF.shown=True; ns.Place(); y=T.at[5]; lua.execute('BAD=setmetatable({IsForbidden=function() return false end,IsVisible=function() error("secret") end},{__index=PF}) table.insert(ALL,1,BAD)')
+ns.Place(); print('with a secret frame:',T.at[5],y); assert T.at[5]==y
+lua.execute('KEEP=ALL ALL={PF}'); ns.Place(); assert T.at[5]==y, T.at[5]
+T.last=None; ns.Place(); print('no tab ever seen:',T.at[5]); assert T.at[5]<-300; lua.execute('ALL=KEEP'); ns.Place(); assert T.at[5]==y
+print('tab ok')

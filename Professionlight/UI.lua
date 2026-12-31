@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.18.2"
+ns.VERSION = "0.18.3"
 local DEFAULTS = { beside = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
 local W, PAD = 330, 10
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
@@ -512,18 +512,21 @@ local function tabs(w)
 	if not (right and top and low and EnumerateFrames) then return 0 end
 	right, top, low = right * s, top * s, low * s
 	local out, all, b = 0, {}, EnumerateFrames()
-	while b do
-		if b ~= w and b ~= knob and not (b.IsForbidden and b:IsForbidden()) and b:IsVisible() then
-			local l, r, t, d = readable(b:GetLeft()), readable(b:GetRight()), readable(b:GetTop()), readable(b:GetBottom())
-			if l and r and t and d then
-				local e = b:GetEffectiveScale()
-				l, r, t, d = l * e, r * e, t * e, d * e
-				if r - l <= 80 * s and math.abs(l - right) <= 14 * s and t <= top and t >= low then
-					out = math.max(out, r - right)
-					if r - l >= 24 * s and t - d >= 24 * s and t - d <= 80 * s then all[#all + 1] = { f = b, l = l, t = t, w = r - l, h = t - d } end
-				end
-			end
+	-- Each frame on its own: in and after fights some of them (name plates, health bars) hide even where they are, and asking
+	-- is an error then. One of those must not end the search.
+	local function look(f)
+		if f == w or f == knob or f.IsForbidden and f:IsForbidden() or not f:IsVisible() then return end
+		local l, r, t, d = readable(f:GetLeft()), readable(f:GetRight()), readable(f:GetTop()), readable(f:GetBottom())
+		if not (l and r and t and d) then return end
+		local e = f:GetEffectiveScale()
+		l, r, t, d = l * e, r * e, t * e, d * e
+		if r - l <= 80 * s and math.abs(l - right) <= 14 * s and t <= top and t >= low then
+			out = math.max(out, r - right)
+			if r - l >= 24 * s and t - d >= 24 * s and t - d <= 80 * s then all[#all + 1] = { f = f, l = l, t = t, w = r - l, h = t - d } end
 		end
+	end
+	while b do
+		pcall(look, b)
 		b = EnumerateFrames(b)
 	end
 	local last
@@ -623,11 +626,14 @@ local function tab(w, last)
 		end)
 		knob:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 	end
-	local x, wide = last and last.x or 2, last and last.w or 40
+	-- No tab found: where it was the last time, else at the bottom of the edge, where it covers no other and none covers it.
+	local at = last or knob.last or { x = 2, y = 50 - (tonumber(readable(w:GetHeight())) or 500), w = 40, h = 40 }
+	if last then knob.last = { x = last.x, y = last.y, w = last.w, h = last.h } end
+	local x, wide = at.x, at.w
 	knob:SetParent(w)
-	knob:SetSize(wide, last and last.h or 40)
+	knob:SetSize(wide, at.h)
 	knob:ClearAllPoints()
-	knob:SetPoint("TOPLEFT", w, "TOPRIGHT", x, last and last.y or -60)
+	knob:SetPoint("TOPLEFT", w, "TOPRIGHT", x, at.y)
 	if last and not knob.dressed and (knob.tries or 0) < 3 then
 		knob.tries = (knob.tries or 0) + 1
 		local ok, done = pcall(dress, last)
