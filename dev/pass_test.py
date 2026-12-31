@@ -21,7 +21,7 @@ for i in range(900):
     if d<6: break
     W.x+=dx/d*6; W.y+=dy/d*6; g.MAPNOW=1442 if W.y>-1000 else 1413; g.F(130); k=leg.key if leg else 'camp'
     if k!=last: seen.append(k); last=k
-print('the way:',seen); assert len(seen)==3 and seen[-1]=='camp'
+print('the way:',seen); seen=[k for k in seen if 'way' not in k]; assert len(seen)==3 and seen[-1]=='camp'
 g.MAPNOW=1411; W.x,W.y=300,-4700; r=look(); print('from Durotar:',r); assert 'Stonetalon' in r[0]
 g.MAPNOW=1412; W.x,W.y=-2300,-400; r=look(); print('from Mulgore:',r)
 g.MAPNOW=9999; r=look(); assert 'Way into' not in r[0]; ns.db.passes=False; g.MAPNOW=1413; r=look(); assert 'Way into' not in r[0]; ns.db.passes=True

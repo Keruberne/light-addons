@@ -2,7 +2,7 @@
 ## Title: Pathlight
 ## Notes: Light Horde levelling guide. Routes from Polestar, small event-driven engine.
 ## Author: Unofficial, routes by the Polestar authors
-## Version: 0.22.2
+## Version: 0.23.0
 ## X-License: GPL-3.0-only
 ## AddonCompartmentFunc: Pathlight_OnCompartment
 ## SavedVariables: LightLang
@@ -12,6 +12,7 @@ Menu.lua
 Svenska.lua
 Routes.lua
 Walk.lua
+Ways.lua
 Stand.lua
 Engine.lua
 Map.lua

@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.22.2"
+ns.VERSION = "0.23.0"
 local COL, GAP, ROW = 340, 20, 23 -- column width, space round the columns, row height
 local W = COL * 2 + GAP * 3
 local panel, x, y

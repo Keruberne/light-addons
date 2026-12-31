@@ -39,7 +39,7 @@ fx,fy=W.x,W.y
 print('on the ledge:',look(), ns.leg and ns.leg.key)
 [print('row',r.state,r.goal.k,r.goal.q,r.goal.id,r.goal.text,r.goal.who,r.goal.mapf) for r in ns.rows.values()]; print(ns.cur,ns.steps[ns.cur].title)
 b=walk(W.x,W.y,1432)
-k=[x[0][0] for x in b if not x[0][0].startswith('road')]; print(k); assert 'West bank' in b[0][0][1] and len(b)<60 and k[1]=='pass4a' and k[-1]=='goal' and not any(x.startswith('pass49') for x in k)
-assert [x[0][0] for x in a if not x[0][0].startswith('road')][:3]==['pass3b','pass50a','goal'] and len(a)<60
+k=[x[0][0] for x in b if not x[0][0].startswith('road') and 'way' not in x[0][0]]; print(k); assert 'West bank' in b[0][0][1] and len(b)<60 and k[1]=='pass4a' and k[-1]=='goal' and not any(x.startswith('pass49') for x in k)
+assert [x[0][0] for x in a if not x[0][0].startswith('road') and 'way' not in x[0][0]][:3]==['pass3b','pass50a','goal'] and len(a)<60
 W.x,W.y=-4771,-3045; g.MAPNOW=1432; r=look(); print('elsewhere in Loch Modan:',r); assert 'Way into Wetlands' in r[0]
 print('loch ok')
