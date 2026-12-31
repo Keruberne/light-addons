@@ -1,7 +1,9 @@
 -- The reminder, the marks in the talent window, and the window with both plans and the options.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
+local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.5.1"
+ns.VERSION = "0.6.0"
 local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, why = true, chat = true, mini = true, sound = false, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
 local function frame(name, w, h, strata, alpha)

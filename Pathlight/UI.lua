@@ -1,5 +1,7 @@
 -- Pathlight window, arrow and events. Copyright (C) 2026, GPL-3.0-only.
 local ADDON, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
+local print = ns.print or print
 local G = ns.G
 local readable = ns.readable
 local W = 300
@@ -9,7 +11,7 @@ function ns.Say(msg) print("|cff7fd4ffPathlight|r: " .. msg) end
 function ns.Alert(msg)
 	ns.Say(msg)
 	if not ns.db.alert then return end
-	if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, msg, 1, 0.82, 0) end
+	if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, ns.T(msg), 1, 0.82, 0) end
 	if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959, "Master") end
 end
 

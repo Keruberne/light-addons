@@ -1,6 +1,7 @@
 -- Takes the quests of the open section and hands in finished ones. Copyright (C) 2026, GPL-3.0-only.
 -- Runs only on the quest windows' own events. Shift held: hands off for that conversation.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 
 local tried = {} -- a quest is asked for once in 5 seconds: a full log must not loop the window

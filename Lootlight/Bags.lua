@@ -1,5 +1,7 @@
 -- What is in the bags: keep it, use it, or let it go, and why. It never sells or destroys anything itself.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
+local print = ns.print or print
 local readable = ns.readable
 
 ---------------------------------------------------------------- what quests want
@@ -1151,7 +1153,7 @@ local function handy(r, e)
 		r.mark = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
 		r.mark:SetSize(46, 20)
 		r.mark:SetScript("OnClick", function(self) ns.Mark(self.e.link, not self.e.mine and (self.word == "Keep" and "keep" or "sell") or nil) end)
-		r.mark:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetText(self.tip, 1, 1, 1, 1, true); GameTooltip:Show() end)
+		r.mark:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); ns.TipText(GameTooltip, self.tip, 1, 1, 1, 1, true); GameTooltip:Show() end)
 		r.mark:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	end
 	local wide = what or e and e.dust and not e.bank -- something stands at the end already
@@ -1201,15 +1203,15 @@ local function build()
 		local m = ns.db.money
 		if not m then return end
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText("Vendors and repairs")
+		ns.TipText(GameTooltip, "Vendors and repairs")
 		local all = {}
 		for k in pairs(m.days) do all[#all + 1] = k end
 		table.sort(all, function(a, b) return a > b end)
 		for i = 1, math.min(7, #all) do
 			local d = m.days[all[i]]
-			GameTooltip:AddDoubleLine(all[i] == today() and "Today" or all[i], ns.Purse(d), 0.8, 0.8, 0.8, 1, 1, 1)
+			ns.AddTwo(GameTooltip, all[i] == today() and "Today" or all[i], ns.Purse(d), 0.8, 0.8, 0.8, 1, 1, 1)
 		end
-		GameTooltip:AddDoubleLine("Since " .. m.since, ns.Purse(m), 1, 0.82, 0, 1, 1, 1)
+		ns.AddTwo(GameTooltip, "Since " .. m.since, ns.Purse(m), 1, 0.82, 0, 1, 1, 1)
 		GameTooltip:Show()
 	end)
 	purse:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1241,7 +1243,7 @@ local function build()
 			ns.listing = true -- its own line comes below, once
 			GameTooltip:SetHyperlink(self.link)
 			ns.listing = false
-			GameTooltip:AddLine(self.why, 1, 0.82, 0, true) -- the whole reason, should it be cut off
+			ns.AddLine(GameTooltip, self.why, 1, 0.82, 0, true) -- the whole reason, should it be cut off
 			GameTooltip:Show()
 		end)
 		r:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1344,7 +1346,7 @@ local function putOn()
 			table.remove(queue, 1)
 			local much = v.pct and (" (+%d%%)"):format(v.pct + 0.5) or ""
 			print("|cffffd100Lootlight:|r |cff4de06aequipped|r " .. e.link .. much .. (old and " instead of " .. old or "") .. ".")
-			if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, "Equipped " .. (e.link:match("%[(.-)%]") or "it") .. much, 0.3, 0.9, 0.4) end
+			if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, ns.T("Equipped " .. (e.link:match("%[(.-)%]") or "it") .. much), 0.3, 0.9, 0.4) end
 		elseif e.tries >= 4 then
 			table.remove(queue, 1)
 			print("|cffffd100Lootlight:|r " .. e.link .. " is better than yours" .. (v.pct and (" (+%d%%)"):format(v.pct + 0.5) or "") .. ", but I could not put it on. Do it yourself.")
@@ -1419,7 +1421,7 @@ local function room()
 	if greys > 0 then text = text .. (" %d junk to sell. Worth least: %s."):format(greys, link) end
 	print("|cffffd100Lootlight:|r " .. text)
 	if free == 0 then
-		if RaidNotice_AddMessage and RaidWarningFrame then RaidNotice_AddMessage(RaidWarningFrame, "Your bags are full", ChatTypeInfo and ChatTypeInfo.RAID_WARNING or { r = 1, g = 0.3, b = 0.1 }) end
+		if RaidNotice_AddMessage and RaidWarningFrame then RaidNotice_AddMessage(RaidWarningFrame, ns.T("Your bags are full"), ChatTypeInfo and ChatTypeInfo.RAID_WARNING or { r = 1, g = 0.3, b = 0.1 }) end
 		if ns.db.sound and PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959) end
 	end
 end
@@ -1663,10 +1665,10 @@ function ns.BagTip(tip, link, gear, data) -- for what is not gear, and gear a qu
 	-- Seen at a shop, say: one like it may lie in the bank.
 	if v and all == 0 then
 		local stored = tonumber(readable(C_Item.GetItemCount(link, true))) or 0
-		if stored > 0 then tip:AddLine(("You have %d in the bank"):format(stored), 0.4, 0.7, 1) end
+		if stored > 0 then ns.AddLine(tip, ("You have %d in the bank"):format(stored), 0.4, 0.7, 1) end
 	end
-	if v and gear and v.act == "send" then tip:AddLine("|c" .. COLOR.send .. v.text:gsub("^Send it: ", "For ") .. "|r", 1, 1, 1, true)
-	elseif v and gear and v.unsure then tip:AddLine("|c" .. COLOR.ask .. v.text .. "|r", 1, 1, 1, true)
-	elseif v and not gear then tip:AddLine("|c" .. COLOR[v.act] .. (v.act == "go" and "Can go: " or "") .. (v.act == "keep" and v.text:gsub("%. Auction House about.*$", "") or v.text) .. "|r", 1, 1, 1, true)
-	elseif v and gear and v.act == "keep" and v.text:find("quest", 1, true) then tip:AddLine("|c" .. COLOR.keep .. v.text .. "|r", 1, 1, 1, true) end
+	if v and gear and v.act == "send" then ns.AddLine(tip, "|c" .. COLOR.send .. v.text:gsub("^Send it: ", "For ") .. "|r", 1, 1, 1, true)
+	elseif v and gear and v.unsure then ns.AddLine(tip, "|c" .. COLOR.ask .. v.text .. "|r", 1, 1, 1, true)
+	elseif v and not gear then ns.AddLine(tip, "|c" .. COLOR[v.act] .. (v.act == "go" and "Can go: " or "") .. (v.act == "keep" and v.text:gsub("%. Auction House about.*$", "") or v.text) .. "|r", 1, 1, 1, true)
+	elseif v and gear and v.act == "keep" and v.text:find("quest", 1, true) then ns.AddLine(tip, "|c" .. COLOR.keep .. v.text .. "|r", 1, 1, 1, true) end
 end

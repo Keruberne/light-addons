@@ -1,6 +1,7 @@
 -- A big line and a sound when a boss begins to cast. In a fight the game keeps the spell's name secret: it can be
 -- shown, but not read. So nothing here may depend on it, unless it happens to be readable.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Everyday bolts, when the name can be read: shown nowhere, they would only make noise.
 local DULL = {}

@@ -1,13 +1,14 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local _, ns = ...
-local VERSION = 1
+local VERSION = 2
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
 	M.version = VERSION
 	LightMenu = M
 	local W, ROW = 330, 26
+	local CreateFrame = function(...) return ns.CreateFrame(...) end
 	local button, menu
 	local rows = {}
 
@@ -49,7 +50,8 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 				for i = at + 1, 3 do r[i]:Hide() end
 			end
 		end
-		menu:SetHeight(42 + n * ROW)
+		menu.lang:SetText(M.sv and "Svenska" or "English")
+		menu:SetHeight(72 + n * ROW)
 	end
 	function M.Toggle()
 		if not menu then
@@ -69,6 +71,13 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			x:SetSize(22, 22)
 			x:SetPoint("TOPRIGHT", -3, -4)
 			x:SetScript("OnClick", function() menu:Hide() end)
+			local l = menu:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+			l:SetPoint("BOTTOMLEFT", 12, 13)
+			l:SetText("Language")
+			menu.lang = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
+			menu.lang:SetSize(90, 20)
+			menu.lang:SetPoint("BOTTOMLEFT", 116, 9)
+			menu.lang:SetScript("OnClick", function() M.Speak(not M.sv); fill() end)
 			-- A click anywhere else closes it. It listens only while it is open.
 			menu:SetScript("OnShow", function() pcall(menu.RegisterEvent, menu, "GLOBAL_MOUSE_DOWN") end)
 			menu:SetScript("OnHide", function() menu:UnregisterAllEvents() end)
@@ -126,8 +135,8 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
 			button:SetScript("OnEnter", function(self)
 				GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-				GameTooltip:SetText("Light addons")
-				GameTooltip:AddLine("Click: the menu\nDrag: move the button\nTo hide it: the options of any of them", 1, 1, 1)
+				ns.TipText(GameTooltip, "Light addons")
+				ns.AddLine(GameTooltip, "Click: the menu\nDrag: move the button\nTo hide it: the options of any of them", 1, 1, 1)
 				GameTooltip:Show()
 			end)
 			button:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -136,6 +145,150 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		button:Show()
 	end
 end
+---------------------------------------------------------------- Swedish, if chosen
+-- The addons think and write in English. On its way to the screen a text is looked up in ns.SvText (Svenska.lua), piece by
+-- piece: colours, icons and line breaks stay, links and numbers are put back where they were. What is not found stays English.
+local shown = setmetatable({}, { __mode = "k" }) -- what we wrote on -> its English text
+local exact, forms, raw, cache, cached
+local function escape(s) return (s:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")) end
+local function load()
+	exact, forms, raw, cache, cached = {}, {}, {}, {}, 0
+	for line in (ns.SvText or ""):gmatch("[^\n]+") do
+		local en, sv = line:match("^([^\t]+)\t(.+)$")
+		if en then
+			if en:find("%", 1, true) then raw[en] = sv end
+			if en:find("%s", 1, true) then
+				local p, long = "", ""
+				local e = en:gsub("%%s", "\2"):gsub("%%d", "\3"):gsub("%d+", "\3"):gsub("%%%%", "%%")
+				for piece in e:gmatch("[^\2\3]+") do if #piece > #long then long = piece end end
+				p = escape(e):gsub("\2", "(.-)"):gsub("\3", "(\1.)")
+				forms[#forms + 1] = { p = "^" .. p .. "$", long = long, n = #e, sv = sv, weak = en:find("%%s.*%%s") and #e:gsub("[^%a]", "") <= 3 }
+			else exact[(en:gsub("%%d", "\1"):gsub("%d+", "\1"):gsub("%%%%", "%%"))] = sv end
+		end
+	end
+	table.sort(forms, function(a, b) return a.n > b.n end)
+end
+local function fill(sv, got) -- the pieces into the translation: in turn, or by {number}
+	local i = 0
+	local out = sv:gsub("%%%%", "\4"):gsub("%%[sd]", function() i = i + 1; return got[i] or "" end)
+	return (out:gsub("{(%d)}", function(n) return got[tonumber(n)] or "" end):gsub("\4", "%%"))
+end
+local piece
+local function inner(s, depth) -- numbers and links stand as "\1" and a letter
+	local before, text, after = s:match("^([%s:,]*)(.-)(%s*)$") -- ": text" comes after a name in its own colour
+	if text == "" or not text:find("%a%a") then return s end
+	local marks = {}
+	local e = exact[(text:gsub("\1(.)", function(m) marks[#marks + 1] = "\1" .. m; return "\1" end))]
+	if e then return before .. fill(e, marks) .. after end
+	if depth < 5 then
+		for _, f in ipairs(forms) do
+			if text:find(f.long, 1, true) then
+				local got = { text:match(f.p) }
+				if got[1] then
+					local same = true
+					for i, g in ipairs(got) do
+						if #g > 2 then got[i] = inner(g, depth + 1) end
+						if got[i] ~= g or g:find("\1", 1, true) then same = false end
+					end
+					-- "Of Coursers and Riders" is a name; "Mining and Skinning" is not.
+					if not (f.weak and same) then return before .. fill(f.sv, got) .. after end
+				end
+			end
+		end
+	end
+	return s
+end
+function piece(s)
+	if not s:find("%a%a") then return s end
+	local kept = {}
+	local function keep(x) kept[#kept + 1] = x; return "\1" .. string.char(#kept + 64) end
+	local t = s:gsub("|c[^|]-|H.-|h.-|h|r", keep):gsub("%d+", function(d) return #kept < 60 and keep(d) or nil end)
+	local r = inner(t, 0)
+	if M.miss and r == t then M.miss(s) end -- for the test that looks for what is not translated
+	return (r:gsub("\1(.)", function(m) return kept[m:byte() - 64] end))
+end
+function ns.T(s) -- a text as it is to be shown
+	if not M.sv or type(s) ~= "string" or issecretvalue and issecretvalue(s) then return s end
+	if not exact then load() end
+	local had = cache[s]
+	if had then return had end
+	local links = {}
+	local t = s:gsub("|c[^|]-|H.-|h.-|h|r", function(l) links[#links + 1] = l; return "\5" .. string.char(#links + 64) end)
+	local out, at = {}, 1
+	local function add(p) if p ~= "" then out[#out + 1] = piece((p:gsub("\5(.)", function(m) return links[m:byte() - 64] end))) end end
+	while true do
+		local a, b, best
+		for _, m in ipairs({ "\n", "|c%x%x%x%x%x%x%x%x", "|cn[^:]*:", "|r", "|T.-|t", "|A.-|a" }) do
+			local x, y = t:find(m, at)
+			if x and (not a or x < a) then a, b = x, y end
+		end
+		if not a then add(t:sub(at)); break end
+		add(t:sub(at, a - 1))
+		out[#out + 1] = t:sub(a, b)
+		at = b + 1
+	end
+	local r = table.concat(out)
+	if cached > 1500 then cache, cached = {}, 0 end
+	cache[s], cached = r, cached + 1
+	return r
+end
+local function format(f) -- what SetFormattedText gets: the game itself fills it in, perhaps with secrets
+	if not M.sv then return f end
+	if not exact then load() end
+	local color, body = f:match("^(|c%x%x%x%x%x%x%x%x)(.-)|r$")
+	local sv = raw[body or f]
+	return sv and (color and color .. sv .. "|r" or sv) or f
+end
+local function adopt(o) -- a line or a button that shows what we write in the chosen language
+	local set, form = o.SetText, o.SetFormattedText
+	if set then
+		o.SetText = function(self, s, ...)
+			if type(s) ~= "string" or issecretvalue and issecretvalue(s) then shown[self] = nil; return set(self, s, ...) end
+			shown[self] = s
+			return set(self, ns.T(s), ...)
+		end
+		M.base = M.base or setmetatable({}, { __mode = "k" })
+		M.base[o] = set
+	end
+	if form then o.SetFormattedText = function(self, f, ...) shown[self] = nil; return form(self, format(f), ...) end end -- what goes in may be secret
+	return o
+end
+function ns.CreateFrame(kind, ...)
+	local f = CreateFrame(kind, ...)
+	local make = f.CreateFontString
+	f.CreateFontString = function(self, ...) return adopt(make(self, ...)) end
+	if kind == "Button" or kind == "CheckButton" then adopt(f) end
+	return f
+end
+function ns.print(s, ...) return print(ns.T(s), ...) end
+function ns.TipText(tip, s, ...) return tip:SetText(ns.T(s), ...) end
+function ns.AddLine(tip, s, ...) return tip:AddLine(ns.T(s), ...) end
+function ns.AddTwo(tip, a, b, ...) return tip:AddDoubleLine(ns.T(a), ns.T(b), ...) end
+M.speak = M.speak or {}
+M.speak[#M.speak + 1] = function()
+	cache, cached = {}, 0
+	for o, s in pairs(shown) do M.base[o](o, ns.T(s)) end
+	for _, n in ipairs({ "DrawText", "Refresh" }) do if type(ns[n]) == "function" then pcall(ns[n]); break end end
+end
+function M.Speak(sv, quiet) -- for all of them at once
+	M.sv = sv and true or false
+	if not quiet then LightLang = { sv = M.sv, at = time and time() or 0 }; M.lang = LightLang end
+	for _, fn in ipairs(M.speak) do fn() end
+end
+do -- each of them keeps the choice: the latest counts
+	local f = CreateFrame("Frame")
+	f:RegisterEvent("ADDON_LOADED")
+	f:RegisterEvent("PLAYER_LOGIN")
+	f:SetScript("OnEvent", function(_, e)
+		if type(LightLang) == "table" and (not M.lang or (LightLang.at or 0) > (M.lang.at or 0)) then
+			M.lang = LightLang
+			if M.lang.sv ~= (M.sv or false) then M.Speak(M.lang.sv, true) end
+		elseif M.lang then LightLang = M.lang end
+		if e == "PLAYER_LOGIN" then f:UnregisterAllEvents() end
+	end)
+end
+function ns.Language() return M.sv and "Language: Svenska" or "Language: English" end
+function ns.SwapLanguage() M.Speak(not M.sv) end
 function ns.Menu(e)
 	M.list[#M.list + 1] = e
 	table.sort(M.list, function(a, b) return a.order < b.order end)

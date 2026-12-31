@@ -3,6 +3,7 @@
 -- Blizzard's map (data providers, pin pools) taints it on this client. Method: Polestar's
 -- Nav/MapCanvas.lua (GPL-3.0). All of it rests while the map is closed.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 local MAX = 14 -- pins at once: the place to go and up to 13 others
 

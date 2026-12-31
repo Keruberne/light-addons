@@ -2,6 +2,7 @@
 -- Copyright (C) 2026, GPL-3.0-only. Works on nameplate events alone; nothing runs in between.
 -- (Friendly nameplates are the player's own setting; without one there is nothing to put it on.)
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 
 local PIN = "Interface\\AddOns\\Pathlight\\pin"

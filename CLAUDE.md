@@ -26,8 +26,13 @@ Five addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 | prof.py, made.py | Professionlight/Data.lua. Its last block, `ns.DishText`, was made from food.py by hand: keep it when prof.py is run again |
 | live.py, talents.py, train.py | Talentlight |
 | tank.py, with Encounterlight/source/*.txt | Encounterlight/Data.lua |
-| sv/extract.py | a list of an addon's texts, for a translation |
+| sv/build.py, from sv/txt/*.txt | Svenska.lua in every addon |
 | nav.py | Polestar's walking router, offline |
+
+## Swedish
+- The code thinks and writes English. `Menu.lua` translates on the way to the screen (`ns.T`), piece by piece, with `ns.SvText`. Use `ns.CreateFrame`, `ns.print`, `ns.AddLine`, `ns.TipText`, `ns.AddTwo` (the top of each file does the first two).
+- A new or changed text needs its line in `sv/txt/<addon>.txt` (English, tab, Swedish; `%s` and `%d` as in the code, `{2}` to change the order; no colour codes), then `python3 sv/build.py`. Without it the text stays English.
+- `bash sv/miss.sh` runs all tests and lists what has no Swedish. `python3 sv/way.py` does it for the notes of the starting zones. Names of quests, enemies, items and places stay English. Short, simple sentences: a child reads them.
 
 ## Wishes that hold for everything
 - Light on the computer, no clutter, nothing that pops up without being wanted.

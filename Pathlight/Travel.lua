@@ -3,6 +3,7 @@
 -- from Walk.lua: a few thousand additions
 -- every other second while the arrow is on a far target, and nothing at all for a near one.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 local RUN, FLY = 7, 25       -- yards a second; the flight's allows for its bends
 local BOARD, SHIP = 25, 240  -- seconds: talking to the flight master; waiting for a ship and riding it

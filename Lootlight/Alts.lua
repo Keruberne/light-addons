@@ -1,5 +1,6 @@
 -- The player's other characters: who can use what this one can't. Each is noted when it logs in with the addon on.
 local _, ns = ...
+local print = ns.print or print
 local readable = ns.readable
 local LINES = { 165, 197, 202, 164, 171, 333, 182, 186, 393, 185, 129, 356 }
 local GATHER = { [182] = "Herbalism", [186] = "Mining", [393] = "Skinning" }

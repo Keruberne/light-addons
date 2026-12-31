@@ -1,7 +1,8 @@
 -- The options menu: /lootlight, or the Options button on the list.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.28.2"
+ns.VERSION = "0.29.0"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}

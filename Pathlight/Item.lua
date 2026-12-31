@@ -3,6 +3,7 @@
 -- Only a secure button may use an item, and the game lets nobody show, hide, move or set one in
 -- combat: whatever changes then waits for the end of the fight.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 
 local b = CreateFrame("Button", "PathlightItemButton", UIParent, "SecureActionButtonTemplate")

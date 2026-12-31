@@ -1,8 +1,10 @@
 -- The window: one block for each profession, the shopping list and the options.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
+local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.17.0"
+ns.VERSION = "0.18.0"
 local DEFAULTS = { beside = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
 local W, PAD = 330, 10
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
@@ -306,9 +308,9 @@ local function block(i)
 	b:SetScript("OnEnter", function(self)
 		if not GameTooltip then return end
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText(self.name)
-		for _, l in ipairs(self.more) do GameTooltip:AddLine(l, 0.8, 0.8, 0.8, true) end
-		if self.goal then GameTooltip:AddLine((pinned(self.goal) and "Click to remove the pin: " or "Click for a pin on the map: ") .. self.goal.name, 0.4, 0.9, 0.4, true) end
+		ns.TipText(GameTooltip, self.name)
+		for _, l in ipairs(self.more) do ns.AddLine(GameTooltip, l, 0.8, 0.8, 0.8, true) end
+		if self.goal then ns.AddLine(GameTooltip, (pinned(self.goal) and "Click to remove the pin: " or "Click for a pin on the map: ") .. self.goal.name, 0.4, 0.9, 0.4, true) end
 		GameTooltip:Show()
 	end)
 	b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
@@ -325,8 +327,8 @@ local function block(i)
 	b.buy:SetScript("OnEnter", function(self)
 		if not (GameTooltip and self.deal) then return end
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText("Buy for " .. self.deal.title)
-		for _, l in ipairs(ns.DealWords(self.deal)) do GameTooltip:AddLine(l, 0.9, 0.9, 0.9, true) end
+		ns.TipText(GameTooltip, "Buy for " .. self.deal.title)
+		for _, l in ipairs(ns.DealWords(self.deal)) do ns.AddLine(GameTooltip, l, 0.9, 0.9, 0.9, true) end
 		GameTooltip:Show()
 	end)
 	b.buy:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
@@ -615,8 +617,8 @@ local function tab(w, last)
 		knob:SetScript("OnEnter", function(self)
 			if not GameTooltip then return end
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			GameTooltip:SetText("Professionlight")
-			GameTooltip:AddLine(docked and "Click to close" or "Click to see what to make next", 0.8, 0.8, 0.8, true)
+			ns.TipText(GameTooltip, "Professionlight")
+			ns.AddLine(GameTooltip, docked and "Click to close" or "Click to see what to make next", 0.8, 0.8, 0.8, true)
 			GameTooltip:Show()
 		end)
 		knob:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
@@ -817,7 +819,7 @@ local wanted = {} -- what the tooltip at hand names and a plan wants
 local function want(id) if ns.lacks[id] then wanted[#wanted + 1] = ns.lacks[id] end return "" end
 local function why(tip) -- on lines of their own: how many, and what for
 	for i, w in ipairs(wanted) do
-		if i <= 3 then tip:AddLine(("You need %d %s for %s (%s to %d)"):format(w.n, w.name, w.what, w.line, w.rank), 0.3, 0.88, 0.42, true) end
+		if i <= 3 then ns.AddLine(tip, ("You need %d %s for %s (%s to %d)"):format(w.n, w.name, w.what, w.line, w.rank), 0.3, 0.88, 0.42, true) end
 	end
 	wanted = {}
 end
@@ -859,9 +861,9 @@ local function onBeast(tip)
 	if kind ~= "Beast" or type(level) ~= "number" or level < 1 or NOSKIN[family or ""] then return end
 	if UnitPlayerControlled and readable(UnitPlayerControlled("mouseover")) then return end -- somebody's pet
 	local words, need = ns.SkinWords(level, skill)
-	tip:AddLine(words, 1, 1, 1, true)
+	ns.AddLine(tip, words, 1, 1, 1, true)
 	why(tip)
-	if need then tip:AddLine(("Needs Skinning %d, you have %d"):format(need, skill), 1, 0.3, 0.2) end
+	if need then ns.AddLine(tip, ("Needs Skinning %d, you have %d"):format(need, skill), 1, 0.3, 0.2) end
 end
 local function onLeather(tip, data)
 	wanted = {}
@@ -870,7 +872,7 @@ local function onLeather(tip, data)
 	for _, s in ipairs(ns.Skins) do
 		if id == s[1] or id == s[2] then
 			local hide = id == s[2]
-			tip:AddLine(("|cffe0a060Skinning:|r beasts of level %d to %d, best %d to %d"):format(hide and s[7] or s[3], math.min(60, s[6]), s[4], math.min(60, s[5])) .. (hide and ". About 1 in 20 skins" or "") .. want(id), 1, 1, 1, true)
+			ns.AddLine(tip, ("|cffe0a060Skinning:|r beasts of level %d to %d, best %d to %d"):format(hide and s[7] or s[3], math.min(60, s[6]), s[4], math.min(60, s[5])) .. (hide and ". About 1 in 20 skins" or "") .. want(id), 1, 1, 1, true)
 			why(tip)
 		end
 	end
@@ -897,10 +899,10 @@ local function onNode(tip, data)
 		for id, n in s:gmatch("(%d+):([^,]+)") do t[#t + 1] = n .. want(tonumber(id)) end
 		return table.concat(t, ", ")
 	end
-	tip:AddLine(("|cffe0a060%s:|r %s%s"):format(ns.Name[e.line], list(e.items), e.more ~= "" and " |cff999999now and then: " .. list(e.more) .. "|r" or ""), 1, 1, 1, true)
+	ns.AddLine(tip, ("|cffe0a060%s:|r %s%s"):format(ns.Name[e.line], list(e.items), e.more ~= "" and " |cff999999now and then: " .. list(e.more) .. "|r" or ""), 1, 1, 1, true)
 	why(tip)
-	if e.need > skill then tip:AddLine(("Needs %s %d, you have %d"):format(ns.Name[e.line], e.need, skill), 1, 0.3, 0.2)
-	elseif e.line ~= 356 and skill >= e.need + 100 then tip:AddLine("Gives no more skill points", 0.6, 0.6, 0.6) end
+	if e.need > skill then ns.AddLine(tip, ("Needs %s %d, you have %d"):format(ns.Name[e.line], e.need, skill), 1, 0.3, 0.2)
+	elseif e.line ~= 356 and skill >= e.need + 100 then ns.AddLine(tip, "Gives no more skill points", 0.6, 0.6, 0.6) end
 end
 -- Green and blue gear for an enchanter: what it breaks into.
 local breaks, dusts
@@ -929,7 +931,7 @@ local function onGear(tip, data)
 					t[#t + 1] = ("%s%s %s%s"):format(from == to and from or from .. "-" .. to, "", dusts[id] or "?", want(tonumber(id))) .. (tonumber(chance) < 99 and (" |cff999999%d%%|r"):format(tonumber(chance) + 0.5) or "")
 				end
 			end
-			tip:AddLine("|cffe0a060Disenchant:|r " .. table.concat(t, ", "), 1, 1, 1, true)
+			ns.AddLine(tip, "|cffe0a060Disenchant:|r " .. table.concat(t, ", "), 1, 1, 1, true)
 			why(tip)
 			return
 		end
@@ -956,7 +958,7 @@ local function tell()
 			local who = place(t.who)
 			local msg = ("%s %d: you can become %s now%s."):format(p.name, p.rank, t.rank, who and " (" .. who .. ")" or "")
 			ns.Say(msg)
-			if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, msg, 1, 0.82, 0) end
+			if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, ns.T(msg), 1, 0.82, 0) end
 			if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.MAP_PING or 3175, "Master") end
 		end
 	end

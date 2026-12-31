@@ -1,8 +1,9 @@
 -- Pathlight's options. Copyright (C) 2026, GPL-3.0-only. Built the first time it is opened.
 local ADDON, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.19.2"
+ns.VERSION = "0.20.0"
 local COL, GAP, ROW = 340, 20, 23 -- column width, space round the columns, row height
 local W = COL * 2 + GAP * 3
 local panel, x, y
@@ -170,6 +171,12 @@ local function build()
 	stepper("winScale", "Window size", 0.6, 1.6, 0.1, percent, ns.Rescale)
 	stepper("arrowScale", "Arrow size", 0.5, 2, 0.1, percent, ns.Rescale)
 	stepper("itemScale", "Item button size", 0.5, 2, 0.1, percent, ns.PlaceItem)
+	if ns.Language then -- for all the Light addons at once
+		local lang
+		lang = button(ns.Language(), 150, x + 2, function() ns.SwapLanguage(); lang:SetText(ns.Language()) end)
+		refresh[#refresh + 1] = function() lang:SetText(ns.Language()) end
+		y = y - ROW
+	end
 
 	y = math.min(bottom, y) - 12
 	button("List my quests in chat", 170, GAP, ns.ListLog)
@@ -278,17 +285,17 @@ function ns.AskAbandon()
 				local e = self.e
 				if not (GameTooltip and e) then return end
 				GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-				GameTooltip:SetText(e.title)
-				if e.part then GameTooltip:AddLine("Part of: " .. e.part, 1, 1, 1) end
-				for _, t in ipairs(e.about) do GameTooltip:AddLine(t, 0.7, 0.7, 0.7) end
-				if e.to then GameTooltip:AddLine("Leads to: " .. e.to, 0.4, 0.9, 0.4) end
+				ns.TipText(GameTooltip, e.title)
+				if e.part then ns.AddLine(GameTooltip, "Part of: " .. e.part, 1, 1, 1) end
+				for _, t in ipairs(e.about) do ns.AddLine(GameTooltip, t, 0.7, 0.7, 0.7) end
+				if e.to then ns.AddLine(GameTooltip, "Leads to: " .. e.to, 0.4, 0.9, 0.4) end
 				if e.gain then
-					GameTooltip:AddLine("Good for you: " .. e.gain.link .. " (" .. e.gain.text .. ")", 1, 1, 1)
-					if e.gain.quest then GameTooltip:AddLine("You get it from: " .. e.gain.quest, 0.7, 0.7, 0.7) end
+					ns.AddLine(GameTooltip, "Good for you: " .. e.gain.link .. " (" .. e.gain.text .. ")", 1, 1, 1)
+					if e.gain.quest then ns.AddLine(GameTooltip, "You get it from: " .. e.gain.quest, 0.7, 0.7, 0.7) end
 				end
-				if not e.why then GameTooltip:AddLine("Opens nothing you still need.", 1, 0.82, 0)
-				elseif e.trade and not e.lock then GameTooltip:AddLine(ns.HasTrade(e.trade) and "A quest for your " .. e.trade .. "." or "A quest for " .. e.trade .. ", which you don't have.", 1, 0.82, 0)
-				elseif not e.lock then GameTooltip:AddLine("Not in Pathlight's routes, so it can't say what it is for.", 1, 0.82, 0) end
+				if not e.why then ns.AddLine(GameTooltip, "Opens nothing you still need.", 1, 0.82, 0)
+				elseif e.trade and not e.lock then ns.AddLine(GameTooltip, ns.HasTrade(e.trade) and "A quest for your " .. e.trade .. "." or "A quest for " .. e.trade .. ", which you don't have.", 1, 0.82, 0)
+				elseif not e.lock then ns.AddLine(GameTooltip, "Not in Pathlight's routes, so it can't say what it is for.", 1, 0.82, 0) end
 				GameTooltip:Show()
 			end)
 			l:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)

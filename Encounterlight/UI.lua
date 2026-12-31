@@ -1,8 +1,10 @@
 -- The window: one boss at a time, the list of dungeons and the options.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
+local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.9.0"
+ns.VERSION = "0.10.0"
 local DEFAULTS = { ready = true, trash = true, way = true, target = true, mana = true, alert = true, sound = true, alertMobs = true, mini = true, lock = false, scale = 1 } 
 local W, PAD = 410, 10
 local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }

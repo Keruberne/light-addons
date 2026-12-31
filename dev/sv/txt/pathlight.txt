@@ -1,0 +1,429 @@
+this quest starts as soon as you take it, so the click is yours. Ready? Press Accept.	det här uppdraget börjar direkt när du tar det, så du får klicka själv. Redo? Tryck på Accept.
+choose your reward to finish the hand-in.	välj din belöning för att lämna in uppdraget.
+%s The Swiftness Potions are what you need for the Cozy Sleeping Bag quest.	%s Swiftness Potions är det du behöver till uppdraget Cozy Sleeping Bag.
+%s is sold out. %s	%s är slut. %s
+%s On with the rest of the quest; try again on the way back.	%s Fortsätt med resten av uppdraget och försök igen på vägen tillbaka.
+On with the rest of the quest; try again on the way back.	Fortsätt med resten av uppdraget och försök igen på vägen tillbaka.
+Next stop: the Auction House.	Nästa stopp: Auktionshuset.
+Come back later, or use the Auction House.	Kom tillbaka senare, eller använd Auktionshuset.
+%s has turned the game's marker off for now: %s	%s har stängt av spelets markör just nu: %s
+Is %s gone? Then another player is on this quest: do something else close by, and look again in a few minutes.	Är %s borta? Då gör en annan spelare uppdraget. Gör något annat i närheten och titta igen om några minuter.
+%s Is %s gone? Then another player is on this quest: do something else close by, and look again in a few minutes.	%s Är %s borta? Då gör en annan spelare uppdraget. Gör något annat i närheten och titta igen om några minuter.
+Mailbox	Brevlåda
+Fly to Thunder Bluff	Flyg till Thunder Bluff
+You go back later:	Du kommer tillbaka senare:
+take %s in town first. It is for the same place as %s, so you finish both together.	ta %s i stan först. Det är på samma plats som %s, så du klarar båda samtidigt.
+No need to finish the hunt now: you come back here later.	Du behöver inte jaga klart nu: du kommer tillbaka hit senare.
+After that: %s	Sedan: %s
+Do this when you land.	Gör det här när du landar.
+A stop on the way: it costs little more time in the air.	Ett stopp på vägen: det tar bara lite mer tid i luften.
+Your bags are full.	Dina väskor är fulla.
+Only 1 free bag slot.	Bara 1 ledig plats i väskorna.
+Killing needs no room, but sell or throw away something soon.	Du kan jaga ändå, men sälj eller släng något snart.
+Sell or throw away something soon.	Sälj eller släng något snart.
+Along the way: %s	På vägen: %s
+Along the way:	På vägen:
+Leveling	Levling
+Quest %d	Uppdrag %d
+gives a recipe: 6-slot reagent bag	ger ett recept: väska för material med 6 platser
+%s, then you can take it again from %s	%s, sedan kan du ta det igen från %s
+first aid	första hjälpen
+campaign quest	kampanjuppdrag
+legendary quest	legendariskt uppdrag
+important quest	viktigt uppdrag
+dungeon quest	dungeon-uppdrag
+raid quest	raiduppdrag
+class quest	klassuppdrag
+class quest: Cure Poison	klassuppdrag: Cure Poison
+class quest: %s	klassuppdrag: %s
+Class	Klass
+special quest	specialuppdrag
+finished: hand it in	klart: lämna in det
+needed for: %s	behövs för: %s
+needed for a later quest	behövs för ett senare uppdrag
+can't be abandoned	går inte att ta bort
+%s quest: your call	uppdrag för %s: du bestämmer
+%s quest, not your profession	uppdrag för %s, inte ditt yrke
+not in Pathlight: your call	finns inte i Pathlight: du bestämmer
+rare or better	sällsynt eller bättre
+%s, later in this chain	%s, senare i den här kedjan
+Special	Special
+Dungeon	Dungeon
+Level %d reached: finish here first. Then the arrow leads you to %s, or press Skip there to go on questing.	Du är nivå %d! Gör klart här först. Sedan visar pilen vägen till %s, eller tryck Hoppa där för att fortsätta med uppdrag.
+At level %d: %s. The route comes back to it.	På nivå %d: %s. Vägen kommer tillbaka dit.
+nothing open in the last stops before this one.	inget kvar att göra på de senaste stoppen före det här.
+nearly always	nästan alltid
+in the cave under Spirit Rise	i grottan under Spirit Rise
+the hut with the way down, on Spirit Rise	hyddan med vägen ner, på Spirit Rise
+and %d more	och %d till
+Entrance	Ingång
+To the next zone	Till nästa område
+To %s	Till %s
+the next zone	nästa område
+the map can be opened after combat, or press M.	kartan kan öppnas efter striden, eller tryck M.
+this step has no place to show.	det här steget har ingen plats att visa.
+open the map to see the pins.	öppna kartan för att se nålarna.
+Pathlight options	Pathlight: val
+Quests	Uppdrag
+Accept quests on my path	Ta uppdrag på min väg
+Hand in finished quests	Lämna in klara uppdrag
+Hold Shift at an NPC to do it yourself.	Håll in Shift hos en figur för att göra det själv.
+Include group quests	Ta med gruppuppdrag
+Show group quests I took myself	Visa gruppuppdrag som jag tagit själv
+Marked (group). Turned off, they are left out.	Märkta (grupp). Avstängt: de visas inte.
+Say when a quest or its chain has an upgrade for me	Säg till när ett uppdrag ger något bättre åt mig
+Needs Lootlight, which judges the gear.	Kräver Lootlight, som bedömer utrustningen.
+Take quests up to this far below me	Ta uppdrag så här långt under min nivå
+%d levels	%d nivåer
+Dungeons	Dungeons
+Put dungeon quests on the levelling path	Ta med dungeon-uppdrag på vägen
+Hide Pathlight inside dungeons and raids	Dölj Pathlight i dungeons och raider
+/path shows it anyway. A dungeon's own list stays.	/path visar det ändå. En dungeons egen lista stannar.
+Grey quests that open dungeon quests	Grå uppdrag som öppnar dungeon-uppdrag
+Only in a dungeon's own list, under Sections.	Bara i en dungeons egen lista, under Delar.
+Travel	Resor
+Use flights, zeppelins and boats when they are quicker	Använd flyg, zeppelinare och båtar när det går fortare
+Flight times, and the time left in the air	Flygtider, och tiden som är kvar i luften
+Warn in zones far above my level	Varna i områden som är för svåra för mig
+When the zeppelin comes (learned on your rides)	När zeppelinaren kommer (lär sig när du åker)
+Pin on the flight map where to fly	Nål på flygkartan dit jag ska
+Take that flight for me	Flyg dit åt mig
+Hold Shift at the flight master to choose yourself.	Håll in Shift hos flygmästaren för att välja själv.
+Pick up new flight paths I pass close by	Hämta nya flygplatser som ligger nära vägen
+Lead me along the streets out of a city	Visa vägen genom gatorna ut ur en stad
+Lead me to the pass when I walk to another zone	Visa vägen till passet mot nästa område
+Stop at a shop close by before a long way	Stanna vid en affär i närheten före en lång väg
+When bags fill with junk or gear needs repair.	När väskorna är fulla av skräp eller något behöver lagas.
+Library books close to my path	Biblioteksböcker nära min väg
+Any class can hand them in. Rewards after 10, 20, 25 and 35 books.	Alla klasser kan. Belöning efter 10, 20, 25 och 35 böcker.
+Remind me when my sleeping bag's bonus runs out	Påminn mig när sovsäckens bonus tar slut
+5 minutes before, if you carry the bag.	5 minuter innan, om du har säcken med dig.
+Remind me to make the route's inns my home	Påminn mig att göra värdshusen på vägen till mitt hem
+Suggest the Hearthstone when it saves a long way	Föreslå Hearthstone när det sparar en lång väg
+Showing the way	Visa vägen
+Arrow	Pil
+Ring instead of the arrow while I am in the quest area	Ring i stället för pil när jag är på rätt plats
+Point the arrow to my corpse when I die	Låt pilen peka på min kropp när jag dör
+Pins on the main map	Nålar på stora kartan
+Pin on the minimap where the arrow leads	Nål på minikartan dit pilen pekar
+Entrances to caves and mines on the main map	Ingångar till grottor och gruvor på stora kartan
+Tips under each step	Tips under varje steg
+How often things drop, as players counted it	Hur ofta saker faller, enligt spelare
+Hunt spread-out animals on the way to other work	Jaga utspridda djur på vägen till annat
+Finish nearby quests before going back to town	Gör klart uppdrag i närheten innan jag går till stan
+Then you hand them all in at once.	Då lämnar du in alla på en gång.
+Hand in finished quests when I come past	Lämna in klara uppdrag när jag går förbi
+Also when the route has them at a later stop.	Även när vägen har dem vid ett senare stopp.
+Button for quest items to use	Knapp för uppdragssaker som ska användas
+Button that targets the animals I hunt	Knapp som siktar på djuren jag jagar
+Puts a star over the nearest one.	Sätter en stjärna över den närmaste.
+Ping when it finds one of few in a wide area	Pling när den hittar något ovanligt
+Once for each animal.	En gång för varje djur.
+Alerts: junk to sell, shop sold out, wrong zeppelin	Varna: skräp att sälja, slut i affär, fel zeppelinare
+Who to talk to	Vem jag ska prata med
+Button that targets and marks them	Knapp som siktar på dem och märker dem
+Symbol over their nameplate	Symbol över deras namnskylt
+The game's own marker where they stand	Spelets egen markör där de står
+From 50 m away. Never replaces a pin you set.	Från 50 m håll. Byter aldrig ut en nål du satt själv.
+Size and place	Storlek och plats
+Lock the window, arrow and item button in place	Lås fönster, pil och sakknapp på plats
+Window size	Fönstrets storlek
+Arrow size	Pilens storlek
+Item button size	Sakknappens storlek
+List my quests in chat	Lista uppdrag i chatten
+Reset positions	Återställ platser
+Make action bar macros	Gör knapprad-makron
+Abandon grey quests...	Ta bort grå uppdrag...
+not during a fight.	inte under en strid.
+this game can't make macros.	det här spelet kan inte göra makron.
+could not make the macros: the macro list may be full.	det gick inte att göra makrona: listan kan vara full.
+made two macros, PathTarget and PathUse. Drag them from the macro window (General) to an action bar.	gjorde två makron, PathTarget och PathUse. Dra dem från makrofönstret (General) till en knapprad.
+Abandon	Ta bort
+Abandon %d	Ta bort %d
+no grey quests in your log.	inga grå uppdrag i din logg.
+Grey quests in your log	Grå uppdrag i din logg
+Ticked ones are abandoned, with their quest items. Locked ones you still need. Hold the mouse over one for more.	De ikryssade tas bort, med sina uppdragssaker. De låsta behöver du fortfarande. Håll musen över ett för att se mer.
+Part of: %s	Del av: %s
+Leads to: %s	Leder till: %s
+Good for you: %s	Bra för dig: %s
+You get it from: %s	Du får den från: %s
+Opens nothing you still need.	Öppnar inget du behöver.
+A quest for your %s.	Ett uppdrag för ditt yrke: %s.
+A quest for %s, which you don't have.	Ett uppdrag för %s, som du inte kan.
+Not in Pathlight's routes, so it can't say what it is for.	Finns inte i Pathlights vägar, så det kan inte säga vad det är bra för.
+Memory in use: %s MB    v%s	Minne: %s MB    v%s
+Landing in %s	Landar om %s
+Landing any moment	Landar när som helst
+In the air	I luften
+Flying to %s	Flyger till %s
+%s, about %s	%s, cirka %s
+Flight master: %s	Flygmästare: %s
+Flight master	Flygmästare
+fly to %s	flyg till %s
+Fly from %s to %s	Flyg från %s till %s
+new flight path	ny flygplats
+your bags are full	dina väskor är fulla
+1 free bag slot	1 ledig plats i väskorna
+%d free bag slots	%d lediga platser i väskorna
+the innkeeper	värdshusvärden
+make this inn your home again	gör det här värdshuset till ditt hem igen
+Your Hearthstone is set to %s. Talk to %s to make %s your home again. Or press Skip.	Din Hearthstone är inställd på %s. Prata med %s för att göra %s till ditt hem igen. Eller tryck Hoppa.
+Your Hearthstone is still set to %s.	Din Hearthstone är fortfarande inställd på %s.
+Repair	Laga
+Sell your junk and repair	Sälj ditt skräp och laga
+Sell your junk	Sälj ditt skräp
+Your bags are full. %s: %s is the nearest.	Dina väskor är fulla. %s: %s är närmast.
+sell and repair	sälj och laga
+sell your junk	sälj ditt skräp
+free flight to Thunder Bluff	gratis flyg till Thunder Bluff
+free flight to Thunder Bluff%s	gratis flyg till Thunder Bluff%s
+Talk to Bunthen Plainswind in Nighthaven: he flies druids to Thunder Bluff for free.	Prata med Bunthen Plainswind i Nighthaven: han flyger druider till Thunder Bluff gratis.
+Cast Teleport: Moonglade.	Använd Teleport: Moonglade.
+Cast Teleport: Moonglade. From there Bunthen Plainswind flies you to Thunder Bluff for free.	Använd Teleport: Moonglade. Därifrån flyger Bunthen Plainswind dig till Thunder Bluff gratis.
+the %s from %s to %s	%s från %s till %s
+%s, then take %s	%s, ta sedan %s
+Take %s. It docks at %s	Ta %s. Den lägger till vid %s
+Take %s	Ta %s
+zeppelin	zeppelinaren
+boat	båten
+Wrong side: this zeppelin goes to %s. Yours, to %s, docks at %s, about %d m from here.	Fel sida: den här zeppelinaren åker till %s. Din, till %s, lägger till vid %s, cirka %d m härifrån.
+%s; the one at %s goes to %s	%s; den vid %s åker till %s
+On foot for now. If you can already fly to %s, talk to any flight master once, so Pathlight learns your flights here.	Till fots just nu. Om du redan kan flyga till %s, prata med en flygmästare en gång, så lär sig Pathlight dina flyg här.
+West bank of the river	Flodens västra strand
+jump down, and out before the waterfall	hoppa ner, och gå upp före vattenfallet
+Way into %s	Vägen in i %s
+the pass between the zones	passet mellan områdena
+Dangerous zone: the enemies here are far above your level. Stay on the road.	Farligt område: fienderna här är mycket starkare än du. Håll dig på vägen.
+Danger: enemies of level %d and up around here.	Fara: fiender på nivå %d och uppåt här.
+Danger: enemies of level %d and up. This place is off the road: look around you and keep your distance.	Fara: fiender på nivå %d och uppåt. Platsen ligger bredvid vägen: se dig om och håll avstånd.
+Danger: enemies of level %d and up. The arrow follows the road here: stay on it.	Fara: fiender på nivå %d och uppåt. Pilen följer vägen här: håll dig på den.
+Danger: enemies of level %d and up. Stay on the road; the arrow points straight, across the fields.	Fara: fiender på nivå %d och uppåt. Håll dig på vägen; pilen pekar rakt över fälten.
+follow the tunnel	följ tunneln
+Tunnel to %s	Tunnel till %s
+Road to %s	Väg till %s
+stay on the road	håll dig på vägen
+Library book close by: %s, %s.	Biblioteksbok i närheten: %s, %s.
+Library book close by: %s, %s. Or press Skip.	Biblioteksbok i närheten: %s, %s. Eller tryck Hoppa.
+Way out of %s	Vägen ut ur %s
+Way from %s	Vägen från %s
+Way from %s to %s	Vägen från %s till %s
+take the lift	ta hissen
+The short way, past enemies up to level 30: stay in cat form with Prowl, and go around them.	Den korta vägen, förbi fiender upp till nivå 30: var en katt med Prowl och gå runt dem.
+The short way, past enemies up to level 30: stay in Stealth, and go around them.	Den korta vägen, förbi fiender upp till nivå 30: var osynlig med Stealth och gå runt dem.
+Stay close to %s. Shops and other quests can wait.	Håll dig nära %s. Affärer och andra uppdrag kan vänta.
+Talk to the flight master in %s first: you get the flight point, and Pathlight sees which flights you have here. Or press Skip.	Prata med flygmästaren i %s först: du får flygplatsen, och Pathlight ser vart du kan flyga. Eller tryck Hoppa.
+New flight path on the way: %s. Talk to the flight master, or press Skip.	Ny flygplats på vägen: %s. Prata med flygmästaren, eller tryck Hoppa.
+New flight path on the way: %s. Talk to the flight master, or press Skip. He is inside the city: take the lift down.	Ny flygplats på vägen: %s. Prata med flygmästaren, eller tryck Hoppa. Han är inne i staden: ta hissen ner.
+higher up	högre upp
+(higher up)	(högre upp)
+Way down: %s	Vägen ner: %s
+Who you look for	Den du letar efter
+First to a shop: stop at %s, %s. Or press Skip.	Först till en affär: stanna hos %s, %s. Eller tryck Hoppa.
+A long way ahead: stop at %s first, %s. Or press Skip.	Det är långt kvar: stanna hos %s först, %s. Eller tryck Hoppa.
+Use your Hearthstone: it brings you to %s.	Använd din Hearthstone: den tar dig till %s.
+you can't afford the flight to %s	du har inte råd att flyga till %s
+you can't afford the flight to %s.	du har inte råd att flyga till %s.
+New flight path discovered!	Ny flygplats hittad!
+Your sleeping bag's extra experience %s. %s	Sovsäckens extra erfarenhet %s. %s
+ends in %d min	tar slut om %d min
+has ended	är slut
+The bag is ready again in %d min.	Säcken går att använda igen om %d min.
+Lie down for 3 minutes when you are somewhere safe.	Ligg i den i 3 minuter när du är på en trygg plats.
+On the zeppelin	På zeppelinaren
+On the boat	På båten
+to %s	till %s
+here, leaves in %s	här, åker om %s
+comes in %s	kommer om %s
+Scan	Sök
+Map	Karta
+Sections	Delar
+You died. Follow the arrow back to your corpse.	Du dog. Följ pilen tillbaka till din kropp.
+Other continent	Annan kontinent
+The ones close by are empty: on to the next place.	De i närheten är tomma: vidare till nästa plats.
+Careful: %s walks about there.	Akta dig: %s går omkring där.
+The end of the tunnel	Slutet av tunneln
+You are in the quest area	Du är på rätt plats
+Your corpse	Din kropp
+The guards still stand by your corpse. Go to the Spirit Healer in Loch Modan instead: they do not see a ghost, and there you are past them.	Vakterna står kvar vid din kropp. Gå till Spirit Healer i Loch Modan i stället: de ser inte ett spöke, och där är du förbi dem.
+Loch Modan graveyard	kyrkogården i Loch Modan
+Spirit Healer	Spirit Healer
+Take quest	Ta uppdrag
+Hand in quest	Lämna in uppdrag
+Make this inn your home	Gör det här värdshuset till ditt hem
+%s, underground	%s, under jorden
+grey, so skipped: %s	grått, så det hoppas över: %s
+grey, but maybe worth it: %s	grått, men kanske värt det: %s
+on this path	på den här vägen
+not in Pathlight's routes	finns inte i Pathlights vägar
+Take:	Ta:
+Hand in:	Lämna in:
+Set your Hearthstone: %s	Ställ in din Hearthstone: %s
+Go to: %s	Gå till: %s
+(starts at once: accept it yourself)	(börjar direkt: ta det själv)
+(group)	(grupp)
+(grey, only if you are here)	(grått, bara om du är här)
+Done:	Klart:
+Hand in later:	Lämna in senare:
+On the way:	På vägen:
+While you are here: %s	När du ändå är här: %s
+Nothing left here for you	Inget kvar här för dig
+No quests for this dungeon to do now.	Inga uppdrag i den här dungeonen just nu.
+This one is done for now.	Den här är klar för nu.
+Press Scan to go back to your levelling path.	Tryck Sök för att gå tillbaka till din väg.
+You are done here	Du är klar här
+Press Next:	Tryck Nästa:
+It starts at level %d; you are %d.	Den börjar på nivå %d; du är %d.
+Pick another section.	Välj en annan del.
+Later:	Senare:
+Levelling path	Din väg
+%s quests	%s-uppdrag
+Special quests	Specialuppdrag
+Dungeon quests	Dungeon-uppdrag
+Green levels: right for you now. Grey names: earlier or later. For dungeons, the levels are the quests' own.	Gröna nivåer: rätt för dig nu. Grå namn: tidigare eller senare. För dungeons är nivåerna uppdragens egna.
+could not start: %s	kunde inte starta: %s
+has Horde routes only, so it stays off on this character.	har bara vägar för Horden, så det är avstängt på den här figuren.
+has no start for this race; pick one with /path.	har ingen start för den här rasen; välj en med /path.
+is not running on this character.	är avstängt på den här figuren.
+Kill %s x%d	Döda %s x%d
+Kill %s	Döda %s
+Get %s x%d (%s)	Hämta %s x%d (%s)
+Get %s x%d	Hämta %s x%d
+Get %s (%s)	Hämta %s (%s)
+Get %s	Hämta %s
+Use %s x%d	Använd %s x%d
+Use %s	Använd %s
+Talk to %s	Prata med %s
+Go to %s	Gå till %s
+Finish %s	Gör klart %s
+Learn the flight path: %s	Lär dig flygplatsen: %s
+%s takes it once your %s skill is %d: gather or craft until then, the guide carries on meanwhile.	{1} tar emot det när du har {3} poäng i {2}. Samla eller tillverka tills dess, och fortsätt här under tiden.
+%d level	%d nivå
+%s, on the top floor	%s, högst upp i huset
+any Sunscale raptor	vilken Sunscale-raptor som helst
+(drops about %d in %d)	(faller cirka %d av %d gånger)
+(drops about %d in %d, best from %s (%d in %d))	(faller cirka %d av %d gånger, bäst från %s (%d av %d))
+(drops nearly always)	(faller nästan alltid)
+%d quest is left out here for being grey. Some open other quests: You can add them under Options.	%d uppdrag visas inte för att det är grått. Några öppnar andra uppdrag: du kan lägga till dem under Val.
+%d quests are left out here for being grey. Some open other quests: You can add them under Options.	%d uppdrag visas inte för att de är grå. Några öppnar andra uppdrag: du kan lägga till dem under Val.
+%d quests in your log: %d on this path, %d elsewhere, %d grey.	%d uppdrag i din logg: %d på den här vägen, %d på andra ställen, %d grå.
+%s is not here. Looking for another shop.	%s är inte här. Letar efter en annan affär.
+Repair before you go: %s is close by.	Laga innan du går: %s är i närheten.
+Sell your junk before you go: %s is close by.	Sälj ditt skräp innan du går: %s är i närheten.
+Sell your junk and repair before you go: %s is close by.	Sälj ditt skräp och laga innan du går: %s är i närheten.
+%s has failed. Abandon it in your quest log, then you can take it again from %s.	%s misslyckades. Ta bort det i uppdragsloggen, så kan du ta det igen från %s.
+repair before you go	laga innan du går
+sell your junk before you go	sälj ditt skräp innan du går
+sell and repair before you go	sälj och laga innan du går
+Apothecary Zamah is in the cave under Spirit Rise. First to the hut with the way down, on Spirit Rise.	Apothecary Zamah är i grottan under Spirit Rise. Gå först till hyddan med vägen ner, på Spirit Rise.
+%s is in the cave under Spirit Rise. First to the hut with the way down, on Spirit Rise.	%s är i grottan under Spirit Rise. Gå först till hyddan med vägen ner, på Spirit Rise.
+%s, up on the tower	%s, uppe i tornet
+Hand in quest, %s	Lämna in uppdrag, %s
+Take quest, %s	Ta uppdrag, %s
+Make this inn your home, %s	Gör det här värdshuset till ditt hem, %s
+%s goes on in %s (%d-%d).	%s fortsätter i %s (%d-%d).
+You are flagged for PvP (%d:%d left). Stay a ghost until that is over: only then come back to life.	Du är markerad för PvP (%d:%d kvar). Var kvar som spöke tills det är över: bli levande först då.
+gives a bag: %s	ger en väska: %s
+gives a recipe: %s	ger ett recept: %s
+grey, skipped	grått, hoppas över
+zeppelin to %s	zeppelinaren till %s
+boat to %s	båten till %s
+%d junk to sell, %d free bag slots	%d skräp att sälja, %d lediga platser i väskorna
+%d junk to sell	%d skräp att sälja
+only %d free bag slots	bara %d lediga platser i väskorna
+your gear is worn (%d%% left)	din utrustning är sliten (%d%% kvar)
+Camping %d: Cooking	Camping %d: Matlagning
+Collect %s x%d	Samla %s x%d
+Collect %s	Samla %s
+Buy %s x%d	Köp %s x%d
+Buy %s	Köp %s
+Fly to %s	Flyg till %s
+Take the Earthroot out	Ta ut Earthroot
+Reach level %d	Bli nivå %d
+Reach %s	Gå till %s
+Train your %s	Träna %s
+Enter %s	Gå in i %s
+Keep %s	Behåll %s
+Equip %s	Ta på %s
+Razormane camp	Razormane-lägret
+Razormane camp: Thork's quilboar	Razormane-lägret: Thorks quilboar
+Thork's supply crates	Thorks lådor
+Raptor Heads as you go	Raptorhuvuden på vägen
+Plainstrider Beaks as you go	Plainstrider-näbbar på vägen
+Savannah lions	Savannens lejon
+Raptor nests	Raptorbon
+Raptor Grounds: Stolen Silver	Raptor Grounds: det stulna silvret
+Kolkar camp	Kolkar-lägret
+Bristleback camps	Bristleback-lägren
+Korran's Egg Hunt waits for this guide's last Crossroads stop: its eggs come on the next The Barrens guide's walk south, at about 25.	Korran's Egg Hunt väntar till sista stoppet i the Crossroads: äggen hämtar du i nästa Barrens-del, på ungefär nivå 25.
+Optional hand-in: %s	Om du vill, lämna in: %s
+Crossroads flight master	Flygmästaren i the Crossroads
+Seereth Stonebreak's camp	Seereth Stonebreaks läger
+Grimtotem camp	Grimtotem-lägret
+Deathskip to Red Cloud Mesa	Genväg som spöke till Red Cloud Mesa
+Death-skip to Red Cloud Mesa	Genväg som spöke till Red Cloud Mesa
+Deathskip to Northern Durotar	Genväg som spöke till norra Durotar
+Death-skip to Northern Durotar	Genväg som spöke till norra Durotar
+Train Cooking	Träna matlagning
+Galak centaurs	Galak-kentaurerna
+Class trainer	Klasstränare
+Rogue trainer	Rogue-tränare
+Warlock trainer	Warlock-tränare
+Paladin trainer	Paladin-tränare
+Druid trainer	Druid-tränare
+Into Mulgore	In i Mulgore
+Into Barrens	In i the Barrens
+Class turn-in in Thunder Bluff	Klassuppdrag i Thunder Bluff
+Thunder lizards on the way north	Åsködlor på vägen norrut
+Back to the Den	Tillbaka till the Den
+Felstalker hooves	Felstalker-hovar
+Brakk's campfire	Brakks lägereld
+Kaga's campfire	Kagas lägereld
+Level %d	Nivå %d
+Spitelash naga	Spitelash-nagorna
+Back to Durotar	Tillbaka till Durotar
+Skull Rock's mouth	Ingången till Skull Rock
+Thotar in Razor Hill	Thotar i Razor Hill
+Ormak Grimshot in Orgrimmar	Ormak Grimshot i Orgrimmar
+Yaw Sharpmane at Bloodhoof	Yaw Sharpmane i Bloodhoof
+Holt Thunderhorn in Thunder Bluff	Holt Thunderhorn i Thunder Bluff
+Your first pet	Ditt första husdjur
+Tame a beast of your level to keep	Tämj ett djur på din nivå att behålla
+Zeppelin to Undercity	Zeppelinaren till Undercity
+Click the entrance statue for stealth before entering	Klicka på statyn vid ingången för att bli osynlig innan du går in
+Back to Dendrite Starblaze	Tillbaka till Dendrite Starblaze
+Sickly Gazelles	Sjuka gaseller
+The note in the Barrens	Brevet i the Barrens
+Along the coast to Westfall	Längs kusten till Westfall
+Its twin in Westfall	En likadan i Westfall
+The camp	Lägret
+A hundred paces north	Hundra steg norrut
+Down to the ledge	Ner till avsatsen
+Before the dam: Hammerfall	Före dammen: Hammerfall
+Into Loch Modan	In i Loch Modan
+Across the water	Över vattnet
+The dam in Loch Modan	Dammen i Loch Modan
+The hidden camp	Det gömda lägret
+Pick up %s	Hämta %s
+Open the Smokywood Satchel	Öppna Smokywood Satchel
+Learn Apprentice Cooking	Lär dig matlagning
+Bake the Gingerbread Cookies	Baka Gingerbread Cookies
+A treat for the host	Något gott till värden
+Ask about the holiday	Fråga om högtiden
+The holiday's history	Högtidens historia
+Deliver the book	Lämna boken
+Find the Smokywood Pastures investigator	Hitta utredaren från Smokywood Pastures
+Recover the Stolen Treats	Ta tillbaka det stulna godiset
+Return the Stolen Treats	Lämna tillbaka det stulna godiset
+Claim the thank-you gift	Hämta tack-presenten
+Free Metzen the Reindeer in Tanaris	Befria Metzen the Reindeer i Tanaris
+Report the rescue	Berätta att han är räddad
+More preserved holly	Mer järnek
+Near Razor Hill: Durotar Tigers (cats, level 7-8) roam the south of Durotar, from Sen'jin Village down the coast; Venomtail Scorpids (9-10) the north-west toward Orgrimmar; at 11-12, Savannah Huntresses (cats) prowl the plains around the Crossroads in the Barrens.	Nära Razor Hill: Durotar Tigers (katter, nivå 7-8) finns i södra Durotar, från Sen'jin Village längs kusten. Venomtail Scorpids (9-10) finns i nordväst mot Orgrimmar. På nivå 11-12 finns Savannah Huntresses (katter) runt the Crossroads i the Barrens.
+Happiness: the face on the pet frame. An unhappy pet does three quarters of its damage, a happy one a quarter more. Happiness drains slowly, faster when the pet dies; a pet left unhappy too long can run away.	Ansiktet vid husdjurets bild visar om det är glatt. Ett glatt djur slår hårdare, ett ledset slår svagare. Ge det mat det tycker om. Om det är ledset för länge kan det springa bort.
+Follow the road north to Orgrimmar's gate. Ormak Grimshot stands with the hunter trainers in the Valley of Honor, up the ramp at the city's east side; Xao'tsu, the pet trainer, is a few steps north of him.	Följ vägen norrut till Orgrimmars port. Ormak Grimshot står hos jägartränarna i Valley of Honor, uppför rampen i östra delen av staden. Xao'tsu, som tränar husdjur, är några steg norr om honom.
+Top up here to level 10: your class quest at Razor Hill needs level 10. The prickly pears for This Fruit Could Bite Back grow by these huts: pick them while you grind.	Jaga här tills du är nivå 10: ditt klassuppdrag i Razor Hill kräver det. Kaktusfikonen till This Fruit Could Bite Back växer vid hyddorna här: plocka dem medan du jagar.
+Armored Scorpids crawl over the plains west of Razor Hill. Tame one, then return to Thotar.	Armored Scorpids finns på slätten väster om Razor Hill. Tämj en och gå tillbaka till Thotar.
+Head to Orgrimmar's main gate, just west of Skull Rock. Ormak Grimshot stands with the hunter trainers in the Valley of Honor.	Gå till Orgrimmars stora port, strax väster om Skull Rock. Ormak Grimshot står hos jägartränarna i Valley of Honor.
+Back to Razor Hill: Thotar's next beast and Uzzek's road to Far Watch Post start here. Everyone else hands Threat from Below to Orgnil Soulscar when the The Barrens guide passes Razor Hill on its way out.	Tillbaka till Razor Hill: Thotars nästa djur och vägen till Uzzek vid Far Watch Post börjar här. Alla andra lämnar Threat from Below till Orgnil Soulscar senare, i Barrens-delen.
+Good for you, later in this chain: %s	Bra för dig, senare i den här kedjan: %s
+%s (Upgrade +%d%%)	%s (Bättre +%d%%)

@@ -1,5 +1,7 @@
 -- The list shown while loot is rolled for or lies in the loot window. It never rolls for you.
 local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
+local print = ns.print or print
 local readable = ns.readable
 local W, ROW, MAX = 380, 34, 6
 
@@ -290,11 +292,11 @@ function ns.HookTips()
 		end
 		local v = link and ns.Judge(link)
 		if v and not isWorn(tip, data) then
-			tip:AddLine("|cffffd100" .. ns.Spec().name .. ":|r |c" .. ns.COLOR[v.kind] .. v.text .. "|r")
+			ns.AddLine(tip, "|cffffd100" .. ns.Spec().name .. ":|r |c" .. ns.COLOR[v.kind] .. v.text .. "|r")
 		end
 		if v then
 			local w, name, has = ns.JudgeSecond(link)
-			if w and (has or w.kind == "up") then tip:AddLine("|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r") end
+			if w and (has or w.kind == "up") then ns.AddLine(tip, "|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r") end
 		end
 		if link and v ~= false then ns.BagTip(tip, link, v ~= nil, data) end
 	end)

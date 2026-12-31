@@ -1,0 +1,43 @@
+Light addons	Light-tillägg
+Click: the menu	Klicka: menyn
+Drag: move the button	Dra: flytta knappen
+To hide it: the options of any of them	Dölja den: valen i något av dem
+Language	Språk
+Options	Val
+Close	Stäng
+Show	Visa
+Hide	Dölj
+Back	Bakåt
+Next	Nästa
+Skip	Hoppa
+Cancel	Avbryt
+Menu button by the minimap	Menyknapp vid minikartan
+Reset position	Återställ plats
+Lock the window in place	Lås fönstret på plats
+Size %d%%	Storlek %d%%
+Auction House	Auktionshuset
+the Auction House	Auktionshuset
+Alliance	Alliansen
+Horde	Horden
+shop	affär
+Auto: %s	Auto: %s
+%s and %s	%s och %s
+%s and %d more	%s och %d till
+Say it in the chat too	Skriv det i chatten också
+First Aid	Första hjälpen
+Engineering	Ingenjörskonst
+Tailoring	Skrädderi
+Leatherworking	Läderarbete
+Blacksmithing	Smide
+Cooking	Matlagning
+Alchemy	Alkemi
+Enchanting	Förtrollning
+Fishing	Fiske
+Herbalism	Örtkunskap
+Mining	Gruvdrift
+Skinning	Flåning
+First: %s	Först: %s
+%s, from level %d.	%s, från nivå %d.
+%s, from level %d	%s, från nivå %d
+nothing	inget
+%s, %s	%s, %s
