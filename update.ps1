@@ -1,17 +1,22 @@
 # Gets the newest Light addons from GitHub and puts them in World of Warcraft's AddOns folder. For Windows.
 #   -Install            also makes an "Update Light addons" icon on the desktop
+#   -Voice              also gets the voice that reads Pathlight's tips aloud (English); from then on it is kept up to date
 #   -Folder "C:\...\Interface\AddOns"   uses this folder from now on
 # The folders it replaces are kept in %LOCALAPPDATA%\LightAddons\before. Settings in the game are never touched.
-param([switch]$Install, [string]$Folder = "", [switch]$Wait)
+param([switch]$Install, [switch]$Voice, [string]$Folder = "", [switch]$Wait)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $url = "https://github.com/Keruberne/light-addons/archive/refs/heads/main.zip"
 if ($env:LIGHT_ZIP) { $url = $env:LIGHT_ZIP }
+$voiceUrl = "https://github.com/Keruberne/light-addons/archive/refs/heads/voice.zip"
+$voiceToc = "https://raw.githubusercontent.com/Keruberne/light-addons/voice/Pathlight_Voice/Pathlight_Voice.toc"
+if ($env:LIGHT_VOICE) { $voiceUrl = $env:LIGHT_VOICE; $voiceToc = $env:LIGHT_VOICETOC }
 $addons = "Pathlight", "Lootlight", "Professionlight", "Talentlight", "Encounterlight"
 $data = Join-Path $env:LOCALAPPDATA "LightAddons"
 $conf = Join-Path $data "folder.txt"
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("light-" + [guid]::NewGuid().ToString("N"))
 
+function Get-File($from, $to) { if (Test-Path -LiteralPath $from) { Copy-Item -LiteralPath $from $to } else { Invoke-WebRequest -UseBasicParsing -Uri $from -OutFile $to } }
 function Get-Version($toc) {
 	if (-not (Test-Path -LiteralPath $toc)) { return "" }
 	foreach ($l in [IO.File]::ReadAllLines($toc)) { if ($l -match '^## Version:\s*(\S+)') { return $Matches[1] } }
@@ -19,7 +24,8 @@ function Get-Version($toc) {
 }
 function Get-Parts($toc) { # the list of files and what is saved
 	if (-not (Test-Path -LiteralPath $toc)) { return "" }
-	return (@([IO.File]::ReadAllLines($toc) | Where-Object { $_ -notmatch '^## Version' }) -join "`n")
+	$files = @(Get-ChildItem -LiteralPath (Split-Path $toc -Parent) -Recurse -File | Where-Object { $_.Directory.Name -ne 'source' } | ForEach-Object { $_.Name } | Sort-Object)
+	return ((@([IO.File]::ReadAllLines($toc) | Where-Object { $_ -notmatch '^## Version' }) + $files) -join "`n")
 }
 function Get-Print($dir) { # every file and its content, to see whether two folders are the same
 	$root = (Get-Item -LiteralPath $dir).FullName
@@ -75,7 +81,7 @@ function Update-All {
 	New-Item -ItemType Directory -Path $tmp | Out-Null
 	$zip = Join-Path $tmp "new.zip"
 	[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-	try { if (Test-Path -LiteralPath $url) { Copy-Item -LiteralPath $url $zip } else { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip } }
+	try { Get-File $url $zip }
 	catch { throw "GitHub can't be reached. Is the internet on?" }
 	try { Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $tmp "new") } catch { throw "the download was damaged. Try again." }
 	$src = @(Get-ChildItem -LiteralPath (Join-Path $tmp "new") -Directory)[0].FullName
@@ -105,6 +111,34 @@ function Update-All {
 		if (-not $from) { $from = "not there" }
 		Write-Host "  ${n}: $from -> $to"
 		$changed++
+	}
+
+	# the voice: a big download, so only where it is wanted and only when there is a newer one
+	$v = Join-Path $Folder "Pathlight_Voice"
+	if ($Voice -or (Test-Path -LiteralPath $v)) {
+		try {
+			$toc = Join-Path $tmp "voice.toc"
+			Get-File $voiceToc $toc
+			$to = Get-Version $toc; $from = Get-Version (Join-Path $v "Pathlight_Voice.toc")
+			if ((Test-Path -LiteralPath $v) -and (Get-Item -LiteralPath $v).LinkType) { Write-Host "  Voice: left alone, it is a link to another folder" }
+			elseif ($from -eq $to) { Write-Host "  Voice ${to}: already the newest" }
+			else {
+				Write-Host "  Getting the voice, this can take a minute..."
+				$vz = Join-Path $tmp "voice.zip"
+				Get-File $voiceUrl $vz
+				Expand-Archive -LiteralPath $vz -DestinationPath (Join-Path $tmp "voice")
+				$vs = Join-Path (@(Get-ChildItem -LiteralPath (Join-Path $tmp "voice") -Directory)[0].FullName) "Pathlight_Voice"
+				if (-not (Test-Path -LiteralPath (Join-Path $vs "Index.lua"))) { throw "damaged" }
+				$half = Join-Path $Folder ".Pathlight_Voice.new"
+				if (Test-Path -LiteralPath $half) { Remove-Item -LiteralPath $half -Recurse -Force }
+				Copy-Item -LiteralPath $vs -Destination $half -Recurse
+				if (Test-Path -LiteralPath $v) { Remove-Item -LiteralPath $v -Recurse -Force }
+				Move-Item -LiteralPath $half -Destination $v
+				if (-not $from) { $from = "not there" }
+				Write-Host "  Voice: $from -> $to"
+				$changed++; $restart = $true
+			}
+		} catch { Write-Host "  Voice: the download failed, so it stays as it is" }
 	}
 
 	$self = Join-Path $data "update.ps1"

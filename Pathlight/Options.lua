@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.21.0"
+ns.VERSION = "0.22.0"
 local COL, GAP, ROW = 340, 20, 23 -- column width, space round the columns, row height
 local W = COL * 2 + GAP * 3
 local panel, x, y
@@ -151,6 +151,7 @@ local function build()
 	check("mini", "Menu button by the minimap", nil, function() ns.ShareButton() end)
 	check("caves", "Entrances to caves and mines on the main map")
 	check("tips", "Tips under each step")
+	if type(PathlightVoice) == "table" then check("voice", "Button that reads the tip aloud", "In English. Click again to stop.", ns.Voice) end
 	check("odds", "How often things drop, as players counted it", nil, ns.Refresh)
 	check("roam", "Hunt spread-out animals on the way to other work")
 	check("first", "Finish nearby quests before going back to town", "Then you hand them all in at once.", ns.Refresh)

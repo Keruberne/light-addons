@@ -12,7 +12,7 @@ for n in Pathlight Lootlight Professionlight Talentlight Encounterlight; do
 done
 mkdir -p "$R/dev/sv"; rm -f "$R"/dev/*.py
 cp "$B"/*.py "$B"/*.json "$B/stat.txt" "$B/Menu.lua" "$B/setup.sh" "$B/publish.sh" "$R/dev/"
-rm -rf "$R/dev/sv"; mkdir -p "$R/dev/sv/txt"; cp "$B"/sv/*.py "$B/sv/miss.sh" "$R/dev/sv/"; cp "$B"/sv/txt/*.txt "$R/dev/sv/txt/"
+mkdir -p "$R/dev/voice"; cp "$B"/voice/*.py "$R/dev/voice/"; rm -rf "$R/dev/sv"; mkdir -p "$R/dev/sv/txt"; cp "$B"/sv/*.py "$B/sv/miss.sh" "$R/dev/sv/"; cp "$B"/sv/txt/*.txt "$R/dev/sv/txt/"
 # Names that must not be in public go in ~/.light-private, one pattern a line.
 if [ -s ~/.light-private ] && grep -rniE -f ~/.light-private "$R" --exclude-dir=.git; then echo "PRIVATE: look above"; exit 1; fi
 git -C "$R" add -A

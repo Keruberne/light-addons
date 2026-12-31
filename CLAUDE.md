@@ -34,6 +34,11 @@ Five addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 - A new or changed text needs its line in `sv/txt/<addon>.txt` (English, tab, Swedish; `%s` and `%d` as in the code, `{2}` to change the order; no colour codes), then `python3 sv/build.py`. Without it the text stays English.
 - `bash sv/miss.sh` runs all tests and lists what has no Swedish. `python3 sv/way.py` does it for the notes of the starting zones. Names of quests, enemies, items and places stay English. Short, simple sentences: a child reads them.
 
+## The voice
+- `Pathlight_Voice` is an addon of its own on the branch `voice`, with nothing else on it: one `.ogg` a tip and `Index.lua`. The updaters fetch it only with `--voice` / `-Voice` or where the folder is already, and only when its version is higher.
+- `python3 voice/make.py <folder> bella <section> ...` makes the missing sounds from the English tips (about 2.5 times as fast as they play). A changed tip needs a new sound: the name of the file is a hash of the text (`voiceKey` in Pathlight/UI.lua). Name ALL sections every time: sounds of others are removed. Raise the version in its `.toc`.
+- So far: horde/troll/01-durotar horde/tauren/01-mulgore class/hunter/taming-the-beast-horde class/druid/bear-form. How names are said: `SAY` in make.py.
+
 ## Wishes that hold for everything
 - Light on the computer, no clutter, nothing that pops up without being wanted.
 - Every feature can be turned off in Options. Menus and buttons, not commands. Windows can be locked.

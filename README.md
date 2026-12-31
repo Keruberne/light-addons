@@ -36,6 +36,10 @@ It does the same as on Linux and puts the icon **Update Light addons** on the de
 
 If it can't find the folder, add it at the end of the line: `-Folder "C:\...\Interface\AddOns"`
 
+## A voice that reads the tips aloud
+
+Pathlight Voice reads Pathlight's tips in English when you press the speaker button. It is a separate, bigger download. Add `--voice` at the end of the Linux line, or `-Voice` at the end of the Windows line, once. After that, the icon keeps it up to date. To remove it, delete the folder `Pathlight_Voice`. The sounds are made with the open Kokoro voice model (Apache-2.0).
+
 ## Install by hand
 
 Press **Code**, then **Download ZIP**. Copy the five addon folders into `Interface/AddOns`.

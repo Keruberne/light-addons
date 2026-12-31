@@ -65,6 +65,64 @@ pick:SetPoint("BOTTOMRIGHT", -8, 8)
 local opt = button("Options", 60, function() ns.ToggleOptions() end)
 opt:SetPoint("TOPRIGHT", -6, -5)
 
+---------------------------------------------------------------- the tip read aloud (the addon Pathlight_Voice holds the sounds)
+local voice = CreateFrame("Button", "PathlightVoiceButton", win)
+voice:SetSize(22, 22)
+voice:SetPoint("TOPRIGHT", -8, -25)
+voice.tex = voice:CreateTexture(nil, "ARTWORK")
+voice.tex:SetAllPoints()
+voice.tex:SetTexture("Interface\\AddOns\\Pathlight\\speaker")
+voice:Hide()
+local function voiceKey(s) -- the same as in dev/voice/make.py
+	local h = 5381
+	for i = 1, #s do h = (h * 33 + s:byte(i)) % 4294967291 end
+	return ("%.0f-%d"):format(h, #s)
+end
+local keys = setmetatable({}, { __mode = "k" }) -- step -> its sound
+local talking, handle, turn = nil, nil, 0
+local function quiet()
+	if handle and StopSound then pcall(StopSound, handle, 300) end
+	talking, handle, turn = nil, nil, turn + 1
+	voice.tex:SetVertexColor(1, 1, 1)
+end
+local function sound() -- of the step that is shown: its name and length
+	local step = ns.db and ns.db.voice and type(PathlightVoice) == "table" and ns.cur and ns.steps and ns.steps[ns.cur]
+	local text = step and (step.said or step.note)
+	if not text or text == "" then return nil end
+	if not keys[step] then keys[step] = voiceKey(text) end
+	local long = PathlightVoice[keys[step]]
+	if long then return keys[step], long end
+end
+function ns.Voice() -- after every change of the text
+	local name = sound()
+	local on = (name or talking) and true or false
+	voice:SetShown(on)
+	title:SetWidth(W - (on and 44 or 20))
+end
+voice:SetScript("OnClick", function(self)
+	local name, long = sound()
+	local was = talking
+	quiet()
+	if name and name ~= was then
+		local ok, will, h = pcall(PlaySoundFile, "Interface\\AddOns\\Pathlight_Voice\\s\\" .. name .. ".ogg", "Dialog")
+		if ok and will then
+			talking, handle = name, h
+			voice.tex:SetVertexColor(0.3, 0.9, 0.4)
+			local mine = turn
+			C_Timer.After(long + 0.5, function() if turn == mine then quiet(); ns.Voice() end end)
+		else ns.Say("the sound can't be played. New sounds need a restart of the game.") end
+	end
+	ns.Voice()
+	if GameTooltip and GameTooltip:IsShown() then self:GetScript("OnEnter")(self) end
+end)
+voice:SetScript("OnEnter", function(self)
+	if not GameTooltip then return end
+	GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+	ns.TipText(GameTooltip, talking and talking == sound() and "Stop reading" or "Read the tip aloud")
+	GameTooltip:Show()
+end)
+voice:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+
 -- The arrow: a straight line to the nearest place, 10 looks a second while it is shown.
 local arrow = CreateFrame("Frame", "PathlightArrow", UIParent)
 arrow:SetSize(52, 52)
@@ -600,6 +658,7 @@ function ns.DrawText()
 	end
 	skip:SetText(onward and "Next" or "Skip")
 	body:SetText(table.concat(out, "\n"))
+	ns.Voice()
 	win:SetHeight(head:GetStringHeight() + title:GetStringHeight() + body:GetStringHeight() + 60)
 	if not held then hold() end
 	ns.Dodge()
@@ -782,7 +841,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, voice = true, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0

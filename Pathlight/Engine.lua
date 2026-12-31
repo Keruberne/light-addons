@@ -62,6 +62,7 @@ local function escorts(steps)
 		for _, g in ipairs(step) do
 			if g.k == "A" and g.hands and g.who and walk[g.q] and not STAYS[g.q] then
 				who[g.q] = g.who
+				step.said = step.said or step.note -- what Pathlight Voice reads
 				step.note = (step.note and step.note ~= "" and step.note .. " " or "") .. ("Is %s gone? Then another player is on this quest: do something else close by, and look again in a few minutes."):format(g.who)
 				break
 			end

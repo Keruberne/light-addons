@@ -470,6 +470,11 @@ At 10 go to Thotar, the hunter trainer inside the barracks in Razor Hill. If Sia
 First dismiss the boar (right-click your pet's portrait, Dismiss Pet): a released practice pet can turn on you. Surf Crawlers (level 7-8) walk the beaches around Sen'jin Village and the Echo Isles; the small Pygmy Surf Crawlers do not count. A crawler runs for help at 15% health, so do not hurt it.	Släpp vildsvinet först (högerklicka på djurets bild, Dismiss Pet). Annars kan det anfalla dig. Surf Crawlers (nivå 7-8) finns på stränderna runt Sen'jin Village och Echo Isles. De små Pygmy Surf Crawlers räknas inte. En krabba springer och hämtar hjälp när den har lite liv kvar, så skada den inte.
 Dismiss the crawler. Armored Scorpids (level 7-8) crawl the dry plains west and south-west of Razor Hill, some just south of the road west out of town; Track Beasts shows them. Their hits can break the channel: start at full health and keep still.	Släpp krabban först. Armored Scorpids (nivå 7-8) finns på den torra slätten väster och sydväst om Razor Hill, några strax söder om vägen västerut. Track Beasts visar dem. Deras slag kan avbryta dig: börja med fullt liv och stå stilla.
 %s and more	%s med mera
+Read the tip aloud	Läs upp tipset
+Stop reading	Sluta läsa
+Button that reads the tip aloud	Knapp som läser upp tipset
+In English. Click again to stop.	På engelska. Klicka igen för att sluta.
+the sound can't be played. New sounds need a restart of the game.	ljudet går inte att spela. Nya ljud kräver att spelet startas om.
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

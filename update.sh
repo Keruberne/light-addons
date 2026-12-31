@@ -2,20 +2,25 @@
 # Gets the newest Light addons from GitHub and puts them in World of Warcraft's AddOns folder.
 #   bash update.sh            update
 #   bash update.sh --install  also make a "Update Light addons" icon in the app menu and on the desktop
+#   bash update.sh --voice    also get the voice that reads Pathlight's tips aloud (English); from then on it is kept up to date
 #   bash update.sh --folder "/path/to/Interface/AddOns"   use this folder from now on
 # The folders it replaces are kept in ~/.local/share/light-addons/before. Settings in the game are never touched.
 set -euo pipefail
 REPO="Keruberne/light-addons"
 URL="${LIGHT_URL:-https://github.com/$REPO/archive/refs/heads/main.tar.gz}"
+VOICE="${LIGHT_VOICE:-https://github.com/$REPO/archive/refs/heads/voice.tar.gz}"
+VOICETOC="${LIGHT_VOICETOC:-https://raw.githubusercontent.com/$REPO/voice/Pathlight_Voice/Pathlight_Voice.toc}"
 ADDONS=(Pathlight Lootlight Professionlight Talentlight Encounterlight)
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/light-addons/folder"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/light-addons"
 SELF="$DATA/update.sh"
 install=no
+voice=no
 folder=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--install) install=yes ;;
+		--voice) voice=yes ;;
 		--folder) folder="${2:-}"; shift ;;
 		*) echo "I don't know \"$1\"."; exit 2 ;;
 	esac
@@ -58,7 +63,7 @@ tar -xzf "$tmp/new.tar.gz" -C "$tmp/new" --strip-components=1 || fail "the downl
 for n in "${ADDONS[@]}"; do [ -s "$tmp/new/$n/$n.toc" ] || fail "$n is missing in the download."; done
 
 version() { sed -n 's/^## Version: *//p' "$1" 2>/dev/null | tr -d '\r' | head -n 1; }
-parts() { grep -v '^## Version' "$1" 2>/dev/null | tr -d '\r'; } # the list of files and what is saved
+parts() { grep -v '^## Version' "$1" 2>/dev/null | tr -d '\r'; (cd "$(dirname "$1")" 2>/dev/null && find . -type f -not -path "./source/*" | sort) || true; } # the lists of files and what is saved
 changed=0
 restart=no
 for n in "${ADDONS[@]}"; do
@@ -82,6 +87,27 @@ for n in "${ADDONS[@]}"; do
 	echo "  $n: ${from:-not there} -> $(version "$old/$n.toc")"
 	changed=$((changed + 1))
 done
+
+# ---- the voice: a big download, so only where it is wanted and only when there is a newer one
+V="$folder/Pathlight_Voice"
+if [ "$voice" = yes ] || [ -d "$V" ]; then
+	if ! curl -fsSL --retry 2 --max-time 60 -o "$tmp/voice.toc" "$VOICETOC"; then echo "  Voice: GitHub can't be reached, so it stays as it is"
+	elif [ -L "$V" ]; then echo "  Voice: left alone, it is a link to another folder"
+	elif [ -d "$V" ] && [ "$(version "$V/Pathlight_Voice.toc")" = "$(version "$tmp/voice.toc")" ]; then echo "  Voice $(version "$tmp/voice.toc"): already the newest"
+	else
+		echo "  Getting the voice, this can take a minute..."
+		mkdir "$tmp/voice"
+		if curl -fsSL --retry 2 --max-time 900 -o "$tmp/voice.tar.gz" "$VOICE" && tar -xzf "$tmp/voice.tar.gz" -C "$tmp/voice" --strip-components=1 && [ -s "$tmp/voice/Pathlight_Voice/Index.lua" ]; then
+			rm -rf "$folder/.Pathlight_Voice.new"
+			cp -r "$tmp/voice/Pathlight_Voice" "$folder/.Pathlight_Voice.new"
+			from="$(version "$V/Pathlight_Voice.toc" || true)"
+			rm -rf "$V"
+			mv "$folder/.Pathlight_Voice.new" "$V"
+			echo "  Voice: ${from:-not there} -> $(version "$V/Pathlight_Voice.toc")"
+			changed=$((changed + 1)); restart=yes
+		else echo "  Voice: the download failed, so it stays as it is"; fi
+	fi
+fi
 
 # ---- this updater itself, and its icon
 if [ -s "$tmp/new/update.sh" ]; then cp "$tmp/new/update.sh" "$SELF.new" && mv "$SELF.new" "$SELF"; fi
