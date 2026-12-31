@@ -1,0 +1,42 @@
+"""The one button and menu of all five addons."""
+import re, lupa.lua51 as L, test
+strip=lambda t:re.sub(r'\|c........|\|r','',t or '')
+ALL=('Pathlight','Professionlight','Lootlight','Talentlight','Encounterlight')
+def go(addons=ALL,dbs='',pad=False):
+    lua=L.LuaRuntime(unpack_returned_tuples=True); lua.execute(test.MOCK); g=lua.globals()
+    lua.execute('''UISpecialFrames={} C_ClassTalents={} C_Traits={} C_Item={GetItemInfo=function() end,GetItemCount=function() return 0 end} GetInventoryItemLink=function() end function InCombatLockdown() return false end TooltipDataProcessor={AddTooltipPostCall=function() end} C_Container={GetContainerNumSlots=function() return 0 end}
+    local mk=CreateFrame function CreateFrame(t,n,p,k) local f=mk(t,n,p,k) f.par=p f.GetName=function() return n end f.IsMouseOver=function(s) return s.over or false end f.UnregisterAllEvents=function(s) s.ev={} end return f end
+    Minimap=CreateFrame("Frame","Minimap") Minimap.GetWidth=function() return 200 end Minimap.GetCenter=function() return 500,500 end Minimap.GetEffectiveScale=function() return 1 end Minimap.GetFrameLevel=function() return 1 end
+    GameTooltip=CreateFrame("Frame","GameTooltip") CUR={500,600} function GetCursorPosition() return CUR[1],CUR[2] end function UnitName() return "S" end function GetRealmName() return "R" end function IsInInstance() return false end function GetInstanceInfo() return "x","none",0,"",0,0,false,0 end NSS={}''')
+    lua.execute(dbs); g.W['class']='DRUID'; g.W.race='Tauren'; g.W.level=18
+    for a in addons:
+        lua.execute('NS={} NSS["%s"]=NS'%a)
+        for f in re.findall(r'^(\w+)\.lua',open(f'{a}/{a}.toc').read(),re.M): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("%s",NS) end'%a)(open(f'{a}/{f}.lua',encoding='utf8').read(),'@'+a+f)
+    if 'Pathlight' in addons: lua.execute('NS=NSS.Pathlight')
+    else: lua.execute('C_Map.GetWorldPosFromMapPos=nil')
+    g.fire('PLAYER_LOGIN'); g.flush(); return lua,g
+def rows(lua): # name -> { label: button }
+    lua.execute('''MENU={} for i=1,80 do local n,fill=debug.getupvalue(LightMenu.Toggle,i) if n=="fill" then for j=1,20 do local m,r=debug.getupvalue(fill,j) if m=="rows" then ROWS=r end end end end''')
+    return {r.name.text:{r[i].text:r[i] for i in(1,2,3) if r[i].shown} for r in lua.globals().ROWS.values()}
+lua,g=go(); b=g.LightMinimapButton; assert b and b.shown and g.ProfessionlightMinimapButton is None and g.EncounterlightMinimapButton is None
+assert lua.eval('(function() local n=0 for _,f in ipairs(frames) do if rawget(f,"par")==Minimap and rawget(f,"onOnClick") then n=n+1 end end return n end)()')==1
+b.onOnEnter(b); b.onOnClick(b); m=g.LightMenuFrame; assert m.shown; R=rows(lua); print({k:list(v) for k,v in R.items()}); assert list(R)==list(ALL)
+def click(a,l):
+    if not g.LightMenuFrame.shown: b.onOnClick(b)
+    x=rows(lua)[a][l]; x.onOnClick(x); assert not g.LightMenuFrame.shown
+click('Pathlight','Hide'); assert g.NSS.Pathlight.db.shown is False; click('Pathlight','Sections'); assert g.NSS.Pathlight.db.shown; click('Pathlight','Options')
+click('Professionlight','Hide'); assert not g.NSS.Professionlight.db.shown; click('Professionlight','Options'); assert g.NSS.Professionlight.db.shown and g.ProfessionlightOptions.shown; click('Professionlight','Shopping'); assert g.ProfessionlightList.shown
+click('Lootlight','My bags'); assert g.LootlightBags.shown; click('Lootlight','Options'); assert g.LootlightOptions.shown
+click('Talentlight','Plan'); assert g.TalentlightWindow.shown; click('Encounterlight','Dungeons'); assert g.EncounterlightList.shown; click('Encounterlight','Options'); assert g.EncounterlightOptions.shown
+# a click elsewhere closes it, one on it does not
+b.onOnClick(b); m.onOnShow(m); m.over=True; g.fire('GLOBAL_MOUSE_DOWN'); assert m.shown; m.over=False; g.fire('GLOBAL_MOUSE_DOWN'); assert not m.shown
+# moving it is kept by all of them, and hiding it from any
+b.onOnDragStart(b); b.onOnUpdate(b); b.onOnDragStop(b); assert all(g.NSS[a].db.miniAt==90 for a in ALL)
+for a in ALL:
+    n=g.NSS[a]; n.db.mini=False; n.ShareButton(); assert not b.shown and all(g.NSS[x].db.mini is False for x in ALL); n.db.mini=True; n.ShareButton(); assert b.shown
+# one of them alone; the old place is kept; hidden stays hidden
+for a in ALL: lua,g=go((a,)); assert g.LightMinimapButton.shown; g.LightMenu.Toggle(); assert list(rows(lua))==[a]
+lua,g=go(dbs='ProfessionlightDB={angle=45,button=true}'); lua.execute('local p for i=1,9 do local n,v=debug.getupvalue(LightMenu.Place,i) if n=="put" then for j=1,9 do local m,k=debug.getupvalue(v,j) if m=="kept" then ANG=k("miniAt") or k("angle") end end end end'); assert g.ANG==45
+lua,g=go(dbs='LootlightDB={mini=false}'); assert g.LightMinimapButton is None or not g.LightMinimapButton.shown
+src=[open(a+'/Menu.lua').read() for a in ALL]; assert len(set(src))==1
+print('light ok')

@@ -1,0 +1,114 @@
+Polestar_Guides_Horde/Guides.lua 521} sells Galestriders (20g) and Swift Galestriders (200g); see the Galestrider and Swift Galestrider guides for riding requirements.\",\n\t\tgoals = {\n\t\t\t{ t = \"collect\", item = 14047, itemName = \"Runecloth\", count = 20, optional = true, candidates = candidateLists[1] },\n\t\t\t{ t = \"talk\", npc = 276171, npcName = \"Oura Stormspinner\", map = 1412, x = 34.15, y = 22.4, z = 180.3, optional = true, note = \"{npc:276171}: Additional {item:14047}, +50\" },\n\t\t\t{ t = \"rep\", faction = 2778, factionName = \"Windshapers\", standing = 8 },\n\t\t},\n\t},\n}",
+		})
+	end
+	register()
+end
+
+Polestar_Guides/Guides.lua orde/50-60/02-felwood\nforever/horde/50-60/03-winterspring\nforever/horde/50-60/04-azshara\nforever/horde/50-60/05-eastern-plaguelands\nforever/horde/50-60/06-silithus\nforever/horde/50-60/07-felwood\nforever/horde/orc/01-durotar\nforever/horde/skyborne/01-zephras-isle\nforever/horde/tauren/01-mulgore\nforever/horde/troll/01-durotar\nforever/horde/undead/01-tirisfal-glades\nforever/miscellaneous/stalk-with-the-earthmother\nforever/reputation/darkspear-trolls\nforever/reputation/orgrimmar\nforever/reputation/thunder-bluff\nforever/reputation/undercity\nforever/reputation/windshapers\n",
+}) end
+
+205
+forever/class/hunter/taming-the-beast-horde Class Horde 10 10 None ['Orc', 'Troll', 'Tauren', 'Skyborne'] ['HUNTER'] 16
+forever/class/mage/ju-ju-heaps Class Horde 10 12 None  ['MAGE'] 7
+forever/class/mage/nether-lace-garment Class Horde 26 30 None ['Orc', 'Scourge', 'Troll'] ['MAGE'] 6
+forever/class/mage/spellfire-robes Class Horde 15 18 None  ['MAGE'] 7
+forever/class/mage/teleports-horde Class Horde 20 50 None  ['MAGE'] 5
+forever/class/paladin/lumina-windsinger Class Horde 18 26 None ['Scourge'] ['PALADIN'] 19
+forever/class/paladin/tyrs-watch Class Horde 1 13 None ['Scourge'] ['PALADIN'] 24
+forever/class/priest/hex-of-weakness-and-shadowguard Class Horde 10 20 None ['Troll'] ['PRIEST'] 14
+forever/class/priest/priest-robes-horde Class Horde 5 6 None ['Troll', 'Scourge'] ['PRIEST'] 8
+forever/class/priest/touch-of-weakness-and-dark-sacrifice Class Horde 10 20 None ['Scourge'] ['PRIEST'] 14
+forever/class/rogue/blade-of-cunning-horde Class Horde 10 13 None ['Orc', 'Troll', 'Scourge'] ['ROGUE'] 12
+forever/class/rogue/plundering-the-plunderers Class Horde 16 20 None  ['ROGUE'] 10
+forever/class/rogue/poisons-horde Class Horde 20 26 None  ['ROGUE'] 7
+forever/class/shaman/call-of-air-horde Class Horde 30 40 None  ['SHAMAN'] 19
+forever/class/shaman/call-of-earth-horde Class Horde 4 5 None  ['SHAMAN'] 17
+forever/class/shaman/call-of-fire-horde Class Horde 10 13 None  ['SHAMAN'] 23
+forever/class/shaman/call-of-water-horde Class Horde 20 23 None  ['SHAMAN'] 20
+forever/class/shaman/spirit-totem Class Horde 50 52 None  ['SHAMAN'] 8
+forever/class/warlock/felhunter-horde Class Horde 30 33 None  ['WARLOCK'] 9
+forever/class/warlock/imp-horde Class Horde 1 4 None  ['WARLOCK'] 6
+forever/class/warlock/incubus-horde Class Horde 20 28 None  ['WARLOCK'] 16
+forever/class/warlock/voidwalker-horde Class Horde 10 12 None  ['WARLOCK'] 6
+forever/class/warrior/brutal-armor Class Horde 20 32 None  ['WARRIOR'] 20
+forever/class/warrior/heirloom-weapon Class Horde 10 11 None  ['WARRIOR'] 16
+forever/collectibles/mounts/horde/paladin-charger Class Horde 60 60 None ['Scourge'] ['PALADIN'] 18
+forever/collectibles/mounts/horde/paladin-warhorse Class Horde 40 60 None ['Scourge'] ['PALADIN'] 3
+forever/horde/02-the-barrens Leveling Horde 15 23 forever/horde/05-stonetalon-mountains   171
+forever/horde/03-silverpine-forest Leveling Horde 12 17 forever/horde/02-the-barrens   72
+forever/horde/04-the-barrens Leveling Horde 24 27 forever/horde/07-ashenvale   59
+forever/horde/05-stonetalon-mountains Leveling Horde 22 24 forever/horde/06-hillsbrad-foothills   31
+forever/horde/06-hillsbrad-foothills Leveling Horde 23 25 forever/horde/04-the-barrens   35
+forever/horde/07-ashenvale Leveling Horde 27 30 forever/horde/30-40/01-hillsbrad-foothills   97
+forever/horde/30-40/01-hillsbrad-foothills Leveling Horde 29 31 forever/horde/30-40/02-thousand-needles   78
+forever/horde/30-40/02-thousand-needles Leveling Horde 31 33 forever/horde/30-40/03-stranglethorn-vale   50
+forever/horde/30-40/03-stranglethorn-vale Leveling Horde 32 34 forever/horde/30-40/04-dustwallow-marsh   30
+forever/horde/30-40/04-dustwallow-marsh Leveling Horde 33 35 forever/horde/30-40/05-arathi-highlands   64
+forever/horde/30-40/05-arathi-highlands Leveling Horde 35 38 forever/horde/30-40/06-badlands   63
+forever/horde/30-40/06-badlands Leveling Horde 37 38 forever/horde/40-50/01-stranglethorn-vale   22
+forever/horde/40-50/01-stranglethorn-vale Leveling Horde 38 40 forever/horde/40-50/01b-riverglades   106
+forever/horde/40-50/01b-riverglades Leveling Horde 40 42 forever/horde/40-50/02-feralas   109
+forever/horde/40-50/02-feralas Leveling Horde 42 45 forever/40-50/shendralas   131
+forever/horde/40-50/03-feralas Leveling Horde 45 46 forever/horde/40-50/04-tanaris   26
+forever/horde/40-50/04-tanaris Leveling Horde 46 47 forever/horde/40-50/05-the-hinterlands   41
+forever/horde/40-50/05-the-hinterlands Leveling Horde 47 49 forever/horde/40-50/06-azshara   97
+forever/horde/40-50/06-azshara Leveling Horde 49 51 forever/horde/50-60/01-un-goro-crater   44
+forever/horde/50-60/01-un-goro-crater Leveling Horde 50 52 forever/horde/50-60/02-felwood   47
+forever/horde/50-60/02-felwood Leveling Horde 52 53 forever/horde/50-60/03-winterspring   67
+forever/horde/50-60/03-winterspring Leveling Horde 53 54 forever/horde/50-60/04-azshara   29
+forever/horde/50-60/04-azshara Leveling Horde 54 55 forever/horde/50-60/05-eastern-plaguelands   117
+forever/horde/50-60/05-eastern-plaguelands Leveling Horde 55 57 forever/50-60/mount-hyjal   99
+forever/horde/50-60/06-silithus Leveling Horde 59 60 None   70
+forever/horde/50-60/07-felwood Leveling Horde 59 59 forever/horde/50-60/06-silithus   37
+forever/horde/orc/01-durotar Leveling Horde 1 12 forever/horde/03-silverpine-forest ['Orc']  107
+forever/horde/skyborne/01-zephras-isle Leveling Horde 1 15 forever/horde/03-silverpine-forest ['Skyborne']  118
+forever/horde/tauren/01-mulgore Leveling Horde 1 13 forever/horde/03-silverpine-forest ['Tauren']  100
+forever/horde/troll/01-durotar Leveling Horde 1 12 forever/horde/03-silverpine-forest ['Troll']  108
+forever/horde/undead/01-tirisfal-glades Leveling Horde 1 13 forever/horde/03-silverpine-forest ['Scourge']  91
+forever/40-50/shendralas Leveling None 45 45 forever/horde/40-50/03-feralas   34
+forever/50-60/mount-hyjal Leveling None 57 59 forever/horde/50-60/07-felwood   181
+forever/class/druid/aquatic-form Class None 16 22 None  ['DRUID'] 15
+forever/class/druid/bear-form Class None 10 12 None  ['DRUID'] 31
+forever/class/druid/bloodpetal-poison Class None 50 54 None  ['DRUID'] 8
+forever/class/druid/cat-form Class None 20 22 None  ['DRUID'] 12
+forever/class/druid/cure-poison Class None 14 20 None  ['DRUID'] 22
+forever/class/druid/dungeon-set-2 Class None 58 60 None  ['DRUID'] 93
+forever/class/hunter/dungeon-set-2 Class None 58 60 None  ['HUNTER'] 93
+forever/class/hunter/rhokdelar Class None 60 60 None  ['HUNTER'] 12
+forever/class/hunter/the-hunters-charm Class None 50 52 None  ['HUNTER'] 9
+forever/class/mage/arcane-refreshment Class None 60 60 None  ['MAGE'] 3
+forever/class/mage/atiesh Class None 60 60 None  ['PRIEST', 'MAGE', 'WARLOCK', 'DRUID'] 6
+forever/class/mage/celestial-orb Class None 35 40 None  ['MAGE'] 9
+forever/class/mage/destroy-morphaz Class None 50 54 None  ['MAGE'] 9
+forever/class/mage/dungeon-set-2 Class None 58 60 None  ['MAGE'] 93
+forever/class/mage/mages-wand Class None 30 40 None  ['MAGE'] 9
+forever/class/mage/polymorph-pig Class None 60 60 None  ['MAGE'] 5
+forever/class/paladin/dungeon-set-2 Class None 58 60 None  ['PALADIN'] 93
+forever/class/priest/benediction Class None 60 60 None  ['PRIEST'] 6
+forever/class/priest/blood-of-morphaz Class None 50 52 None  ['PRIEST'] 10
+forever/class/priest/dungeon-set-2 Class None 58 60 None  ['PRIEST'] 93
+forever/class/rogue/dungeon-set-2 Class None 58 60 None  ['ROGUE'] 93
+forever/class/rogue/ravenholdt Class None 24 36 None  ['ROGUE'] 11
+forever/class/rogue/the-azure-key Class None 50 52 None  ['ROGUE'] 9
+forever/class/rogue/the-eye-of-bhossca Class None 30 35 None  ['ROGUE'] 4
+forever/class/rogue/the-horn-of-xelthos Class None 23 26 None  ['ROGUE'] 4
+forever/class/rogue/the-talisman-of-kazdor Class None 49 50 None  ['ROGUE'] 6
+forever/class/shaman/darkreaver Class None 58 60 None  ['SHAMAN'] 8
+forever/class/shaman/dungeon-set-2 Class None 58 60 None  ['SHAMAN'] 93
+forever/class/warlock/dungeon-set-2 Class None 58 60 None  ['WARLOCK'] 93
+forever/class/warlock/enchanted-gold-bloodrobe Class None 31 38 None  ['WARLOCK'] 14
+forever/class/warlock/impsys-request Class None 50 54 None  ['WARLOCK'] 11
+forever/class/warlock/orb-of-orahil Class None 35 40 None  ['WARLOCK'] 12
+forever/class/warlock/orb-of-soranruk Class None 22 30 None  ['WARLOCK'] 4
+forever/class/warlock/shard-of-the-green-flame Class None 50 56 None  ['WARLOCK'] 7
+forever/class/warlock/tome-of-sacrifice Class None 60 60 None  ['WARLOCK'] 5
+forever/class/warrior/dungeon-set-2 Class None 58 60 None  ['WARRIOR'] 93
+forever/class/warrior/quelserrar Class None 60 60 None  ['WARRIOR', 'PALADIN'] 5
+forever/class/warrior/voodoo-feathers Class None 50 52 None  ['WARRIOR'] 13
+forever/class/warrior/whirlwind-weapon Class None 30 40 None  ['WARRIOR'] 14
+forever/collectibles/mounts/neutral/warlock-dreadsteed Class None 60 60 None  ['WARLOCK'] 19
+forever/collectibles/mounts/neutral/warlock-felsteed Class None 40 60 None  ['WARLOCK'] 5
+Counter({'turnin': 2501, 'accept': 2489, 'collect': 1487, 'level': 1095, 'kill': 593, 'note': 512, 'use': 398, 'goto': 328, 'complete': 202, 'fly': 157, 'train': 146, 'auction': 144, 'talk': 107, 'getfp': 67, 'buy': 64, 'interact': 54, 'sethome': 25, 'equip': 18, 'vendor': 16, 'enter': 15, 'task': 10, 'rep': 9, 'money': 8, 'die': 4, 'cast': 2, 'abandon': 2, 'buff': 1})
+Counter({'goals': 4015, 'title': 3995, 'note': 2822, 'when': 1866, 'only': 947, 'via': 234, 'skipto': 30, 'label': 15, 'keep': 10, 'along': 4})
+[("{'k': 'group', 'q': 9015}", 108), ("{'k': 'group', 'q': 8995}", 99), ("{'k': 'group', 'q': 8945}", 54), ("{'k': 'group', 'q': 8961}", 45), ("{'k': 'group', 'q': 8994}", 45), ("{'k': 'group', 'q': 8950}", 36), ("{'k': 'group', 'q': 8970}", 36), ("{'op': '>=', 'k': 'level', 'n': 40}", 30), ("{'neg': True, 'k': 'turnedin', 'q': 8947}", 27), ("{'k': 'group', 'q': 8949}", 27), ("{'standing': 4, 'name': 'Timbermaw Hold', 'k': 'rep', 'faction': 576}", 18), ("{'neg': True, 'item': 12810, 'k': 'has', 'n': 20}", 18), ("{'k': 'group', 'q': 8948}", 18), ("{'neg': True, 'item': 22014, 'k': 'has', 'n': 1}", 18), ("{'op': '>=', 'k': 'money', 'n': 1000}", 17), ("{'name': 'Winterspring', 'k': 'zone', 'area': 618}", 14), ("{'neg': True, 'k': 'skill', 'name': 'Riding', 'skillLine': 762, 'n': 1", 11), ("{'map': 43, 'k': 'dungeon', 'name': 'Wailing Caverns'}", 9), ("{'neg': True, 'k': 'skill', 'name': 'Staves', 'skillLine': 136, 'n': 1", 9), ("{'node': 40, 'k': 'taxi', 'name': 'Gadgetzan'}", 9), ("{'name': 'Silithus', 'k': 'zone', 'area': 1377}", 9), ("{'neg': True, 'k': 'turnedin', 'q': 8921}", 9), ("{'neg': True, 'k': 'rep', 'faction': 529, 'standing': 6, 'name': 'Arge", 9), ("{'k': 'group', 'q': 8986}", 9), ("{'k': 'group', 'q': 8989}", 9), ("{'k': 'group', 'q': 8965}", 9), ("{'k': 'group', 'q': 8969}", 9), ("{'op': '>=', 'k': 'level', 'n': 52}", 8), ('{\'map\': 209, \'k\': \'dungeon\', \'name\': "Zul\'Farrak"}', 7), ("{'neg': True, 'name': 'Mount Hyjal', 'k': 'zone', 'area': 616}", 7), ("{'name': 'Thunder Bluff', 'k': 'zone', 'area': 1638}", 6), ("{'map': 2999, 'k': 'dungeon', 'name': 'Ruins of Lordaeron'}", 6), ("{'neg': True, 'node': 40, 'k': 'taxi', 'name': 'Gadgetzan'}", 6), ("{'k': 'group', 'q': 93584}", 6), ("{'k': 'group', 'q': 8963}", 6), ("{'k': 'group', 'q': 8967}", 6), ("{'k': 'group', 'q': 8964}", 6), ("{'k': 'group', 'q': 8968}", 6), ("{'k': 'group', 'q': 8988}", 6), ("{'k': 'group', 'q': 8992}", 6), ("{'k': 'group', 'q': 8962}", 6), ("{'k': 'group', 'q': 8966}", 6), ("{'k': 'group', 'q': 8987}", 6), ("{'k': 'group', 'q': 8991}", 6), ("{'k': 'group', 'q': 8985}", 6), ("{'k': 'group', 'q': 8990}", 6), ("{'op': '<', 'k': 'level', 'n': 9}", 5), ("{'neg': True, 'k': 'turnedin', 'q': 1505}", 5), ("{'neg': True, 'k': 'turnedin', 'q': 1498}", 5), ("{'k': 'group', 'q': 5041}", 5), ("{'map': 48, 'k': 'dungeon', 'name': 'Blackfathom Deeps'}", 5), ("{'neg': True, 'k': 'complete', 'q': 533}", 5), ("{'neg': True, 'name': 'Orgrimmar', 'k': 'zone', 'area': 1637}", 5), ("{'neg': True, 'name': 'Riverglades', 'k': 'zone', 'area': 16591}", 5), ("{'neg': True, 'node': 21, 'k': 'taxi', 'name': 'Kargath'}", 5), ("{'k': 'group', 'q': 95427}", 5), ("{'neg': True, 'name': 'Badlands', 'k': 'zone', 'area': 3}", 5), ("{'neg': True, 'name': 'Searing Gorge', 'k': 'zone', 'area': 51}", 5), ("{'neg': True, 'name': 'Stranglethorn Vale', 'k': 'zone', 'area': 33}", 5), ("{'k': 'group', 'q': 591}", 5)]
+[('turnin.t', 2501), ('turnin.title', 2501), ('turnin.quest', 2501), ('turnin.map', 2500), ('turnin.x', 2500), ('turnin.y', 2500), ('accept.t', 2489), ('accept.title', 2489), ('accept.qlvl', 2489), ('accept.quest', 2489), ('accept.y', 2434), ('accept.x', 2434), ('accept.map', 2434), ('turnin.npc', 2432), ('turnin.npcName', 2432), ('accept.minLevel', 2424), ('turnin.z', 2355), ('accept.npc', 2344), ('accept.npcName', 2344), ('accept.z', 2282), ('accept.preTitles', 1805), ('accept.pre', 1507), ('collect.itemName', 1487), ('collect.t', 1487), ('collect.item', 1487), ('collect.map', 1484), ('collect.y', 1484), ('collect.x', 1484), ('collect.oi', 1357), ('collect.title', 1357), ('collect.quest', 1357), ('collect.count', 1345), ('level.level', 1095), ('level.t', 1095), ('collect.f', 971), ('accept.note', 864), ('collect.fromId', 859), ('collect.fromKind', 859), ('collect.from', 859), ('collect.spotsPacked', 848), ('collect.fromNpcs', 758), ('collect.z', 754), ('turnin.spotsPacked', 645), ('accept.spotsPacked', 630), ('turnin.note', 610), ('kill.npc', 593), ('kill.target', 593), ('kill.map', 593), ('kill.t', 593), ('kill.y', 593), ('kill.x', 593), ('kill.quest', 548), ('kill.title', 548), ('kill.oi', 545), ('kill.count', 545), ('note.t', 512), ('note.text', 512), ('collect.lvl', 503), ('kill.spotsPacked', 420), ('kill.f', 403), ('collect.group', 400), ('use.itemName', 398), ('use.t', 398), ('use.item', 398), ('kill.z', 396), ('use.map', 391), ('use.y', 391), ('use.x', 391), ('accept.closedBy', 359), ('accept.endNpcs', 359), ('accept.xp', 338), ('kill.lvl', 331), ('goto.map', 328), ('goto.x', 328), ('goto.y', 328), ('goto.t', 328), ('collect.spread', 326), ('collect.note', 323), ('goto.text', 315), ('collect.text', 297), ('goto.f', 269), ('accept.f', 258), ('use.f', 253), ('turnin.f', 245), ('accept.carriedTo', 231), ('complete.t', 202), ('complete.title', 202), ('complete.quest', 202), ('accept.only', 198), ('complete.objs', 192), ('use.oi', 191), ('use.title', 191), ('use.quest', 191), ('turnin.only', 191), ('use.optional', 180), ('fly.location', 157), ('fly.t', 157), ('fly.node', 157), ('kill.spread', 154), ('complete.map', 151), ('complete.y', 151), ('complete.x', 151), ('train.t', 146), ('auction.itemName', 144), ('auction.item', 144), ('auction.count', 144), ('auction.t', 144), ('auction.candidates', 144), ('collect.fromAlsoId', 143), ('collect.fromAlso', 143), ('fly.area', 142), ('auction.text', 126), ('collect.fromNpcsAt', 114), ('kill.text', 107), ('talk.map', 107), ('talk.t', 107), ('talk.npc', 107), ('talk.npcName', 107), ('talk.x', 107), ('talk.y', 107), ('use.note', 106), ('train.candidates', 105), ('train.class', 105), ('train.zone', 105), ('kill.group', 97), ('accept.group', 94), ('turnin.group', 93), ('accept.crumbs', 91), ('collect.fromRank', 90), ('accept.objName', 89), ('accept.object', 89), ('use.z', 86), ('talk.title', 85), ('talk.quest', 85), ('talk.z', 85), ('talk.oi', 84), ('kill.note', 83), ('accept.optional', 82), ('kill.npcFaction', 81), ('complete.f', 79), ('goto.area', 76), ('use.fromNpcs', 68), ('goto.z', 68), ('turnin.objName', 67), ('turnin.object', 67), ('getfp.map', 67), ('getfp.t', 67), ('getfp.npc', 67), ('getfp.npcName', 67), ('getfp.x', 67)]

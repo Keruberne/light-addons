@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: Pathlight
+## Notes: Light Horde levelling guide. Routes from Polestar, small event-driven engine.
+## Author: Unofficial, routes by the Polestar authors
+## Version: 0.19.2
+## X-License: GPL-3.0-only
+## AddonCompartmentFunc: Pathlight_OnCompartment
+## SavedVariablesPerCharacter: PathlightDB
+
+Menu.lua
+Routes.lua
+Walk.lua
+Stand.lua
+Engine.lua
+Map.lua
+Travel.lua
+Auto.lua
+Item.lua
+Plates.lua
+Beacon.lua
+UI.lua
+Options.lua

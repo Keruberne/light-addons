@@ -1,0 +1,422 @@
+-- The window: one boss at a time, the list of dungeons and the options.
+local _, ns = ...
+local readable = ns.readable
+-- Kept here too: the game may read the .toc only when it starts, not on /reload.
+ns.VERSION = "0.9.0"
+local DEFAULTS = { ready = true, trash = true, way = true, target = true, mana = true, alert = true, sound = true, alertMobs = true, mini = true, lock = false, scale = 1 } 
+local W, PAD = 410, 10
+local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }
+
+function ns.Say(msg) print("|cffe0a060Encounterlight:|r " .. msg) end
+
+local function frame(name, parent, w, h, alpha)
+	local f = CreateFrame("Frame", name, parent)
+	f:SetSize(w, h)
+	f:SetClampedToScreen(true)
+	f:EnableMouse(true)
+	local bg = f:CreateTexture(nil, "BACKGROUND")
+	bg:SetAllPoints()
+	bg:SetColorTexture(0.04, 0.05, 0.07, alpha)
+	return f
+end
+local function text(parent, font, w)
+	local s = parent:CreateFontString(nil, "OVERLAY", font)
+	if w then s:SetWidth(w); s:SetJustifyH("LEFT"); s:SetSpacing(2) end
+	return s
+end
+local function press(parent, str, w, fn)
+	local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+	b:SetSize(w, 18)
+	b:SetText(str)
+	b:SetScript("OnClick", fn)
+	return b
+end
+
+local win = frame("EncounterlightFrame", UIParent, W, 80, 0.85)
+win:SetFrameStrata("MEDIUM")
+win:SetMovable(true)
+win:RegisterForDrag("LeftButton")
+win:Hide()
+win:SetScript("OnDragStart", function(self) if not ns.db.lock then self:StartMoving() end end)
+local function hold() -- by its top left corner, so that only the lower edge moves with the text
+	local x, y = win:GetLeft(), win:GetTop()
+	if not (x and y) then return end
+	win:ClearAllPoints()
+	win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+	ns.db.at = { x, y }
+end
+win:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); hold() end)
+local head = text(win, "GameFontNormalSmall", W - 170)
+head:SetPoint("TOPLEFT", PAD, -8)
+local title = text(win, "GameFontNormal", W - 2 * PAD)
+title:SetPoint("TOPLEFT", PAD, -30)
+local body = text(win, "GameFontHighlightSmall", W - 2 * PAD)
+body:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -5)
+local ready = text(win, "GameFontHighlightSmall", W - 2 * PAD)
+ready:SetPoint("BOTTOMLEFT", PAD, 32)
+local mana = text(win, "GameFontHighlightSmall", W - 2 * PAD) -- the healer's; never measured, for its text may be secret
+mana:SetPoint("BOTTOMLEFT", PAD, 32)
+mana:SetHeight(14)
+local manaOn = false
+press(win, "Hide", 44, function() ns.Toggle() end):SetPoint("TOPRIGHT", -6, -6)
+press(win, "Options", 58, function() ns.ToggleOptions() end):SetPoint("TOPRIGHT", -52, -6)
+press(win, "Dungeons", 66, function() ns.ToggleList() end):SetPoint("TOPRIGHT", -112, -6)
+
+---------------------------------------------------------------- what is on it
+-- Reading at home: ns.look = { part, page }. In a dungeon: ns.db.run.
+local function place()
+	if ns.look then return ns.look end
+	if ns.inside then return ns.db.run end
+end
+local function turn(d)
+	local at = place()
+	if not (at and at.part) then return end
+	at.page = math.max(0, math.min(#ns.All[at.part] + 1, at.page + d))
+	ns.Refresh()
+end
+local back = press(win, "Back", 50, function() turn(-1) end)
+back:SetPoint("BOTTOMLEFT", PAD, 8)
+local on = press(win, "Next", 50, function() turn(1) end)
+on:SetPoint("BOTTOMLEFT", PAD + 53, 8)
+local dead = press(win, "It is dead", 76, function()
+	local at = ns.inside and not ns.look and ns.db.run
+	if at and at.part and ns.All[at.part][at.page] then ns.Killed(at.part, at.page); ns.Refresh() end
+end)
+dead:SetPoint("BOTTOMRIGHT", -PAD, 8)
+local as = press(win, "", 112, function() local at = place(); ns.TurnRole(at and at.part and ns.All[at.part].raid); ns.Refresh() end) -- whose advice it gives
+as:SetPoint("BOTTOMLEFT", PAD + 108, 8)
+local toWay = press(win, "On the way", 84, function() ns.db.way = not ns.db.way; ns.Refresh() end) -- opens and closes the small window
+toWay:SetPoint("BOTTOMLEFT", PAD + 224, 8)
+
+local KIND = { opt = "optional", rare = "rare, not always there", event = "only with its quest" }
+local function mine(s, raid) -- the notes say {you} for the tank who has the enemy
+	local me = ns.Role(raid) == "Y"
+	return (s:gsub("{your}", me and "your" or "the tank's"):gsub("{you}", me and "you" or "the tank"))
+end
+local raiding = false -- whether the page is about a raid
+local function line(color, label, s) return ("|cff%s%s|r %s"):format(color, label, mine(s, raiding)) end
+local BASICS = {
+	Y = "Wait until the healer has mana. Hit every enemy once, so that none runs to the healer.",
+	H = "Drink whenever you can, and say so when you need a moment. An enemy on you? Go to the tank, don't run away.",
+	O = "Know before the pull which enemy is yours, and taunt when it is your turn. Else do damage, but below the main tank's threat.",
+	S = "Let the tank hit first, and attack what the tank attacks. An enemy on you? Go to the tank, don't run away.",
+}
+local PLAIN = { Y = "Nothing special.", O = "Nothing special: do damage and be ready to take over.", H = "Nothing special: keep the tank healed.", S = "Nothing special: attack what the tank attacks." }
+-- -> title, lines
+function ns.Page(part, page, fight)
+	local d = ns.All[part]
+	local out = {}
+	raiding = d.raid
+	local role = ns.Role(d.raid)
+	local called = d.raid and role == "Y" and "Main tank" or ns.RoleName[role]
+	if page < 1 then
+		out[1] = line("4de06a", called .. ":", BASICS[role])
+		for _, s in ipairs(ns.Tools()) do out[#out + 1] = line("66ccff", "Yours -", s) end
+		for _, s in ipairs(d.before) do out[#out + 1] = s end
+		for _, s in ipairs(ns.db.trash and not ns.db.way and d.trash or {}) do out[#out + 1] = line("ff8040", "-", s) end
+		if not d.checked then out[#out + 1] = "|cff999999These tips come from the original game. Some things may be different in Forever.|r" end
+		return "Before you start", out
+	end
+	local b = d[page]
+	if not b then
+		local left, maybe = {}, {}
+		for i, o in ipairs(d) do if not ns.Dead(part, i) then local t = o.kind and o.kind ~= "opt" and maybe or left; t[#t + 1] = o.name end end
+		out[1] = ns.Role() == "Y" and "Well tanked!" or "Well done!"
+		if not ns.look and #left > 0 then out[1] = out[1] .. " Still standing: " .. table.concat(left, ", ") .. "." end
+		if not ns.look and #maybe > 0 then out[2] = "|cff999999Not always there, and I did not see it die: " .. table.concat(maybe, ", ") .. ".|r" end
+		return "The end", out
+	end
+	if not fight then
+		if b.W then out[#out + 1] = line("66ccff", "Way:", b.W) end
+		if b.C then out[#out + 1] = line("ff8040", "Careful:", b.C) end
+	end
+	if b.A then out[#out + 1] = line("ffd100", "Boss:", b.A) end
+	out[#out + 1] = line("4de06a", "You:", b[role] or PLAIN[role])
+	for _, s in ipairs(b.class and b.class[select(2, UnitClass("player"))] or {}) do out[#out + 1] = line("d98cff", "Your class:", s) end
+	-- Two tanks have to know of each other.
+	if d.raid and not fight and (role == "Y" or role == "O") then
+		out[#out + 1] = line("999999", role == "Y" and "Off tank:" or "Main tank:", (b[role == "Y" and "O" or "Y"] or "-"))
+	end
+	return ("%s%s"):format(b.name, not ns.look and ns.Dead(part, page) and "  |cff999999dead|r" or b.kind and "  |cff999999" .. KIND[b.kind] .. "|r" or ""), out
+end
+local placed = false
+local function drawReady()
+	local s, good
+	if ns.db.ready and ns.inside and not ns.look and not ns.fight and not (InCombatLockdown and InCombatLockdown()) then s, good = ns.Ready() end
+	ready:SetText(s and ("|cff%s%s|r"):format(good and "4de06a" or "ff8040", s) or "")
+end
+local size = 0
+local function fit() -- the window as high as its words
+	ready:SetPoint("BOTTOMLEFT", PAD, manaOn and 48 or 32)
+	local h = (manaOn and 16 or 0) + 30 + title:GetStringHeight() + 5 + body:GetStringHeight() + 36 + (ready:GetText() and ready:GetText() ~= "" and ready:GetStringHeight() + 6 or 0)
+	if math.abs(h - size) > 0.5 then size = h; win:SetHeight(h) end
+end
+function ns.DrawMana() -- twice a second
+	local was = manaOn
+	manaOn = win:IsShown() and not ns.look and ns.ManaLine(mana) or false
+	if not manaOn then mana:SetText("") end
+	if was ~= manaOn then fit() end
+end
+local ticking = false
+local function tick() -- once a second, only in a dungeon with the window open
+	ticking = false
+	if not win:IsShown() or not ns.inside or not ns.db.ready then return end
+	drawReady()
+	fit()
+	ticking = true
+	C_Timer.After(1, tick)
+end
+-- The enemies on the way to the bosses, in a small window of its own. Beside the big one until it is dragged away.
+local WW = 260
+local way = frame("EncounterlightWay", win, WW, 60, 0.85)
+way:SetMovable(true)
+way:RegisterForDrag("LeftButton")
+way:Hide()
+local function put()
+	way:ClearAllPoints()
+	if ns.db.wayAt then way:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", ns.db.wayAt[1], ns.db.wayAt[2])
+	else way:SetPoint("TOPRIGHT", win, "TOPLEFT", -4, 0) end
+end
+ns.PlaceWay = put
+way:SetScript("OnDragStart", function(self) if not ns.db.lock then self:StartMoving() end end)
+way:SetScript("OnDragStop", function(self)
+	self:StopMovingOrSizing()
+	local x, y = self:GetLeft(), self:GetTop()
+	if x and y then ns.db.wayAt = { x, y }; put() end
+end)
+local wayHead = text(way, "GameFontNormalSmall")
+wayHead:SetPoint("TOPLEFT", PAD, -8)
+wayHead:SetText("On the way")
+press(way, "Hide", 44, function() ns.db.way = false; ns.Refresh() end):SetPoint("TOPRIGHT", -6, -5)
+local wayText = text(way, "GameFontHighlightSmall", WW - 2 * PAD)
+wayText:SetPoint("TOPLEFT", PAD, -28)
+local function drawWay(d)
+	toWay:SetShown(d ~= nil and ns.db.trash and #d.trash > 0)
+	-- Not against a boss: then only the boss counts.
+	if not (d and ns.db.trash and ns.db.way and #d.trash > 0) or ns.fight and not ns.look then return way:Hide() end
+	local out = {}
+	for _, s in ipairs(d.trash) do out[#out + 1] = (mine(s, d.raid):gsub("^([^:%.]+:)", "|cffff8040%1|r")) end
+	wayText:SetText(table.concat(out, "\n"))
+	way:SetHeight(wayText:GetStringHeight() + 38)
+	if not way:IsShown() then put(); way:Show() end
+end
+function ns.Refresh()
+	if not ns.db then return end
+	local at = place()
+	if not at or ns.inside and not ns.look and ns.hidden then return win:Hide() end
+	if at.part then
+		local d = ns.All[at.part]
+		local t, out = ns.Page(at.part, at.page, ns.fight and not ns.look)
+		head:SetText(d.name)
+		title:SetText((at.page >= 1 and at.page <= #d and "|cff999999" .. at.page .. "/" .. #d .. "|r  " or "") .. t)
+		body:SetText(table.concat(out, "\n"))
+	else -- a dungeon with several parts
+		head:SetText("Which part?")
+		title:SetText("Which part are you in?")
+		body:SetText("Pick it under Dungeons, or target the first boss: then it knows.")
+	end
+	drawWay(at.part and ns.All[at.part])
+	local raid = at.part and ns.All[at.part].raid
+	local role, auto = ns.Role(raid)
+	as:SetText((auto and "Auto: " or "") .. (raid and role == "Y" and "Main tank" or ns.RoleName[role]))
+	back:SetEnabled(at.part ~= nil and at.page > 0)
+	on:SetEnabled(at.part ~= nil and at.page <= #ns.All[at.part])
+	dead:SetShown(ns.inside and not ns.look and at.part ~= nil and ns.All[at.part][at.page] ~= nil and not ns.Dead(at.part, at.page))
+	drawReady()
+	win:Show()
+	fit()
+	if not placed then placed = true; hold() end
+	if not ticking then tick() end
+end
+
+---------------------------------------------------------------- the list of dungeons
+local list, options
+local rows = {}
+local function choose(i)
+	local mine = false
+	for _, p in ipairs(ns.inside and ns.parts or {}) do mine = mine or p == i end
+	if mine then
+		ns.look = nil
+		if ns.db.run.part ~= i then ns.db.run.part, ns.db.run.page = i, 0 end
+	else ns.look = { part = i, page = 0 } end
+	ns.hidden = false
+	list:Hide()
+	ns.Refresh()
+end
+function ns.ToggleList()
+	if list and list:IsShown() then return list:Hide() end
+	if options then options:Hide() end
+	if not list then
+		local half = math.ceil(#ns.All / 2)
+		list = frame("EncounterlightList", UIParent, 480, 60 + half * 20, 0.96)
+		list:SetFrameStrata("HIGH")
+		local t = text(list, "GameFontNormal")
+		t:SetPoint("TOPLEFT", 10, -8)
+		t:SetText("Dungeons and raids")
+		press(list, "Close", 50, function() list:Hide() end):SetPoint("TOPRIGHT", -6, -6)
+		list.over = press(list, "Start this dungeon over", 160, function() ns.StartOver(); ns.look = nil; list:Hide(); ns.Refresh() end)
+		list.over:SetPoint("BOTTOMLEFT", 10, 8)
+		for i in ipairs(ns.All) do
+			local b = CreateFrame("Button", nil, list)
+			b:SetSize(228, 18)
+			b:SetPoint("TOPLEFT", 10 + (i > half and 234 or 0), -30 - ((i - 1) % half) * 20)
+			b.str = text(b, "GameFontHighlightSmall")
+			b.str:SetPoint("LEFT")
+			local glow = b:CreateTexture(nil, "HIGHLIGHT")
+			glow:SetAllPoints()
+			glow:SetColorTexture(1, 1, 1, 0.1)
+			b:SetScript("OnClick", function() choose(i) end)
+			rows[i] = b
+		end
+	end
+	list:ClearAllPoints()
+	if win:IsShown() then list:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0) else list:SetPoint("CENTER", UIParent, "CENTER") end
+	list:SetScale(ns.db.scale)
+	local level = readable(UnitLevel("player")) or 1
+	for i, d in ipairs(ns.All) do
+		local here = false
+		for _, p in ipairs(ns.inside and ns.parts or {}) do here = here or p == i end
+		local color = here and "66ccff" or level < d.low and "ff6040" or level > d.high and "999999" or "4de06a"
+		rows[i].str:SetText(("|cff%s%s|r |cff999999%s%s|r"):format(color, d.name, d.raid and "raid" or d.levels, here and ", you are here" or ""))
+	end
+	list.over:SetShown(ns.inside and true or false)
+	list:Show()
+end
+
+---------------------------------------------------------------- the options
+function ns.ToggleOptions()
+	if options and options:IsShown() then return options:Hide() end
+	if list then list:Hide() end
+	if not options then
+		options = frame("EncounterlightOptions", UIParent, 320, 348, 0.96)
+		options:SetFrameStrata("HIGH")
+		local t = text(options, "GameFontNormal")
+		t:SetPoint("TOPLEFT", 10, -8)
+		t:SetText("Encounterlight options")
+		press(options, "Close", 50, function() options:Hide() end):SetPoint("TOPRIGHT", -6, -6)
+		for i, o in ipairs({ { "auto", "Open by itself in a dungeon" }, { "ready", "Say when the group is ready, or I need to drink" }, { "trash", "Tips for the enemies on the way" },
+			{ "target", "Jump to the boss I target" }, { "mana", "Healer's mana, and a warning when it is almost gone" }, { "alert", "Big warning when a boss casts" }, { "sound", "With a sound" }, { "alertMobs", "Also when other enemies cast (needs name plates)" }, { "mini", "Menu button by the minimap" }, { "lock", "Lock the window in place" } }) do
+			local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
+			c:SetSize(22, 22)
+			c:SetPoint("TOPLEFT", 8, -6 - i * 24)
+			c:SetChecked(ns.db[o[1]])
+			c:SetScript("OnClick", function(self) ns.db[o[1]] = self:GetChecked() and true or false; if o[1] == "mini" then ns.ShareButton() end ns.Listen(); ns.Refresh() end)
+			local s = text(c, "GameFontHighlightSmall")
+			s:SetPoint("LEFT", c, "RIGHT", 4, 0)
+			s:SetText(o[2])
+		end
+		local num = text(options, "GameFontHighlightSmall")
+		num:SetPoint("BOTTOMLEFT", 74, 16)
+		local function set(d)
+			ns.db.scale = math.max(0.7, math.min(2.5, math.floor((ns.db.scale + d) * 10 + 0.5) / 10))
+			num:SetText(("Size %d%%"):format(ns.db.scale * 100 + 0.5))
+			ns.Place()
+		end
+		press(options, "-", 24, function() set(-0.1) end):SetPoint("BOTTOMLEFT", 12, 12)
+		press(options, "+", 24, function() set(0.1) end):SetPoint("BOTTOMLEFT", 40, 12)
+		press(options, "Reset position", 100, function() ns.db.at, ns.db.wayAt = nil, nil; ns.Place(); ns.PlaceWay() end):SetPoint("BOTTOMLEFT", 140, 12)
+		num:SetText(("Size %d%%"):format(ns.db.scale * 100 + 0.5))
+		press(options, "Test and move the warning", 170, function() ns.TestAlert() end):SetPoint("BOTTOMLEFT", 12, 36)
+		local v = text(options, "GameFontDisableSmall")
+		v:SetPoint("BOTTOMRIGHT", -10, 14)
+		v:SetText("v" .. ns.VERSION)
+	end
+	options:ClearAllPoints()
+	if win:IsShown() then options:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0) else options:SetPoint("CENTER", UIParent, "CENTER") end
+	options:Show()
+end
+function ns.Place()
+	win:SetScale(ns.db.scale)
+	win:ClearAllPoints()
+	if ns.db.at then win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", ns.db.at[1], ns.db.at[2])
+	else win:SetPoint("LEFT", UIParent, "LEFT", 60, 160); placed = false end
+end
+function ns.Toggle(quiet)
+	if not ns.db then return end
+	if win:IsShown() then
+		ns.look, ns.hidden = nil, true
+		win:Hide()
+		if list then list:Hide() end
+		if options then options:Hide() end
+		if not quiet then ns.Say(ns.Pad and "hidden. The addon list by the minimap brings it back." or ns.db.mini and Minimap and "hidden. The minimap button brings it back." or "hidden. /encounterlight brings it back.") end
+	elseif ns.inside then ns.hidden = false; ns.Refresh()
+	else ns.ToggleList() end -- outside: pick one to read about
+end
+
+---------------------------------------------------------------- when to look
+local function enter()
+	local was = ns.inside
+	if ns.Enter() then
+		if not was then ns.hidden, ns.look = not ns.db.auto, nil end
+	elseif was then ns.look, ns.fight = nil, nil; win:Hide() end
+	ns.Listen()
+	ns.Refresh()
+end
+local function show(p, i) -- the page of a boss
+	local run = ns.db.run
+	if run.part == p and run.page == i then return false end
+	run.part, run.page = p, i
+	return true
+end
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_LOGIN")
+f:SetScript("OnEvent", function(_, e, a, b, c, d, g)
+	if e == "PLAYER_LOGIN" then
+		EncounterlightDB = EncounterlightDB or {}
+		ns.db = EncounterlightDB
+		for k, v in pairs(DEFAULTS) do if ns.db[k] == nil then ns.db[k] = v end end
+		-- Until 0.4.0 it was for tanks only, and stayed closed for the other classes.
+		if ns.db.auto == nil or not ns.db.forAll and not TANKS[select(2, UnitClass("player"))] then ns.db.auto = true end
+		ns.db.forAll = true
+		ns.Place()
+		ns.PlaceButton()
+		if C_AddOns and C_AddOns.IsAddOnLoaded and select(2, pcall(C_AddOns.IsAddOnLoaded, "Tanklight")) == true then
+			ns.Say("this is the new name of Tanklight. The old one is still running: delete the folder Tanklight.")
+		end
+		for _, n in ipairs({ "PLAYER_ENTERING_WORLD", "ENCOUNTER_START", "ENCOUNTER_END", "UNIT_DIED", "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "CHAT_MSG_SYSTEM", "PLAYER_ROLES_ASSIGNED", "GROUP_ROSTER_UPDATE", "UPDATE_MOUSEOVER_UNIT", "LOOT_OPENED", "START_LOOT_ROLL", "CHAT_MSG_LOOT" }) do pcall(f.RegisterEvent, f, n) end
+		enter()
+	elseif e == "PLAYER_ROLES_ASSIGNED" or e == "GROUP_ROSTER_UPDATE" then if win:IsShown() then ns.Refresh() end
+	elseif e == "PLAYER_ENTERING_WORLD" then
+		enter()
+		C_Timer.After(2, enter) -- the game may name the dungeon a moment late
+	elseif e == "CHAT_MSG_SYSTEM" then -- "Wailing Caverns has been reset."
+		a = readable(a)
+		if type(a) == "string" and INSTANCE_RESET_SUCCESS and not ns.inside then
+			local name = a:match("^" .. INSTANCE_RESET_SUCCESS:gsub("([%.%-%(%)])", "%%%1"):gsub("%%s", "(.+)") .. "$")
+			if name then ns.db.run = nil end
+		end
+	elseif not ns.inside then return
+	elseif e == "ENCOUNTER_START" then
+		local p, i = ns.Find(readable(a), readable(b))
+		if p then show(p, i); ns.fight, ns.look = true, nil; ns.Refresh() end
+	elseif e == "ENCOUNTER_END" then
+		ns.fight = nil
+		local p, i = ns.Find(readable(a), readable(b))
+		local won = readable(g)
+		if p and (won == 1 or won == true) then ns.Killed(p, i) end
+		ns.Refresh()
+	elseif e == "UNIT_DIED" then
+		if ns.Death(a) then ns.fight = nil; ns.Refresh() elseif readable(a) == nil and ns.Body("target") then ns.Refresh() end
+	elseif e == "UPDATE_MOUSEOVER_UNIT" then if ns.Body("mouseover") then ns.Refresh() end
+	elseif e == "LOOT_OPENED" then if ns.Loot() then ns.Refresh() end
+	elseif e == "START_LOOT_ROLL" then if GetLootRollItemLink and ns.Looted(GetLootRollItemLink(a)) then ns.Refresh() end
+	elseif e == "CHAT_MSG_LOOT" then if ns.Looted(a) then ns.Refresh() end
+	elseif e == "PLAYER_TARGET_CHANGED" then
+		if ns.Body("target") then return ns.Refresh() end
+		if not ns.db.target or ns.fight or not readable(UnitExists("target")) then return end
+		local p, i = ns.Find(nil, readable((UnitName("target"))))
+		if p and not ns.Dead(p, i) and show(p, i) then ns.Refresh() end
+	else -- a fight begins or ends: the ready line
+		if e == "PLAYER_REGEN_ENABLED" then ns.Body("target") end -- names can be read again
+		ns.Refresh()
+	end
+end)
+if not ns.Pad then
+	SLASH_ENCOUNTERLIGHT1 = "/encounterlight"
+	SLASH_ENCOUNTERLIGHT2 = "/encounter"
+	SlashCmdList.ENCOUNTERLIGHT = function() ns.Toggle() end
+end
+function Encounterlight_OnCompartment() ns.Toggle() end -- the game's own addon list by the minimap
+ns.Menu({ name = "Encounterlight", order = 5, db = function() return ns.db end,
+	{ function() return ns.inside and (win:IsShown() and "Hide" or "Show") end, function() ns.Toggle(true) end },
+	{ "Dungeons", function() ns.ToggleList() end }, { "Options", function() ns.ToggleOptions() end } })

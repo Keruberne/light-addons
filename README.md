@@ -1,1 +1,37 @@
-# light-addons
+# Light addons
+
+Five small addons for World of Warcraft: Forever (Horde, English game client). They are light on the computer, work together, and everything can be turned off in their options.
+
+| Addon | What it does |
+|---|---|
+| **Pathlight** | Shows what to do next while levelling, with an arrow |
+| **Lootlight** | Says what to keep, wear, sell, or send to your other characters |
+| **Professionlight** | Says what to make, gather, cook or train next |
+| **Talentlight** | Shows where the next talent point goes |
+| **Encounterlight** | Dungeon tips for each boss, and a warning when enemies cast |
+
+## Install and update on Linux
+
+Open a terminal and paste this line:
+
+```
+curl -fsSL https://raw.githubusercontent.com/Keruberne/light-addons/main/update.sh -o /tmp/light.sh && bash /tmp/light.sh --install
+```
+
+It finds the AddOns folder, puts the five addons there, and makes an icon called **Update Light addons**. From then on, open that icon to get the newest version. Your settings in the game are not touched, and the version you had is kept in `~/.local/share/light-addons/before`.
+
+If it can't find the folder, give it: `bash /tmp/light.sh --install --folder "/path/to/Interface/AddOns"`
+
+## Install by hand
+
+Press **Code**, then **Download ZIP**. Copy the five addon folders into `Interface/AddOns`.
+
+## For developers
+
+`dev` holds the scripts that build the data and the tests, which run the addons in a pretend game. See `dev/README.md`.
+
+## Licence and thanks
+
+GPL-3.0: see the `LICENSE` in each addon. The routes and much of the data come from [Polestar](https://github.com/Polestar-Guides/polestar), Copyright (C) the Polestar authors, GPL-3.0. Each addon names its sources in its own files, such as `Pathlight/CREDITS.md`.
+
+Not made or approved by Blizzard Entertainment.

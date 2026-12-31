@@ -1,0 +1,398 @@
+-- The reminder, the marks in the talent window, and the window with both plans and the options.
+local _, ns = ...
+-- Kept here too: the game may read the .toc only when it starts, not on /reload.
+ns.VERSION = "0.5.1"
+local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, why = true, chat = true, mini = true, sound = false, lock = false }
+local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
+local function frame(name, w, h, strata, alpha)
+	local f = CreateFrame("Frame", name, UIParent)
+	f:SetSize(w, h)
+	f:SetFrameStrata(strata)
+	f:SetClampedToScreen(true)
+	f:SetMovable(true)
+	f:EnableMouse(true)
+	f:RegisterForDrag("LeftButton")
+	f:Hide()
+	local bg = f:CreateTexture(nil, "BACKGROUND")
+	bg:SetAllPoints()
+	bg:SetColorTexture(0.04, 0.05, 0.07, alpha)
+	return f
+end
+local function text(f, font, x, y, w)
+	local t = f:CreateFontString(nil, "OVERLAY", font)
+	t:SetPoint("TOPLEFT", x, y)
+	if w then t:SetWidth(w); t:SetJustifyH("LEFT") end
+	return t
+end
+local function button(f, str, w, x, y, fn)
+	local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+	b:SetSize(w, 20)
+	b:SetPoint("TOPLEFT", x, y)
+	b:SetText(str)
+	b:SetScript("OnClick", fn)
+	return b
+end
+
+---------------------------------------------------------------- the reminder
+local W = 340
+local note = frame("TalentlightFrame", W, 60, "HIGH", 0.9)
+local body = text(note, "GameFontHighlightSmall", 10, -8, W - 96)
+body:SetSpacing(3)
+local closed, shown = nil, nil -- the points it was closed at; what it last told
+button(note, "Plan", 48, W - 80, -6, function() ns.Toggle() end)
+local x = CreateFrame("Button", nil, note, "UIPanelCloseButton")
+x:SetSize(22, 22)
+x:SetPoint("TOPRIGHT", -3, -5)
+
+function ns.Place(reset)
+	if reset then ns.db.at = nil end
+	note:ClearAllPoints()
+	if ns.db.at then note:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", ns.db.at[1], ns.db.at[2])
+	else note:SetPoint("TOP", UIParent, "TOP", 0, -120) end
+end
+note:SetScript("OnDragStart", function(self) if not ns.db.lock then self:StartMoving() end end)
+note:SetScript("OnDragStop", function(self)
+	self:StopMovingOrSizing()
+	local l, t = self:GetLeft(), self:GetTop()
+	if l and t then ns.db.at = { l, t }; ns.Place() end
+end)
+
+local function num(v) if issecretvalue and issecretvalue(v) then return nil end return tonumber(v) end
+local function points(s) return s and s.free or 0 end
+local function tell(out, s, what, plan)
+	if points(s) == 0 then return end
+	local head = ("|cffffd100%s|r |cff9d9d9d(%s)|r"):format((s.free == 1 and "1 %s point" or s.free .. " %s points"):format(what), plan)
+	if #s.take > 0 then
+		out[#out + 1] = head .. "\nTake |cff7fd4ff" .. ns.TakeText(s) .. "|r"
+		local why = ns.db.why and s.take[1].row.why
+		if why then out[#out + 1] = "|cff9d9d9d" .. why .. "|r" end
+	elseif s.blocked then out[#out + 1] = head .. "\n" .. s.blocked .. " is not open yet. Take any talent you like in this tree first."
+	elseif s.live and #s.rows > 0 then out[#out + 1] = head .. "\nThis plan is complete: spend it as you like." end
+end
+local hooked, look = false, nil
+local function inTheWay() -- the game's talent window is open, and the marks show the way there
+	local f = PlayerSpellsFrame
+	if not f then return false end
+	if not hooked then
+		hooked = true
+		-- A frame of its own in there, not a hook on the game's: that keeps the controller interface working.
+		local eye = CreateFrame("Frame")
+		eye:SetParent(f)
+		eye:SetScript("OnShow", function() look(0.05) end)
+		eye:SetScript("OnHide", function() look(0.05) end)
+	end
+	return ns.db.marks and f:IsShown()
+end
+local function gold() return GetMoney and num(GetMoney()) end
+local near, wide = false, false -- a trainer is close by; and the reminder is up because of that
+local function lesson(out)
+	local t = ns.train
+	if not t or #t.now == 0 then wide = false; return end
+	-- Closed: quiet until a level brings something new, or a trainer is close by.
+	if (ns.db.trainOff or 0) >= t.top and not wide then return end
+	local names = {}
+	for pass = 1, 2 do -- new spells first, then higher ranks
+		for _, e in ipairs(t.now) do if (e.rank > 1) == (pass == 2) then names[#names + 1] = ns.SpellLabel(e) end end
+	end
+	local more = #names - 5
+	out[#out + 1] = ("|cffffd100%d to learn at your trainer|r |cff9d9d9d(%s)|r\n|cff7fd4ff%s|r%s"):format(#names, ns.MoneyText(t.cost), table.concat(names, ", ", 1, math.min(5, #names)), more > 0 and " and " .. more .. " more" or "")
+	local have = gold()
+	if have and have < t.cost then out[#out + 1] = "|cffff8040You have " .. ns.MoneyText(have) .. ": not enough for all of it|r" end
+	local where = ns.WhereText()
+	if where then out[#out + 1] = "|cff9d9d9d" .. where .. "|r" end
+end
+-- Whether a trainer came close: looked at only when the game says that the place changed.
+local function approach()
+	local t = ns.train
+	local _, d = ns.Nearest()
+	local is = d ~= nil and d < 160
+	if is and not near and t and #t.now > 0 then wide = (ns.db.nearOff or "") ~= t.top .. ":" .. #t.now end
+	if not is then wide = false end
+	near = is
+end
+-- The same in the chat, for the player alone: once for each new point, and for what the trainer has once a level
+-- and once more by a trainer. The box may come and go in between.
+local told, points0 = {}, 0
+local function speak(sum, T, L, lessons)
+	local function say(t) print("|cffffd100Talentlight:|r " .. t) end
+	local more = sum > points0
+	points0 = sum
+	if not ns.db.chat then return end
+	if more then
+		for _, s in ipairs({ { T, "talent" }, { L, "Legacy" } }) do
+			local p = s[1]
+			if p and points(p) > 0 and #p.take > 0 then say(("%s %s point%s: take %s"):format(p.free, s[2], p.free == 1 and "" or "s", ns.TakeText(p))) end
+		end
+	end
+	local t = ns.train
+	if not lessons or not t then return end
+	local key = t.top .. (wide and " near" or "")
+	if told[key] then return end
+	told[key] = true
+	local names = {}
+	for pass = 1, 2 do
+		for _, e in ipairs(t.now) do
+			if (e.rank > 1) == (pass == 2) then
+				local ok, link = pcall(C_Spell.GetSpellLink or tostring, e.id)
+				link = ok and not (issecretvalue and issecretvalue(link)) and type(link) == "string" and link:find("|H", 1, true) and link
+				names[#names + 1] = link and link .. (e.rank > 1 and not link:find("%d%)%]") and " " .. e.rank or "") or ns.SpellLabel(e)
+			end
+		end
+	end
+	say(("%d to learn at your trainer (%s): %s%s"):format(#names, ns.MoneyText(t.cost), table.concat(names, ", ", 1, math.min(8, #names)), #names > 8 and " and " .. #names - 8 .. " more" or ""))
+	local where = ns.WhereText()
+	if where then print("   " .. where:gsub("\n", ". ")) end
+end
+local function remind()
+	local T, L = ns.db.talents and ns.talents, ns.db.legacy and ns.legacy
+	local sum = points(T) + points(L)
+	if closed and sum > closed then closed = nil end -- a new point: tell again
+	if closed then closed = sum end
+	local out = {}
+	if T and not closed then tell(out, T, "talent", T.build.name) end
+	if L and not closed then tell(out, L, "Legacy", L.plan.name) end
+	local before = #out
+	if ns.db.train then lesson(out) end
+	local lessons = #out > before
+	points0 = math.min(points0, sum) -- spent: the next one is new
+	if #out == 0 or inTheWay() or InCombatLockdown() then note:Hide(); if #out == 0 then shown = nil end return end
+	body:SetText(table.concat(out, "\n"))
+	note:SetHeight(math.max(34, body:GetStringHeight() + 18))
+	note:Show()
+	speak(sum, T, L, lessons)
+	if ns.db.sound and (not shown or sum > shown) then PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_OPEN or 875) end
+	shown = sum
+end
+x:SetScript("OnClick", function()
+	closed = points(ns.db.talents and ns.talents or nil) + points(ns.db.legacy and ns.legacy or nil)
+	local t = ns.train
+	if t and #t.now > 0 then
+		ns.db.trainOff = t.top
+		if wide then ns.db.nearOff = t.top .. ":" .. #t.now end
+	end
+	wide = false
+	note:Hide()
+end)
+
+---------------------------------------------------------------- the marks in the game's own windows
+local marks, frames = {}, {} -- button -> its ring; the talent windows seen
+local function ring(b)
+	local m = marks[b]
+	if m then return m end
+	m = CreateFrame("Frame") -- made on its own and then put there: that leaves the game's window alone
+	m:SetParent(b)
+	m:SetPoint("TOPLEFT", -6, 6)
+	m:SetPoint("BOTTOMRIGHT", 6, -6)
+	m:SetFrameLevel(b:GetFrameLevel() + 5)
+	for i, p in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+		local t = m:CreateTexture(nil, "OVERLAY")
+		t:SetColorTexture(1, 0.82, 0, 1)
+		t:SetPoint(p[1]); t:SetPoint(p[2])
+		if i < 3 then t:SetHeight(3) else t:SetWidth(3) end
+	end
+	marks[b] = m
+	return m
+end
+local function mark()
+	for _, m in pairs(marks) do m:Hide() end
+	if not ns.db.marks or InCombatLockdown() then return end
+	local want = {}
+	local function add(s) for _, e in ipairs(s and s.take or {}) do if e.row.node then want[e.row.node] = true end end end
+	if ns.db.talents and ns.talents and ns.talents.live then add(ns.talents) end
+	if ns.db.legacy then add(ns.legacy) end
+	if not next(want) then return end
+	if PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame then frames[PlayerSpellsFrame.TalentsFrame] = true end
+	for f in pairs(frames) do
+		pcall(function()
+			if not f:IsShown() or f.IsInspecting and f:IsInspecting() then return end
+			local cfg = f.GetConfigID and f:GetConfigID()
+			if cfg and not (ns.talents and cfg == ns.talents.config or ns.legacy and ns.legacy.configs[cfg]) then return end
+			for b in f:EnumerateAllTalentButtons() do
+				local id = b.GetNodeID and b:GetNodeID()
+				if id and want[id] then ring(b):Show() end
+			end
+		end)
+	end
+end
+
+---------------------------------------------------------------- the window
+local win, left, right, third, build, goal, ticks
+local LW, RW, TW = 300, 300, 260
+local function lines(s)
+	local out = {}
+	for _, r in ipairs(s.rows) do
+		local have = math.min(r.rank, r.to)
+		local str = ("%s %d/%d"):format(r.name, have, r.to)
+		if have >= r.to then out[#out + 1] = DONE .. "|cff9d9d9d" .. str .. "|r"
+		elseif r == s.next then
+			out[#out + 1] = NEXT .. "|cffffd100" .. str .. "|r"
+			if ns.db.why and r.why then out[#out + 1] = "|cff7fd4ff" .. r.why .. "|r" end
+		else out[#out + 1] = "      " .. str end
+	end
+	return out
+end
+local function extras(T) -- "2 extra points in Furor."
+	local t = {}
+	for i, e in ipairs(T.extra or {}) do if i <= 3 then t[i] = ("%d%s in %s"):format(e.n, e.more and " extra" or "", e.name) end end
+	if #t == 0 then return T.outside .. " of your points are not in this build." end
+	return "More than this build needs: " .. table.concat(t, ", ") .. (#T.extra > 3 and " and others." or ".")
+end
+local function fill()
+	if not win or not win:IsShown() then return end
+	local T, L = ns.talents, ns.legacy
+	if T then
+		build:SetText((T.auto and "Auto: " or "") .. T.build.name)
+		local out = lines(T)
+		if not T.live then table.insert(out, 1, "|cffff8040The game has not shown your talents yet.|r") end
+		if T.lost > 0 then out[#out + 1] = "|cffff8040The game has changed: " .. T.lost .. " talents of this build are gone.|r" end
+		if T.live and T.outside > 0 then out[#out + 1] = "|cff9d9d9d" .. extras(T) .. " That is fine: go on from here.|r" end
+		left:SetText(table.concat(out, "\n"))
+	else build:SetText("-"); left:SetText(ns.why or "") end
+	goal:SetText((L.auto and "Auto: " or "") .. L.plan.name)
+	local out = lines(L)
+	if not L.live then out[#out + 1] = "|cffff8040The game does not show your Legacy points yet. They open at level 25 on any of your characters.|r"
+	elseif L.outside > 0 then out[#out + 1] = "|cff9d9d9d" .. L.outside .. " of your points are not in this plan.|r" end
+	right:SetText(table.concat(out, "\n"))
+	local t = ns.train
+	out = {}
+	local function part(title, l, colour)
+		out[#out + 1] = ("%s%s|r |cff9d9d9d(%s)|r"):format(colour, title, ns.MoneyText(l.cost))
+		for _, e in ipairs(l) do out[#out + 1] = ("      %s |cff9d9d9d%s|r"):format(ns.SpellLabel(e), ns.MoneyText(e.cost)) end
+	end
+	if #t.now > 0 then
+		t.now.cost = t.cost
+		part("You can learn now", t.now, "|cffffd100")
+	else out[#out + 1] = DONE .. "You have learned everything up to your level." end
+	local where = #t.now > 0 and ns.WhereText()
+	if where then out[#out + 1] = "|cff7fd4ff" .. where .. "|r" end
+	for _, s in ipairs(t.soon) do if #s > 0 then part("From level " .. s.level, s, "|cffffffff") end end
+	third:SetText(table.concat(out, "\n"))
+	local h = math.max(left:GetStringHeight() + 90, third:GetStringHeight() + 90, right:GetStringHeight() + 90 + ticks)
+	win:SetHeight(h + 20)
+end
+-- The next of a list, with automatic (nil) between the last and the first.
+local function turn(list, key)
+	local at = 0
+	for i, e in ipairs(list) do if e.key == key then at = i end end
+	return list[at + 1] and list[at + 1].key or nil
+end
+local function make()
+	win = frame("TalentlightWindow", LW + RW + TW + 64, 400, "DIALOG", 1)
+	win:SetPoint("CENTER")
+	win:SetScript("OnDragStart", win.StartMoving)
+	win:SetScript("OnDragStop", win.StopMovingOrSizing)
+	text(win, "GameFontNormalLarge", 16, -12):SetText("Talentlight")
+	button(win, "Close", 60, LW + RW + TW - 12, -10, function() win:Hide() end)
+	text(win, "GameFontNormal", 16, -46):SetText("Talents")
+	build = button(win, "", 170, 90, -43, function() ns.db.build = turn(ns.list or {}, ns.db.build); ns.Refresh() end)
+	left = text(win, "GameFontHighlightSmall", 16, -74, LW)
+	left:SetSpacing(4)
+	local x0 = LW + 32
+	text(win, "GameFontNormal", x0, -46):SetText("Legacy")
+	goal = button(win, "", 200, x0 + 66, -43, function() ns.db.legacyPlan = turn(ns.Legacy, ns.db.legacyPlan); ns.Refresh() end)
+	right = text(win, "GameFontHighlightSmall", x0, -74, RW)
+	right:SetSpacing(4)
+	local x1 = x0 + RW + 16
+	text(win, "GameFontNormal", x1, -46):SetText("At your class trainer")
+	third = text(win, "GameFontHighlightSmall", x1, -74, TW)
+	third:SetSpacing(4)
+	-- Options, from the bottom up.
+	local list = { { "talents", "Tell me when I have talent points" }, { "legacy", "Tell me when I have Legacy points" }, { "train", "Tell me when my trainer has something new" }, { "marks", "Mark the next one in the game's talent window" },
+		{ "why", "Say why" }, { "chat", "Say it in the chat too" }, { "sound", "Sound with a new point" }, { "mini", "Menu button by the minimap" }, { "lock", "Lock the reminder in place" } }
+	ticks = #list * 24 + 34
+	for i, o in ipairs(list) do
+		local b = CreateFrame("Button", nil, win)
+		b:SetSize(RW, 24)
+		b:SetPoint("BOTTOMLEFT", x0, 38 + (#list - i) * 24)
+		local box = b:CreateTexture(nil, "BORDER")
+		box:SetSize(24, 24); box:SetPoint("LEFT", -3, 0)
+		box:SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+		local tick = b:CreateTexture(nil, "ARTWORK")
+		tick:SetAllPoints(box)
+		tick:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+		tick:SetShown(ns.db[o[1]])
+		local t = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		t:SetPoint("LEFT", 26, 0)
+		t:SetText(o[2])
+		b:SetScript("OnClick", function()
+			ns.db[o[1]] = not ns.db[o[1]]
+			tick:SetShown(ns.db[o[1]])
+			closed = nil
+			if o[1] == "mini" then ns.ShareButton() end
+			ns.Refresh()
+		end)
+	end
+	local r = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+	r:SetSize(110, 20)
+	r:SetPoint("BOTTOMLEFT", x0, 10)
+	r:SetText("Reset position")
+	r:SetScript("OnClick", function() ns.Place(true) end)
+	local v = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	v:SetPoint("BOTTOMRIGHT", -12, 12)
+	v:SetText("v" .. ns.VERSION)
+	if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, "TalentlightWindow") end
+end
+function ns.Toggle()
+	if not ns.db then return end
+	if win and win:IsShown() then return win:Hide() end
+	if not win then make() end
+	win:Show()
+	ns.Refresh()
+end
+
+---------------------------------------------------------------- when to look
+function ns.Refresh()
+	if not ns.db then return end
+	ns.Read(); ns.ReadTrain()
+	approach(); remind(); mark(); fill()
+end
+local waiting = false
+local function soon(delay) -- however many events come at once, one look
+	if waiting then return end
+	waiting = true
+	C_Timer.After(delay or 0.2, function() waiting = false; ns.Refresh() end)
+end
+look = soon
+local reading = false
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_LOGIN")
+events:SetScript("OnEvent", function(_, e)
+	if e == "PLAYER_LOGIN" then
+		TalentlightDB = TalentlightDB or {}
+		ns.db = TalentlightDB
+		for k, v in pairs(DEFAULTS) do if ns.db[k] == nil then ns.db[k] = v end end
+		local _, class = UnitClass("player")
+		ns.Start(class); ns.StartTrain(class)
+		ns.Place(); ns.PlaceButton()
+		for _, n in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "TRAIT_CONFIG_UPDATED", "TRAIT_NODE_CHANGED",
+			"TRAIT_TREE_CURRENCY_INFO_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE",
+			"LEARNED_SPELL_IN_SKILL_LINE", "LEARNED_SPELL_IN_TAB", "TRAINER_SHOW", "TRAINER_UPDATE", "TRAINER_CLOSED", "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS" }) do pcall(events.RegisterEvent, events, n) end
+		if EventRegistry and EventRegistry.RegisterCallback then
+			local function seen(_, f)
+				if type(f) == "table" and f.EnumerateAllTalentButtons then frames[f] = true end
+				soon(0.05)
+			end
+			pcall(EventRegistry.RegisterCallback, EventRegistry, "TalentFrameBase.ButtonsUpdated", seen, ns)
+			pcall(EventRegistry.RegisterCallback, EventRegistry, "TalentFrameBase.ConfigUpdated", function() soon(0.05) end, events)
+		end
+		soon(2)
+	elseif e == "PLAYER_REGEN_DISABLED" then
+		note:Hide()
+		for _, m in pairs(marks) do m:Hide() end
+	elseif e:find("^ZONE") then -- a new place: only whether a trainer is near
+		local was = wide
+		approach()
+		if wide ~= was then remind() end
+	elseif e == "TRAINER_SHOW" or e == "TRAINER_UPDATE" then
+		if reading then return end
+		reading = true
+		C_Timer.After(0.3, function() reading = false; ns.AtTrainer(); ns.Refresh() end)
+	elseif e == "PLAYER_LEVEL_UP" then soon(1) -- the game gives the point a moment later
+	else soon() end
+end)
+if not ns.Pad then
+	SLASH_TALENTLIGHT1 = "/talentlight"
+	SlashCmdList.TALENTLIGHT = function() ns.Toggle() end
+end
+function Talentlight_OnCompartment() ns.Toggle() end -- the game's own addon list by the minimap
+ns.Menu({ name = "Talentlight", order = 4, db = function() return ns.db end, { "Plan", function() ns.Toggle() end } })

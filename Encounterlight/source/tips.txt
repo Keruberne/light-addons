@@ -1,0 +1,1178 @@
+# D name | map ids | levels | F = checked against a Forever guide, O = from the original game
+# & before a name: shown together with the first. * = its death is needed.
+# I = before you start, T = trash to know, B boss | encounter ids | opt/rare/event; W way, C careful, A what it does, Y what you do
+D Ragefire Chasm|389|13-18|F
+I Short and simple: a good first dungeon. Pull the packs back, away from the next one.
+T Ragefire Troggs and Shamans stand close together on the first ramp: small pulls, a few steps back.
+T Searing Blade orcs line the walkways over the lava. Patrols join in: wait for them to pass.
+T Molten Elementals and Earthborers roam the caverns: look around before you pull.
+B Oggleflint|2732|
+W After the first ramp take the path to the right and follow it round, next to the ramp you came down. He is in the small chamber at the end.
+A Two trogg helpers. He has nothing special.
+Y Hit all three so none runs to the healer. Let the group kill the two helpers first.
+B Taragaman the Hungerer|2733|
+W Go on to the big lava cavern. He stands on the platform in the middle.
+C Clear the orcs around the platform first: patrols can join.
+A Uppercut throws you into the air. Fire around him.
+Y Stand so that the throw can't send you into the lava: solid ground behind you.
+B Jergosh the Invoker|2734|
+W Fight on through the Searing Blade orcs to the back of the main level.
+A Two helpers. Immolate burns hard.
+Y Interrupt Immolate when you can. Helpers die first.
+B Bazzalan|2735|
+W Behind Jergosh, step up on the low wall and follow it to the upper level. He is at the very end.
+A Two helpers. Puts poison on {you}.
+Y Easy, but he hits a bit harder. Let the healer be ready before you pull.
+D Wailing Caverns|43|17-24|F
+I Easy to get lost: agree on the way before you start. All four druid Lords must die before the last boss. A slow, steady run is fine here.
+T Druid of the Fang: puts someone to sleep, often the healer, and heals itself. Interrupt it and kill it first. It turns into a snake when low.
+T Deviate Shambler: heals itself and others. Interrupt that.
+T Deviate Dreadfang: fears and bites hard. Pull it alone.
+T Deviate Viper: poison on {you}, no drama.
+B Lady Anacondra|585|
+W In the first big cavern, up on one of the ledges. She changes place: look at the ritual circles.
+C A Druid of the Fang and a Guardian often stand near her.
+A Lightning Bolt, heals herself, puts someone in the group to sleep. Thorns hurt who hits her.
+Y Pull her away from the others. Interrupt Sleep first, then the heal.
+B Lord Cobrahn|586|
+W From the big cavern take the left wing and climb to the Pit of Fangs. Afterwards jump down and go back to the big cavern.
+C Three pythons around him: kill them first, they die fast.
+A Puts people to sleep, also the healer. At half health he becomes a snake and bites harder.
+Y Interrupt the sleep, it matters more than his heal. Save your cooldown for when the healer sleeps.
+B Kresh|587|
+W He walks up and down the stream in the big cavern.
+A A big turtle with thick armour. Just hits hard.
+Y Turn him away from the group and be patient: it takes a while.
+B Lord Pythas|588|
+W Take the larger wing from the big cavern and follow it.
+C A Druid of the Fang and a Shambler come with him.
+A Lightning Bolt, sleep, heal, and a Thunderclap that slows everybody near.
+Y Grab all three, helpers die first, interrupt the sleep.
+B Skum|589|
+W On through the winding passage of the same wing.
+C Two Druids of the Fang guard his pen. They can be pulled before him.
+A Lightning that jumps from one to the next.
+Y Turn him away. The others should spread out.
+B Deviate Faerie Dragon||rare
+W Not always there. If it is, just past Skum.
+C Its Druids of the Fang are the dangerous part: they first.
+A Nothing special.
+Y Easy.
+B Lord Serpentis|590|
+W Follow the same wing on, up along the ledges. There is one gap to jump.
+C Druids and a Venomwing near him. Keep your distance from the next pack.
+A Lightning Bolt, sleep, heal.
+Y Helpers first. Interrupt the sleep, then the heal.
+B Verdan the Everliving|591|
+W Just past Serpentis, by the waterfall.
+A Hits very hard. Grasping Vines hold and stun everybody within 10 yards.
+Y Use a cooldown when the vines come. The healer and ranged stay far out.
+B Mutanus the Devourer|592|
+W Jump into the pool behind Verdan: it brings you back to the start. Talk to the Disciple of Naralex there and walk with him to the last room.
+C Everybody drinks before you talk to him. Waves of small ones come during the ritual: gather them at your feet.
+A Thundercrack stuns those near for 2 seconds, he fears one, and puts one to sleep.
+Y Hold him away from the Disciple. Pick him up at once when he rises from the water.
+D The Hall of Thanes|3065|13-18|F
+I Under Ironforge. A good place to learn: few bosses and a clear way.
+T Bloodhound Runts: a disease that makes you take more damage. Have it cured.
+T Dark Iron Summoners: interrupt the summoning and kill them first.
+T Dark Iron Engineers throw dynamite. Powder kegs along the way can be shot when the dwarves stand by them.
+B Faldrim Anvilmar|3493|
+W Take the west corridor, through the room with the Ghostly Attendant, to the big chamber with the tomb.
+C Clear the ghosts in the room first.
+A Mind Blast, and a curse that slows {you} down.
+Y Nothing hard. Have the curse removed if somebody can.
+B Magmatus;Infurnus|3495|
+W Leave by the south-east corridor and go up the tunnel to the cavern.
+C Clear some dwarves around him first. The Summoner beside him dies first.
+A Fire in pulses around him, on everybody close.
+Y Ranged stay out. If the healer struggles, melee step out as well.
+B Plunder|3494|
+W Up the tunnel and back into the hall. Four dwarves at the end stand by two kegs. He walks the hallway behind.
+A Knocks {you} back and charges others who are close.
+Y Your back against a wall. Pull him away from the other packs.
+B Durgen Dirgehammer|3496|
+W North over the bridge with the small golems, to the Reliquary of Kings.
+C Clear the room first, or the rest joins in.
+A Two stone golems help him. Fears the whole group.
+Y Golems first. Hold him in the middle, so the fear runs into nothing. Pick him up again at once.
+D Ruins of Lordaeron|2999|15-22|F
+I Six bosses, some optional. A few shortcuts are jumps: Hunters and Warlocks put their pets away before them.
+T Stone Watchers on the upper floors wake when you come near. While they turn to stone only magic hurts them.
+T Skeletal Mages: Frost Armor on themselves, dispel it. Wailing Banshees: a curse that makes you miss.
+T Ghoul Plague: slows you and lowers your damage for 30 minutes. Have it cured at once.
+B Witherfang|3353|
+W Down the stairs to the east. The window on the right side skips some packs. Clear the small spiders first.
+A Poison on {you}. Walks with small spiders.
+Y Pull her from far away, she can come alone. If the small ones come too, they die first.
+B The Baron;The Butcher|3355|
+W South along the left wall. At the three Ghostly Citizens turn right, into the passage west.
+A Hits everybody in front of him. A hard knock back that also stuns {you}.
+Y Your back against a wall, his face away from the group. Take him back quickly after the stun.
+B Viktor the Vile|3411|opt
+W Over the broken pillar behind the Baron. Past the graveyard to the burned house. The fireplace starts it.
+C Five waves come before him and cost a lot of mana: everybody drinks first.
+A Poison, nothing else.
+Y Gather each wave quickly. He is the easy part.
+B The Abandoned|3357|opt
+W The statue with glowing eyes in the courtyard past the graveyard starts it.
+C Three waves, from the corridors on both sides. If some get stuck, go and fetch them.
+A Frost Nova around himself. Drains life from {you}.
+Y Interrupt the drain. Hold the waves near the middle.
+B Bjork|3412|
+W Through the narrow stairs, out at the far end, right, and jump through the big window. He is in the north-west.
+C Clear the undead that walk around there first.
+A A shield that stops all magic for a while.
+Y Hold him. Casters wait until the shield is gone.
+B Rath'mael|3354|
+W Straight south from Bjork, to the fenced graveyard.
+A Flamestrike under {you}.
+Y Interrupt it if you can. Otherwise move him out of the fire when the cast is done.
+B Lordaeron Captain|3408|rare
+W Sometimes on the west side.
+A An enemy of the Horde.
+Y Look whether he is there before you pull near him.
+D The Deadmines|36|17-26|O
+I The way is one long line: no need to know it. Doors open with the bosses or a switch.
+T Defias Miners and Overseers patrol: wait for them. Some enemies run for help when low: slow or stun them.
+T Goblin Engineers and the Shredders: engineers first.
+B Rhahk'Zor|2741|
+W Follow the mine to the first big door.
+A Slam that knocks people down. Two helpers.
+Y Helpers first, then an easy fight.
+B Miner Johnson|3676|rare
+W Sometimes in the mine tunnels off the main way.
+A Nothing special.
+Y Easy.
+B Sneed;Sneed's Shredder|2742|
+W On through the mine to the Mast Room.
+A First his machine, which fears one of you. Then he jumps out himself and takes your weapon.
+Y Pick him up at once when he jumps out.
+B Gilnid|2743|
+W Through the next door, down round the Foundry.
+A Goblin helpers around him.
+Y Clear the way down first, then gather the helpers.
+B Mr. Smite|2745|
+W Shoot the door open with the cannon and go up on the ship. He stands on the way up.
+C Two pirates come when the door opens.
+A Stuns everybody twice and changes weapon each time. With the hammer he hits hardest.
+Y Take him back after each stun. Save your cooldown for the last part.
+B Captain Greenskin|2744|
+W Up on the ship.
+C Several helpers and a patrol stand close.
+A Cleave in front, and a poison harpoon.
+Y Turn him away from the group. Helpers first.
+B Edwin VanCleef|2747|
+W At the cabin on the top deck.
+A Calls two Blackguards when he is hurt. Hits fast.
+Y Save your cooldown for when the guards come. Pick them up.
+B Cookie|2746|opt
+W Around the cabin on the deck.
+A A small murloc who heals himself.
+Y Easy.
+D Shadowfang Keep|33|20-30|F
+I The way goes up through the castle, one floor after the other. Curses and stuns are common: a careful pace helps the healer.
+T Wailing Guardsman: silences the healer and casters. Kill it first or turn it away.
+T Worgen hit hard. Pull them one pack at a time, back to a cleared room.
+T Tormented Officers and the ghosts stand close: small pulls.
+B Rethilgore|2748|
+W In the prison, right after the start. When he dies the prisoner opens the courtyard door.
+C Two worgs and a worgen come with him.
+A Drains {you} while he holds {you}, and slows the attacks.
+Y Helpers first.
+B Razorclaw the Butcher|2749|opt
+W In the kitchen off the courtyard. You can skip him by going up the stairs instead.
+C Clear the servants in the kitchen first.
+A Just hits hard.
+Y Easy, with the room cleared.
+B Baron Silverlaine|2750|opt
+W In the dining room next to the kitchen.
+C Ghosts and worgen in the room first.
+A A curse that cuts the healing on {you} by three quarters.
+Y Interrupt it, or have the curse removed. Use a cooldown if it stays on.
+B Commander Springvale|2751|
+W Up through the castle to the hall full of ghosts.
+C Small pulls here: the hall is packed.
+A Stuns {you}. At 30% he becomes untouchable for a while and heals himself.
+Y Interrupt the heal when the shield is gone. Guardsmen silence: they first.
+B Odo the Blindwatcher|2752|
+W Out on the walls and up.
+C Two bats fly with him.
+A Gets angrier and hits harder the longer it takes.
+Y Interrupt the howl. Keep your cooldowns for the second half.
+B Deathsworn Captain||rare
+W Sometimes on the walkway above the courtyard.
+A Cleave in front.
+Y Turn him away from the group.
+B Fenrus the Devourer|2753|
+W On to the entrance of Arugal's tower.
+C Voidwalkers appear shortly after he dies: don't sit down to drink at once.
+A A big wolf that bites hard.
+Y Use a cooldown. Then gather the Voidwalkers.
+B Wolf Master Nandos|2754|
+W Up the tower, in front of Arugal's door.
+C Four wolves. He joins when the last one dies, and calls more.
+A Not dangerous himself.
+Y Kill the wolves one by one, and be ready to grab him.
+B Archmage Arugal|2755|
+W Through the door behind Nandos.
+C The three worgen in the room first.
+A Void Bolt hits hard and can't be interrupted. Jumps to other places and takes over one of you.
+Y Run after him when he jumps. Don't kill the friend he controls: stun or root. Step behind a corner to stop a bolt.
+D The Stockade|34|24-32|O
+I One corridor with cells on both sides. Bosses stand in the cells.
+T Defias prisoners run for help and pull the next cell: stun or slow them when low.
+T Clear every cell as you pass it, never fight in the middle of the corridor crossing.
+B Targorr the Dread|2756|
+W In one of the first cells.
+A Hits fast, faster when he is low.
+Y A cooldown near the end.
+B Kam Deepfury|2757|
+W In a cell along the corridor.
+A Shield Slam.
+Y Easy.
+B Hamhock|2758|
+W Where the corridor splits.
+A Lightning that jumps between you, and Bloodlust on his helpers.
+Y Interrupt the lightning. Helpers first.
+B Dextren Ward|2759|
+W At the end of one side.
+A Fears everybody near.
+Y Clear all cells around first, so nobody runs into more.
+B Bazil Thredd|2760|
+W At the end of the other side.
+A Smoke bomb that stuns everybody, and helpers.
+Y Grab the helpers before the smoke, and pick them up again after.
+D Blackfathom Deeps|48|24-32|F
+I Partly under water. Mostly one line through caves. Runners are the danger here, with Naga and murlocs close to each other.
+T Naga casters and murloc oracles heal and hit from far: go behind a corner so they come to you.
+T Murlocs run for help: stun or slow them.
+B Ghamoo-ra|2916,2761,2697|
+W Down through the first caves to the turtle's pool.
+A Tramples somebody now and then.
+Y Turn him away. Easy but long: thick shell.
+B Lady Sarevess|2915,2762,2699|
+W On past the pool, up the side.
+C Two helpers. Hold one with crowd control.
+A Lightning in a cone in front, Frost Nova, slows.
+Y Turn her away from the group. Interrupt the lightning.
+B Gelihast;Geilhast|2914,2763,2704|opt
+W In the murlocs' camp.
+C Pull the murlocs a few at a time, far back, before him.
+A Nets people.
+Y Click the stone behind him afterwards: it gives the group a blessing.
+B Lorgus Jett|2913,2764,2710|
+W On the way to the temple. He is not always in the same spot.
+A Lightning Shield hurts those who hit him.
+Y Easy.
+B Baron Aquanis|2694|opt
+W Appears when a Horde player with the quest takes the Fathom Stone under water.
+A Hits from far with water.
+Y Easy: just be ready when somebody clicks the stone.
+B Twilight Lord Kelris|2911,2766,2825|
+W In the temple, before the last room.
+C Clear the Twilight people around him first.
+A Puts people to sleep, also {you}, and hits with Mind Blast. Neither can be interrupted.
+Y Have the sleep dispelled. If you slept, taunt him back at once.
+B Old Serra'kis|2912,2765|opt
+W Under water in the pools by the temple.
+A Bites, and you run out of air.
+Y Go up for air in good time. Easy to skip.
+B Aku'mai|2910,2767,2891|
+W Light the four braziers in the temple one at a time: each brings a wave. Then the door opens.
+C Everybody drinks between the braziers.
+A A poison cloud, and for 5 seconds at a time it attacks much faster.
+Y Interrupt the cloud, or move out. Cooldown or stun when it goes wild.
+D Gnomeregan|90|29-38|F
+I Big and winding, on several floors. Stay close together and never fall down. Enemies below can be pulled from above.
+T Alarm bots call others: kill them first.
+T Mechanical ones can't be put to sleep. Leper gnomes stand in big groups: pull them back.
+T Radiation from the slimes hurts over time: have it cured.
+B Grubbis;Chomper|2768,2925|opt
+W Near the start, at the end of the first side way on the left. Talking to Blastmaster Emi Shortfuse starts it.
+C Waves of troggs come first.
+A He has a pet with him.
+Y Hold both. The pet dies first.
+B Viscous Fallout|2769,2928|
+W Down in the Hall of Gears, among the slimes.
+A Nothing special. Frost does nothing to it.
+Y Pull it away from the irradiated ones.
+B Electrocutioner 6000|2770,2927|
+W On the platform at the top of the Launch Bay.
+A Lightning that jumps between you. Can't be interrupted.
+Y Stand as far out as you still can hit. The others spread out.
+B Crowd Pummeler 9-60|2771,2899|
+W In the Engineering Labs.
+A Smashes and knocks people away.
+Y Your back against a wall, and not near an edge.
+B Dark Iron Ambassador||rare
+W Sometimes near Tinker's Court.
+A Fireball, and calls burning helpers.
+Y Interrupt Fireball. Pick up the helpers.
+B Mekgineer Thermaplugg|2772,2940|
+W In Tinker's Court, at the bottom.
+A Knocks {you} away and forgets {you}. Bombs walk out of the machines, more often when he is hurt.
+Y Middle of the room. Taunt after each knock. One ranged player presses the buttons on the pillars that spit bombs.
+D Razorfen Kraul|47|29-38|F
+I Paths cross over and under each other. Follow the wider way, and keep fights away from the edges.
+T Death's Head Seers and healers of the quilboars first. Interrupt their heals.
+T Many call boars or run: pull back, never forward.
+B Roogug|2773|
+W Up on the first paths.
+C A Death's Head Seer and a stone helper with him.
+A Lightning.
+Y Hold all. The Seer dies first.
+B Aggem Thorncurse|2774|
+W On along the path, among his boars.
+A Keeps calling weak boar spirits.
+Y Stay on him, and taunt spirits off the healer.
+B Death Speaker Jargba|2775|
+W In the camp of the Death's Head.
+C An Acolyte and a Groundshaker beside him. Order: Acolyte, Groundshaker, then him.
+A Takes over one of you. Shadow Bolt, more when nobody is close to him.
+Y Stay close to him. Keep the Groundshaker away from the healer: it stuns. Interrupt Mana Burn.
+B Overlord Ramtusk|2776|
+W Further up, in his hut.
+C Two Spearhides guard him.
+A Whirls and hits everybody near.
+Y Pull the Spearhides to you, away from the healer. Melee step out when he spins.
+B Earthcaller Halmgar||rare
+W Sometimes on a ledge after Ramtusk.
+A Lightning Bolt, a stone helper, weak totems.
+Y Interrupt the bolt.
+B Agathelos the Raging|2777|
+W In the pen, sealed by guards: a Seer and two Ward Guardians.
+A Hits very hard, and charges. Can play dead.
+Y Keep a potion ready. Keep hitting if he falls with health left.
+B Blind Hunter||rare
+W Sometimes at the end of the bat cave past Agathelos.
+C Clear the bats first.
+A Silences everybody near for 10 seconds.
+Y Keep him away from the healer and casters.
+B Charlga Razorflank|2778|
+W At the top, in her hut at the end of the way.
+A Lightning that jumps, and a time when nothing hurts her. She jumps back to her hut.
+Y Hold her halfway down the ramp. Run after her when she jumps.
+D Scarlet Monastery: Graveyard|189|30-38|O
+I The short wing. One building, then the graveyard and the crypt.
+T Undead in the graveyard are spread out: easy to pull one group at a time.
+T Rare ghosts can walk here: Azshir, the Fallen Champion and Ironspine. They are fine one at a time.
+B Interrogator Vishas|444|
+W In the torture chamber, soon after the start.
+A Shadow Word: Pain.
+Y Easy.
+B Bloodmage Thalnos|2779|
+W Over the graveyard and down in the crypt, at the end.
+A Fire, Shadow Bolt and Frost Nova.
+Y Go behind a corner when you pull: he will come to you. Interrupt Shadow Bolt.
+D Scarlet Monastery: Library|189|33-41|O
+I Humans who heal and run for help. Interrupt, and stop the runners.
+T Scarlet monks kick casters. Chaplains heal: interrupt and kill first.
+T Dogs come in packs: hit all of them early.
+B Houndmaster Loksey|446|
+W In the courtyard after the cloister.
+A Three dogs, and Bloodlust.
+Y Grab the dogs before anything else: they run to the healer.
+B Arcanist Doan|447|
+W Through the library halls, at the end. The chest behind him holds the key to Armory and Cathedral.
+A Silence, polymorph, Arcane Explosion. At half health he shields himself and then explodes.
+Y When the shield comes up, everybody runs out of the room. You too.
+D Scarlet Monastery: Armory|189|36-44|O
+I Close halls and big packs. Pull back round corners.
+T Scarlet Defenders and Myrmidons: hit harder when low. Evokers cast fire: interrupt.
+T Runners bring the next pack: slow or stun them.
+B Herod|448|
+W Through the training halls, to the round room at the end.
+A Whirlwind: he spins and hits everybody hard. Charges, and gets angry when low.
+Y Everybody else walks out when he spins, and you may too. When he dies a crowd of trainees storms in: weak, gather them.
+D Scarlet Monastery: Cathedral|189|38-46|O
+I The hardest wing. Clear the yard and the whole church before the last fight.
+T Monks, chaplains and wizards in packs. Healers first, always interrupt.
+T In the church everything near comes along. Pull from the door, a side at a time.
+B High Inquisitor Fairbanks|449|opt
+W In a hidden room off the cathedral: a torch opens it.
+A Puts somebody to sleep, fears, heals himself.
+Y Interrupt the heal.
+B High Inquisitor Whitemane;&Scarlet Commander Mograine|450|
+W At the altar.
+C The church must be empty.
+A Mograine first. When he dies she comes, puts everybody to sleep and brings him back.
+Y Save cooldowns for after the sleep. Hold both, she dies first. Interrupt her heals.
+D Excavation Site: Wetlands|2998|26-33|F
+I Half outside, with wide spaces. Beasts hide in the high grass.
+T Raptors in the thicket: some are hidden, they call others and make you bleed. Clear before the boss.
+T Dragonmaw Warders: nets, and a strike that halves the healing on {you}. Thaumaturgists call fire elementals. Saboteurs throw bombs. One pack at a time.
+T Highland Spiders: poison, and a disease that slows. Have it cured.
+B Saltspine|3480|
+W Down the slope into the Lost Marsh.
+C Clear the marsh around and fight on dry ground.
+A Slows {you}. A dust storm that hurts and makes you miss.
+Y Healer and ranged stay away from the dust.
+B Shadetooth|3481|
+W Across the marsh to Stalker's Thicket.
+C Clear the raptors first, and fight at the edge of the thicket.
+A Fears everybody. Gets wild when low.
+Y Keep your cooldown for the end.
+B Highland Horror|3644|opt
+W North of the Lost Dig Site.
+C The slimes around it can be pulled first.
+A Roots everybody, heals itself.
+Y Interrupt the heal.
+B Relic Guardian|3482|
+W South from the dig site past the spiders. The Archival Panel by the column on the right wakes it.
+A Thunderclap, and knocks {you} back now and then.
+Y Stay away from the edge. No helpers: only you and the healer are tested.
+D City of Dalaran|2959|28-35|F
+I Starts in the sewers, then up into the city. The Violet Hold lies to the left, the landing to the right.
+T Mindless Horror: fears you into other packs. Clear around first.
+T Necromancers call skeletons: hold those, kill the caster.
+T Mana Fiend explodes when it dies: step away. Mana Phantom: interrupt Mana Burn.
+B Atrexis the Grave Knight|3311|
+W In the sewers.
+C Clear the undead around without waking him.
+A Calls skeletons, and goes into a frenzy.
+Y Gather the skeletons. A cooldown in the frenzy.
+B Lyn the Ignored|3310|opt
+W Only with a Tome of Dalaran, on the circle in the square chamber by the sewer exit.
+A Skeletons, damage around her, and a curse of thorns on {you}.
+Y Gather the skeletons. Have the curse removed.
+B Mana Devourer|3300|
+W Left from the sewer exit, in the Violet Hold.
+C Empty the hold first: everything left joins in.
+A Drains mana from all, and drains you all the time.
+Y Hold on: it is a test for the healer.
+B Arcane Anomaly|3298|
+W Right from the hold, at the old landing.
+A A beam in front of it that turns.
+Y Stay behind it with the others, and move along as it turns.
+B Fel Ancient|3299|
+W In Runeweaver Square. Magus Fansy Goodbringer lowers the barrier.
+A Roots people and drops bad ground under them.
+Y Move him out of the bad ground. Changing form frees a druid from roots.
+B Arcanic Enigma||
+W North-east, on the Path of Renewal.
+C Two Mana Phantoms with it: they first.
+A Polymorphs people, silences all near, calls small ones.
+Y Pick up the small ones. Casters stay far out.
+B Unstable Sentinel|3302|
+W West through the city, in the corner of the Magus Commerce Exchange.
+A Malfunction: heavy damage all around it.
+Y You stay, the others step out. Cooldown.
+B Shade of the Archmage|3303|
+W Archmage Modera on the steps of the Citadel opens the portal.
+A Slow balls that bounce round the room. When out of mana: polymorphs all of you and drinks.
+Y Watch the balls and step aside.
+D The Drowned City|2970|37-44|F
+I Water in the middle, with ways round it. Swimming into the pool costs lives: a big shark lives there.
+T Naga packs fear and run for help. Pull back and look for patrols.
+T Pirates stand in big groups. Crystals explode when hit.
+B Zul'Alai||
+W Clear the start and go up the hill.
+A A slam you can see coming: stuns for 3 seconds. At 30% he heals and hits faster.
+Y Step out of the slam. Cooldown at 30%.
+B Primeval Elemental||opt
+W Down the stairs and left. Then dive into the southern pool, and kill the floating offerings in the round chamber.
+A Slows all, shoots water at you.
+Y Interrupt Waterbolt. Only with water breathing.
+B Var'Taka||
+W Up the stairs to the naga platform.
+C Two priestesses heal him: interrupt, and kill them first.
+A Hits all in front. Pulls somebody to him.
+Y Turn him away. Click the Glowing Pearl behind him afterwards.
+B Captain Dreadrise||
+W Jump down to the right, back to the middle pool, and go round it clockwise to the north side.
+A Locks somebody in a bubble. Water on everybody.
+Y All hit the bubble at once. Interrupt the water. The second Glowing Pearl is under his ship.
+B Deathless Marrow||
+W With both pearls clicked the western way opens. He is at the altar.
+A Waves of naga. Each one that dies makes your group hit him harder.
+Y Gather the naga on him, Guardians first: they stun. Then all on him.
+B Min'loth the Serpent||
+W Far west.
+A Hits hard. At no health he becomes a serpent: poison on all, and fear.
+Y Keep a cooldown for the serpent.
+D Razorfen Downs|129|37-46|F
+I Undead and quilboars on a winding way up to the spiral. Curses and diseases are common.
+T Death's Head casters: interrupt, and kill first.
+T Skeletons come in crowds: weak, but gather them all.
+B Tuten'kash|2780|
+W In the hall with the gong. Ring it three times.
+C The first two rings bring spiders, the third the boss. Drink between.
+A Webs in front, poison and a curse.
+Y Turn him away from the group.
+B Mordresh Fire Eye|2782|
+W On the pile of bones.
+A Many weak skeletons. Fireball and Fire Nova.
+Y Gather the skeletons first, then him. Interrupt Fireball.
+B Glutton|2784|
+W He walks below the Spiral of Thorns.
+A A disease cloud around him, and gets angry when low.
+Y Turn him away. Cooldown at the end.
+B Ragglesnout|2783|rare
+W Sometimes on the spiral.
+A Shadow Bolt, heals himself, takes over one of you.
+Y Interrupt the heal first.
+B Amnennar the Coldbringer|2785|
+W At the top of the spiral.
+A Frost Nova, knocks {you} back, calls Frost Spectres.
+Y Nothing but wall behind you. Ranged kill the spectres.
+B Plaguemaw the Rotting|2781|event
+W Only with the escort of Belnistrasz.
+C Many come in a short time, and Belnistrasz can't be healed.
+A Easy himself.
+Y Keep them off Belnistrasz and the healer.
+D Uldaman|70|41-51|F
+I Halls and tunnels. Two keys from the first bosses open the door to the middle.
+T Stone Stewards and guardians hit hard. Pull them one at a time.
+T Shadowforge dwarves run and cast. Jadespine Basilisks stun: turn them away, kill them early.
+T Troggs come in crowds: Geomancers first.
+B The Lost Dwarves;Baelog;Olaf|548|
+W In the side hall: an enemy only for the Horde. The chest behind them holds the medallion.
+A Baelog shoots, Eric charges, Olaf slams with his shield.
+Y Hit all three. Order: Eric, Olaf, Baelog.
+B Revelosh|547|
+W In the hall of the troggs. He has the shaft for the staff.
+A Lightning that jumps. Two weak helpers.
+Y Helpers first. Interrupt the lightning.
+B Ironaya|549|
+W Join the shaft and the medallion, and use the staff in the map room.
+A Knocks {you} away, and smashes in front.
+Y Your back against a wall, her face away from the group.
+B Obsidian Sentinel|1887|
+W Behind her door and on.
+A Splits off two shards at two thirds and at one third.
+Y Pick up the shards: they die first.
+B Ancient Stone Keeper|551|
+W Further in, on the way of the dwarves.
+A Sand storms that slow and silence.
+Y Easy. Casters far out.
+B Galgann Firehammer|552|
+W Among the Shadowforge.
+C Two geologists: they first.
+A Much fire, on all near, and makes {you} burn more.
+Y Turn him away. Have Amplify Flames dispelled.
+B Grimlok|553|
+W With the troggs, on the other side of the hall.
+C A Basilisk, a Geomancer and a Brawler with him. Hold as many as you can with crowd control.
+A Lightning and Bloodlust.
+Y Against the near wall. The Basilisk first: it stuns.
+B Archaedas|554|
+W Through the big doors at the end. The altar wakes him.
+C Drink first: this is long.
+A Stuns all near. Stone guards wake up all the time. Four big ones at 20%.
+Y Stand near the middle, pick up what wakes. The big ones fall apart when he dies: then all on him.
+D Maraudon|349|46-55|F
+I Purple side to the left, orange side to the right. Both meet at the falls. With the Scepter you can start at the falls.
+T Slimes and plants poison: have it cured.
+T Satyrs on the purple side hide in stealth: walk slowly.
+B Noxxion|422|
+W Orange side.
+A Splits into several small ones.
+Y Pull him out of the water. Pick up the small ones.
+B Razorlash|423|
+W Orange side, further in.
+A Cleave, and a bleed.
+Y Turn him away from the group.
+B Lord Vyletongue|424|
+W Purple side.
+C Two helpers.
+A Smoke that stuns all, then jumps away and shoots.
+Y Run after him when he jumps. He dies before the helpers.
+B Meshlok the Harvester||rare
+W Sometimes on the top of the Poison Falls. Looks like the others there.
+A War Stomp.
+Y Turn him away.
+B Celebras the Cursed|425|
+W Where both sides meet, at the Poison Falls.
+A Calls plants, roots people.
+Y Hold him and the plants. All on him: a dead plant only brings a new one.
+B Landslide|426|
+W Down at Earth Song Falls. At the ramps go right, up the spiral.
+A Knocks {you} back, stuns, calls small ones.
+Y Your back against a wall. Pick up the small ones.
+B Tinkerer Gizlock|427|
+W At the foot of the ramp before the Princess.
+A Fire in front, bombs, shoots.
+Y Turn him away. All others stay close behind him.
+B Rotgrip|428|opt
+W In the water under the Princess's platform.
+C Clear the hydras in the water first.
+A Bites hard and makes {you} bleed.
+Y Pull him to shallow ground. Cooldown for the bite.
+B Princess Theradras|429|
+W On the platform at the end.
+A Dust that pushes and hurts, throws rocks, fears {you}.
+Y Stand at the back of the platform. Taunt her back after the fear.
+D Zul'Farrak|209|44-54|O
+I Open sand and few walls. Clear one side at a time, and look for patrols.
+T Sandfury Blood Drinkers and Shadowcasters: interrupt, kill first. Witch doctors put down wards: kill the ward.
+T Runners bring half the city: stop them.
+B Antu'sul|595|
+W In the cave with the basilisks.
+C His small ones come when you go close to him.
+A Heals himself, calls many weak basilisks and totems.
+Y Gather the small ones. Kill the healing totem, interrupt the heal.
+B Theka the Martyr|596|
+W By the scarabs near the outer wall.
+A A plague. Turns into a beetle that weapons can't hurt.
+Y Just hold him. Casters do the work as a beetle.
+B Witch Doctor Zum'rah|597|
+W In the graveyard.
+C Going near him makes him hostile. Don't click the graves.
+A Shadow Bolts and zombies.
+Y Interrupt. Pick up the zombies.
+B Nekrum Gutchewer|598|
+W On the pyramid: kill the executioner on top, and open the cages. Waves come up the stairs.
+C Stay on the stairs with the prisoners and drink whenever you can.
+A He comes with Sezz'ziz after the waves.
+Y Hold him while the group kills Sezz'ziz.
+B Shadowpriest Sezz'ziz|599|
+W At the foot of the pyramid, with Nekrum.
+A Heals, fears all.
+Y He dies first. Interrupt the heals.
+B Chief Ukorz Sandscalp|600|
+W Weegli blows the door open, or somebody has the key.
+C Ruuzlu stands beside him.
+A Cleave. Very angry when low.
+Y Turn both away. Ruuzlu first, cooldown at the end.
+B Hydromancer Velratha|593|
+W By the holy pool.
+A Water that hits all, and heals.
+Y Interrupt the heal.
+B Gahz'rilla|594|opt
+W The Mallet of Zul'Farrak on the gong at the pool.
+A Throws all into the air, freezes one, hits hard.
+Y Your back to the wall at the pool. The healer far out.
+D Krol'dok Stronghold|3039|40-47|F
+I Far more enemies than you need. Follow the road, and choose which packs you leave alone.
+T Twilight Peons run for help: slow and kill them fast.
+T Twilight Grunts spin: others step out. Lieutenants take your weapon. Outriders root you and shoot.
+T Krol'dok Centurions: a strike that halves the healing on {you}. One at a time.
+B Slavecrusher Grox||
+W Along the paved road, right, and down into the quarry.
+C Wait until he has walked away, clear a place, then pull.
+A Calls prisoners, and stuns {you} now and then.
+Y Gather the prisoners.
+B Twilight Commander Zarmok||
+W Out of the quarry, on along the road, down into the camp.
+C Clear a place while he is away from it. Pull from the wall on the left.
+A Spins and makes all bleed. Charges somebody.
+Y Take him back after a charge. The gate opens when he dies.
+B War Handler Ashka||
+W Through the gate, in the wolf pen.
+C Clear the peons round about: her fear sends you there.
+A Two wolves, which she sends at people. Fears all.
+Y Wolves first.
+B Nar'gurk||
+W Past the smith and take the left ways, up to the summoning circle.
+C His warlocks and curseweavers first.
+A Heavy damage on all. Takes over one of you.
+Y Stun or hurt the friend he controls to free them.
+B Bossman Toof||
+W Back a bit, on the main road round the houses to the two bridges. The Centurions on the first bridge start it.
+A Sends brutes in pairs, then fights with two shamans.
+Y Pick up each pair. Let the healer drink when it is calm.
+B Overlord Mugg||
+W The house at the very end of the road.
+C Two Centurions: hold or kill them first.
+A Jumps on people. Takes a stronger weapon each time he is hurt.
+Y Run after his jumps. Cooldowns at the end.
+D Sunken Temple|109|50-60|O
+I A round temple on three floors. Three parts: the balconies, the pit below, and the dragons at the end.
+T Atal'ai priests and witch doctors heal and hex: interrupt, kill first.
+T Dragons sleep and breathe: turn them away. Clear all whelps before you stand still.
+B Atal'alarion|2952,2814,3582|opt
+W In the pit at the bottom. The six statues must be touched in the right order.
+A Throws you into the air. Pillars fall.
+Y Your back against a wall.
+B Atal'ai Defenders;Zolo;Gasher;Loro;Hukku;Zul'Lor;Mijan|2954|
+W Six trolls on the balconies all round. All must die to open the way to the prophet.
+A Each has a trick: Mijan heals, Hukku calls demons, Zolo uses totems, Loro has thorns.
+Y Easy one at a time, with the packs around cleared.
+B Jammal'an the Prophet;&Ogom the Wretched|488,2957,3589|
+W Behind the green barrier.
+C Ogom stands with him: he dies first.
+A Fire, heals, and takes over one of you.
+Y Hold him near you. Interrupt the heal.
+B Avatar of Hakkar|492,2956,3583|opt
+W A quest event in the round hall: the egg starts it. Blood from the keepers puts out the flames.
+C Waves without end: gather and stay calm.
+A Takes over people, silences.
+Y Pick up the Avatar when he appears.
+B Dreamscythe;&Weaver|486,487,2955,3588,3587|
+W In the dragon hall. The two fly round together.
+A Breath in front, wings that knock back.
+Y Turn both away from the group.
+B Morphaz;&Hazzas|490,491,2958,3586,3585|
+W Further into the dragon part, in front of Eranikus.
+A Breath, wings.
+Y Turn both away. One at a time.
+B Shade of Eranikus|493,2959,3584|
+W In the last chamber.
+C Clear all dragons in the room before.
+A Puts {you} to sleep for long, a breath, War Stomp.
+Y Somebody else must take him while you sleep. Taunt him back.
+D Alcaz Prison|2994|50-60|F
+I Everything starts from the entrance: straight on, left, then right with the key.
+T Strashaz Enchantress: interrupt Polymorph.
+T Strashaz Soldier charges those who stand far away.
+T Slavering Hound: diseases that pile up. Have them cured.
+B Tidemistress Ca'zass||
+W Straight ahead, to the end of the main corridor.
+C Two Enchantresses: they first.
+A Frost on all, Polymorph, and Blizzard on the ground.
+Y Interrupt Polymorph. Move her out of the Blizzard.
+B Overseer Wrex||
+W Back to the entrance and left, to the round room with three cells.
+C He walks around and wakes everything. Wait until he is away, clear the cells, then pull him alone.
+A Nothing special. He has the keys to the right side.
+Y Easy when he is alone.
+B Katerina the Cleaner||
+W Back and right: down the passage on the left, the stairs on the left, left again through Maximum Security, then the room on the right.
+C Two priests with her: they first.
+A Jumps behind people and stabs.
+Y Keep hitting her. Little damage.
+B Zarla Ober;*Blazeroar||
+W On past Katerina's room to the biggest chamber.
+A Fire. When low she becomes a dragon: fire breath and fear.
+Y Turn the dragon away at once.
+B The Questioner||
+W The barred door on the right from the entrance. Take him on the way out.
+C Helpers around him first.
+A Drains life.
+Y Interrupt the drain.
+D Blackrock Depths|230|52-60|O
+I Huge: nobody does it all in one go. Ask what the group is here for. For the Emperor somebody needs the Shadowforge Key.
+T Anvilrage packs: the Medic and Marshal types heal and call. Interrupt, kill first.
+T Fireguards and golems hit hard. In the Lyceum the crowd never ends: run to the torches, stay together.
+B High Interrogator Gerstahn|227|opt
+W In the prison cells near the start.
+A Shadow Word: Pain, mana burn, fear, shield.
+Y Clear the cells near first.
+B Lord Roccor|228|opt
+W Walks the way toward the Ring of Law.
+A Earth and flame shocks.
+Y Interrupt when you can.
+B Houndmaster Grebmar|229|opt
+W On the way to the Ring of Law.
+A Dogs around him.
+Y Hit all the dogs first.
+B Ring of Law|230|
+W Walk into the middle of the arena, the gate opens.
+C Drink first.
+A A wave of beasts, then one boss out of six.
+Y Your back to the wall. Gather the beasts.
+B Pyromancer Loregrain|231|opt
+W Past the arena.
+A Fire.
+Y Interrupt.
+B Lord Incendius|232|opt
+W On the platform over the lava, at the Black Anvil.
+A Fire on all, knocks you off.
+Y Your back against the anvil, never an edge.
+B Fineous Darkvire|234|opt
+W In the Hall of Crafting.
+A Hits like a paladin, heals.
+Y Interrupt the heal.
+B Warder Stilgiss;&Verek|233|opt
+W In front of the vault.
+A Frost, with his dog Verek.
+Y Hold both. The mage first.
+B The Vault;Watchman Doomgrip|2791|opt
+W In the vault, when the chests are opened.
+A Golems and Doomgrip.
+Y Gather all.
+B Bael'Gar|235|opt
+W At the big door toward the East Garrison.
+A Fire, and small ones split from him.
+Y Turn him away.
+B General Angerforge|236|
+W In the West Garrison, at the end.
+C Clear the whole room, far back.
+A Gets angry when low and calls many helpers.
+Y Cooldown at 30%. Gather the helpers, he dies first.
+B Golem Lord Argelmach|237|
+W In the Manufactory.
+C His golems are linked to him: clear the hall first.
+A Lightning that jumps, two golems.
+Y Interrupt. Hold the golems.
+B Hurley Blackbreath|238|opt
+W Grim Guzzler: break the kegs in the back.
+A Breath in front, drunk rage.
+Y Turn him away.
+B Phalanx|239|opt
+W Grim Guzzler, by the back door.
+A Thunderclap, fire.
+Y Your back against a wall.
+B Ribbly Screwspigot|240|opt
+W Grim Guzzler, at the bar.
+A His gang attacks with him.
+Y Hold the gang.
+B Plugger Spazzring|241|opt
+W Behind the bar.
+C Hitting him angers the whole bar.
+A Curses, Shadow Bolt.
+Y Interrupt.
+B Ambassador Flamelash|242|
+W Out at the back of the bar, over the bridge.
+A Burning spirits walk to him and make him stronger.
+Y Hold him in the middle. The others kill the spirits.
+B The Seven|243|
+W The tomb after Flamelash. Talking to Doom'rel starts it.
+C Seven dwarves, one after the other, with little time between.
+A All sorts: Doom'rel, the last, calls demons.
+Y Pick up each as he wakes. Save cooldowns for the last two.
+B Magmus|244|
+W After the Lyceum: two torch bearers must die at the same time.
+A Stomps and stuns. The statues in the hall breathe fire.
+Y Stay out of the fire of the statues.
+B Emperor Dagran Thaurissan;&Princess Moira Bronzebeard|2790,2789|
+W In the throne room behind Magmus.
+A He hits hard and stuns. She heals him.
+Y Hold him away from her. Interrupt her heals. For the quest she must live.
+D Lower Blackrock Spire|229|55-60|O
+I Bridges and edges everywhere. Everybody behind the tank, and the tank walks slowly.
+T Every tribe has healers and runners. Interrupt, stop the runner.
+T Scouts and patrols on the bridges: wait. Look down before you pull near an edge.
+B Highlord Omokk|267|
+W Among the ogres, up the first way.
+A Knocks {you} away, hits hard.
+Y Your back against a wall.
+B Shadow Hunter Vosh'gajin|268|
+W Down with the Smolderthorn trolls.
+A Curses, turns one into a frog, cleave.
+Y Turn her away. Interrupt Hex.
+B War Master Voone|269|
+W Deeper with the trolls.
+A Kicks, uppercut, throws axes.
+Y Your back against a wall.
+B Mother Smolderweb|270|
+W In the spider caves below.
+A Poison, webs, stuns.
+Y Clear the small spiders first.
+B Urok Doomhowl|271|opt
+W An event with waves at his pile. Only if the group wants it.
+A Waves of ogres first.
+Y Gather them quickly.
+B Quartermaster Zigris|272|opt
+W In the orc camp above the spiders.
+A Shoots, stuns, drinks potions.
+Y Go behind a corner so he comes.
+B Halycon|274|
+W In the worg den.
+A Bites. When she dies Gizrul comes.
+Y Don't rest: be ready for the next one.
+B Gizrul the Slavener|273|
+W Comes when Halycon dies.
+A Bites hard, a disease.
+Y Cooldown if the healer is low on mana.
+B Overlord Wyrmthalak|275|
+W At the end of the upper way.
+A Breath-like blast in front, helpers at half health.
+Y Turn him away. Pick up the two helpers.
+D Upper Blackrock Spire|229|58-60|O
+I Often done with more than five. Somebody must be able to open the door at the start.
+T Rookery eggs: walk round them, each one broken brings whelps.
+T Blackhand packs: the Summoner and the Iron Guards. Summoner first.
+B Pyroguard Emberseer|3062|
+W After the seven rooms: use the altar.
+C His jailers first, all at once.
+A Fire on all.
+Y Hold him in the middle.
+B Solakar Flamewreath||opt
+W In the rookery, if somebody touches the Father Flame.
+A Waves of whelps and guards first.
+Y Gather each wave at the door.
+B Warchief Rend Blackhand;&Gyth|3063|
+W In the arena.
+C Waves of dragonkin come first.
+A First his dragon Gyth with him on it, then he jumps down. Whirlwind, cleave.
+Y Turn both away. Others step out of the Whirlwind.
+B The Beast|3068|
+W In the hall after the arena.
+A Fears, charges, fire on one.
+Y Your back against a wall. Taunt after the fear.
+B General Drakkisath|3069|
+W At the end, down the ramp.
+C Two elite guards beside him: another tank or crowd control.
+A Holds {you} in fire, cleave.
+Y Turn him away. Somebody must take over when you are held.
+B Lord Valthalak|3070|opt
+W Only with the item from his quest.
+A A test for good gear.
+Y Agree on it first.
+D Scholomance|289|58-60|O
+I Down through a school of the undead, then six rooms, each with a teacher. All must die for the last one.
+T Risen and Dark casters: interrupt, use crowd control. Necromancers fear and put up shields.
+T Corpses explode or poison: move out of green clouds.
+B Kirtonos|2805|opt
+W On the porch, only with the blood for the brazier.
+A Flies, fire and shadow, takes over one of you.
+Y Interrupt.
+B Jandice Barov|2804|
+W Down to the left early on.
+A Makes many false copies of herself. A curse of blood.
+Y Hit the copies: the real one hurts more. Pick her up again.
+B Rattlegore|2811|
+W At the bottom of the bone pit.
+A Knocks away, stomps.
+Y Your back against a wall.
+B Marduk Blackpool;&Vectus|2809,2813|opt
+W On the stage in the viewing room.
+C Clear the students first, or don't touch them at all.
+A Vectus burns all, Marduk hits {you}.
+Y Hold both.
+B Ras Frostwhisperer|2810|opt
+W In the ice room beside.
+A Frost, fear, freezes you.
+Y Clear the room first.
+B Instructor Malicia|2803|
+W One of the six rooms.
+A Curses all, calls for more damage.
+Y Easy.
+B Doctor Theolen Krastinov|2802|
+W One of the six rooms.
+A Bleeds hard, frenzy when low.
+Y Cooldown at the end.
+B Lorekeeper Polkelt|2808|
+W One of the six rooms.
+A Disease that hurts armour, a poison bolt.
+Y Clear the small ones first.
+B The Ravenian|2812|
+W One of the six rooms.
+A Cleave, knocks away.
+Y Turn him away, a wall behind you.
+B Lord Alexei Barov|2807|
+W One of the six rooms.
+A Burns, a cloud of shadow around him.
+Y The others stay out.
+B Lady Illucia Barov|2806|
+W One of the six rooms.
+A Fears one, takes over one, silences.
+Y Dispel.
+B Darkmaster Gandling|2801|
+W In the middle, when all six are dead.
+C Clear the rooms well: he sends people there.
+A Sends one of you into a side room with skeletons.
+Y Fight your way out and take him back. Don't chase: stay in the middle.
+D Stratholme: Living Side|329|58-60|O
+I Streets with gates, then the Scarlet bastion. Rats and gates can shut you in: stay together.
+T Scarlet priests and mages: interrupt, crowd control.
+T Ghosts in the streets: Shades and Banshees curse. Skeletons in crowds: gather.
+B Hearthsinger Forresten|473|opt
+W In the streets, in one of a few places.
+A Puts people to sleep, shoots.
+Y Go behind a corner.
+B Timmy the Cruel|474|
+W In the yard before the bastion: he comes when the guards are dead.
+A Hits fast, gets angry.
+Y Cooldown.
+B Malor the Zealous|476|opt
+W First hall of the bastion, to the side.
+A Hits hard, heals once.
+Y Interrupt.
+B Cannon Master Willey|475|
+W In the cannon room.
+A Knocks away, shoots. Riflemen come all the time.
+Y A wall behind you. One player uses the cannon at them.
+B Archivist Galford|477|
+W In the archive.
+A Fire on all.
+Y Easy.
+B Balnazzar|478|
+W The last hall. He looks like the Grand Crusader first.
+A First a knight who shields and hits. At 40% the demon: fear, sleep, takes over people.
+Y Pick him up again when he changes. Dispel the sleep.
+D Stratholme: Undead Side|329|58-60|O
+I By the service gate. Three towers, then the slaughter yard, then the Baron. Some groups run it on time, for a quest: say no if that is too fast for you.
+T Crypt Crawlers web, Gargoyles shoot from the air: go behind a corner.
+T Plague Ghouls and thuzadins: Necromancers and Acolytes first.
+B Baroness Anastari|479|
+W First tower.
+A Takes over one of you, silences.
+Y Hurt the friend to half to free them.
+B Nerub'enkan|480|
+W Second tower.
+A Webs {you}, calls bugs.
+Y Pick up the bugs.
+B Maleki the Pallid|481|
+W Third tower.
+A Frost Bolts, freezes one, drains.
+Y Interrupt.
+B Magistrate Barthilas|482|
+W Runs to the slaughter yard when he sees you.
+A Hits harder the longer it takes. Knocks away.
+Y Your back against a wall.
+B Ramstein the Gorger|483|
+W In the slaughter yard, after the abominations.
+A Stuns and hits very hard. When he dies a crowd of small undead comes, then five guards.
+Y Cooldown. Then gather the crowd in the doorway, so that nobody is reached from behind.
+B Baron Rivendare|484|
+W In the big hall behind the yard.
+A Shadow damage on all, cleave, calls skeletons and uses them to heal.
+Y Turn him away. Others kill the skeletons.
+D Dire Maul: East|429|54-60|O
+I Plants and satyrs. Pusillin the imp runs with the key: follow him if the group wants it.
+T Wildspawn satyrs hide: walk slowly. Hellcallers rain fire: interrupt.
+T Warpwood trees: crushers hit hard, a few at a time. Lashers in crowds are weak.
+B Pusillin|2792|opt
+W Runs away several times, then fights at the end.
+A Fire, small imps.
+Y Easy.
+B Zevrim Thornhoof|343|
+W Down the ramp in the satyr part.
+A Hits hard, picks a victim for the altar.
+Y Hold him.
+B Hydrospawn|344|
+W In the water below.
+A Knocks up, small water ones.
+Y Pick up the small ones.
+B Lethtendris|345|
+W Up in the web by the bridge.
+A Shadow and fire, with her imp Pimgib.
+Y Interrupt. The imp first.
+B Alzzin the Wildshaper|346|
+W When Ironbark opens the door, at the end.
+A Changes shape: a wolf bites, a tree slows and has thorns. Small ones late in the fight.
+Y Dispel his thorns. Pick up the small ones.
+D Dire Maul: West|429|56-60|O
+I Ghosts of elves and trees. Five pylons must be shut down for the demon: their guards first.
+T Ghosts fear and burn mana. Eldreth casters: interrupt.
+T Arcane elementals guard the pylons: arcane damage on all.
+B Tendris Warpwood|350|opt
+W On the first ramp among the trees.
+C All ancient trees near join him: clear them first.
+A Roots, stomps.
+Y A long fight. Cooldown.
+B Illyanna Ravenoak|347|
+W Upper hall. With her bear Ferra.
+A Shoots many, and the bear charges.
+Y Go behind a corner. Hold both.
+B Magister Kalendris|348|
+W Further in the upper halls.
+A Shadow, takes over one.
+Y Interrupt.
+B Tsu'zee|2794|rare
+W Sometimes in the halls outside.
+A Jumps behind, stuns.
+Y Easy.
+B Immol'thar|349|
+W In the middle, when the five pylons are off.
+A Eyes appear and people are moved to him. Tramples.
+Y Turn him away. Others kill the eyes.
+B Prince Tortheldrin|361|
+W In the library, when Immol'thar is dead.
+C His guards die with the demon.
+A Whirlwind, Thrash, arcane blast.
+Y Cooldown. Others out of the Whirlwind.
+D Dire Maul: North|429|56-60|O
+I Ogres. Leave the guards alive for the tribute and the chest is better: agree on it before you start.
+T Ogre packs with mages: Mage-Lords first, interrupt.
+T Mastiffs smell people in stealth. Patrols are long: wait.
+B Guard Mol'dar|362|opt
+W In the first yard.
+A Shield, knocks away, charge.
+Y A wall behind you.
+B Stomper Kreeg|363|opt
+W In the side yard.
+A Drunk: Whirlwind, breath.
+Y Others stay out.
+B Guard Fengus|364|opt
+W On the ramp to the upper floor.
+A Shield, knocks away.
+Y A wall behind you.
+B Guard Slip'kik|365|opt
+W In the hall inside.
+A Shield, knocks away.
+Y A wall behind you. A trap can freeze him instead.
+B Captain Kromcrush|366|opt
+W On the stairs to the King.
+A Fears, calls two helpers when low.
+Y Pick up the helpers.
+B King Gordok;&Cho'Rush the Observer|368,367|
+W At the end.
+A The King hits very hard and charges. Cho'Rush heals or casts.
+Y Hold the King away. Cho'Rush: interrupt. For the tribute he must live.
+D Blackmaw Hold|2974|55-60|F
+I Outside first, then in over the bridge. Fear is common: a Shaman or Priest helps much.
+T Bloated Grizzly explodes when it dies: step away, have the disease cured.
+T Legashi Plaguebringer calls rats and can't be interrupted: kill first.
+T Nets and fear: clear a wide place before you pull.
+B Impaan the Imprisoner||
+W East, and up the spiral path to Defiled Peak.
+C Clear a wide place.
+A Calls imps: nearly nothing hurts him while they live. Fears all.
+Y Gather the imps. They die first.
+B Withermaw||
+W Back to the main way and east, to the Festering Grotto.
+A Maggots all the time, fear, diseases.
+Y Pick up the maggots.
+B Bonesnout the Unbroken||
+W A bit south-east of the grotto, down in the thicket.
+C Four Ritualists protect him: each one dead makes him weaker.
+A Stomps and stuns all near.
+Y Ritualists first. Healer far out.
+B Unbound Spirit||
+W Over the hanging bridge into the hold. Left, over the hollow tree, then south. Elder Bramblesnap starts it.
+A Three totems must be cleansed and broken while spirit beasts attack.
+Y Gather the beasts and leave the totems to the others.
+B Elder Shaman Bloodmane||
+W Back, then north-east with the wall on your right, to the wide chamber.
+C The Devotees first.
+A Two spirit wolves, and lightning that jumps.
+Y Interrupt the lightning. Hold the wolves.
+B Blackmaw Behemoth;&Clawbert||
+W Out on the far side and north, up the ramp, then right.
+A Clawbert heals the big one to full, and that can't be stopped. Alone, the Behemoth stuns all with a roar.
+Y Hold the Behemoth, everybody kills Clawbert first. Then interrupt the roars.
+B Varrox Bleakhoof||
+W Jump into the glittering hole behind the Behemoth.
+A Pulls one of you to him, who explodes and leaves bad ground.
+Y Keep moving him away from the bad ground.
+D The Shaper's Terrace|0|58-60|F|Shaper's Terrace;Shapers Terrace
+I A crater. Any order works, this is a round clockwise. Four panels each want 15 crystals of their colour, and then the last boss wakes.
+T Raptors along the dirt path, fire elementals on the mountain: clear before the boss.
+T Stone Guardians stand by the middle.
+B Cinder||
+W Jump into the pond, go west along the crater, up the mountain path. Red panel, 15 red crystals.
+C The fire elementals on the path first.
+A Fire.
+Y Simple once the path is empty.
+B Titanosaur||
+W Down again and into the crater, on the wide road.
+C Clear all around: extra ones can ruin it.
+A Fears all.
+Y Taunt it back after the fear.
+B Snowtalon||
+W North past the blue crystals. The cave behind the left waterfall, blue panel.
+A Frost Nova, and cold in front.
+Y Turn it away from the group.
+B *Tor'Rel;&*Izha'Rel||
+W The main road east, then the dirt path up.
+A One of fire, one of ice with Frost Armor.
+Y Hold both. Tor'Rel, the fire one, first.
+B Vitrix||
+W Through the gate in the mountain near the raptors. Green panel in the cave.
+A Poison on {you}, and heavy damage round about.
+Y Cooldown. The others out when they can.
+B Direhorn Matriarch||
+W On along the dirt path to the eastern edge.
+C The others near first.
+A Hits with the tail behind her, charges somebody.
+Y Nobody straight behind her. Take her back after a charge.
+B Thunderhoof||
+W Round the crater, through the narrow way by the lake. Don't fall: you would leave the dungeon.
+A Lightning.
+Y Interrupt all you can.
+B Venomridge||
+W South of the big crystal, in the tar pits.
+A Poison on all.
+Y Hold it, the healer has the work.
+B Bolt||
+W Right behind Venomridge. Yellow panel.
+A Lightning that jumps between people.
+Y Others spread out.
+B Nanaya||
+W Back to the pillar in the middle and use the Titan panel, when all four are on.
+A Takes power from the crystals and changes her damage. Stuns all near.
+Y Cooldown when she changes. The healer far out.

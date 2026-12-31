@@ -1,0 +1,236 @@
+# number of the boss in tips.txt|start of its name|for a healer|for who does damage (empty: nothing special)
+1|Oggle|The helpers may come to you: walk to the tank with them.|The two helpers first, then him.
+2|Tarag|The throw hurts whoever is near him. Stand back, on solid ground and not near the lava.|Melee: solid ground behind you, the throw can send you into the lava.
+3|Jergosh|Immolate burns hard: heal whoever has it at once.|Helpers first. Interrupt Immolate.
+4|Bazz|Full mana before the pull. The tank gets poison: cure it if you can.|Helpers first.
+5|Lady A|You may be put to sleep. Heal the tank up early, so that it lasts.|Interrupt the sleep first, then her heal. Melee get hurt by her thorns.
+6|Lord C|He likes to put the healer to sleep: keep the tank high. He bites harder as a snake.|The three pythons first. Interrupt the sleep.
+7|Kresh|Easy and long. Save mana.|Stand behind him. Patience, thick armour.
+8|Lord P|You may be put to sleep: keep the tank high from the start.|Helpers first. Interrupt the sleep, then the heal.
+9|Skum|Stand far from the others: the lightning jumps.|Spread out: the lightning jumps from one to the next.
+10|Deviate||The Druids of the Fang first, and interrupt their sleep.
+11|Lord S|You may be put to sleep: keep the tank high.|Helpers first. Interrupt the sleep, then the heal.
+12|Verdan|Stay more than 10 yards away, or the vines hold you too. Big heals on the tank when they come.|Ranged stay far out. Melee are held by the vines now and then: normal.
+13|Mutanus|Drink before the ritual starts. He puts to sleep and fears: keep the tank high.|Kill the waves at the tank. Ranged stay out of the Thundercrack.
+14|Fald|Remove the curse if you can.|Remove the curse on the tank if you can.
+15|Magm|Stay out of the pulses. All melee take damage: ask them to step out if it is too much.|The Summoner first. Ranged stay out. Melee step out when the healer struggles.
+16|Plund|He charges those who are near: stay far out.|Melee behind him. Ranged stay far out: he charges those near.
+17|Durg|He fears the whole group. Heal the tank up when the fear ends.|Golems first. After the fear give the tank a moment before you hit again.
+18|Wither|Poison on the tank: cure it if you can.|If the small spiders come too, they die first.
+19|The Baron|Stand behind him, never in front. A big heal when he stuns the tank.|Behind him, never in front. Ease off when the tank is stunned.
+20|Viktor|Five waves cost mana: drink before, and don't heal small scratches.|Kill the waves one by one, the ones at the tank. Drink before.
+21|The Ab|Three waves first. Heal whoever is drained.|Interrupt the drain. Ranged stay out of the Frost Nova.
+22|Bjork||Casters: wait while his shield stops magic, or use a wand.
+23|Rath|The fire lies under the tank: heal through it until it is left.|Interrupt Flamestrike. Step out of the fire.
+24|Lordaeron||
+25|Rhahk|He knocks people down: big heals on the tank then.|Helpers first.
+26|Miner||
+27|Sneed|One of you is feared by the machine. Be ready again: Sneed himself jumps out after it.|Don't stop after the machine: Sneed jumps out. Let the tank grab him first.
+28|Gilnid|The helpers may run to you: stand by the tank.|Helpers first.
+29|Mr. S|Everybody is stunned twice: have the tank high before it. He hits hardest with the hammer, at the end.|Stop hitting when he walks to his chest, until the tank has him again.
+30|Captain G|Stand behind or far away. The harpoon poisons.|Helpers first. Never in front of him.
+31|Edwin|Save mana for when the two guards come.|When the guards come: kill them first, or finish him when he is nearly dead.
+32|Cookie||Interrupt his heal.
+33|Reth|The tank is drained and held: steady heals.|Helpers first.
+34|Razor||
+35|Baron S|His curse cuts your healing on the tank to a quarter: remove it, or start big heals early.|Interrupt the curse, or remove it from the tank at once.
+36|Commander|The tank is stunned now and then. The Guardsmen silence you: stay far from them.|Guardsmen first. Stop when he is untouchable, then interrupt his heal.
+37|Odo|He hits harder the longer it takes: save mana for the end.|Interrupt the howl. The faster he dies, the better.
+38|Deaths|Not in front of him.|Behind him.
+39|Fenrus|Don't sit down to drink when he dies: Voidwalkers come. Drink after them.|Stay ready when he dies: Voidwalkers come.
+40|Wolf|Wolves may run to you: go to the tank.|The wolves one by one, the tank's first.
+41|Archmage|His bolts can't be stopped: keep everybody high. Follow when he jumps.|Never kill the friend he controls: polymorph, stun or root them. Follow when he jumps.
+42|Targorr|He hits faster when low: keep mana for that.|
+43|Kam||
+44|Hamhock|Spread out, the lightning jumps.|Interrupt the lightning. Helpers first, and spread out.
+45|Dextren|Stand far out, he fears those near.|Ranged stay far out: he fears those near.
+46|Bazil|The smoke stuns everybody: have the tank high before it.|Helpers first, those on the healer before others.
+47|Ghamoo|Long: save mana.|Behind him. Patience, a thick shell.
+48|Lady S|Never in front of her.|Interrupt the lightning, and never stand in front. Hold one helper with crowd control if you can.
+49|Geli|Don't forget the blessing from the stone afterwards.|Click the stone behind him afterwards for the blessing.
+50|Lorgus||Melee get hurt by his shield. Casters don't.
+51|Baron A||Say so before you click the stone: that calls him.
+52|Twilight|Dispel the sleep on the tank first. You may sleep as well: keep everybody high.|Clear his people first. When the tank sleeps, ease off.
+53|Old|Go up for air in good time.|Go up for air in good time.
+54|Aku|Stay out of the poison cloud. For 5 seconds at a time it hits very fast: big heals then.|Interrupt the cloud. Step out of it, and stun when it goes wild.
+55|Grubb|Waves first: save mana.|The pet first.
+56|Viscous||Frost does nothing to it: mages use fire or arcane.
+57|Electro|Far from the others: the lightning jumps.|Spread out: the lightning jumps.
+58|Crowd|Stay far out, not near an edge.|A wall behind you, not near an edge.
+59|Dark Iron|Fireball hurts: keep everybody high.|Interrupt Fireball, kill the burning helpers.
+60|Mekgineer|Stay away from bombs. Heal whoever they catch.|One ranged player presses the buttons on the pillars that spit bombs. Shoot bombs before they reach anybody.
+61|Roogug||The Seer first.
+62|Aggem|Boar spirits run to you: go to the tank.|Kill the spirits that run to the healer.
+63|Death S|The Groundshaker stuns: stay far from it. Watch who is taken over.|Acolyte, Groundshaker, then him. Interrupt Mana Burn. Don't hurt the friend he controls.
+64|Overl|Stay far out when he spins.|Spearhides first. Melee step out when he spins.
+65|Earth||Interrupt the bolt. Kill the totems when you are near.
+66|Agath|He hits very hard: full mana and big heals.|Let the tank have him first. Keep hitting if he plays dead.
+67|Blind|He silences all near for 10 seconds: stay far out, and keep the tank high.|Casters far out: he silences those near.
+68|Charlga|Spread out, the lightning jumps. Follow when she jumps.|Stop when nothing hurts her. Spread out, and follow when she jumps.
+69|Interr|Dispel Shadow Word: Pain if you can.|
+70|Blood|Out of the Frost Nova.|Interrupt Shadow Bolt.
+71|Hound|The dogs run to the healer first: stand right beside the tank.|The dogs first, those on the healer before all.
+72|Arcanist|At half health he shields himself: run out of the room at once. He silences: heal early.|At half health he shields himself: everybody runs out of the room at once.
+73|Herod|Heal the tank while he spins. Stay far out.|Walk away from him when he spins, at once. Then kill the trainees at the tank.
+74|High Inquisitor F|You may be put to sleep: keep the tank high.|Interrupt the heal.
+75|High Inquisitor W|She puts everybody to sleep: have the tank high when Mograine dies. She wakes him again: the hard part comes after.|Mograine first. When she comes she dies first, then him again. Interrupt her heals.
+76|Salt|Stay out of the dust storm.|Ranged stay away from the dust. Stand on dry ground.
+77|Shade|He fears everybody. Save mana: he goes wild at the end.|After the fear give the tank a moment.
+78|Highland|Everybody is rooted: stand where you reach all.|Interrupt the heal.
+79|Relic|Only the tank needs you.|Not near the edge: it knocks back.
+80|Atrexis|In his frenzy the tank needs big heals.|Skeletons first, then him.
+81|Lyn|Remove the curse of thorns from the tank.|Skeletons first. Remove the curse if you can.
+82|Mana|Your hardest one: it drains everybody and takes mana. Full mana before, a potion ready.|Every second counts, the healer runs dry: use all you have. Bandage yourself.
+83|Arcane|Behind it, and move along as the beam turns.|Behind it, and move along as the beam turns.
+84|Fel|Off the bad ground at once.|Off the bad ground at once.
+85|Arcanic|Stay far out, it silences those near. Dispel the polymorph.|Mana Phantoms first. Casters far out: it silences.
+86|Unstable|Big heals on the tank in the malfunction. The others step out.|Step out when it malfunctions.
+87|Shade of the Arch|Watch the balls. Heal up when all are polymorphed.|Watch the balls and step aside. Interrupt its drinking if you can.
+88|Zul'A|At 30% he hits faster: save mana.|Out of the slam you see coming. Interrupt the heal at 30%.
+89|Primeval||Interrupt Waterbolt. Water breathing on.
+90|Var|He pulls people to him: move away again.|The two priestesses first, interrupt their heals. Never in front of him.
+91|Captain D|Heal whoever is in the bubble.|Break the bubble at once, everybody. Interrupt the water.
+92|Deathless|Waves cost mana: drink before.|The naga first, Guardians before others. Each one makes you hit him harder. Then all on him.
+93|Min|The second part is yours: poison on all, and fear. Save mana.|Save your best for the serpent. After the fear give the tank a moment.
+94|Tuten|Not in front of him. Remove poison or curse if you can.|Behind him. Kill the spiders at the tank.
+95|Mordresh|Many skeletons may run to you: stand by the tank.|Skeletons first, best all at once. Interrupt Fireball.
+96|Glutton|Out of the disease cloud. He hits harder at the end.|Ranged stay out of the cloud.
+97|Raggl|Watch who is taken over.|Interrupt the heal first. Don't hurt the friend he controls.
+98|Amnennar|Far out: Frost Nova, and he knocks back.|Ranged kill the Frost Spectres. A wall behind you.
+99|Plague|Belnistrasz can't be healed: heal who protects him.|Whatever goes for Belnistrasz or the healer dies first.
+100|The Lost|Three to hold: the tank needs steady heals.|Eric, Olaf, then Baelog.
+101|Revel|Spread out, the lightning jumps.|Helpers first. Interrupt the lightning.
+102|Ironaya|Never in front of her.|Behind her.
+103|Obsid||The shards first, at two thirds and one third.
+104|Ancient|Far out: the sand silences.|Casters far out: the sand silences.
+105|Galg|Fire on all near: stay far out. Dispel Amplify Flames.|The two geologists first. Ranged far out.
+106|Grimlok|Many enemies: full mana. Stay by the tank.|Basilisk first: it stuns. Hold the others with crowd control.
+107|Archaedas|Long: drink before. Far out, he stuns those near.|Guards that wake first. When the four big ones come: all on him.
+108|Noxx||The small ones first, near the tank.
+109|Razorl|The tank bleeds: steady heals.|Behind him.
+110|Lord V|The smoke stuns: have the tank high.|Him before the helpers. Follow when he jumps.
+111|Mesh|Far out of the War Stomp.|Ranged stay out of the War Stomp.
+112|Celeb||All on him: a dead plant only brings a new one.
+113|Lands||The small ones first. A wall behind you.
+114|Tinker|Close behind him, not in front.|Close behind him, never in front.
+115|Rotgrip|He bites hard and makes the tank bleed: big heals.|
+116|Princess|She fears you, and the dust hurts: keep everybody high before it.|After the fear give the tank a moment. Out of the dust.
+117|Antu|Many small ones: stay by the tank.|The healing totem at once. Interrupt the heal.
+118|Theka|Cure the plague if you can.|As a beetle weapons can't hurt him: melee wait, casters go on.
+119|Witch|Zombies may run to you: go to the tank.|Interrupt. Don't click the graves.
+120|Nekrum|Waves before: drink when you can.|Sezz'ziz first, then him.
+121|Shadowpriest|She fears all: keep the tank high.|She dies first. Interrupt every heal.
+122|Chief|He hits very hard when low: save mana.|Ruuzlu first. Behind both of them.
+123|Hydro|Water hits everybody.|Interrupt the heal.
+124|Gahz|Far out. She hits hard and freezes one.|Ranged far out. Melee: the wall at your back.
+125|Slave|Prisoners may run to you: go to the tank.|The prisoners first.
+126|Twilight Commander|All bleed when he spins: heal the group.|Step out when he spins. Wait until the tank has him after a charge.
+127|War H|Wolves may come at you. She fears all.|Wolves first, those on the healer before all.
+128|Nar|The hard one for healers: damage on everybody. Full mana before.|Warlocks and curseweavers first. Stun the friend he controls, or hurt them a little to free them.
+129|Bossman|Drink between the pairs.|The brutes at the tank first, then the shamans: interrupt them.
+130|Overlord Mu|He jumps on people: heal whoever he lands on. He hits harder and harder.|Centurions first. Wait for the tank when he jumps.
+131|Atal'al|Look out for the pillars.|A wall behind you. Look out for the pillars.
+132|Atal'ai D||Mijan: interrupt the heals. Zolo: his totems. Loro: melee get hurt by the thorns.
+133|Jamm|Watch who is taken over.|Ogom first. Interrupt the heal. Don't hurt the friend he controls.
+134|Avatar|Waves without end: save mana, small heals.|Kill the waves at the tank. Interrupt what you can.
+135|Dream|Never in front or right behind: stand at the side.|At the side: breath in front, wings behind.
+136|Morphaz|Stand at the side, not in front.|One at a time, from the side.
+137|Shade of E|The tank sleeps for long: dispel, or heal who has him then.|From the side. When the tank sleeps, ease off until somebody has him.
+138|Tide|Out of the Blizzard. Dispel Polymorph.|Enchantresses first. Interrupt Polymorph, and out of the Blizzard.
+139|Overseer||
+140|Kater|She jumps behind people: heal whoever she stabs.|The two priests first.
+141|Zarla|She becomes a dragon when low: fire and fear. Save mana.|When she turns into a dragon get out of the front.
+142|The Q|Heal whoever is drained.|Helpers first. Interrupt the drain.
+143|High Interrogator|She burns your mana: stay far out.|Interrupt Mana Burn.
+144|Lord R||Interrupt when you can.
+145|Houndm|Dogs may run to you: stand by the tank.|The dogs first.
+146|Ring|Drink first. Stay by the tank when the beasts come.|The beasts at the tank first, then the boss.
+147|Pyro||Interrupt.
+148|Lord I|Fire on everybody. Never near an edge.|Never near an edge: he knocks you off.
+149|Fineous||Interrupt the heal.
+150|Warder||The mage first, then the dog.
+151|The V|Many at once: steady heals.|One at a time, the tank's target.
+152|Bael|Not in front.|Behind him. The small ones when they split off.
+153|General A|At 30% many helpers come: save mana.|At 30%: all on him, he dies first.
+154|Golem|Spread out, the lightning jumps.|Interrupt the lightning, and spread out.
+155|Hurley|Never in front.|Behind him.
+156|Phal||
+157|Ribbly|A whole gang: stay by the tank.|One at a time, the tank's target.
+158|Plugger||Interrupt. Don't hit anybody else in the bar.
+159|Ambass|The more spirits reach him, the harder he hits.|The burning spirits before they reach him: that is your whole job.
+160|The Sev|Little time between: drink whenever you can, save mana for the last two.|One after the other. Demons of the last one: hold them or kill him fast.
+161|Magmus|Out of the fire of the statues.|Out of the fire of the statues.
+162|Emperor|He hits hard and stuns the tank.|All on him. Interrupt her heals, and don't kill her if you are here for the quest.
+163|Highlord||A wall behind you.
+164|Shadow H|Remove curses. A frog can't heal: have the tank high.|Interrupt Hex. Behind her.
+165|War M||A wall behind you.
+166|Mother|Cure the poison. You may be webbed: keep the tank high.|
+167|Urok|Waves: save mana.|The ogres at the tank, one at a time.
+168|Quarter|He shoots: heal whoever he hits.|
+169|Halycon|Don't sit down when she dies: the next one comes.|Stay ready: the next one comes at once.
+170|Gizrul|He bites hard. Cure the disease if you can.|
+171|Overlord W|Not in front. Two helpers at half health may come to you.|Never in front. The two helpers at half health: first.
+172|Pyrog|Fire on everybody: heal the group.|The jailers all at once.
+173|Solakar|Whelps may run to you: stand by the tank.|The whelps at the tank first.
+174|Warchief|Far out of the Whirlwind, not in front.|Out of the Whirlwind. Behind the dragon, not in front.
+175|The Be|He fears and charges. One gets fire: heal them at once.|A wall behind you. After the fear give the tank a moment.
+176|General D|Fire holds one: big heals. Not in front.|The guards as agreed. Behind him.
+177|Lord Val||
+178|Kirt||Interrupt. Don't hurt the friend he controls.
+179|Jandice|Remove the curse of blood.|Hit the copies till you find the real one. Remove the curse if you can.
+180|Rattle|Far out of the stomp.|A wall behind you.
+181|Marduk|Vectus burns everybody: heal the group.|One at a time, the tank's target.
+182|Ras|He freezes and fears: keep everybody high.|Interrupt Frostbolt if you can.
+183|Instructor|Remove curses.|Remove curses if you can.
+184|Doctor|The tank bleeds hard, worse at the end: save mana.|Finish him fast when he is low.
+185|Lorek|Cure the disease.|The small ones first.
+186|The Rav||Behind him, never in front.
+187|Lord A|Stay out of the shadow cloud.|Stay out of the shadow cloud.
+188|Lady I|Dispel. She silences and takes people over.|Don't hurt the friend she controls.
+189|Darkm|One of you is sent away: if it is the tank, heal who has him.|Sent away? Fight your way out and come back.
+190|Hearth|You may be put to sleep: keep everybody high.|Interrupt the sleep if you can.
+191|Timmy|He hits very fast: big heals.|
+192|Malor||Interrupt the heal.
+193|Cannon|Riflemen shoot the group: heal all.|One uses the cannon at the riflemen, the others go on.
+194|Archi|Fire on everybody.|
+195|Balna|At 40% the demon: dispel the sleep, he takes people over.|At 40% wait until the tank has the demon.
+196|Baroness|She silences and takes people over.|Hurt the friend she controls to half, that frees them. Not to death.
+197|Nerub|The tank is webbed: keep him high.|The bugs first.
+198|Maleki||Interrupt the bolts and the drain.
+199|Magistrate|He hits harder the longer it takes: save mana.|As fast as you can. A wall behind you.
+200|Ramst|The hardest hits here: big heals. Then stand behind the tank in the doorway.|Behind the tank in the doorway when the crowd comes: hit them all.
+201|Baron R|Shadow on everybody near him: stay out.|The skeletons at once: he uses them to heal. Never in front.
+202|Pusi||
+203|Zevrim|He picks a victim for the altar: big heals on them.|
+204|Hydro||The small ones first.
+205|Lethten||The imp first. Interrupt.
+206|Alzzin|The wolf bites hard. Dispel his thorns.|Melee wait while he has thorns. The small ones at the end.
+207|Tendris|Long: save mana. You are rooted: stand where you reach all.|Patience.
+208|Illyanna|She shoots many at once: heal the group.|
+209|Magister||Interrupt. Don't hurt the friend he controls.
+210|Tsu||
+211|Immol|People are moved to him: heal them, and get out again.|The eyes at once. Get away from him when you are moved there.
+212|Prince|He hits very hard. Stay out of the Whirlwind.|Out of the Whirlwind.
+213|Guard M||A wall behind you.
+214|Stomper|Far out of the Whirlwind.|Out of the Whirlwind.
+215|Guard F||A wall behind you.
+216|Guard S||A wall behind you.
+217|Captain K|He fears. Two helpers when he is low: save mana.|The two helpers when they come.
+218|King|The King hits very hard: big heals.|The King only, if you want the tribute. Interrupt Cho'Rush.
+219|Impaan|He fears all: keep the tank high.|The imps first: he can hardly be hurt while they live.
+220|Wither|Cure diseases. Maggots may run to you.|The maggots, those on the healer first.
+221|Bones|Far out: he stuns all near.|The four Ritualists first. Ranged far out.
+222|Unbound|Heal who works on the totems.|Cleanse and break the three totems, the tank holds the beasts.
+223|Elder|Spread out, the lightning jumps.|Devotees first, then the wolves. Interrupt the lightning.
+224|Blackmaw|The roar stuns everybody: have the tank high.|Clawbert first: he heals the big one to full. Then interrupt the roars.
+225|Varrox|Heal whoever he pulls to him.|Pulled to him? Run away from the others: you explode. Off the bad ground.
+226|Cinder||
+227|Titano|It fears all: keep the tank high.|After the fear give the tank a moment.
+228|Snow|Not in front, and far out of the Frost Nova.|Behind it.
+229|*Tor|Two to hold: steady heals.|Tor'Rel first, the one of fire.
+230|Vitrix|Heavy damage all around it: stay out. Cure the poison.|Ranged far out. Melee out when you can.
+231|Direhorn|Never behind her. Heal whoever she charges.|At her side: her tail hits behind her.
+232|Thunder||Interrupt all you can.
+233|Venom|Poison on everybody: this one is yours. Full mana before.|Kill it fast, the poison never stops. Cure poison if you can.
+234|Bolt|Far from the others: the lightning jumps.|Spread out: the lightning jumps.
+235|Nanaya|Far out: she stuns those near.|Ranged far out: she stuns those near.

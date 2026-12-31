@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Gets the newest Light addons from GitHub and puts them in World of Warcraft's AddOns folder.
+#   bash update.sh            update
+#   bash update.sh --install  also make a "Update Light addons" icon in the app menu and on the desktop
+#   bash update.sh --folder "/path/to/Interface/AddOns"   use this folder from now on
+# The folders it replaces are kept in ~/.local/share/light-addons/before. Settings in the game are never touched.
+set -euo pipefail
+REPO="Keruberne/light-addons"
+URL="${LIGHT_URL:-https://github.com/$REPO/archive/refs/heads/main.tar.gz}"
+ADDONS=(Pathlight Lootlight Professionlight Talentlight Encounterlight)
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/light-addons/folder"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/light-addons"
+SELF="$DATA/update.sh"
+install=no
+folder=""
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--install) install=yes ;;
+		--folder) folder="${2:-}"; shift ;;
+		*) echo "I don't know \"$1\"."; exit 2 ;;
+	esac
+	shift
+done
+fail() { echo; echo "Not updated: $1"; exit 1; }
+for c in curl tar find; do command -v "$c" >/dev/null || fail "the program $c is missing."; done
+
+# ---- where the addons live
+[ -z "$folder" ] && [ -f "$CONF" ] && folder="$(cat "$CONF")"
+if [ -z "$folder" ]; then
+	echo "Looking for the AddOns folder of World of Warcraft..."
+	mapfile -t all < <(find "$HOME" /mnt /media /run/media -type d -path '*/Interface/AddOns' -prune -print 2>/dev/null | sort -u)
+	have=()
+	for a in "${all[@]}"; do for n in "${ADDONS[@]}"; do if [ -d "$a/$n" ]; then have+=("$a"); break; fi; done; done
+	[ ${#have[@]} -gt 0 ] && all=("${have[@]}") # where one of them is already
+	if [ ${#all[@]} -eq 1 ]; then folder="${all[0]}"
+	elif [ ${#all[@]} -gt 1 ]; then
+		echo "There is more than one:"
+		for i in "${!all[@]}"; do echo "  $((i + 1))) ${all[$i]}"; done
+		read -r -p "Which number? " n || true
+		[[ "${n:-}" =~ ^[0-9]+$ ]] && [ "$n" -ge 1 ] && [ "$n" -le ${#all[@]} ] || fail "no folder was chosen."
+		folder="${all[$((n - 1))]}"
+	fi
+fi
+[ -n "$folder" ] || fail "I can't find the AddOns folder. Run this again with: --folder \"/path/to/Interface/AddOns\""
+folder="${folder%/}"
+[ -d "$folder" ] || fail "this folder isn't there: $folder"
+[ "$(basename "$folder")" = "AddOns" ] || fail "this isn't an AddOns folder: $folder"
+mkdir -p "$(dirname "$CONF")" "$DATA"
+printf '%s\n' "$folder" > "$CONF"
+
+# ---- the newest version: everything is checked before anything is replaced
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+echo "Getting the newest version..."
+curl -fsSL --retry 2 --max-time 120 -o "$tmp/new.tar.gz" "$URL" || fail "GitHub can't be reached. Is the internet on?"
+mkdir "$tmp/new"
+tar -xzf "$tmp/new.tar.gz" -C "$tmp/new" --strip-components=1 || fail "the download was damaged. Try again."
+for n in "${ADDONS[@]}"; do [ -s "$tmp/new/$n/$n.toc" ] || fail "$n is missing in the download."; done
+
+version() { sed -n 's/^## Version: *//p' "$1" 2>/dev/null | tr -d '\r' | head -n 1; }
+parts() { grep -v '^## Version' "$1" 2>/dev/null | tr -d '\r'; } # the list of files and what is saved
+changed=0
+restart=no
+for n in "${ADDONS[@]}"; do
+	new="$tmp/new/$n"; old="$folder/$n"
+	if [ -L "$old" ]; then echo "  $n: left alone, it is a link to another folder"; continue; fi
+	if [ -d "$old" ] && diff -rq "$new" "$old" >/dev/null 2>&1; then
+		echo "  $n $(version "$new/$n.toc"): already the newest"
+		continue
+	fi
+	from="$(version "$old/$n.toc" || true)"
+	if [ ! -d "$old" ] || [ "$(parts "$old/$n.toc")" != "$(parts "$new/$n.toc")" ]; then restart=yes; fi
+	rm -rf "$folder/.$n.new"
+	cp -r "$new" "$folder/.$n.new"
+	if [ -d "$old" ]; then
+		mkdir -p "$DATA/before"
+		rm -rf "$DATA/before/$n"
+		cp -r "$old" "$DATA/before/$n"
+		rm -rf "$old"
+	fi
+	mv "$folder/.$n.new" "$old"
+	echo "  $n: ${from:-not there} -> $(version "$old/$n.toc")"
+	changed=$((changed + 1))
+done
+
+# ---- this updater itself, and its icon
+if [ -s "$tmp/new/update.sh" ]; then cp "$tmp/new/update.sh" "$SELF.new" && mv "$SELF.new" "$SELF"; fi
+if [ "$install" = yes ]; then
+	apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+	mkdir -p "$apps"
+	cat > "$apps/light-addons.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Update Light addons
+Comment=Gets the newest Light addons for World of Warcraft
+Exec=bash -c "bash '$SELF'; echo; read -r -p 'Press Enter to close. '"
+Icon=system-software-update
+Terminal=true
+Categories=Game;
+EOF
+	desk="$(command -v xdg-user-dir >/dev/null && xdg-user-dir DESKTOP || echo "$HOME/Desktop")"
+	if [ -d "$desk" ] && [ "$desk" != "$HOME" ]; then cp "$apps/light-addons.desktop" "$desk/"; chmod +x "$desk/light-addons.desktop"; fi
+	echo "The icon \"Update Light addons\" is ready."
+fi
+
+echo
+if [ $changed -eq 0 ]; then echo "You already have the newest of everything."
+elif [ $restart = yes ]; then echo "Done. If the game is running, close it and start it again: there are new files."
+else echo "Done. If the game is running, type /reload in the chat."; fi

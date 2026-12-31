@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: Professionlight
+## Notes: Tells you what to make, gather or train next for your professions.
+## Version: 0.17.0
+## X-License: GPL-3.0-only
+## SavedVariablesPerCharacter: ProfessionlightDB
+## AddonCompartmentFunc: Professionlight_OnCompartment
+Menu.lua
+Data.lua
+Core.lua
+UI.lua

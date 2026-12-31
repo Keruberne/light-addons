@@ -1,0 +1,204 @@
+# D name | map ids | levels | R raid | other names. I before you start, T trash. B boss | encounter | kind | other enemies of it by ;
+# W way, C careful, A what it does, then what to do: Y main tank, O off tank, H healer, S damage, K CLASS,CLASS|for these classes
+D Onyxia's Lair|249|60|R|
+I 40 players. In Dustwallow Marsh, in the south. Everybody needs the Drakefire Amulet in the bags.
+I Fire protection helps everybody.
+T Onyxian Warders: four of them on the way in, one at a time. Fire Nova hurts all near: ranged stay out, melee may wait for the first one.
+B Onyxia|1084|
+W One way in, past the four Warders.
+A On the ground until 65%: fire breath in front, tail behind, and she knocks {you} away. In the air until 40%: whelps, guards, and a Deep Breath across the whole room. Then on the ground again, with fear and lava from the cracks.
+Y Run in first, bring her to the back wall, her face away from everybody, your back to the wall. Each knock costs you threat. In the air: take the guards. When she lands she has forgotten you: cooldowns and threat at once, then back to the same place.
+O On the ground: at her side with the others. In the air: go to the eggs along the edge, gather the whelps, and take a guard. Be ready to taunt when the main tank is feared.
+H Two or three stay on the main tank. Never in front or behind her. Everybody full before each fear, some run into the lava.
+S At her side, never in front or behind. Keep your threat well below the tank. In the air: whelps first, melee too, ranged on her. She hovers at one edge before the Deep Breath: get out of the line across the room. Hold back when she lands.
+K SHAMAN|Tremor Totem for the last part, every one of you.
+K PRIEST|Fear Ward on the main tank, take turns.
+K HUNTER|Track Dragonkin shows on the minimap where she is in the air: tell the others.
+D Barrow Deeps|0|60|R|The Barrow Deeps
+I 10 players: 2 tanks, 2 or 3 healers. Ways in: Mount Hyjal, Winterspring, and behind the last boss of Blackmaw Hold.
+I The first five bosses are open to all, in any order. The last four are behind a door that needs the Brooch of the Wardens, from pieces those five drop and reputation with The Watchers.
+T Ask what the others know about the packs here: the guides say little about them yet.
+B Chillhowl||
+W The first one you meet when you come in from Winterspring.
+A Rime Slam puts a mark on {you} that never goes away, and each one makes the next hit harder. Throws a snowball at one of you, shown before. Pulls all in for a Blizzard, and leaves an ice patch.
+Y Near a wall. Give him to the off tank at about 10 marks. After the Blizzard drag him off the ice.
+O Take him at about 10 marks. You keep him to the end or until yours grow too many: save your big cooldowns for that.
+H The hits on the tank grow all the time: save mana for the end. Out of the Blizzard.
+S The snowball is aimed at you? Step aside. Run out when he pulls you in, the Blizzard comes.
+B Elder Tangleclaw||
+A Calls totems, two at a time and all four at 30%. Fire: hits all, harder each time. Wind: he hits faster and faster. Water: locks one of you in a bubble. Earth: small helpers. His lightning jumps.
+Y One tank is enough. A cooldown while the wind totem stands.
+O You do damage here: the totems first.
+H Stand 5 yards from others. In the bubble you can't heal: call for help. Save mana for 30%.
+S Totems one at a time: fire, wind, water, earth. Then break the bubble too, it stays when the totem dies. Ranged 5 yards apart.
+B Khalith the Dreadspinner||
+A Two spiders. The small one, Khalith, runs after people and webs them. The big one hits {you} very hard every 15 seconds or so. Poison on everybody.
+Y Hold the big one. A cooldown for each of the hard hits.
+O You do damage. Help to slow the small one.
+H A shield or a big heal on the tank for each hard hit, about every 15 seconds. Cure the poison.
+S Khalith after you? Run round the big one, so that both get hit. Cut webbed friends free. Both should die at the same time.
+K WARRIOR|Hamstring on the small spider, all the time.
+K ROGUE|Crippling Poison on the small spider.
+K SHAMAN|Earthbind Totem or Frost Shock on the small spider, and Poison Cleansing Totem.
+K PALADIN,DRUID|Take the poison off people.
+B Well of Sorrow||;Corrupted Tear
+A A race: it goes wild after some minutes. Three of you get Power Overwhelming: great power, but frost on yourself and all near, more every 3 seconds. Three oozes leave green puddles that take it away.
+Y One tank is enough. With the power on you: into a puddle at about 18.
+O Come as damage. Help to taunt the oozes, they run to the healers.
+H Two healers, and it hurts all the time. Stay 5 yards from others. You can't outheal the power for long: send people to the puddles.
+S Everybody 5 yards apart. With the power: hit with all you have, then into a puddle. Oozes die apart from each other, one puddle for each. Below 30% forget the puddles and burn it.
+K PALADIN|Frost Resistance Aura.
+B Amethrax||
+A Hits all of you twice in a row. Pulls you to a crystal that burns. Crystal Breaker: a very hard blow in front, three times, each one makes the next worse. The room fills with crystals.
+Y Outside, your back to the wall, his face to you alone. Change after each Crystal Breaker.
+O Behind him with the others until it is your turn: taunt after each Crystal Breaker. One of you two takes two of them.
+H The double hit on all is the test: everybody full before it. Behind him.
+S Behind him. Walk away from the big crystal when it pulls you. Be quick: the room fills up.
+B Del'lynar Songwood||
+W Behind the locked door.
+A Four images of him that can't be hurt. An orb that hits everybody once for each charge it has left. About once a minute he jumps with his images. Below 10% he stuns all for 12 seconds.
+Y Hold him away from the images, 8 yards or more. When he jumps: to the far side with the others, out of the pools.
+O You take the orb with one of the two groups.
+H Everybody full before 10%: all are stunned then. Heal those who took the orb.
+S Never near an image, 8 yards. Two groups take turns: 3 or 4 of you walk into the orb. Runic Tempest on you? 5 yards from everybody for 12 seconds.
+B Ravus and Darlissa||;Ravus;Darlissa
+W Behind the locked door.
+A Two demons with one health. A very hard hit on each tank. Something hits all within 30 yards. One is marked and explodes. The one farthest away is charmed and walks to them.
+Y One each, more than 30 yards apart. A dead tank loses the fight: a cooldown for Ravish.
+O The other one is yours, more than 30 yards away from the first. A cooldown for Ravish.
+H This is your hardest one behind the door. One tank each, and heal the group. Not the farthest away: that one gets charmed.
+S Hit either, it counts for both. Marked? To the edge of the room at once. A charmed friend: stop them with a stun, root or slow, before they come within 15 yards.
+B Sonya Darkhallow||
+W Behind the locked door, the last one for the achievement.
+A Shadow Strike takes {your} armour. Jumps to somebody and makes all near bleed. Shadow blows that push you and leave pools. Two ghosts chase one of you. At about 20% a helper comes: the Avatar of Vengeance.
+Y Change when Shadow Strike is on you. The blows should push towards a wall.
+O Taunt when the main tank has Shadow Strike. The Avatar at 20% is yours.
+H Everybody who was near her jump bleeds. Save mana and cooldowns for the last 20%.
+S Not close together. Ghosts after you? Put something between them and you for 15 seconds. At 20%: she can hardly be hurt while the Avatar lives. Kill it within a minute, with all you have.
+B Umbrinoth||opt
+W Hidden: bring Sonya back to life after the fight, and she opens the way.
+A A blow that is shared by all in front, harder each time. Fire from the sky. Marks two of you. Portals at 80, 60, 40 and 20%. Goes wild after about 8 and a half minutes.
+Y Face him to one of the two groups, never to both.
+O Pick up what comes from the portals: imps, a felguard, felhunters, and at 20% all of it.
+H Mark of Doom: dispel it only when that player stands all alone, it explodes. Fire from the sky costs the most: heal all.
+S Two groups take turns in front of him. Marked? Step out, away from everybody. Portals: kill what comes.
+K PALADIN,SHAMAN|Fire resistance for the group.
+D Hyjal Summit|0|60|R|
+I 20 players: 2 tanks, 4 or 5 healers. The way in is at the top of Mount Hyjal, near the World Tree.
+I Bandalar first. Then three wings in any order: Verdant Labyrinth, Undergrove, Southern Peaks. All three open the way down to the last three bosses.
+T Ask what the others know about the packs here: the guides say little about them yet.
+B Bandalar||;Treant
+W Right at the start.
+A Seeds grow into treants, about seven at a time. Roots people. Thorns hurt melee.
+Y Hold him still, apart from the treants.
+O The treants are yours: gather them so that they can be hit together.
+H The melee get hurt by his thorns. Free the rooted from magic if you can.
+S Treants first, all at once. Interrupt when you can. Free rooted friends.
+K PRIEST,PALADIN|Dispel magic here: it is needed.
+B Ancient of Decay||
+W Verdant Labyrinth.
+A Breath of Decay hits all within 40 yards and makes nature damage worse. Spores explode around him after 5 seconds.
+Y Hold him still. A cooldown when the breath has piled up.
+O Be ready to take over when the main tank has too much on them.
+H More than 40 yards away if you can still reach. The melee must be full before Mycosis hurts.
+S Ranged more than 40 yards away. Melee out when the spores swell: 5 seconds.
+B Time-Lost Battalion||;Vaelorian;Basaltus;Astraea
+W Verdant Labyrinth.
+A Three leaders come in turn, twice: Vaelorian, Basaltus, Astraea. The next one comes at 50%, the old one leaves at 40%. Three helpers at a time all through the fight.
+Y Vaelorian: he burns {you} and leaves fire on the ground, so keep walking along the outer edge. Agree who takes Astraea, and be ready for him again after her.
+O Basaltus when Vaelorian is near 50%. Gather the helpers too.
+H Basaltus throws everybody into the air: all full before. Astraea in her shield hurts all, that is the hardest part.
+S Spread out for Vaelorian's meteors. Astraea's shield must be broken before she can be hurt. Arcane Bloom on you? Away from the group before it is dispelled.
+K MAGE,DRUID|Remove Curse of the Mountain: it holds people in place.
+K PRIEST,PALADIN|Dispel Fel Kindling. Arcane Bloom only when that player stands alone.
+K SHAMAN|Cure the poison from the dryads' spears.
+B Sylvestris Dusksong||;Stormwraith
+W Verdant Labyrinth.
+A She and her beast Stormwraith share one health. Charged Shot throws {you} back. First he flies, then he lands and she kneels, and from about 60% they fight together.
+Y Your back to something. After Charged Shot the off tank has her: come back and be ready.
+O Take her at once after each Charged Shot.
+H The tank bleeds. Lightning on somebody hurts all near: they must step away.
+S Spread out. One of them is shielded? Hit the other. Lightning on you? Away from the others. Out of the rain of arrows.
+K MAGE,DRUID|Remove the curse Ruination.
+K SHAMAN,HUNTER|Nature resistance for the group.
+B Old Gloomlurker||
+W Undergrove.
+A A wail that hits all within 30 yards. A fog that heals him while he stands near it.
+Y Pull him away from the fog as soon as it comes.
+O Do damage, and be ready.
+H More than 30 yards away.
+S Ranged more than 30 yards away. Tell the tank if his health goes up.
+B Gharalis the Abyssal||
+W Undergrove.
+C He swims at first. Carry the Pearls of Elune from the bottom up to the empty stands: then he comes out.
+A Bites and makes {you} bleed. A scream that makes all bleed. A stink on one of you. At zero Kathris comes, goes into him, and he stands up again: he hits harder but takes more damage.
+Y Change when you bleed. Middle of the platform.
+O Taunt when the main tank bleeds. Kathris must be picked up at once when she comes.
+H The whole raid bleeds nearly all the time: this is a long one for your mana.
+S Out of the purple pools. The stink on you? Jump into the water. Save your cooldowns for when he stands up the second time.
+K DRUID|Aquatic Form: you are the best to fetch the pearls.
+B Kathris the Haunted||
+W Undergrove, after Gharalis. She starts at 40%.
+A Shrouding Bolt on {you}, twice as hard each time. Fear. A silence. At 30, 20 and 10% she jumps to the middle and pulls souls out of 5, 8 and then 10 of you: they walk to her, and each one that comes there hurts all.
+Y Hold her at the edge of the room, so that all are far away when she jumps to the middle.
+O One tank is enough, but take a bolt now and then so that it doesn't pile up. Else damage.
+H Save mana: it gets worse at each step. She silences: heal early.
+S Interrupt Shriek, every time. Soul on you? Drop it apart from the others' but not far, step out of the puddle, then slow, stun and kill the souls together.
+K SHAMAN|Tremor Totem.
+K PRIEST|Fear Ward, and Shadow Protection for all.
+K PALADIN|Shadow Resistance Aura if there is no Priest.
+B Anara Chillwind||
+W Southern Peaks.
+A Changes between arcane and shadow. Fire on {you} hits all within 20 yards when it ends. Marks on some of you leave bad places where they end. At the end of each part she throws all about, or a black hole pulls all in and kills.
+Y Fire on you? Run away from the group, the off tank takes her. Then the other way round.
+O Taunt at once when the main tank gets the fire. Then it is your turn to run with yours.
+H Dispel the marks only at the outer edge of the room. Everybody full before Starfall.
+S Mark on you? To the edge. Don't hit her shield before a change, it takes your mana. Black hole: run under the ramp behind her.
+K PRIEST,PALADIN|Dispel the marks, but at the edge. Shadow resistance for all.
+B Elder Minderel||;Huntress Sylandris;Huntress Aelandra
+W Southern Peaks.
+C He can't be hurt until his friend Ala'ro is healed to full.
+A First two huntresses and druids. Then he joins: takes {your} armour with Faerie Fire, puts all sorts on people, and sends a whirlwind the way he looks.
+Y Gather what comes. Later change with the off tank at each Faerie Fire. Never face him to the group.
+O Gather the other half. Taunt him when the main tank has Faerie Fire.
+H Heal Ala'ro too, whenever you can: he must be full. A long fight, watch your mana.
+S The two huntresses first, then the bear druid, then the druids on the ice platforms. A huntress at half health begins Lunar Rage: everybody runs away from her. Never in front of him.
+K MAGE|Remove curses. Your fire counts most when he freezes: save it for that.
+K WARLOCK|Your fire counts most when he freezes: save it for that.
+K DRUID,SHAMAN,PALADIN,PRIEST|He puts all kinds of things on people: take off what you can.
+B Tracker Stillwind||
+W Southern Peaks.
+A A barbed arrow that hits hard and bleeds. Traps on the ground. Shoots several at once.
+Y Look where you walk: traps.
+O Do damage, and be ready.
+H Heal whoever gets the barbed arrow at once.
+S Spread out, and look for traps on the ground.
+K HUNTER|He teaches Tranquilizing Shot. You need it for the Council of Thorns.
+B Council of Thorns||;Mave Whisperwind;Baelin Ashleaf;Lady Starsong;Elder Sendariel
+W The Rootspire, after all three wings.
+A Four druids with one health. Mave heals. Baelin hits hardest and makes the others stronger. Starsong weakens all within 20 yards. Sendariel calls six treants at a time.
+Y Agree before who has whom: up to four tanks. Baelin round a pillar or up the ramp, where the others can't see him.
+O Sendariel and his treants, Mave can stand there too. Or Starsong: keep her more than 20 yards from everybody.
+H Not near Sendariel: heals are weaker there. Cure the swarm of insects.
+S Sendariel, and all treants at once. Interrupt Mave's Tranquility before anything else. Sendariel has bark on? Take another one. Out of the storm cloud.
+K HUNTER|Tranquilizing Shot on Baelin when he has Tiger's Fury.
+K PRIEST,SHAMAN|Dispel Mave's Rejuvenation from the four.
+K WARLOCK|With much Stamina you can hold Starsong from far away.
+B Nythus the Dreambound||
+W The Rootspire.
+A A breath in front that makes nature damage worse each time. Roots people: after 20 seconds they die. Lightning at the one farthest away, which jumps to all within 12 yards. When his mana is full: all of you are faster, and 30 seconds later he is stunned and takes double damage.
+Y His face to one side, the raid on the other. Change every two breaths.
+O Taunt after every two breaths.
+H Everybody is hurt all the time: steady healing.
+S Brambles at once: they kill whoever they hold. Two ranged stand far out alone for the lightning, all others together, more than 12 yards from them. Save all for when he is stunned.
+K HUNTER,SHAMAN|Nature resistance for the group.
+B The Wild King||;Wild Spirit
+W The Rootspire, the last one.
+A Changes shape every 30 seconds, and stays wild from 45%. A bleed that makes heals on {you} weaker. Fear. Poison on five. Cocoons round five. Lightning that jumps, and a charge. From 85% all are hurt all the time, from 65% spirits chase people.
+Y Change at each bleed (Dire Laceration). Pull him out of the pools at the end: they heal him.
+O Taunt at each Dire Laceration.
+H It never stops after 85%: save mana for the last third. Cure the poison fast.
+S Spider: stand together and cut the cocoons open. Lizard: spread out. A spirit after you? Run round near the boss so that melee can hit it, never let it touch you. Never stand in a pool: he heals from it.
+K SHAMAN|You are strong here: Poison Cleansing, Tremor, Nature Resistance and Grounding Totem.
+K PRIEST|Fear Ward. Dispel.
+K DRUID,PALADIN|Take the poison off people.
