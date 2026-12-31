@@ -4786,6 +4786,22 @@ Hot Smoked Bass	240	320	Kelsey Yance, Booty Bay	13756
 Nightfin Soup	250	330	Gikkix, Steamwheedle Port	13759
 Poached Sunscale Salmon	250	330	Gikkix, Steamwheedle Port	13760
 ]==]
+-- Cooking ingredients whose every recipe is sold and given to the Alliance alone: item, the recipe. Made by ally.py.
+ns.AllyFood = {
+	[723] = "Goretusk Liver Pie",
+	[729] = "Westfall Stew",
+	[731] = "Westfall Stew",
+	[1080] = "Redridge Goulash",
+	[1081] = "Redridge Goulash",
+	[2251] = "Gooey Spider Cake",
+	[2886] = "Beer Basted Boar Ribs",
+	[2894] = "Beer Basted Boar Ribs",
+	[2924] = "Crocolisk Steak",
+	[3172] = "Blood Sausage",
+	[5465] = "Kaldorei Spider Kabob",
+	[5468] = "Fillet of Frenzy",
+	[6317] = "Loch Frenzy Delight",
+}
 -- Material, from and to which skill it brings points, what a camp takes of it.
 ns.UseText = [==[
 159	185:285:300	129:1:First Aid Kit:279968

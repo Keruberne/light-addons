@@ -4,9 +4,9 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.21.0"
+ns.VERSION = "0.21.1"
 local DEFAULTS = { beside = true, only = true, frame = true, go = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
-local W, PAD, TOP = 420, 14, 52 -- TOP: the title bar and the row of buttons
+local W, PAD, TOP = 460, 14, 52 -- TOP: the title bar and the row of buttons
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
 function ns.Each(id)
 	local api = ns.db.cost and type(Auctionator) == "table" and type(Auctionator.API) == "table" and Auctionator.API.v1
@@ -81,8 +81,8 @@ end
 -- One profession alone is laid out in parts, each under its own heading.
 local function heading(out, text) out[#out + 1] = (#out > 0 and "\n" or "") .. "|cffffd100" .. text .. "|r" end
 local function picture(file) file = readable(file); return file and ("|T%s:16:16:0:0|t "):format(file) or "" end
-local function entry(out, text, goal, npc) -- a line about a place: with its map and arrow
-	out[#out + 1] = goal and goal.map and goal.map > 0 and { text = text, goal = goal, npc = npc } or text
+local function entry(out, text, goal, npc, side) -- a line about a place: with its map and arrow; side: how far it is
+	out[#out + 1] = goal and goal.map and goal.map > 0 and { text = text, goal = goal, npc = npc, side = side } or text
 end
 local function pic(id) -- of an item
 	local ok, file = pcall(C_Item and C_Item.GetItemIconByID or tostring, id)
@@ -165,9 +165,10 @@ function ns.Words(p, big)
 					local key = s.name .. s.map
 					if not shown[key] then
 						shown[key] = true
+						local far = s.far and (s.far < 1090 and ("%d m"):format(math.floor(s.far * 0.09144 + 0.5) * 10) or ("%.1f km"):format(s.far * 0.0009144)) or ""
 						local text = (big and "      " or "") .. ("      |c%s%s|r|cff999999, %s (%s)%s|r"):format(s.hard and "ffff8040" or big and "ffd0d0d0" or "ffffffff", s.name, ns.Zone(s.map) or "?", s.lo == s.hi and s.lo or s.lo .. "-" .. s.hi,
-							s.far and (s.far < 1090 and (" %d m"):format(math.floor(s.far * 0.09144 + 0.5) * 10) or (" %.1f km"):format(s.far * 0.0009144)) or "")
-						if big then entry(out, text, s) else out[#out + 1] = text end
+							not big and far ~= "" and " " .. far or "")
+						if big then entry(out, text, s, false, far) else out[#out + 1] = text end
 					end
 				end
 				goal = goal or spots[1]
@@ -447,6 +448,9 @@ local function write(y, item)
 		row = CreateFrame("Frame", nil, win)
 		row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		row.text:SetJustifyH("LEFT")
+		row.side = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		row.side:SetPoint("TOPRIGHT", -48, -1)
+		row.side:SetTextColor(0.6, 0.6, 0.6)
 		row.arrow = little(row, "Interface\\AddOns\\Pathlight\\arrow", "Pathlight's arrow leads you there", function(self)
 			if PathlightTo({ name = self.goal.name, map = self.goal.map, x = self.goal.x, y = self.goal.y, npc = self.npc }) then
 				ns.Say(("the arrow leads to %s."):format(self.goal.name))
@@ -458,16 +462,18 @@ local function write(y, item)
 		row.map:SetPoint("TOPRIGHT", -22, 1)
 		lines[used] = row
 	end
-	local text, goal = item, nil
-	if type(item) == "table" then text, goal, row.npc = item.text, ns.db.go and item.goal or nil, item.npc end
+	local text, goal, side = item, nil, ""
+	if type(item) == "table" then text, goal, row.npc, side = item.text, ns.db.go and item.goal or nil, item.npc, item.side or "" end
+	row.side:SetText(side)
 	row.goal = goal
 	if text:sub(1, 1) == "\n" then y, text = y - 9, text:sub(2) end
-	local pad = #text:match("^ *") * 3.3
+	local pad = #text:match("^ *")
+	pad = pad > 6 and 20 + (pad - 6) * 1.5 or pad * 3.3
 	local file, _, flags = row.text:GetFont()
 	if readable(file) then row.text:SetFont(file, 12, flags) end
 	row.text:ClearAllPoints()
 	row.text:SetPoint("TOPLEFT", pad, 0)
-	row.text:SetWidth(W - 2 * PAD - pad - (goal and 46 or 0))
+	row.text:SetWidth(W - 2 * PAD - pad - (goal and 46 or 0) - (side ~= "" and 52 or 0))
 	row.text:SetText((text:gsub("^ +", "")))
 	row.map:SetShown(goal ~= nil)
 	row.arrow:SetShown(goal ~= nil and PathlightTo ~= nil)

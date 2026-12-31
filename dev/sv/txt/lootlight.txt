@@ -135,6 +135,7 @@ More %s but less %s	Mer %s men mindre %s
 Only %s	Bara %s
 To use from level %d	Att använda från nivå %d
 To use	Att använda
+Only for %s, a recipe of the Alliance. %s	Bara till %s, ett recept som bara Alliance har. %s
 For your camp	Till ditt läger
 your camp	ditt läger
 the camp	lägret

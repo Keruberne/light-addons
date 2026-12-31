@@ -619,6 +619,12 @@ function judge(link, count, bound, opens)
 			if h and class == 7 and past(id, p, sub) then left[#left + 1] = ("%s (%d)"):format(p, rank(p))
 			elseif h then who[#who + 1] = p elseif h == nil then sure = false end
 		end
+		-- Cooking alone, and nobody of the Horde sells or gives the recipe: no use here, unless it was learned some other way.
+		local far = #who == 1 and who[1] == "Cooking" and ns.AllyFood and ns.AllyFood[id]
+		local uses = far and ns.db.uses and ns.db.uses.Cooking and ns.db.uses.Cooking[id]
+		if far and not (uses and #uses > 0) and readable(UnitFactionGroup("player")) == "Horde" then
+			return say("go", ("Only for %s, a recipe of the Alliance. %s%s"):format(far, vendor(price):gsub("^%l", string.upper), trade))
+		end
 		if #who > 0 then return say("keep", "For your " .. table.concat(who, " and ") .. (#who == 1 and who[1] == "Cooking" and cook(id) or "")) end
 		if #left > 0 then
 			local n, what = camp(id)

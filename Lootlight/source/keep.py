@@ -1,6 +1,6 @@
 """Lootlight's Keep.lua: which items quests want or start from, out of Polestar's game data (GPL-3.0)."""
 import json,collections
-D='polestar/forever-db/data/'
+D='/home/claude/src/polestar/forever-db/data/'
 rd=lambda f:[json.loads(l) for l in open(D+f+'.jsonl')]
 Q={r['id']:r for r in rd('quest') if r.get('title') and r.get('side')!=1}
 want=collections.defaultdict(dict); starts=collections.defaultdict(list)
@@ -10,10 +10,10 @@ for r in rd('quest_start'):
     if r['kind']=='item' and r['quest'] in Q: starts[r['id']].append(r['quest'])
 # What a quest has the player use without counting it (0): from the guides' own steps.
 import re,glob
-for p in glob.glob('polestar/forge/seed/guides/forever/**/*.guide',recursive=True):
+for p in glob.glob('/home/claude/src/polestar/forge/seed/guides/forever/**/*.guide',recursive=True):
     for i,q in re.findall(r'^\s*use (\d+) quest (\d+)',open(p).read(),re.M):
         if int(q) in Q: want[int(i)].setdefault(int(q),0)
-for p in glob.glob('polestar/addon/Polestar_Guides*/Guides.lua'):
+for p in glob.glob('/home/claude/src/polestar/addon/Polestar_Guides*/Guides.lua'):
     for q,i in re.findall(r't = "use", quest = (\d+)[^}]*? item = (\d+)',open(p).read()):
         if int(q) in Q: want[int(i)].setdefault(int(q),0)
 # Given for a quest and carried, not counted (Wowhead's item pages).
@@ -28,7 +28,7 @@ for q in used:
     if r&ALL==ALL: r=0
     quests.append('\t'.join(map(str,[q,c(v['title']),v.get('level') or 0,v.get('min_level') or 0,v.get('classes') or '',r or '','r' if v.get('repeatable') else ''])))
 # Materials and the professions that use them on the way to 300 or at a camp (Professionlight's own data).
-mats=collections.defaultdict(set); P=open('./Professionlight/Data.lua').read()
+mats=collections.defaultdict(set); P=open('/home/claude/build/Professionlight/Data.lua').read()
 for m in re.finditer(r'\[(\d+)\] = \[==\[\n(.*?)\n\]==\]',P,re.S):
     for l in m[2].split('\n'):
         f=l.split('\t')
@@ -41,9 +41,9 @@ for i in (2678,2692,3713): mats[i].add(185) # spices
 # The game's own recipe table for Forever, as far as Polestar has it: alchemy, cooking, first aid and mining.
 import csv
 line={}
-for f in glob.glob('polestar/rust/tests/golden/*/input/sources/wago/1.60*/SkillLineAbility.csv'):
+for f in glob.glob('/home/claude/src/polestar/rust/tests/golden/*/input/sources/wago/1.60*/SkillLineAbility.csv'):
     for r in csv.DictReader(open(f,encoding='utf8')): line.setdefault(int(r['Spell']),int(r['SkillLine']))
-for f in glob.glob('polestar/rust/tests/golden/*/input/sources/wago/1.60*/SpellReagents.csv'):
+for f in glob.glob('/home/claude/src/polestar/rust/tests/golden/*/input/sources/wago/1.60*/SpellReagents.csv'):
     for r in csv.DictReader(open(f,encoding='utf8')):
         if line.get(int(r['SpellID'])) in (129,164,165,171,185,186,197,202,333):
             for k in range(8):
@@ -91,7 +91,7 @@ useline='\n'+'\n'.join('%d\t%s\t%s'%(i,','.join('%d:%d:%d'%(l,a,b) for l,(a,b) i
 matline=''.join(';%d:%s'%(i,','.join(map(str,sorted(v)))) for i,v in sorted(mats.items()))+';'
 assert ']==]' not in useline
 s='-- Made by source/keep.py from the game data of Polestar, Copyright (C) the Polestar authors, GPL-3.0.\nlocal _, ns = ...\n-- Item, the quests that want it and how many, the quests it starts.\nns.WantText = [==[\n\n'+'\n'.join(items)+'\n]==]\n-- Quest, title, level, from level, classes, races, repeatable.\nns.QuestText = [==[\n\n'+'\n'.join(quests)+'\n]==]\n-- Material: the professions that use it (0: anybody, at a camp).\nns.MatText = "'+matline+'"\n'
-import food; s+=food.TEXT
+import food,ally; s+=food.TEXT+ally.TEXT
 s+='-- Material, from and to which skill it brings points, what a camp takes of it.\nns.UseText = [==['+useline+']==]\n'
 lib={r['quest'] for r in rd('quest_end') if r['id'] in(211022,211033)}
 books={}
@@ -101,4 +101,4 @@ books.update({203754:79091,207972:79094,228132:84395,228133:84396,228134:84397,2
 for i in [i for i,q in books.items() if q in(79953,81951,82084)]: del books[i] # nobody takes these in Forever
 print('library books',len(books))
 s+='-- Library books: item -> its quest at the librarian.\nns.Books = {'+','.join('[%d]=%d'%b for b in sorted(books.items()))+'}\n'
-assert s.count(']==]')==4; import os; t='./.keep.%d'%os.getpid(); f=open(t,'w'); f.write(s); f.close(); os.replace(t,'./Keep.lua'); print(len(s),'bytes',len(items),'items',len(quests),'quests')
+assert s.count(']==]')==4; import os; t='/home/claude/build/.keep.%d'%os.getpid(); f=open(t,'w'); f.write(s); f.close(); os.replace(t,'/home/claude/build/Lootlight/Keep.lua'); print(len(s),'bytes',len(items),'items',len(quests),'quests')

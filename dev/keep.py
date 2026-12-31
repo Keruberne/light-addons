@@ -91,7 +91,7 @@ useline='\n'+'\n'.join('%d\t%s\t%s'%(i,','.join('%d:%d:%d'%(l,a,b) for l,(a,b) i
 matline=''.join(';%d:%s'%(i,','.join(map(str,sorted(v)))) for i,v in sorted(mats.items()))+';'
 assert ']==]' not in useline
 s='-- Made by source/keep.py from the game data of Polestar, Copyright (C) the Polestar authors, GPL-3.0.\nlocal _, ns = ...\n-- Item, the quests that want it and how many, the quests it starts.\nns.WantText = [==[\n\n'+'\n'.join(items)+'\n]==]\n-- Quest, title, level, from level, classes, races, repeatable.\nns.QuestText = [==[\n\n'+'\n'.join(quests)+'\n]==]\n-- Material: the professions that use it (0: anybody, at a camp).\nns.MatText = "'+matline+'"\n'
-import food; s+=food.TEXT
+import food,ally; s+=food.TEXT+ally.TEXT
 s+='-- Material, from and to which skill it brings points, what a camp takes of it.\nns.UseText = [==['+useline+']==]\n'
 lib={r['quest'] for r in rd('quest_end') if r['id'] in(211022,211033)}
 books={}

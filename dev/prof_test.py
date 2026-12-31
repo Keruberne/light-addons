@@ -167,7 +167,7 @@ g.PF.selectedSkillLine=None; ns.Refresh(); assert heads()==every
 g.PF.selectedSkillLine=185; g.PF.shown=False; ns.db.shown=True; ns.Place(); ns.Refresh(); assert heads()==every # not beside it: all of them, as always
 print('only ok')
 g.PF.shown=True; ns.db.open=True; g.PF.selectedSkillLine=165; g.PF.BookPage.on=False; ns.Place(); ns.Refresh()
-LN=lua.eval("""function() local ls,u for i=1,60 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="lines" then ls=v elseif n=="used" then u=v end end LS=ls local o={} for i=1,u do local r=ls[i] o[i]=(r.map.shown and "[map]" or "").. (r.arrow.shown and "[arrow]" or "").." "..r.text.text end return table.concat(o,"\\n") end""")
+LN=lua.eval("""function() local ls,u for i=1,60 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="lines" then ls=v elseif n=="used" then u=v end end LS=ls local o={} for i=1,u do local r=ls[i] o[i]=(r.map.shown and "[map]" or "").. (r.arrow.shown and "[arrow]" or "").." "..r.text.text..(r.side.text~="" and " <"..r.side.text..">" or "") end return table.concat(o,"\\n") end""")
 lua.execute('PathlightTo=function(p) ASKED=p return true end C_Map=C_Map or {} OPENED=nil C_Map.OpenWorldMap=function(m) OPENED=m end')
 def show(line): g.PF.selectedSkillLine=line; ns.Refresh(); t=strip(LN()); print('=====',ns.Name[line]); print(t); return t
 t=show(165); assert t.index('Make now')<t.index('Materials')<t.index('Recipes to get') and '[map][arrow] taught by' in t

@@ -1,7 +1,7 @@
 """Cooking recipes by material, for Lootlight: skill to learn, when points end, and where a Horde cook gets the recipe.
 Skills and materials from the game's own tables (by way of Polestar); sources as talentsforever.com and method.gg list them, December 2026."""
 import csv,glob,collections
-B='polestar/rust/tests/golden/*/input/sources/wago/1.60*/'
+B='/home/claude/src/polestar/rust/tests/golden/*/input/sources/wago/1.60*/'
 SRC='''Brilliant Smallfish|1|
 Charred Wolf Meat|1|known from the start
 Crispy Bat Wing|1|Abigail Shiel, Brill
