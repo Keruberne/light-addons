@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: Encounterlight
 ## Notes: The way, the dangers and the bosses of every dungeon and raid, in a few lines for your role: tank, healer or damage.
-## Version: 0.10.1
+## Version: 0.11.0
 ## X-License: GPL-3.0-only
-## SavedVariables: LightLang
+## SavedVariables: LightLang, EncounterlightTimes
 ## SavedVariablesPerCharacter: EncounterlightDB
 ## AddonCompartmentFunc: Encounterlight_OnCompartment
 Menu.lua
@@ -11,4 +11,5 @@ Svenska.lua
 Data.lua
 Core.lua
 Alert.lua
+Record.lua
 UI.lua

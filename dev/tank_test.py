@@ -16,7 +16,7 @@ def mk(cls='DRUID',lvl=17,inst=None,db=None):
     W=g.W; W['class']=cls; W.level=lvl
     if db: g.EncounterlightDB=lua.eval(db)
     if inst: g.INST=lua.table(*inst)
-    for f in ('Menu','Data','Core','Alert','UI'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Encounterlight",NS) end')(open(f'Encounterlight/{f}.lua').read(),'@'+f)
+    for f in ('Menu','Data','Core','Alert','Record','UI'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Encounterlight",NS) end')(open(f'Encounterlight/{f}.lua').read(),'@'+f)
     fire('PLAYER_LOGIN'); flush()
 def fire(*a): lua.eval('function(e,...) for _,f in ipairs(frames) do if f.ev and f.ev[e] and (not f.units or f.units[(...)]) then f:onOnEvent(e,...) end end end')(*a)
 def flush(): lua.execute('for i=1,5 do local t=W.timers W.timers={} for _,f in ipairs(t) do f() end end')

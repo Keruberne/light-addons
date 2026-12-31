@@ -175,6 +175,10 @@ Thundercrack stuns those near for 2 seconds, he fears one, and puts one to sleep
 Hold him away from the Disciple. Pick him up at once when he rises from the water.	Håll honom borta från the Disciple. Ta honom direkt när han kommer upp ur vattnet.
 Drink before the ritual starts. He puts to sleep and fears: keep the tank high.	Drick innan det börjar. Han sövar och skrämmer: håll tankens liv högt.
 Kill the waves at the tank. Ranged stay out of the Thundercrack.	Ta de små hos tanken. Skjuter du: håll dig borta från Thundercrack.
+Note when bosses cast, for later warnings	Skriv ner när bossar trollar, till senare
+Copy boss times	Kopiera tider
+Press Ctrl+C to copy, then Escape	Tryck Ctrl+C för att kopiera, sedan Escape
+no boss fights noted yet.	inga bosstrider nedskrivna än.
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

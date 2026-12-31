@@ -4,8 +4,8 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.10.1"
-local DEFAULTS = { ready = true, trash = true, way = true, target = true, mana = true, alert = true, sound = true, alertMobs = true, mini = true, lock = false, scale = 1 } 
+ns.VERSION = "0.11.0"
+local DEFAULTS = { ready = true, trash = true, way = true, target = true, mana = true, alert = true, sound = true, alertMobs = true, record = true, mini = true, lock = false, scale = 1 } 
 local W, PAD = 410, 10
 local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }
 
@@ -290,14 +290,14 @@ function ns.ToggleOptions()
 	if options and options:IsShown() then return options:Hide() end
 	if list then list:Hide() end
 	if not options then
-		options = frame("EncounterlightOptions", UIParent, 320, 348, 0.96)
+		options = frame("EncounterlightOptions", UIParent, 320, 372, 0.96)
 		options:SetFrameStrata("HIGH")
 		local t = text(options, "GameFontNormal")
 		t:SetPoint("TOPLEFT", 10, -8)
 		t:SetText("Encounterlight options")
 		press(options, "Close", 50, function() options:Hide() end):SetPoint("TOPRIGHT", -6, -6)
 		for i, o in ipairs({ { "auto", "Open by itself in a dungeon" }, { "ready", "Say when the group is ready, or I need to drink" }, { "trash", "Tips for the enemies on the way" },
-			{ "target", "Jump to the boss I target" }, { "mana", "Healer's mana, and a warning when it is almost gone" }, { "alert", "Big warning when a boss casts" }, { "sound", "With a sound" }, { "alertMobs", "Also when other enemies cast (needs name plates)" }, { "mini", "Menu button by the minimap" }, { "lock", "Lock the window in place" } }) do
+			{ "target", "Jump to the boss I target" }, { "mana", "Healer's mana, and a warning when it is almost gone" }, { "alert", "Big warning when a boss casts" }, { "sound", "With a sound" }, { "alertMobs", "Also when other enemies cast (needs name plates)" }, { "record", "Note when bosses cast, for later warnings" }, { "mini", "Menu button by the minimap" }, { "lock", "Lock the window in place" } }) do
 			local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
 			c:SetSize(22, 22)
 			c:SetPoint("TOPLEFT", 8, -6 - i * 24)
@@ -319,6 +319,7 @@ function ns.ToggleOptions()
 		press(options, "Reset position", 100, function() ns.db.at, ns.db.wayAt = nil, nil; ns.Place(); ns.PlaceWay() end):SetPoint("BOTTOMLEFT", 140, 12)
 		num:SetText(("Size %d%%"):format(ns.db.scale * 100 + 0.5))
 		press(options, "Test and move the warning", 170, function() ns.TestAlert() end):SetPoint("BOTTOMLEFT", 12, 36)
+		press(options, "Copy boss times", 116, function() ns.ShowTimes() end):SetPoint("BOTTOMLEFT", 188, 36)
 		local v = text(options, "GameFontDisableSmall")
 		v:SetPoint("BOTTOMRIGHT", -10, 14)
 		v:SetText("v" .. ns.VERSION)
