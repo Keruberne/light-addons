@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: Pathlight Voice
+## Notes: Reads Pathlight's tips aloud, in English, when you press the speaker button.
+## Version: 0.1.0
+## X-License: GPL-3.0-only
+Index.lua
