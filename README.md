@@ -22,6 +22,18 @@ It finds the AddOns folder, puts the five addons there, and makes an icon called
 
 If it can't find the folder, give it: `bash /tmp/light.sh --install --folder "/path/to/Interface/AddOns"`
 
+## Install and update on Windows
+
+Right-click the Start button, choose **Terminal** or **Windows PowerShell** (not as administrator), and paste this line:
+
+```
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/Keruberne/light-addons/main/update.ps1))) -Install
+```
+
+It does the same as on Linux and puts the icon **Update Light addons** on the desktop. The version you had is kept in `%LOCALAPPDATA%\LightAddons\before`.
+
+If it can't find the folder, add it at the end of the line: `-Folder "C:\...\Interface\AddOns"`
+
 ## Install by hand
 
 Press **Code**, then **Download ZIP**. Copy the five addon folders into `Interface/AddOns`.
