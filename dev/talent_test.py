@@ -81,7 +81,22 @@ if __name__=='__main__':
     # at 20 with Furor 5 and Ferocity 5: as a bear, and the plan known by its points
     g.R[nid('Ferocity')]=5; g.FREE=5; ns.Refresh(); assert ns.talents.build.key=='feral'
     ns.db.build='bear'; ns.Refresh(); print('--- as a bear\n'+body(lua)); assert 'Feral Swiftness 2/2' in body(lua) and 'Feral Instinct 3/3' in body(lua) and 'Feral: bear tank' in body(lua)
-    ns.db.build='both'; ns.Refresh(); print('--- as both\n'+body(lua)); assert 'Feral: bear and cat' in body(lua) and 'Thick Hide 3/3' in body(lua) and 'Feral Instinct' not in body(lua).split('Thick Hide')[0]; ns.db.build='bear'; ns.Refresh()
+    ns.db.build='both'; ns.Refresh(); print('--- as both\n'+body(lua)); assert 'Feral: bear and cat' in body(lua) and 'Savage Fury 2/2' in body(lua) and 'Thick Hide' not in body(lua); ns.db.build='bear'; ns.Refresh()
+    # his points at 24: the third row is open through Furor, so Savage Fury comes before Thick Hide
+    ns.db.build='both'; keep={k:g.R[nid(k)] for k in('Ferocity','Furor','Feral Swiftness','Feral Instinct')}; free=g.FREE
+    for k,v in(('Ferocity',5),('Furor',5),('Feral Swiftness',2),('Feral Instinct',2)): g.R[nid(k)]=v
+    g.FREE=1; ns.Refresh(); assert ns.talents.take[1].row.name=='Savage Fury',ns.talents.take[1].row.name
+    seq=[]; lv=24; was={}
+    for p in range(37):
+        g.FREE=1; ns.Refresh()
+        if not len(ns.talents.take): break
+        e=ns.talents.take[1]; n=e.row.node; assert g.CAN(n),e.row.name; was.setdefault(n,g.R[n]); g.R[n]=(g.R[n] or 0)+1
+        if not seq or seq[-1][0]!=e.row.name: seq.append([e.row.name,0])
+        seq[-1][1]+=1
+    print('bear and cat from 24:',', '.join('%s +%d'%tuple(x) for x in seq)); assert [x[0] for x in seq][:3]==['Savage Fury','Sharpened Claws','Feral Charge'] and any(x[0]=='Thick Hide' for x in seq)
+    for n,v in was.items(): g.R[n]=v
+    for k,v in keep.items(): g.R[nid(k)]=v
+    g.FREE=free; ns.db.build='bear'; ns.Refresh()
     X=ns.talents.extra; print([(e.name,e.n,e.more) for e in X.values()]); assert len(X)==1 and (X[1].name,X[1].n,X[1].more)==('Furor',2,True) and ns.talents.outside==2
     lua.execute('OLD=nil') ; ns.Toggle(); tx=lua.eval('function() local seen,o={},{} local function go(f,d) if d>4 or seen[f] then return end seen[f]=true for i=1,60 do local n,v=debug.getupvalue(f,i) if not n then break end if n=="left" and type(v)=="table" and type(v.text)=="string" then o[1]=v.text elseif type(v)=="function" then go(v,d+1) end end end go(NS.Toggle,1) return o[1] end')(); print('window:',tx[-130:]); assert '2 extra in Furor. That is fine' in tx; ns.Toggle()
     ns.db.build=None; g.R[nid('Feral Swiftness')]=2; g.R[nid('Feral Instinct')]=3; g.R[nid('Savage Fury')]=2; g.R[nid('Thick Hide')]=3; ns.Refresh(); assert ns.talents.build.key=='bear' and ns.talents.auto; g.R[nid('Thick Hide')]=None
@@ -118,6 +133,13 @@ if __name__=='__main__':
     g.FREE=2; ns.Refresh(); print('marked:',g.RINGS()); assert g.RINGS()=='Blood Frenzy,Leader of the Pack' and not g.TalentlightFrame.shown
     lua.execute('function EYE(k) for _,f in ipairs(frames) do if rawget(f,"onOnShow") and rawget(f,"onOnHide") then f[k](f) end end end PlayerSpellsFrame:Hide() EYE("onOnHide")'); g.flush(); assert g.TalentlightFrame.shown; lua.execute('PlayerSpellsFrame:Show() EYE("onOnShow")'); g.flush(); assert not g.TalentlightFrame.shown
     g.INS=True; ns.Refresh(); assert g.RINGS()==''; g.INS=False; ns.db.marks=False; ns.Refresh(); assert g.RINGS()==''; ns.db.marks=True
+    # the plan on top of the game's talent window
+    lua.execute('PlayerSpellsFrame.GetEffectiveScale=function() return 1 end PlayerSpellsFrame.GetTop=function() return 900 end UIParent.GetEffectiveScale=function() return 1 end UIParent.GetHeight=function() return 1080 end'); ns.db.build='both'; ns.Refresh(); B=g.TalentlightBanner; clean=lambda t: re.sub(r'\|c........|\|r','',t)
+    print(clean(B.name.text),'|',clean(B.next.text)); assert B.shown and clean(B.name.text)=='Plan: Feral: bear and cat' and clean(B.next.text).startswith('Take now: ')
+    f0=g.FREE; g.FREE=0; ns.Refresh(); print(clean(B.next.text)); assert clean(B.next.text).startswith('Next point: '); g.FREE=f0
+    g.INS=True; ns.Refresh(); assert not B.shown; g.INS=False; ns.Refresh(); assert B.shown
+    b=B.change; b.onOnClick(b); assert ns.db.build!='both' and clean(B.name.text)!='Plan: Feral: bear and cat'
+    lua.execute('EYE("onOnHide")'); assert not B.shown; ns.db.banner=False; ns.Refresh(); assert not B.shown; ns.db.banner=True; ns.db.build=None; ns.Refresh()
     # the window
     g.SlashCmdList.TALENTLIGHT(); 
     W=lambda k: lua.eval('(function() for i=1,60 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="fill" then for j=1,60 do local m,t=debug.getupvalue(v,j) if m=="%s" then return t end end end end end)()'%k)

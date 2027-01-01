@@ -3,8 +3,8 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.9.12"
-local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, why = true, chat = true, mini = true, sound = false, frame = true, lock = false }
+ns.VERSION = "0.9.13"
+local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, banner = true, why = true, chat = true, mini = true, sound = false, frame = true, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
 local function frame(name, w, h, strata, title, close)
 	local f = CreateFrame("Frame", name, UIParent)
@@ -79,18 +79,22 @@ local function tell(out, s, what, plan)
 	elseif s.blocked then out[#out + 1] = head .. "\n" .. s.blocked .. " is not open yet. Take any talent you like in this tree first."
 	elseif s.live and #s.rows > 0 then out[#out + 1] = head .. "\nThis plan is complete: spend it as you like." end
 end
-local hooked, look = false, nil
-local function inTheWay() -- the game's talent window is open, and the marks show the way there
+local hooked, look, banner = false, nil, nil
+local function watch() -- hears when the game's talent window opens and closes
 	local f = PlayerSpellsFrame
-	if not f then return false end
-	if not hooked then
+	if f and not hooked then
 		hooked = true
 		-- A frame of its own in there, not a hook on the game's: that keeps the controller interface working.
 		local eye = CreateFrame("Frame")
 		eye:SetParent(f)
 		eye:SetScript("OnShow", function() look(0.05) end)
-		eye:SetScript("OnHide", function() look(0.05) end)
+		eye:SetScript("OnHide", function() if banner then banner:Hide() end look(0.05) end)
 	end
+	return f
+end
+local function inTheWay() -- the game's talent window is open, and the marks show the way there
+	local f = watch()
+	if not f then return false end
 	return ns.db.marks and f:IsShown()
 end
 local function gold() return GetMoney and num(GetMoney()) end
@@ -231,6 +235,46 @@ local function mark()
 	end
 end
 
+---------------------------------------------------------------- the plan, on top of the game's talent window
+local turn
+local function plan()
+	local f = watch()
+	local tf, T = f and f.TalentsFrame, ns.talents
+	local ok, here = pcall(function()
+		if not (ns.db.banner and T and T.live and f:IsShown() and tf:IsShown()) or tf.IsInspecting and tf:IsInspecting() then return false end
+		local cfg = tf.GetConfigID and tf:GetConfigID()
+		return not cfg or cfg == T.config -- the second talent set is not the one the plan is read from
+	end)
+	if not ok or not here then if banner then banner:Hide() end return end
+	if not banner then
+		local b = CreateFrame("Frame", "TalentlightBanner", UIParent)
+		b:SetSize(560, 62)
+		b:SetFrameStrata("HIGH")
+		b:EnableMouse(true)
+		b:Hide()
+		ns.GameFrame(b, "Talentlight", function() ns.db.banner = false; b:Hide(); print("|cffffd100Talentlight:|r the plan above the talent window is off. A tick in Talentlight's window brings it back.") end)
+		b.name = text(b, "GameFontNormal", 14, -25, 420)
+		b.name:SetWordWrap(false)
+		b.next = text(b, "GameFontHighlightSmall", 14, -42, 420)
+		b.next:SetWordWrap(false)
+		b.change = button(b, "Other plan", 100, 448, -30, function() ns.db.build = turn(ns.list or {}, ns.db.build); ns.Refresh() end)
+		banner = b
+		ns.WearFrames()
+	end
+	local mine, theirs = UIParent:GetEffectiveScale() or 1, f:GetEffectiveScale() or 1
+	banner:SetScale(mine > 0 and theirs / mine or 1)
+	banner:ClearAllPoints()
+	local top, all = f:GetTop(), UIParent:GetHeight()
+	if top and all and top * theirs + 66 * theirs > all * mine then banner:SetPoint("TOP", f, "BOTTOM", 0, -8) -- no room above
+	else banner:SetPoint("BOTTOM", f, "TOP", 0, 8) end
+	banner.name:SetText("Plan: " .. T.build.name .. (T.auto and " |cff9d9d9d(chosen by your points)|r" or ""))
+	local r = T.take[1] and T.take[1].row or T.next
+	if not r then banner.next:SetText("|cff4de06aThis plan is complete.|r")
+	elseif #T.take > 0 then banner.next:SetText("Take now: |cff7fd4ff" .. ns.TakeText(T) .. "|r")
+	else banner.next:SetText(("Next point: |cff7fd4ff%s |cffffffff%d/%d|r"):format(r.name, math.min(r.rank + 1, r.max), r.max)) end
+	banner:Show()
+end
+
 ---------------------------------------------------------------- the window
 local win, left, right, third, build, goal, ticks
 local lessons, MOST = {}, 20 -- the lines under the trainer, and how many spells of one level at most
@@ -322,7 +366,7 @@ local function fill()
 	win:SetHeight(h + 20)
 end
 -- The next of a list, with automatic (nil) between the last and the first.
-local function turn(list, key)
+function turn(list, key)
 	local at = 0
 	for i, e in ipairs(list) do if e.key == key then at = i end end
 	return list[at + 1] and list[at + 1].key or nil
@@ -353,7 +397,7 @@ local function make()
 		l:SetColorTexture(0.6, 0.48, 0.28, 0.5)
 	end
 	-- Options, from the bottom up.
-	local list = { { "talents", "Tell me when I have talent points" }, { "legacy", "Tell me when I have Legacy points" }, { "train", "Tell me when my trainer has something new" }, { "marks", "Mark the next one in the game's talent window" },
+	local list = { { "talents", "Tell me when I have talent points" }, { "legacy", "Tell me when I have Legacy points" }, { "train", "Tell me when my trainer has something new" }, { "marks", "Mark the next one in the game's talent window" }, { "banner", "Show my plan above the game's talent window" },
 		{ "why", "Say why" }, { "chat", "Say it in the chat too" }, { "sound", "Sound with a new point" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" }, { "lock", "Lock the reminder in place" } }
 	ticks = #list * 24 + 34
 	for i, o in ipairs(list) do
@@ -400,7 +444,7 @@ end
 function ns.Refresh()
 	if not ns.db then return end
 	ns.Read(); ns.ReadTrain()
-	approach(); remind(); mark(); fill()
+	approach(); remind(); mark(); plan(); fill()
 end
 local waiting = false
 local function soon(delay) -- however many events come at once, one look

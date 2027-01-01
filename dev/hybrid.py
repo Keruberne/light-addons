@@ -18,7 +18,7 @@ G={ # a point: cat damage, bear damage, bear toughness
 'Leader of the Pack':(2.6,2.6,0),'Natural Instinct':(1.8,1.8,0), # 3% crit; 10% on the crits
 'Rend and Tear':(2.4,1.8,0), # 3% on bleeding enemies; as a bear only with Lacerate
 'Primal Bite':(0,8,0),       # *
-'Thick Hide':(0,0,3),        # *
+'Thick Hide':(0,0,1.9),      # one armour a level in front of the form's own factor: about 1.9% less damage at level 24
 'Feral Instinct':(0,2.5,0),  # 10% on Swipe, a quarter of the damage*
 'Heart of the Wild':(.8,0,3),# 2% Strength, 4% Stamina
 'Naturalist':(2,2,0),'Genesis':(.6,.4,0),"Nature's Reach":(2,2,0),"Nature's Majesty":(1.8,1.8,0)}

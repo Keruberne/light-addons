@@ -111,6 +111,37 @@ local function unspent(cfg, tree)
 	return type(c) == "table" and num(c.quantity) or nil
 end
 
+-- "Bear and cat": Feral Instinct and Thick Hide stand early in the plan only to open the next row of the tree. Whoever has opened it
+-- with other points (five in Furor, say) takes the better talents first, and these two when nothing better is open.
+local ROW = { ["Savage Fury"] = 3, ["Sharpened Claws"] = 3, ["Feral Charge"] = 3, ["Lacerate"] = 4, ["Blood Frenzy"] = 4, ["Predatory Strikes"] = 4, ["Leader of the Pack"] = 5,
+	["Natural Instinct"] = 5, ["Rend and Tear"] = 6, ["Primal Bite"] = 7, ["Ferocity"] = 1, ["Feral Swiftness"] = 2 }
+local FILL = { ["Thick Hide"] = true, ["Feral Instinct"] = true }
+local function better(rows, spent) -- spent: the points in the tree so far
+	local out, used = {}, {}
+	local had = {} -- a talent that comes twice: only what its second part adds
+	local function put(i)
+		local r = rows[i]
+		used[i], out[#out + 1] = true, r
+		local from = math.max(r.rank, had[r.name] or 0)
+		spent = spent + math.max(0, r.to - from)
+		had[r.name] = math.max(from, r.to)
+	end
+	for _ = 1, #rows do
+		local good, fill
+		for i, r in ipairs(rows) do
+			if not used[i] then
+				if FILL[r.name] then fill = fill or i
+				elseif ROW[r.name] then if not good then good = i end
+				elseif not good and not fill then good = i end -- the other trees: after all of this one
+			end
+		end
+		if good and ROW[rows[good].name] and spent < 5 * (ROW[rows[good].name] - 1) and rows[good].rank < rows[good].to and fill then good = nil end
+		local i = good or fill
+		if not i then break end
+		put(i)
+	end
+	return #out == #rows and out or rows
+end
 -- The state of a plan. rows: { name, rank (have), to, max, why, node }; take: what to spend the points on.
 local function follow(rows, free)
 	local left, take, had = free or 0, {}, {}
@@ -222,6 +253,11 @@ local function talents()
 		end
 	end
 	for id, to in pairs(counted) do local n = live and live[id]; inside = inside + (n and math.min(n.rank, to) or 0) end
+	if build.key == "both" and live then
+		local spent, column = 0, columns(tree, live)
+		for id, n in pairs(live) do if (column[id] or list.column[n.name or ""]) == build.column then spent = spent + n.rank end end
+		rows = better(rows, spent)
+	end
 	local s = check(follow(rows, live and unspent(cfg, tree) or nil), live)
 	s.extra = {} -- where the points beyond the build are
 	for id, n in pairs(live or {}) do

@@ -120,3 +120,11 @@ Lacerate: a bleed that holds one enemy on you as a bear.	Lacerate: en blödning 
 Rend and Tear: you hit bleeding enemies harder in both forms.	Rend and Tear: du slår hårdare på fiender som blöder, i båda formerna.
 Primal Bite: a strong hit as a bear.	Primal Bite: ett starkt slag som björn.
 Heart of the Wild: more Stamina as a bear, more Strength as a cat.	Heart of the Wild: mer Stamina som björn, mer Strength som katt.
+Show my plan above the game's talent window	Visa min plan ovanför spelets talangfönster
+Other plan	Annan plan
+Plan: %s	Plan: %s
+(chosen by your points)	(vald efter dina poäng)
+This plan is complete.	Den här planen är klar.
+Take now:	Ta nu:
+Next point:	Nästa poäng:
+the plan above the talent window is off. A tick in Talentlight's window brings it back.	planen ovanför talangfönstret är av. Kryssa i den i Talentlights fönster så kommer den tillbaka.

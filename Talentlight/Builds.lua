@@ -54,7 +54,7 @@ P	17056	3	5	Furor
 B	both	Feral: bear and cat	2
 P	16934	5	5	Ferocity	Ferocity first: your attacks cost less in both forms.
 P	17002	2	2	Feral Swiftness	Feral Swiftness: more dodge in every form, and a faster cat.
-P	16929	3	3	Thick Hide	Thick Hide: more armor in both forms.
+P	16947	3	3	Feral Instinct	Feral Instinct makes Swipe hit harder: that holds a group.
 P	16998	2	2	Savage Fury	Savage Fury: stronger attacks in both forms, and it opens Lacerate.
 P	16942	2	2	Sharpened Claws	Sharpened Claws: more critical hits in both forms.
 P	1238122	1	1	Feral Charge	Feral Charge: to the enemy at once, in both forms.
@@ -63,7 +63,7 @@ P	16958	1	2	Blood Frenzy
 P	16972	3	3	Predatory Strikes	
 P	17007	1	1	Leader of the Pack	
 P	1223242	2	2	Natural Instinct	
-P	16947	2	3	Feral Instinct	
+P	16929	2	3	Thick Hide	Thick Hide: more armor in both forms.
 P	1223246	5	5	Rend and Tear	Rend and Tear: you hit bleeding enemies harder in both forms.
 P	407995	1	1	Primal Bite	Primal Bite: a strong hit as a bear.
 P	17003	5	5	Heart of the Wild	Heart of the Wild: more Stamina as a bear, more Strength as a cat.
@@ -71,7 +71,7 @@ P	17069	5	5	Naturalist
 P	1223081	5	5	Genesis	
 P	16819	2	2	Nature's Reach	
 P	1223082	2	2	Nature's Majesty	
-P	16947	3	3	Feral Instinct	
+P	16929	3	3	Thick Hide	
 B	balance	Balance	1
 P	16814	5	5	Starlight Wrath	
 P	16845	3	3	Moonglow	Moonglow and Nature's Majesty: cheaper spells and more crit.
