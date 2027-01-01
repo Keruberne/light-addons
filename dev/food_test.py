@@ -16,4 +16,9 @@ full=g.ITEMS[6290].tip; g.ITEMS[6290].price=1; g.ITEMS[6290].tip='Item Level 10\
 assert ns.Keep(g.LK(6290),20,False,False) is False; assert ns.Keep(g.LK(6290),20,False,False) is False
 g.ITEMS[6290].tip='|cnGREEN_FONT_COLOR:'+full+' (1 Sec Cooldown)|r'; v=ns.Keep(g.LK(6290),20,False,False); print(v.act,strip(v.text)); assert v.act=='keep' and '5% more experience' in v.text
 g.ITEMS[900091].tip='Item Level 10'; r=[ns.Keep(g.LK(900091),1,False,False) for _ in range(12)]; assert r[7] is False and r[8].act=='keep'
+# only a part of the text at first: read again, and what was seen once is remembered
+lua,g,ns,fire=mk('DRUID',22,I,{},('Staves',)); full=g.ITEMS[6290].tip; g.ITEMS[6290].price=1; g.ITEMS[6290].tip='Use: Restores 72 health over 18 sec. Must remain seated while eating.'; lua.execute('CLOCK=100 function GetTime() return CLOCK end LootlightAccount=LootlightAccount or {}')
+K=lambda: (lambda v:(v.act,strip(v.text)))(ns.Keep(g.LK(6290),19,False,False))
+print(K()); g.ITEMS[6290].tip=W; assert K()[0]=='go'; g.CLOCK=106; print(K()); assert K()==('keep','Eat it before you hunt: it makes you well fed')
+g.ITEMS[6290].tip=full; g.CLOCK=112; assert '5% more experience' in K()[1]; g.ITEMS[6290].tip='Use: Restores 72 health over 18 sec.'; g.CLOCK=900; ns.db.mine=None; assert g.LootlightAccount.xp[6290]==5
 print('food ok')

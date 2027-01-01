@@ -124,7 +124,7 @@ local LINES = {
 local cache, cached = {}, 0
 local function read(link)
 	local hit = cache[link]
-	if hit then return hit end
+	if hit and not (hit.till and GetTime() > hit.till) then return hit end
 	local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
 	local lines = ok and type(data) == "table" and data.lines
 	if type(lines) ~= "table" or #lines < 2 then return nil end
@@ -139,6 +139,7 @@ local function read(link)
 			s.learned = s.learned or tonumber(t:match("^requires comprehension %((%d+)%)"))
 			if t:find("^unique") then s.unique = true end
 			if t:find("^use:") then s.use = true end
+			if t:find("well fed", 1, true) then s.fed = true end
 			s.xp = tonumber(t:match("experience gained from kills is increased by (%d+)%%")) or s.xp
 			if t == "relic" then s.relic = true end
 			-- Set bonuses and what only works on some enemies are not the item's own.
@@ -175,6 +176,8 @@ local function read(link)
 		if ok and spell and C_Spell and C_Spell.RequestLoadSpellData then pcall(C_Spell.RequestLoadSpellData, spell) end
 		return s
 	end
+	-- The first text of a food can be only a part of it, without the experience (seen with Roasted Kodo Meat): looked at again.
+	if s.use and not s.xp and select(6, C_Item.GetItemInfoInstant(link)) == 0 then s.till = GetTime() + 5 end
 	if cached > 300 then cache, cached = {}, 0 end
 	cache[link], cached = s, cached + 1
 	return s
@@ -334,7 +337,13 @@ function ns.Spec()
 end
 
 -- -> percent, or nil and whether the game does not know the text yet
-function ns.FoodXP(link) local s = read(plain(link)); return s and s.xp, not s or s.thin end -- "experience gained from kills is increased by 5%"
+function ns.FoodXP(link) -- what was seen once is known for good. -> percent, text not there yet, food with a lasting effect
+	local s, id = read(plain(link)), tonumber(link:match("item:(%d+)"))
+	local all = LootlightAccount
+	if all and id and s and s.xp then all.xp = all.xp or {}; all.xp[id] = s.xp end
+	local xp = s and s.xp or all and all.xp and all.xp[id]
+	return xp, not xp and (not s or s.thin), s and s.fed
+end -- "experience gained from kills is increased by 5%"
 function ns.Effect(link) local s = read(plain(link)); return s ~= nil, s and s.special or false end
 local function score(link, slot)
 	local s = read(plain(link))

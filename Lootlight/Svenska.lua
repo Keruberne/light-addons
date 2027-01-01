@@ -498,6 +498,7 @@ Put it into the empty bag place in your bank: %d more slots	Lägg den på den to
 Put it into your bank: %d slots, the smallest bag there has %d	Lägg den i banken: %d platser, den minsta väskan där har %d
 No bigger than the bags you have. One more bag place in your bank costs %s. %s	Inte större än väskorna du har. En väskplats till i banken kostar %s. %s
 No bigger than the bags you have. %s	Inte större än väskorna du har. %s
+Eat it before you hunt: it makes you well fed	Ät den innan du jagar: den gör dig mätt och ger en bonus
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

@@ -646,14 +646,15 @@ function judge(link, count, bound, opens)
 	elseif class == 0 then
 		if SPEED[id] then return say("keep", "Runs you out of trouble") end
 		-- Camp and kitchen food: however little it heals, it makes levelling quicker.
-		local xp, late
-		if level < 60 then xp, late = ns.FoodXP(link) end
+		local xp, late, fed
+		if level < 60 then xp, late, fed = ns.FoodXP(link) end
 		if xp then return say("keep", ("Eat it before you hunt: %d%% more experience from kills%s"):format(xp, min > level and ", from level " .. min or "")) end
 		if late then -- look again in a moment; never call it weak without having read it
 			asked[id] = (asked[id] or 0) + 1
 			if asked[id] <= 8 then return false end
 			return say("keep", "To use")
 		end
+		if fed then return say("keep", "Eat it before you hunt: it makes you well fed") end
 		local good, raises, lowers, much = ns.Boost(link)
 		-- A healing potion far below the level is weak; an elixir that helps this very spec is used here before anybody else gets it.
 		if min > 0 and min < level - (good and 40 or 20) then return say("go", "Weak for your level: " .. vendor(price)) end
