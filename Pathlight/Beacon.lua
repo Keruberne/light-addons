@@ -23,6 +23,19 @@ local function light(on)
 	if pcall(f.SetTargetAlphaForState, f, state, on and 1 or 0) then lit = on end
 end
 
+-- The game writes the distance in yards. Under our own marker it stands in metres, as by the arrow.
+local hooked, told = false, nil
+local function metres()
+	if hooked or not hooksecurefunc or type(SuperTrackedFrame) ~= "table" or not SuperTrackedFrame.UpdateDistanceText then return end
+	hooked = pcall(hooksecurefunc, SuperTrackedFrame, "UpdateDistanceText", function(f)
+		if not (at and lit) then told = nil; return end
+		local d = tonumber(readable(f.distance))
+		if d == told then return end
+		told = d
+		if d and f.DistanceText then f.DistanceText:SetText(("%d m"):format(d * 0.9144)) end
+	end)
+end
+
 local function clear()
 	if at and ours() then
 		pcall(C_Map.ClearUserWaypoint)
@@ -54,6 +67,7 @@ local function beacon(to, x, y)
 	ns.db.beaconAt = at -- to know it again after a reload
 	if S and S.SetSuperTrackedUserWaypoint then pcall(S.SetSuperTrackedUserWaypoint, true) end
 	light(true)
+	metres()
 end
 
 -- After a login or reload: a pin left from before is ours to move.
