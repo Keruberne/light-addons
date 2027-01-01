@@ -273,7 +273,7 @@ local function tick(_, dt)
 	local facing = GetPlayerFacing and readable(GetPlayerFacing())
 	if not (x and y and facing) then return blank("") end
 	slow, planAt = slow + dt, planAt + dt
-	if planAt >= 2 then -- whether to fly there, looked at every other second
+	if planAt >= (leg and leg.cave and 0.4 or 2) then -- whether to fly there, looked at every other second; in a cave the bends come quickly
 		planAt, slow = 0, 1 -- the text below follows in the same go
 		local now, travel
 		if target.wish and c == target.c and sqrt((target[1] - x) ^ 2 + (target[2] - y) ^ 2) < (ns.db.wish and ns.db.wish.npc and 12 or 50) then
@@ -296,7 +296,7 @@ local function tick(_, dt)
 			if ex then leg[1], leg[2], leg.z = ex, ey, ez end
 			if up then leg.text = leg.text:gsub("\n", HIGHER .. "\n", 1) end
 		end
-		dest:SetText(leg and leg.hill and goalText:gsub("\n.*", "") .. (leg.door and "\n|cff999999to the way in|r" or "\n|cff999999round the mountain|r") or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
+		dest:SetText(leg and leg.hill and goalText:gsub("\n.*", "") .. (leg.cave and "\n|cff999999through the cave|r" or leg.door and "\n|cff999999to the way in|r" or "\n|cff999999round the mountain|r") or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
 		if ns.leg ~= leg then ns.MapStale() end
 		local other = (ns.leg and ns.leg.road) ~= (leg and leg.road)
 		ns.leg = leg
@@ -966,7 +966,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ low = 2, bank = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0

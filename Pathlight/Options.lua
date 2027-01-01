@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.30.0"
+ns.VERSION = "0.31.0"
 local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
 local W = COL + GAP * 2
 local panel, host, x, y -- host: the page that is being filled
@@ -169,6 +169,7 @@ local function build()
 	check("corpse", "Point the arrow to my corpse when I die")
 	check("hills", "Lead me round hills to a quest", nil, ns.Refresh)
 	check("passes", "Lead me to the pass when I walk to another zone", nil, ns.Refresh)
+	check("tunnels", "Lead me through caves and out again", nil, ns.Refresh)
 	check("streets", "Lead me along the streets out of a city", nil, ns.Refresh)
 	part("On the map")
 	check("map", "Pins on the main map")

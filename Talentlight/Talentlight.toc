@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Talentlight
 ## Notes: Tells you which talent and Legacy point to take next, and what your trainer has for you.
-## Version: 0.9.8
+## Version: 0.9.9
 ## Category: Light addons
 ## IconTexture: Interface\AddOns\Talentlight\icon.tga
 ## X-License: GPL-3.0-only

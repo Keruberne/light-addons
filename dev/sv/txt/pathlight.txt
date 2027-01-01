@@ -509,3 +509,7 @@ When you are in a town with a bank.	När du är i en stad med bank.
 Starts a quest	Börjar ett uppdrag
 Click: start the quest	Klicka: börja uppdraget
 Right click: not now	Högerklicka: inte nu
+Way out of the cave	Vägen ut ur grottan
+follow the arrow from bend to bend	följ pilen från krök till krök
+through the cave	genom grottan
+Lead me through caves and out again	Visa vägen genom grottor och ut igen

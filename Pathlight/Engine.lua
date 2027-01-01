@@ -975,6 +975,7 @@ local function byTheWay(i, at, rows, hints)
 				if how == "info" and d < 200 and (not there or d < there or there > 1200) then go = true -- grey, but right beside: it frees the log and the bag
 				elseif how == "open" and (not there or d < there or not land and there > 1200) then
 					go = d < NEAR or there and d < 400 and d < there / 3 or false
+					if not go and not land and place and (not there or there > 1200) and ns.Leaving(c, x, y, ns.Points(g), ns.Points(place)) then go = true end -- beside the flight master one goes to anyway
 					if not go and not land and there and there > 1200 and ns.Stopover(c, x, y, ns.Points(g), ns.Points(place)) then go, air = true, g end
 					if not go and there and d < 1500 and d < there then
 						local v, on = ns.Points(g), nil

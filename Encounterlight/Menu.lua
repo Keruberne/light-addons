@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 11
+local VERSION = 12
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -19,11 +19,19 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 	function M.Set(key, value) each(function(db) db[key] = value end); M.Place() end
 
 	-- What all of ours cost, as the game itself measures it. Only looked at while the menu is open.
+	-- This window's own work would count for the addon whose copy of this file is in use: it is measured and taken off.
+	local spent, tickNo, own = {}, 0, 0
+	local function paid(ms) -- once a picture, as long as the window is open: the mean of the last sixty
+		tickNo = tickNo % 60 + 1
+		own = own + (ms - (spent[tickNo] or 0)) / 60
+		spent[tickNo] = ms
+	end
+	local function work(name, now) return math.max(0, (C_AddOnProfiler.GetAddOnMetric(name, now) or 0) - (name == addon and own or 0)) end
 	local function share(names) -- percent of the time of a frame, over the last 60 frames
 		local P, now = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric and Enum.AddOnProfilerMetric.RecentAverageTime
 		if not (P and now and P.GetAddOnMetric and P.IsEnabled and P.IsEnabled()) then return end
 		local ours = 0
-		for _, name in ipairs(names) do ours = ours + (P.GetAddOnMetric(name, now) or 0) end
+		for _, name in ipairs(names) do ours = ours + work(name, now) end
 		local all = P.GetApplicationMetric(now) - P.GetOverallMetric(now) + ours -- counted as in the game's own list
 		return all > 0 and ours / all * 100 or 0
 	end
@@ -67,6 +75,12 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		watch.dropAt = t
 		watch.pend[#watch.pend + 1] = { t = t, drop = { what, spot() .. (UnitAffectingCombat and open(UnitAffectingCombat("player")) and ", fight" or ""), v } }
 	end
+	-- The highest waits for three seconds, as the lowest FPS does: in the background and on the way there nothing counts.
+	local function most(key, v, who)
+		local t = GetTime()
+		if busy and t < busy or watch.away and t < watch.away + 3 then return end
+		if v > (watch.top[key] or 0) then watch.top[key] = v; watch.pend[#watch.pend + 1] = { t = t, most = key, v = v, who = who } end
+	end
 	local function look()
 		local n, all = 0, {}
 		for _, e in ipairs(M.list) do
@@ -83,14 +97,14 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 					watch.lines[n] = l
 				end
 				local v = share({ e.addon }) or 0
-				if not (busy and GetTime() < busy) then watch.most[e.addon] = math.max(watch.most[e.addon] or 0, v) end
+				most(e.addon, v)
 				l[1]:SetText(e.name)
 				l[2]:SetText(percent(v))
 				l[3]:SetText(percent(watch.most[e.addon] or 0))
 			end
 		end
 		local v = share(all) or 0
-		if not (busy and GetTime() < busy) then watch.most[1] = math.max(watch.most[1] or 0, v) end
+		most(1, v)
 		watch.sum[2]:SetText(percent(v))
 		watch.sum[3]:SetText(percent(watch.most[1] or 0))
 		-- The others, for comparing: all together, and the one that works most.
@@ -110,14 +124,14 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			rest, top = whole > 0 and rest / whole * 100 or 0, whole > 0 and top / whole * 100 or 0
 		end
 		local quiet = busy and GetTime() < busy
-		if not quiet then watch.most[2] = math.max(watch.most[2] or 0, rest) end
-		if not quiet and name and top > (watch.topmost or 0) then watch.topmost, watch.who = top, name end
+		most(2, rest)
+		if name then most(3, top, name) end
 		local fps = GetFramerate and GetFramerate() or 0
 		-- In the background the game holds itself back to a number of its own (30): that is no drop, nor is the way there and back. So
 		-- whatever is found waits for three seconds, and is forgotten when the player turns out to have left the game.
 		local t, cvar = GetTime(), C_CVar and C_CVar.GetCVar
 		local back = cvar and cvar("useMaxFPSBk") == "1" and tonumber(cvar("maxFPSBk") or "")
-		if back and math.abs(fps - back) <= 1.5 then watch.away, watch.pend, watch.lowest = t, {}, watch.low end
+		if back and math.abs(fps - back) <= 1.5 then watch.away, watch.pend, watch.lowest, watch.top = t, {}, watch.low, {}; for k, v in pairs(watch.most) do watch.top[k] = v end end
 		if not quiet and fps > 0 and not (watch.away and t < watch.away + 3) then
 			if fps < (watch.lowest or 9999) - 0.5 then watch.lowest = fps; watch.pend[#watch.pend + 1] = { t = t, low = fps, at = spot() } end
 			if watch.mean and fps < watch.mean * 0.5 then drop(("%.0f FPS"):format(fps), v) end
@@ -125,7 +139,8 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		end
 		while watch.pend[1] and t >= watch.pend[1].t + 3 do
 			local p = table.remove(watch.pend, 1)
-			if p.low then watch.low, watch.at = p.low, p.at
+			if p.most then watch.most[p.most] = p.v; if p.who then watch.topmost, watch.who = p.v, p.who end
+			elseif p.low then watch.low, watch.at = p.low, p.at
 			else table.insert(watch.drops, 1, p.drop); watch.drops[6] = nil end
 		end
 		for i, l in ipairs({ { "Other addons", percent(rest), percent(watch.most[2] or 0) }, { "  most: " .. (watch.who or "-"), "", percent(watch.topmost or 0) }, { "FPS", ("%.0f"):format(fps), ("lowest %.0f"):format(watch.low or watch.lowest or fps) }, { "  " .. (watch.at or ""), "", "" } }) do
@@ -134,7 +149,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		end
 		watch:SetHeight(162 + n * 15)
 	end
-	local function begin() watch.most, watch.topmost, watch.who, watch.low, watch.at, watch.mean, watch.drops, watch.dropAt, watch.pend, watch.lowest, watch.away = {}, nil, nil, nil, nil, nil, {}, nil, {}, nil, nil end
+	local function begin() watch.most, watch.topmost, watch.who, watch.low, watch.at, watch.mean, watch.drops, watch.dropAt, watch.pend, watch.lowest, watch.away, watch.top = {}, nil, nil, nil, nil, nil, {}, nil, {}, nil, nil, {} end
 	function M.Watch()
 		if not watch then
 			watch = CreateFrame("Frame", "LightWatch", UIParent)
@@ -189,7 +204,9 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			watch:SetScript("OnUpdate", function(_, t) -- runs only while it is open
 				if t > 0.15 and t < 5 and not (busy and GetTime() < busy) then drop(("stood still %.2f s"):format(t), 0) end
 				wait = wait + t
+				local from = wait >= 0.5 and debugprofilestop and debugprofilestop()
 				if wait >= 0.5 then wait = 0; look() end
+				paid(from and debugprofilestop() - from or 0)
 			end)
 		end
 		if watch:IsShown() then each(function(db) db.watch = nil end); return watch:Hide() end

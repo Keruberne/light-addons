@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Professionlight
 ## Notes: Tells you what to make, gather or train next for your professions.
-## Version: 0.21.12
+## Version: 0.21.13
 ## Category: Light addons
 ## IconTexture: Interface\AddOns\Professionlight\icon.tga
 ## X-License: GPL-3.0-only

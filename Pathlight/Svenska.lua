@@ -512,6 +512,10 @@ When you are in a town with a bank.	När du är i en stad med bank.
 Starts a quest	Börjar ett uppdrag
 Click: start the quest	Klicka: börja uppdraget
 Right click: not now	Högerklicka: inte nu
+Way out of the cave	Vägen ut ur grottan
+follow the arrow from bend to bend	följ pilen från krök till krök
+through the cave	genom grottan
+Lead me through caves and out again	Visa vägen genom grottor och ut igen
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

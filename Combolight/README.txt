@@ -1,4 +1,4 @@
-Combolight 0.3.8 (World of Warcraft: Forever, English game client)
+Combolight 0.3.9 (World of Warcraft: Forever, English game client)
 
 Your combo points on the enemy you have targeted, as five lights below your character. All of them burn when you have five: time for a finisher.
 For rogues, and for druids in cat form. Nobody else sees anything of it.

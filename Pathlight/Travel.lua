@@ -117,6 +117,15 @@ function ns.Stopover(c, x, y, stop, goal)
 	local one, two, straight = ns.FlightTime(a, b), ns.FlightTime(b, d), ns.FlightTime(a, d)
 	return one and two and straight and one + two - straight <= EXTRA or false
 end
+-- Is this beside the flight master the player leaves from now, on the way to something far away?
+function ns.Leaving(c, x, y, stop, goal)
+	if not ns.db.fly or not stop or stop.c ~= c or not goal or goal.c ~= c or not goal[1] then return false end
+	local a, b = nearest(c, x, y, ns.db.taxi)[1], nearest(c, goal[1], goal[2], ns.db.taxi)[1]
+	local m, n = a and ns.Taxi[a], b and ns.Taxi[b]
+	if not (m and n) or a == b or far(stop[1], stop[2], m[2], m[3]) > 220 then return false end
+	local t = ns.FlightTime(a, b)
+	return t and (far(x, y, m[2], m[3]) + far(n[2], n[3], goal[1], goal[2])) * 1.3 / 7 + t < far(x, y, goal[1], goal[2]) * 1.3 / 7 or false
+end
 function ns.Clock(s) s = floor(s + 0.5); return ("%d:%02d"):format(floor(s / 60), s % 60) end
 
 -- The flight the player is on: noted when it is chosen, timed from take-off to landing.
@@ -1230,6 +1239,92 @@ local function street(x, y, c, target, leg, now)
 	return { c = c, left = g.left[at], next = g.left[to], line = line, from = 1, step = 1, out = { g[1], g[2] }, map = target.map, g.x[to], g.y[to], key = key, up = false, street = map, gate = best, over = under, under = leg, via = leg and leg.via, 
 		text = ("%s %s\n|cff999999%s|r"):format(here == map and "Way out of" or "Way from", s.name, lift and "take the lift" or g.name) }
 end
+---------------------------------------------------------------- through caves
+-- Caves.lua has the ways in each cave as a tree: every point knows the one before it, and the first is the mouth. From where the
+-- player stands the way goes up the tree, and down again to what is wanted; or to the mouth, when that lies outside.
+local caves = {}
+local function cave(id)
+	local t = caves[id]
+	if t then return t end
+	t = {}
+	for x, y, b, e in (ns.Caves and ns.Caves[id] or ""):gmatch("(%-?%d+),(%-?%d+),(%d+),(%d)") do
+		b = tonumber(b)
+		local n = { tonumber(x), tonumber(y), up = b > 0 and b or nil, bend = e == "1" }
+		n.deep = n.up and t[n.up].deep + far(n[1], n[2], t[n.up][1], t[n.up][2]) or 0
+		t[#t + 1] = n
+	end
+	caves[id] = t
+	return t
+end
+local function beside(t, x, y, was) -- the point next to a place; after a moment ago (was) only one that can be reached from there
+	local best, bestD
+	for i, n in ipairs(t) do
+		local d = far(x, y, n[1], n[2])
+		if (not bestD or d < bestD) and (not was or math.abs(n.deep - t[was].deep) < 45) then best, bestD = i, d end
+	end
+	return best, bestD or 1e6
+end
+local function trail(t, a, b) -- the points from a to b
+	local up, seen, down = {}, {}, {}
+	local k = a
+	while k do up[#up + 1] = k; seen[k] = #up; k = t[k].up end
+	k = b
+	while k and not seen[k] do table.insert(down, 1, k); k = t[k].up end
+	if not k then return nil end
+	local p = {}
+	for i = 1, seen[k] do p[i] = up[i] end
+	for _, n in ipairs(down) do p[#p + 1] = n end
+	return p
+end
+local inCave, atPoint -- the cave the player is in, and the point he was at
+local function tunnel(x, y, c, target, leg, now)
+	if not (ns.db.tunnels and ns.Caves and IsIndoors and readable(IsIndoors())) then inCave, atPoint = nil, nil; return nil end
+	local t, at, off
+	if inCave then
+		t = cave(inCave)
+		at, off = beside(t, x, y, atPoint)
+		if off > 22 then at, off = beside(t, x, y) end
+		if off > 40 then inCave = nil end
+	end
+	if not inCave then
+		for id in pairs(ns.Caves) do
+			local m = ns.Mouths[id]
+			if m and m[1] == c and far(x, y, m[2], m[3]) < 900 then
+				local i, d = beside(cave(id), x, y)
+				if i and d < 25 and (not off or d < off) then t, at, off, inCave = cave(id), i, d, id end
+			end
+		end
+	end
+	if not inCave then atPoint = nil; return nil end
+	atPoint = at
+	-- Is it in here? The place of it with the shortest way.
+	local to, way
+	for i = 1, leg and 0 or target and target.c == c and #target or 0, 2 do
+		local j, d = beside(t, target[i], target[i + 1])
+		if j and d < 25 and not (j == 1 and d > 12) then
+			local p = trail(t, at, j)
+			if p and (not way or #p < #way) then to, way = j, p end
+		end
+	end
+	if way and #way <= 2 then return nil end -- right here
+	local out = not way
+	if out then to, way = 1, trail(t, at, 1) end
+	if not way or out and far(x, y, t[1][1], t[1][2]) < 10 then return nil end
+	-- The next bend, but not one that is reached already.
+	local k = 1
+	if way[2] and far(x, y, t[way[2]][1], t[way[2]][2]) <= far(t[at][1], t[at][2], t[way[2]][1], t[way[2]][2]) + 2 then k = 2 end
+	while k < #way and (far(x, y, t[way[k]][1], t[way[k]][2]) < 8 or not t[way[k]].bend) do k = k + 1 end
+	local aim, line, rest = t[way[k]], {}, 0
+	for i = k, #way do
+		line[#line + 1] = { t[way[i]][1], t[way[i]][2] }
+		if i > k then rest = rest + far(t[way[i]][1], t[way[i]][2], t[way[i - 1]][1], t[way[i - 1]][2]) end
+	end
+	local key = "cave" .. inCave .. ":" .. way[k] .. (out and "o" or "i")
+	if now and now.key == key then now.under = leg; return now end
+	local m = ns.Mouths[inCave]
+	return { c = c, map = target and target.map, aim[1], aim[2], key = key, up = false, cave = true, hill = not out or nil, line = line, from = 1, step = 1, rest = rest,
+		out = out and { m[2], m[3] } or nil, under = leg, text = "Way out of the cave\n|cff999999follow the arrow from bend to bend|r" }
+end
 local plan
 local SNEAK = { DRUID = "The short way, past enemies up to level 30: stay in cat form with Prowl, and go around them.",
 	ROGUE = "The short way, past enemies up to level 30: stay in Stealth, and go around them." }
@@ -1240,9 +1335,11 @@ function ns.Leg(x, y, c, target, now)
 		local s = here ~= now.street and street(x, y, c, target, now.under, now)
 		if s then return s, now.under.sneak and SNEAK[ns.class] or nil end
 	end
-	local leg, say = plan(x, y, c, target, now and now.street and now.under or now)
+	local leg, say = plan(x, y, c, target, now and (now.street or now.cave) and now.under or now and not now.cave and now or nil)
 	if UnitOnTaxi and readable(UnitOnTaxi("player")) then return leg, say end
 	if leg == nil and ns.homeward then return leg, say end -- the Hearthstone needs no streets
+	local inside = target and target[1] and tunnel(x, y, c, target, leg, now)
+	if inside then return inside, say end
 	local s = target and target[1] and street(x, y, c, target, leg, now)
 	if leg and leg.sneak then say = SNEAK[ns.class] or say end
 	return s or leg, say
