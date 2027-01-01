@@ -36,11 +36,16 @@ lua.execute('C_UI={Reload=function() RELOADED=RELOADED+10 end}'); g.AGAIN.onOnCl
 lua.execute("""SAVE={C_AddOnProfiler,Enum and Enum.AddOnProfilerMetric,GetAddOnMemoryUsage,UpdateAddOnMemoryUsage} ASKED=0
 Enum=Enum or {} Enum.AddOnProfilerMetric={RecentAverageTime=1} C_AddOnProfiler={IsEnabled=function() return ON end,GetAddOnMetric=function(n) assert(NSS[n],n) return 0.01 end,GetOverallMetric=function() return 0.5 end,GetApplicationMetric=function() return 10 end}
 GetAddOnMemoryUsage=function(n) return 1024 end UpdateAddOnMemoryUsage=function() ASKED=ASKED+1 end ON=true""")
+lua.execute("CLOCK=1000 function GetTime() return CLOCK end")
 if g.LightMenuFrame.shown: b.onOnClick(b)
-b.onOnClick(b); print(m.cost.text); assert m.cost.text==f'All of ours: 0.5% CPU, {len(ALL)}.0 MB' and g.ASKED==1
-lua.execute('LightMenu.Speak(true)'); print(m.cost.text); assert m.cost.text.startswith('Alla våra: 0.5% CPU'); lua.execute('LightMenu.Speak(false) for _,f in ipairs(frames) do if rawget(f,"par")==LightMenuFrame and f.onOnEnter and f.text~="Reload" then f.onOnEnter(f) f.onOnLeave(f) end end')
-lua.execute('ON=false'); m.onOnUpdate(m,0.5); assert m.cost.text; m.onOnUpdate(m,0.6); assert m.cost.text==''; b.onOnClick(b); b.onOnClick(b); assert g.ASKED==1; b.onOnClick(b)
-lua.execute('C_AddOnProfiler=nil'); b.onOnClick(b); assert m.cost.text==''; b.onOnClick(b)
+b.onOnClick(b); assert 'measuring' in m.cost.text and g.ASKED==0; m.onOnUpdate(m,1.1); assert 'measuring' in m.cost.text; g.CLOCK=1003; m.onOnUpdate(m,1.1); print(m.cost.text); assert m.cost.text=='All of ours: 0.5% CPU. Click to keep it open' and g.ASKED==0
+lua.execute('LightMenu.Speak(true)'); print(m.cost.text); assert m.cost.text.startswith('Alla våra: 0.5% CPU'); lua.execute('LightMenu.Speak(false) for _,f in ipairs(frames) do if rawget(f,"par")==LightMenuFrame and f.onOnEnter and f.text~="Reload" then LINE=f f.onOnEnter(f) f.onOnLeave(f) f.onOnEnter(f) end end')
+assert g.ASKED==1; g.ON=False; g.CLOCK=1010; m.onOnUpdate(m,1.1); assert m.cost.text==''; g.ON=True
+# the window that stays
+g.LINE.onOnClick(g.LINE); w=g.LightWatch; assert w.shown and not m.shown; g.CLOCK=1013; w.onOnUpdate(w,.6); print(w.lines[1][1].text,w.lines[1][2].text,w.lines[1][3].text,w.sum[3].text); assert w.lines[1][3].text=='0.1%' and w.sum[2].text=='0.5%' and len(list(w.lines.values()))==len(ALL)
+lua.execute('C_AddOnProfiler.GetAddOnMetric=function(n) return n=="Lootlight" and 2 or 0 end'); w.onOnUpdate(w,.6); lua.execute('C_AddOnProfiler.GetAddOnMetric=function(n) return 0 end'); w.onOnUpdate(w,.6); assert w.sum[2].text=='0%' and w.sum[3].text=='17%',w.sum[3].text
+g.fire('GLOBAL_MOUSE_DOWN'); assert w.shown; g.LightMenu.Watch(); assert not w.shown
+lua.execute('C_AddOnProfiler=nil'); b.onOnClick(b); g.CLOCK=1020; m.onOnUpdate(m,1.1); assert m.cost.text==''; b.onOnClick(b)
 # a click elsewhere closes it, one on it does not
 b.onOnClick(b); m.onOnShow(m); m.over=True; g.fire('GLOBAL_MOUSE_DOWN'); assert m.shown; m.over=False; g.fire('GLOBAL_MOUSE_DOWN'); assert not m.shown
 # moving it is kept by all of them, and hiding it from any

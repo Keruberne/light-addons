@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 7
+local VERSION = 8
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -38,15 +38,84 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		for _, e in ipairs(M.list) do if e.addon and e.db() then names[#names + 1] = e.addon end end
 		return names
 	end
+	local counted, busy -- when the memory was asked for; until when that work still stands in the numbers of the processor
 	local function cost()
-		local names = ours()
-		local v = share(names)
-		menu.cost:SetText(v and ("All of ours: %s CPU, %s MB"):format(percent(v), megs(names)) or "")
+		if busy and GetTime() < busy then return end
+		local v = share(ours())
+		menu.cost:SetText(v and ("All of ours: %s CPU. Click to keep it open"):format(percent(v)) or "")
 	end
-	local counted
-	local function remember() -- asking for the memory is slow: when the menu is opened, at most every 15 seconds
+	-- Asking for the memory of all addons is slow, and would count as our own work: only when the line is pointed at, once a minute.
+	local function remember()
 		local t = GetTime()
-		if UpdateAddOnMemoryUsage and (not counted or t > counted + 15) then counted = t; UpdateAddOnMemoryUsage() end
+		if UpdateAddOnMemoryUsage and (not counted or t > counted + 60) then counted, busy = t, t + 2.5; UpdateAddOnMemoryUsage() end
+	end
+	-- A small window that stays: every addon, now and at its highest since the window was opened.
+	local watch
+	local function look()
+		local n, all = 0, {}
+		for _, e in ipairs(M.list) do
+			if e.addon and e.db() then
+				n = n + 1
+				all[n] = e.addon
+				local l = watch.lines[n]
+				if not l then
+					l = {}
+					for i, at in ipairs({ 14, 150, 210 }) do
+						l[i] = watch:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+						l[i]:SetPoint("TOPLEFT", at, -42 - n * 15)
+					end
+					watch.lines[n] = l
+				end
+				local v = share({ e.addon }) or 0
+				if not (busy and GetTime() < busy) then watch.most[e.addon] = math.max(watch.most[e.addon] or 0, v) end
+				l[1]:SetText(e.name)
+				l[2]:SetText(percent(v))
+				l[3]:SetText(percent(watch.most[e.addon] or 0))
+			end
+		end
+		local v = share(all) or 0
+		if not (busy and GetTime() < busy) then watch.most[1] = math.max(watch.most[1] or 0, v) end
+		watch.sum[2]:SetText(percent(v))
+		watch.sum[3]:SetText(percent(watch.most[1] or 0))
+		watch:SetHeight(66 + n * 15)
+	end
+	function M.Watch()
+		if not watch then
+			watch = CreateFrame("Frame", "LightWatch", UIParent)
+			watch:SetWidth(270)
+			watch:SetPoint("TOP", 0, -120)
+			watch:SetFrameStrata("HIGH")
+			watch:SetClampedToScreen(true)
+			watch:SetMovable(true)
+			watch:EnableMouse(true)
+			watch:RegisterForDrag("LeftButton")
+			watch:SetScript("OnDragStart", watch.StartMoving)
+			watch:SetScript("OnDragStop", watch.StopMovingOrSizing)
+			watch:Hide()
+			ns.GameFrame(watch, "What our addons cost", function() watch:Hide() end, function() return not M.plain() end)
+			watch.lines, watch.sum = {}, {}
+			for i, at in ipairs({ { 14, "All of ours" }, { 150, "" }, { 210, "" } }) do
+				watch.sum[i] = watch:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+				watch.sum[i]:SetPoint("TOPLEFT", at[1], -42)
+				watch.sum[i]:SetText(at[2])
+			end
+			for i, at in ipairs({ { 150, "Now" }, { 210, "Highest" } }) do
+				local h = watch:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+				h:SetPoint("TOPLEFT", at[1], -27)
+				h:SetText(at[2])
+			end
+			local wait = 0
+			watch:SetScript("OnUpdate", function(_, t) -- runs only while it is open
+				wait = wait + t
+				if wait >= 0.5 then wait = 0; look() end
+			end)
+		end
+		if watch:IsShown() then return watch:Hide() end
+		watch.most = {}
+		busy = GetTime() + 2 -- opening windows is work too
+		look()
+		ns.WearFrames()
+		watch:Show()
 	end
 
 	local function fill()
@@ -119,16 +188,18 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			c:SetPoint("BOTTOMLEFT", 14, 38)
 			menu.cost = c:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 			menu.cost:SetPoint("LEFT")
+			c:SetScript("OnClick", function() menu:Hide(); M.Watch() end)
 			c:SetScript("OnEnter", function(self)
+				remember()
 				GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
 				ns.TipText(GameTooltip, "What our addons cost")
 				for _, e in ipairs(M.list) do
 					if e.addon and e.db() then
 						local one = { e.addon }
-						ns.AddTwo(GameTooltip, e.name, percent(share(one) or 0) .. "   " .. megs(one) .. " MB", 1, 1, 1, 1, 0.82, 0)
+						ns.AddTwo(GameTooltip, e.name, megs(one) .. " MB", 1, 1, 1, 1, 0.82, 0)
 					end
 				end
-				ns.AddLine(GameTooltip, "How much of the processor's work for each picture on the screen they take, over the last second or so. Below 1% you can't notice it. The memory does not slow the game.", 1, 1, 1, true)
+				ns.AddLine(GameTooltip, "The memory they use. It does not slow the game.\nClick: a small window that stays open and shows the work of each addon, now and at its highest. Below 1% you can't notice it.", 1, 1, 1, true)
 				GameTooltip:Show()
 			end)
 			c:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -144,8 +215,8 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		end
 		if menu:IsShown() then return menu:Hide() end
 		fill()
-		remember()
-		cost()
+		busy = math.max(busy or 0, GetTime() + 2) -- opening the menu is work too: not shown as what the addons cost
+		menu.cost:SetText("All of ours: measuring...")
 		ns.WearFrames()
 		menu:ClearAllPoints()
 		menu:SetPoint("TOPRIGHT", button, "BOTTOMLEFT", 6, 6)

@@ -1,4 +1,4 @@
-Professionlight 0.21.8 (World of Warcraft: Forever, Horde, English game client)
+Professionlight 0.21.9 (World of Warcraft: Forever, Horde, English game client)
 
 Tells you what to make, gather or train next for every profession you have.
 /professionlight shows or hides the window. The button by the minimap opens a menu
