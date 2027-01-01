@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Lootlight
 ## Notes: Tells you when loot in a dungeon is good for your spec.
-## Version: 0.32.4
+## Version: 0.33.0
 ## SavedVariables: LightLang, LootlightAccount
 ## SavedVariablesPerCharacter: LootlightDB
 ## AddonCompartmentFunc: Lootlight_OnCompartment
@@ -14,4 +14,5 @@ Source.lua
 Bags.lua
 Alts.lua
 Panel.lua
+Marks.lua
 Options.lua

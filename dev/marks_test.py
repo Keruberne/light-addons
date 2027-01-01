@@ -1,0 +1,44 @@
+"""Item levels and arrows on gear: in the character and inspect windows, the game's bags and Bagnon's."""
+import runpy
+T=runpy.run_path('keep_test.py'); mk=T['mk']; I=dict(T['I'])
+I[900001]=('Ruined Pelt','',15,0,0,''); I[910001]=('Good Pants','INVTYPE_LEGS',4,2,15,'90 Armor\n+12 Agility\n+12 Strength\n+12 Stamina'); I[910002]=('Later Pants','INVTYPE_LEGS',4,2,23,'95 Armor\n+14 Agility\n+14 Strength\n+14 Stamina'); I[910003]=('Plate','INVTYPE_LEGS',4,4,15,'200 Armor\n+30 Strength'); I[910004]=('Bag','INVTYPE_BAG',1,0,0,'')
+lua,g,ns,fire=mk('DRUID',22,I,{7:900010},('Staves',))
+lua.execute('''local mc=CreateFrame function CreateFrame(k,n,p,...) local f=mc(k,n,p,...) 
+ return f end
+C_Item.GetDetailedItemLevelInfo=function(l) return 20+tonumber(l:match("item:(%d+)"))%10 end ITEM_QUALITY_COLORS={[1]={r=1,g=1,b=1},[2]={r=0,g=1,b=0}}
+C_AddOns={IsAddOnLoaded=function(n) return n==OTHER,n==OTHER end}
+function region() local r={shown=false,text=""} return setmetatable(r,{__index=function(s,k) if k=="SetText" then return function(_,t) r.text=tostring(t) end elseif k=="SetShown" then return function(_,v) r.shown=v end elseif k=="Hide" then return function() r.shown=false end elseif k=="SetVertexColor" then return function(_,a) r.red=a end elseif k=="SetAlpha" then return function(_,a) r.alpha=a end end return function() end end}) end
+MADE=0
+function button(id) local b={id=id} b.GetID=function() return b.id end b.CreateFontString=function() MADE=MADE+1 b.t=region() return b.t end b.CreateTexture=function() b.u=region() return b.u end return b end
+function hooksecurefunc(t,f,h) if type(t)=="string" then h=f f=t t=_G end local o=t[f] t[f]=function(...) o(...) h(...) end end
+function PaperDollItemSlotButton_Update() end LEGS=button(7) AMMO=button(0) CharacterLegsSlot=LEGS
+Bagnon={Item={Update=function() end}} BIN={}
+function bitem(l,away) local b=button(1) b.info={hyperlink=l} b.IsCached=function() return away end b.Update=function(...) return Bagnon.Item.Update(...) end return b end
+ITM={button(1),button(2),button(3)} BAGIN={} for i,b in ipairs(ITM) do b.GetBagID=function() return 0 end end
+ContainerFrameCombinedBags={IsShown=function() return true end,UpdateItems=function() end,EnumerateValidItems=function() return ipairs(ITM) end}
+C_Container=C_Container or {} C_Container.GetContainerItemInfo=function(b,s) return BAGIN[s] and {hyperlink=LK(BAGIN[s])} end TIMERS={} C_Timer={After=function(t,f) TIMERS[#TIMERS+1]=f end} function RUN() local t=TIMERS TIMERS={} for _,f in ipairs(t) do f() end end''')
+lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Lootlight",NS) end')(open('Lootlight/Marks.lua').read(),'@Marks'); g.NS.db.spec='feral'
+g.PaperDollItemSlotButton_Update(g.LEGS); print('worn:',g.LEGS.t.text,g.LEGS.u.shown); assert g.LEGS.t.text=='20' and not g.LEGS.u.shown
+g.PaperDollItemSlotButton_Update(g.AMMO); assert g.AMMO.t is None
+def put(i,away=False): b=g.bitem(lua.eval('LK')(i),away); b.Update(b); return b
+b=put(910001); print('better:',b.t.text,b.u.shown,b.u.alpha); assert b.t.text=='21' and b.u.shown and b.u.alpha==1 and b.u.red==1
+l=put(910002); assert l.u.shown and l.u.alpha==0.6 # a level too early
+p=put(910003); assert p.t.text=='23' and not p.u.shown # not for a druid
+assert put(900001).t is None and put(910004).t is None and not put(910001,True).u.shown and put(910001,True).t.text=='21'
+# the button gets another item, then nothing
+b.info.hyperlink=lua.eval('LK')(900001); b.Update(b); assert b.t.text=='' and not b.u.shown; b.info.hyperlink=None; b.Update(b); b.info.hyperlink=lua.eval('LK')(910001); b.Update(b); assert b.u.shown
+# put on: the arrow goes by itself
+g.WORN[7]=910001; fire('PLAYER_EQUIPMENT_CHANGED',7); g.RUN(); assert not b.u.shown; g.WORN[7]=900010; fire('PLAYER_EQUIPMENT_CHANGED',7); g.RUN(); assert b.u.shown
+# still loading: drawn when it is there
+g.ITEMS[910001].late=True; fire('PLAYER_EQUIPMENT_CHANGED',7); g.RUN(); assert not b.u.shown; g.ITEMS[910001].late=None; g.RUN(); g.RUN(); assert b.u.shown
+# the game's bags
+g.BAGIN[1]=910001; g.BAGIN[2]=900001; f=g.ContainerFrameCombinedBags; f.UpdateItems(f); assert g.ITM[1].u.shown and g.ITM[2].t is None
+# the inspect window is loaded later
+lua.execute('InspectFrame={unit="target"} function InspectPaperDollItemSlotButton_Update() end'); fire('ADDON_LOADED','Blizzard_InspectUI'); c=g.button(7); g.InspectPaperDollItemSlotButton_Update(c); assert c.t.text=='20'
+# off and on; and out of the way of the other addon
+ns.db.marks=False; ns.Marks(); assert not b.u.shown and b.t.text=='' and g.LEGS.t.text=='20'; ns.db.marks=True; ns.Marks(); assert b.u.shown
+g.OTHER='SimpleItemLevel'; ns.Marks(); assert not b.u.shown and g.LEGS.t.text==''; g.OTHER=None; ns.Marks(); assert b.u.shown
+# a secret or a fault never reaches the game's code
+b.info=None; b.Update(b); n=g.MADE
+lua.execute('B1=bitem(LK(910001)) local t=os.clock() for i=1,20000 do B1:Update() end MS=(os.clock()-t)/20000*1000'); print('ms a button: %.4f'%g.MS); assert g.MADE==n+1
+print('marks ok')

@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.32.4"
+ns.VERSION = "0.33.0"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -65,6 +65,7 @@ local function build()
 		ns.db.spec = list[at + 1] and list[at + 1].key or nil
 		pick:SetText(name())
 		ns.Draw()
+		if ns.NewVerdicts then ns.NewVerdicts() end
 	end)
 	refresh[#refresh + 1] = function() pick:SetText(name()) end
 	y = y - ROW - 2
@@ -88,6 +89,7 @@ local function build()
 		end
 		pick2:SetText(name2())
 		ns.Draw()
+		if ns.NewVerdicts then ns.NewVerdicts() end
 	end)
 	refresh[#refresh + 1] = function() pick2:SetText(name2()) end
 	y = y - ROW - 2
@@ -140,6 +142,8 @@ local function build()
 	check("noted", "Say at login what my other characters now know")
 	check("chat", "Say it in the chat too")
 	check("sound", "Sound when it is an upgrade")
+	check("levels", "Item level on worn gear, also when I inspect", function() ns.Marks() end)
+	check("marks", "Item level and upgrade arrow in my bags", function() ns.Marks() end)
 	check("mini", "Menu button by the minimap", function() ns.ShareButton() end)
 	check("frame", "Frame like the game's own windows", function() ns.WearFrames() end)
 	check("lock", "Lock the list in place", ns.Lock)
