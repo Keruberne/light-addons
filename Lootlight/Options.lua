@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.31.5"
+ns.VERSION = "0.32.0"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -49,13 +49,8 @@ local function build()
 	panel:SetPoint("CENTER")
 	panel:SetFrameStrata("DIALOG")
 	panel:EnableMouse(true)
-	local bg = panel:CreateTexture(nil, "BACKGROUND")
-	bg:SetAllPoints()
-	bg:SetColorTexture(0.04, 0.05, 0.07, 1)
-	y = -8
-	label("GameFontNormalLarge", 16, "Lootlight options")
-	button("Close", 60, W * 2 - 76, function() panel:Hide() end)
-	y = -44
+	ns.GameFrame(panel, "Lootlight options", function() panel:Hide() end)
+	y = -34
 	label("GameFontHighlightSmall", 18, "Judge loot for")
 	local pick
 	local function name()
@@ -123,6 +118,7 @@ local function build()
 	check("recipes", "Tell me of recipes my professions can use")
 	local left, top = y, y + 8 * ROW
 	col, y = W, top -- the second column: bags, vendors, mail
+	check("beside", "The bag list beside the vendor, mail or bank", function() ns.PlaceBags() end)
 	check("shop", "Show what can go when I open a vendor")
 	check("sell", "Sell my worse gear when I open a vendor")
 	check("junk", "Sell grey junk when I open a vendor")
@@ -144,6 +140,7 @@ local function build()
 	check("chat", "Say it in the chat too")
 	check("sound", "Sound when it is an upgrade")
 	check("mini", "Menu button by the minimap", function() ns.ShareButton() end)
+	check("frame", "Frame like the game's own windows", function() ns.WearFrames() end)
 	check("lock", "Lock the list in place", ns.Lock)
 	y = math.min(y, right)
 	y = y - 10

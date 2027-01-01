@@ -675,7 +675,7 @@ end
 ---------------------------------------------------------------- the list
 local GROUPS = { { "go", "Can go" }, { "send", "Send" }, { "use", "Use now" }, { "ask", "Not sure" }, { "keep", "Keep" } }
 local COLOR = { go = "ffffb84d", send = "ffd98cff", use = "ff4de06a", ask = "ffffd100", keep = "ff7fd4ff" }
-local PER, ROW, W = 12, 30, 440
+local PER, ROW, W, TOP, FOOT = 9, 44, 440, 76, 32 -- lines, their height, and what is above and below them
 local box, tabs, rows, shown, page = nil, {}, {}, "go", 1
 local function open(frame) return frame and frame:IsShown() and true or false end
 local banking = false -- whether the bank is open: only then does the game say what lies in it
@@ -1199,7 +1199,7 @@ local function handy(r, e)
 		end
 		r.mark:SetShown(word ~= nil)
 	end
-	for _, k in ipairs({ "name", "say" }) do r[k]:SetWidth(W - 56 - (wide and 88 or 0) - (word and 50 or 0)) end
+	for _, k in ipairs({ "name", "say" }) do r[k]:SetWidth(W - 72 - (wide and 88 or 0) - (word and 50 or 0)) end
 end
 local function press(parent, str, w, fn)
 	local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -1210,25 +1210,24 @@ local function press(parent, str, w, fn)
 end
 local function build()
 	box = CreateFrame("Frame", "LootlightBags", UIParent)
-	box:SetSize(W, 110 + PER * ROW)
-	box:SetPoint("CENTER", -60, 40)
+	box:SetSize(W, TOP + PER * ROW + FOOT)
 	box:SetFrameStrata("HIGH")
 	box:SetClampedToScreen(true)
 	box:SetMovable(true)
 	box:EnableMouse(true)
 	box:RegisterForDrag("LeftButton")
-	box:SetScript("OnDragStart", box.StartMoving)
-	box:SetScript("OnDragStop", box.StopMovingOrSizing)
-	local bg = box:CreateTexture(nil, "BACKGROUND")
-	bg:SetAllPoints()
-	bg:SetColorTexture(0.04, 0.05, 0.07, 0.96)
-	local t = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	t:SetPoint("TOPLEFT", 12, -10)
-	t:SetText("My bags")
+	box:SetScript("OnDragStart", function(self) if not (self.secure and InCombatLockdown()) then self:StartMoving() end end)
+	box:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		local x, y = self:GetLeft(), self:GetTop()
+		if self.host then self.moved = true -- beside a window it is moved for this time only
+		elseif x and y then ns.db.bagsAt = { x, y } end
+	end)
+	ns.GameFrame(box, "My bags", function() box:Hide() end)
 	-- What vendors paid and repairs took: today beside the title, the rest when pointing at it.
 	local purse = CreateFrame("Frame", nil, box)
-	purse:SetSize(270, 20)
-	purse:SetPoint("TOPLEFT", 84, -6)
+	purse:SetSize(W - 28, 18)
+	purse:SetPoint("TOPLEFT", 14, -25)
 	purse:EnableMouse(true)
 	purse.text = purse:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	purse.text:SetPoint("LEFT")
@@ -1254,22 +1253,34 @@ local function build()
 		purse.text:SetText(d and "Today: " .. ns.Purse(d) or "Sold and repaired")
 	end
 	ns.MoneyLine()
-	press(box, "Close", 60, function() box:Hide() end):SetPoint("TOPRIGHT", -8, -6)
 	for i, g in ipairs(GROUPS) do
 		tabs[g[1]] = press(box, g[2], 84, function() shown, page = g[1], 1; draw() end)
-		tabs[g[1]]:SetPoint("TOPLEFT", 8 + (i - 1) * 85, -34)
+		tabs[g[1]]:SetPoint("TOPLEFT", 9 + (i - 1) * 85, -47)
+		local line = tabs[g[1]]:CreateTexture(nil, "OVERLAY") -- under the one that is open
+		line:SetPoint("BOTTOMLEFT", 6, -4)
+		line:SetPoint("BOTTOMRIGHT", -6, -4)
+		line:SetHeight(2)
+		line:SetColorTexture(1, 0.82, 0)
+		tabs[g[1]].line = line
 	end
 	for i = 1, PER do
 		local r = CreateFrame("Button", nil, box)
 		r:SetSize(W - 20, ROW - 2)
-		r:SetPoint("TOPLEFT", 10, -62 - (i - 1) * ROW)
+		r:SetPoint("TOPLEFT", 10, -TOP - (i - 1) * ROW)
+		local ground = r:CreateTexture(nil, "BACKGROUND")
+		ground:SetAllPoints()
+		ground:SetColorTexture(1, 0.9, 0.7, i % 2 == 1 and 0.07 or 0.025)
+		local glow = r:CreateTexture(nil, "HIGHLIGHT")
+		glow:SetAllPoints()
+		glow:SetColorTexture(1, 0.82, 0, 0.1)
 		r.icon = r:CreateTexture(nil, "ARTWORK")
-		r.icon:SetSize(24, 24)
-		r.icon:SetPoint("LEFT", 2, 0)
-		for k, y in pairs({ name = -1, say = -14 }) do
-			r[k] = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-			r[k]:SetPoint("TOPLEFT", 32, y)
-			r[k]:SetWidth(W - 56); r[k]:SetJustifyH("LEFT"); r[k]:SetWordWrap(false)
+		r.icon:SetSize(32, 32)
+		r.icon:SetPoint("LEFT", 5, 0)
+		for k, y in pairs({ name = -4, say = -18 }) do
+			r[k] = r:CreateFontString(nil, "OVERLAY", k == "name" and "GameFontHighlight" or "GameFontHighlightSmall")
+			r[k]:SetPoint("TOPLEFT", 44, y)
+			r[k]:SetWidth(W - 68); r[k]:SetJustifyH("LEFT"); r[k]:SetWordWrap(k == "say")
+			if r[k].SetMaxLines then r[k]:SetMaxLines(k == "say" and 2 or 1) end
 		end
 		r:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -1283,21 +1294,50 @@ local function build()
 		rows[i] = r
 	end
 	box.sum = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	box.sum:SetPoint("BOTTOMLEFT", 12, 8)
+	box.sum:SetPoint("BOTTOMLEFT", 14, 11)
 	box.sum:SetWidth(W - 130); box.sum:SetJustifyH("LEFT")
 	box.on = press(box, "Next", 50, function() page = page + 1; draw() end)
-	box.on:SetPoint("BOTTOMRIGHT", -10, 8)
+	box.on:SetPoint("BOTTOMRIGHT", -12, 8)
 	box.back = press(box, "Back", 50, function() page = page - 1; draw() end)
-	box.back:SetPoint("BOTTOMRIGHT", -64, 8)
+	box.back:SetPoint("BOTTOMRIGHT", -66, 8)
 	if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, "LootlightBags") end
+end
+-- Beside the window it is about: the vendor, the mail, the bank or the auctions. Else where the player has put it.
+local function host()
+	if not ns.db.beside then return nil end
+	for _, w in ipairs({ MerchantFrame or false, OpenMailFrame or false, MailFrame or false, AuctionHouseFrame or false, banking and BankFrame or false }) do
+		if w and w:IsShown() and w.GetRight and readable(w:GetRight()) then return w end
+	end
+end
+local function settle(anew)
+	if InCombatLockdown() and box.secure then return end
+	local w = host()
+	if not anew and (w == box.host or box.moved and w) then return end
+	if w ~= box.host then box.moved = nil end
+	box.host = w
+	box:ClearAllPoints()
+	local at = ns.db.bagsAt
+	if w then
+		local k = w:GetEffectiveScale() / box:GetEffectiveScale() -- its places in our measure
+		local right, left, wide = w:GetRight() * k, w:GetLeft() * k, UIParent:GetWidth() * UIParent:GetEffectiveScale() / box:GetEffectiveScale()
+		if right + 8 + W > wide and left - 8 >= W then box:SetPoint("TOPRIGHT", w, "TOPLEFT", -8, 0) else box:SetPoint("TOPLEFT", w, "TOPRIGHT", 8, 0) end
+	elseif at then box:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", at[1], at[2])
+	else box:SetPoint("CENTER", -60, 40) end
 end
 local tries = 0
 function draw()
 	if not (box and box:IsShown()) then return end
+	settle()
 	ns.MoneyLine()
 	local all, late = collect()
-	for _, g in ipairs(GROUPS) do tabs[g[1]]:SetText(("|c%s%s (%d)|r"):format(COLOR[g[1]], g[2], #all[g[1]])) end
+	for _, g in ipairs(GROUPS) do
+		local b, n = tabs[g[1]], #all[g[1]]
+		b:SetText(("|c%s%s (%d)|r"):format(COLOR[g[1]], g[2], n))
+		b:SetAlpha(n == 0 and g[1] ~= shown and 0.55 or 1)
+		b.line:SetShown(g[1] == shown)
+	end
 	local list = all[shown]
+	if not (box.secure and InCombatLockdown()) then box:SetHeight(TOP + math.max(3, math.min(PER, #list)) * ROW + FOOT) end -- as high as it has to be
 	page = math.max(1, math.min(page, math.ceil(#list / PER)))
 	for i = 1, PER do
 		local e, r = list[(page - 1) * PER + i], rows[i]
@@ -1327,10 +1367,12 @@ function ns.ShowBags(group)
 	if InCombatLockdown() then print("|cffffd100Lootlight:|r your bags, after the fight."); return end
 	if not box then build() end
 	shown, page, tries = group or "go", 1, 0
+	if not box:IsShown() or not box.host then box.moved = nil; settle(true) end
 	box:Show()
 	draw()
 end
 function ns.Redraw() if box and box:IsShown() and not InCombatLockdown() then draw() end end -- after a change in the options
+function ns.PlaceBags() if box then box.moved = nil; settle(true) end end
 function ns.ToggleBags() if box and box:IsShown() then box:Hide() else ns.ShowBags() end end
 
 ---------------------------------------------------------------- putting on what is clearly better
