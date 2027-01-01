@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.3.4"
+ns.VERSION = "0.3.5"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -180,36 +180,10 @@ local function tint(unit)
 	end
 	return 1, 1, 1
 end
--- Should somebody else write a line "<Guild>" on the plate, it is made invisible: we write our own, as the game does without plates.
-local tribes = setmetatable({}, { __mode = "k" }) -- plate -> that line
-local function find(f, deep)
-	for _, r in ipairs({ f:GetRegions() }) do
-		if r.GetText and r ~= f.name then
-			local ok, t = pcall(r.GetText, r)
-			t = ok and readable(t)
-			if type(t) == "string" and t:find("^%s*<.+>%s*$") then return r end
-		end
-	end
-	for _, c in ipairs(deep > 0 and { f:GetChildren() } or {}) do
-		if not (c.IsForbidden and c:IsForbidden()) then
-			local r = find(c, deep - 1)
-			if r then return r end
-		end
-	end
-end
-local function tribe(f, hide) -- f: the game's frame on the plate
-	local plate = f.GetParent and f:GetParent()
-	if not plate or not plate.GetRegions then return end
-	if hide and not tribes[plate] then
-		local ok, r = pcall(find, plate, 3)
-		tribes[plate] = ok and r or nil
-	end
-	if tribes[plate] then tribes[plate]:SetAlpha(hide and 0 or 1) end
-end
 local function erase(unit)
 	local t = texts[unit]
 	if not t then return end
-	if t.of and t.of.name then t.of.name:SetAlpha(1); tribe(t.of, false) end
+	if t.of and t.of.name then t.of.name:SetAlpha(1) end
 	t:Hide()
 	texts[unit], t.of = nil, nil
 	free[#free + 1] = t
@@ -252,8 +226,8 @@ local function write(f) -- f: the game's frame on the plate
 	local guild = ns.db.clan and ask(GetGuildInfo, unit)
 	t.clan:SetText(type(guild) == "string" and guild ~= "" and "<" .. guild .. ">" or "")
 	t.clan:SetTextColor(tint(unit))
+	t:SetPoint("BOTTOM", f.name, "BOTTOM", 0, type(guild) == "string" and guild ~= "" and ns.db.size * 0.9 + 2 or 0) -- the guild takes the place of the name, not of the head
 	f.name:SetAlpha(0)
-	tribe(f, true)
 	t:Show()
 end
 local function color() -- all of them anew
@@ -272,8 +246,8 @@ function ns.Write(unit) -- a new plate
 	local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, unit)
 	if not ok or type(plate) ~= "table" then return end
 	write(plate.UnitFrame)
-	if texts[unit] then -- the other addon may come after us
-		C_Timer.After(0.2, function() local t = texts[unit]; if t and t.of and t.of.unit == unit then tribe(t.of, true) end end)
+	if texts[unit] then -- the game may hear the guild of somebody new a moment later
+		C_Timer.After(1, function() local t = texts[unit]; if t and t.of and t.of.unit == unit then write(t.of) end end)
 	end
 end
 ns.Erase = erase
