@@ -14,4 +14,15 @@ W.on[1069]=True; W.lines[1069]=1; W.prog[1069]='all'; look('in Ratchet',62.4,38.
 W.prog[898]='all'; look('he is safe',62.4,38.6); assert 'Stay close' not in (ns.travel or '') and ns.errand
 # Va'xug stays behind: it is the Eye that is led
 ns.Open('horde/05-stonetalon-mountains'); j=next(i for i,s in ns.steps.items() if s.title=='A Void Path'); on(98252,1); assert ns.Escort(j)=='Eye of Kilrogg' and ns.steps[j].note.startswith('Lead the Eye of Kilrogg out')
+# somebody is out with another player: Skip there, and five minutes later the arrow leads back
+ns.Open('horde/05-stonetalon-mountains'); j=next(i for i,s in ns.steps.items() if any(hasattr(r,'q') and r.k=='A' and r.q==6641 for r in s.values()))
+for r in ns.steps[j].values():
+    if hasattr(r,'q') and r.k=='A' and r.q!=6641: W.done[r.q]=True
+W.level=22; ns.level=22; ns.db.paths=False; ns.db.sell=False; lua.execute('NOW=1000 function time() return NOW end MY=0 C_Map.GetBestMapForUnit=function() return 1440 end'); g=lua.globals()
+def az(px,py): F=lua.eval('NS.F[1440]'); W.c=1; W.x,W.y=F[4]+(F[5]-F[4])*py/100,F[2]+(F[3]-F[2])*px/100
+ns.db.taxi=lua.eval('setmetatable({},{__index=function() return true end})')
+az(11.98,34.6); ns.db.pos=j; ns.db.skip=lua.table(); upd(); assert ns.cur==j,(ns.cur,j); print([ (r.goal.k,r.goal.text,r.state) for r in ns.rows.values()])
+ns.errand=None; ns.Skip(); print('after Skip',ns.cur,ns.db.away and ns.db.away.at); assert ns.cur!=j and ns.db.away
+g.NOW=1200; ns.Refresh(); assert ns.cur!=j; g.NOW=1301; ns.Refresh(); assert ns.cur==j and not ns.db.away
+ns.errand=None; ns.Skip(); az(60,60); g.NOW=1700; ns.Refresh(); assert ns.cur!=j and not ns.db.away # far away by now: left alone
 print('escort ok')

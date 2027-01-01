@@ -7,8 +7,8 @@ On with the rest of the quest; try again on the way back.	Fortsätt med resten a
 Next stop: the Auction House.	Nästa stopp: Auktionshuset.
 Come back later, or use the Auction House.	Kom tillbaka senare, eller använd Auktionshuset.
 %s has turned the game's marker off for now: %s	%s har stängt av spelets markör just nu: %s
-Is %s gone? Then another player is on this quest: do something else close by, and look again in a few minutes.	Är %s borta? Då gör en annan spelare uppdraget. Gör något annat i närheten och titta igen om några minuter.
-%s Is %s gone? Then another player is on this quest: do something else close by, and look again in a few minutes.	%s Är %s borta? Då gör en annan spelare uppdraget. Gör något annat i närheten och titta igen om några minuter.
+Is %s gone? Then another player is on this quest: press Skip here, and the arrow comes back in five minutes.	Är %s borta? Då gör en annan spelare uppdraget. Tryck på Hoppa här, så kommer pilen tillbaka om fem minuter.
+%s Is %s gone? Then another player is on this quest: press Skip here, and the arrow comes back in five minutes.	%s Är %s borta? Då gör en annan spelare uppdraget. Tryck på Hoppa här, så kommer pilen tillbaka om fem minuter.
 Mailbox	Brevlåda
 Fly to Thunder Bluff	Flyg till Thunder Bluff
 You go back later:	Du kommer tillbaka senare:
@@ -478,3 +478,6 @@ Stop reading	Sluta läsa
 Button that reads the tip aloud	Knapp som läser upp tipset
 In English. Click again to stop.	På engelska. Klicka igen för att sluta.
 the sound can't be played. New sounds need a restart of the game.	ljudet går inte att spela. Nya ljud kräver att spelet startas om.
+%s is out with another player. The arrow comes back here in five minutes, if you are still near.	%s är ute med en annan spelare. Pilen kommer tillbaka hit om fem minuter, om du är nära då.
+Way to %s	Vägen till %s
+round the mountain	runt berget

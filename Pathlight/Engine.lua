@@ -64,7 +64,7 @@ local function escorts(steps)
 			if g.k == "A" and g.hands and g.who and walk[g.q] and not STAYS[g.q] then
 				who[g.q] = LED[g.q] or g.who
 				step.said = step.said or step.note -- what Pathlight Voice reads
-				step.note = (step.note and step.note ~= "" and step.note .. " " or "") .. ("Is %s gone? Then another player is on this quest: do something else close by, and look again in a few minutes."):format(g.who)
+				step.note = (step.note and step.note ~= "" and step.note .. " " or "") .. ("Is %s gone? Then another player is on this quest: press Skip here, and the arrow comes back in five minutes."):format(g.who)
 				break
 			end
 		end
@@ -1510,9 +1510,25 @@ local function due(rows)
 	if best and busy(rows) then return nil, best end
 	return best
 end
+-- Somebody was out with another player when they came: five minutes later, still near, they are led back to him.
+local function again(db)
+	local a = db.away
+	if not a or a.id == db.id and time() < a.at then return end
+	db.away = nil
+	local step = a.id == db.id and ns.steps[a.step]
+	if not step or not db.skip[a.step] or ns.Escort(ns.cur) then return end
+	for _, g in ipairs(step) do
+		if g.k == "A" and walkers[ns.steps][g.q] and ns.Near(g, 1200) and not onQuest(g.q) and not completed(g.q) then
+			db.skip[a.step] = nil
+			db.pos = math.min(db.pos, a.step)
+			return
+		end
+	end
+end
 function ns.Refresh()
 	local db = ns.db
 	if not ns.steps then return end
+	again(db)
 	if ns.checked ~= db.id then -- skipped before 0.15.8, only because the level was missing
 		ns.checked = db.id
 		for k in pairs(db.skip) do
@@ -1588,7 +1604,15 @@ function ns.Skip()
 	if ns.cur == ns.db.pos and ns.hold ~= ns.cur then
 		for _, r in ipairs(ns.rows) do if r.along and not r.extra then ns.hold = ns.cur; return ns.Refresh() end end
 	end
+	local step, r = ns.steps[ns.cur], nil
+	for _, v in ipairs(ns.rows) do if v.state == "open" and not v.extra and not v.along then r = v break end end
+	local who = r and r.goal.k == "A" and not onQuest(r.goal.q) and walkers[ns.steps][r.goal.q]
 	ns.db.skip[ns.cur] = true
+	if who and ns.Near(r.goal, 60) then -- out with another player: he will be back, and so shall we
+		ns.db.away = { id = ns.db.id, step = ns.cur, at = time() + 300 }
+		C_Timer.After(301, function() ns.Refresh() end)
+		ns.Say(("%s is out with another player. The arrow comes back here in five minutes, if you are still near."):format(r.goal.who))
+	end
 	ns.Refresh()
 end
 

@@ -27,7 +27,7 @@ lua.execute('F:SetFormattedText("%d m",12)'); assert g.F.text=='12 m'
 import way; from notes import notes
 N=[(s[0],n) for c,r in (({'MAGE'},{'Troll'}),({'HUNTER','DRUID'},{'Tauren'})) for s,t,n,f in notes(c,r) if n and s[0] in ('horde/02-the-barrens','horde/03-silverpine-forest','horde/05-stonetalon-mountains','horde/06-hillsbrad-foothills','horde/04-the-barrens','horde/07-ashenvale','horde/troll/01-durotar','horde/tauren/01-mulgore','class/hunter/taming-the-beast-horde','class/druid/bear-form','class/druid/cure-poison','class/druid/cat-form','class/druid/aquatic-form')]
 left=[x for x in N if way.T(x[1])==x[1]]; print(len(N),'tips, English left:',left); assert len(N)>250 and not left
-V="On the way west, Va'xug Firefure is stuck in a ravine south of the main road, south-east of Astranaar. Shadowhorn Stags and Ashenvale Bears roam the woods all around it."; E=" Is Va'xug Firefure gone? Then another player is on this quest: do something else close by, and look again in a few minutes."
+V="On the way west, Va'xug Firefure is stuck in a ravine south of the main road, south-east of Astranaar. Shadowhorn Stags and Ashenvale Bears roam the woods all around it."; E=" Is Va'xug Firefure gone? Then another player is on this quest: press Skip here, and the arrow comes back in five minutes."
 s=way.T(V+E); print(s); assert 'sitter Va' in s and 'Är Va' in s and ' the ' not in s
 U='The naga hold the ruins far out in the deep water, and they come in pairs.'; assert way.T(U+E)==U+E # a tip without Swedish stays whole
 print('sv ok')

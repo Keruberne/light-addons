@@ -12,7 +12,7 @@ def new(cls,form=None,db=None,group=False,pet=False):
     function UnitIsUnit(a,b) if HIDE then return SECRET end return a==TARGET end function SetPortraitTexture(t,u) t.portrait=u LooksAt[#LooksAt+1]=u end function IsStealthed() return STEALTH end
     local mk=CreateFrame local function dec(f) if not f.decked then f.decked=true f.GetFrameLevel=function() return 1 end f.EnableMouse=function(s,v) s.mouse=v end f.UnregisterEvent=function(s,e) if s.ev then s.ev[e]=nil end end
       for _,k in ipairs{"CreateTexture","CreateFontString"} do local o=f[k] f[k]=function(...) local t=o(...) t.SetVertexColor=function(s,a,b,c) s.col={a,b,c} end t.SetTexture=function(s,x) s.tex=x end t.SetFormattedText=function(s,x,y) s.fmt=y end
-        t.SetText=function(s,x) s.str=x end t.Show=function(s) s.on=true end t.Hide=function(s) s.on=false end t.SetShown=function(s,v) s.on=v end t.SetColorTexture=function(s,r,gg,b) s.flat=r end return t end end end return f end
+        t.SetText=function(s,x) s.str=x end t.Show=function(s) s.on=true end t.Hide=function(s) s.on=false end t.SetShown=function(s,v) s.on=v end t.GetParent=function() return f end t.SetPoint=function(s,...) s.at={...} end t.SetColorTexture=function(s,r,gg,b) s.flat=r end return t end end end return f end
     function CreateFrame(...) local f=dec(mk(...)) f.SetCooldownFromDurationObject=function(s,d) s.clock=d end f.Clear=function(s) s.clock=nil end return f end
     PL={} function plate(u) local bar=CreateFrame("StatusBar") bar.GetStatusBarTexture=function() return {} end local c=CreateFrame("Frame") c.SetAlpha=function(s,a) s.alpha=a end
       local uf={HealthBarsContainer={healthBar=bar},ClassificationFrame=c} PL[u]={UnitFrame=uf,GetChildren=function(s) return uf,s.quest end} return PL[u] end
@@ -34,7 +34,7 @@ def new(cls,form=None,db=None,group=False,pet=False):
     for f in('Menu','Svenska','UI','Plates','Bars'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("AnsheUI",NS) end')(open('AnsheUI/%s.lua'%f,encoding='utf8').read(),f)
     if db: g.AnsheUIDB=lua.table_from(db)
     g.fire('PLAYER_LOGIN'); g.flush(); return lua,g,g.NS
-lua,g,ns=new('DRUID',5,group=True)
+lua,g,ns=new('DRUID',5,group=True); assert ns.db.faces==False; ns.db.faces=True; ns.Refresh()
 lua.execute('function dof(u) for _,f in ipairs(frames) do if rawget(f,"paint") and rawget(f,"class")==PL[u].UnitFrame.ClassificationFrame then return f end end end')
 def see(u):
     d=g.dof(u); 
@@ -73,6 +73,8 @@ d=g.dof('nameplate1'); assert d.shown and d.face.portrait=='nameplate1' and not 
 for k,crown,star in(('elite',1,0),('worldboss',1,0),('rareelite',1,1),('rare',0,1),('normal',0,0),('trivial',0,0)): g.KIND['nameplate1']=k; g.fire('UNIT_CLASSIFICATION_CHANGED','nameplate1'); assert (bool(d.crown.on),bool(d.star.on))==(bool(crown),bool(star)),k
 ns.db.faceTarget=True; g.TARGET='nameplate2'; ns.Refresh(); assert not d.shown and g.dof('nameplate2').shown and d['class'].alpha==1 and g.dof('nameplate2')['class'].alpha==0
 g.HIDE=True; g.TARGET='nameplate1'; g.fire('PLAYER_TARGET_CHANGED'); assert d.shown and not g.dof('nameplate2').shown; g.HIDE=False; ns.db.faceTarget=False; ns.Refresh(); assert g.dof('nameplate2').shown
+# plain plates: no face, the game's own mark for an elite, and the quest sign beside it
+ns.db.faces=False; g.KIND['nameplate1']='elite'; ns.Refresh(); assert not d.shown and d['class'].alpha==1 and d.quest.at[4]==-24; g.KIND['nameplate1']=None; ns.Refresh(); assert d.quest.at[4]==-3; ns.db.faces=True; ns.Refresh(); assert d.shown
 # a sign for what a quest asks for, until it is done
 lua.execute('QU={nameplate1=true} C_QuestLog={UnitIsRelatedToActiveQuest=function(u) return QU[u] or false end}'); g.fire('QUEST_LOG_UPDATE'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert see('nameplate1')==((1,.82,.08),'enemy') or see('nameplate1')[1]=='on you',see('nameplate1'); g.REACT['nameplate1']=4; sv=g.THREAT['player/nameplate1']; g.THREAT['player/nameplate1']=None; ns.Refresh(); assert see('nameplate1')==((1,.82,.08),'neutral'); g.REACT['nameplate1']=2; ns.Refresh(); assert see('nameplate1')==((1,.82,.08),'enemy') and round(d.ring.col[1],2)==.95; g.THREAT['player/nameplate1']=sv; ns.Refresh(); assert d.quest.on and not g.dof('nameplate2').quest.on; ns.db.quest=False; ns.Refresh(); assert not d.quest.on; ns.db.quest=True; ns.Refresh(); assert d.quest.on; lua.execute('QU={}'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert not d.quest.on
 # the health, hidden or not; not when the game writes it

@@ -733,10 +733,8 @@ local function off(x, y, a, b)
 	local t = l > 0 and math.max(0, math.min(1, ((x - a[1]) * dx + (y - a[2]) * dy) / l)) or 0
 	return far(x, y, a[1] + dx * t, a[2] + dy * t)
 end
-local function approach(x, y, leg, now)
-	if not (leg and leg.pass and leg.over) or leg.sneak or leg.jump or leg.key:sub(-1) ~= "a" then return nil end
-	local all = waysTo(leg)
-	if not all then return nil end
+-- From here along the nearest of the real ways: its line, and how far along it one can walk about straight.
+local function bend(x, y, all, now, most, side, more, spare)
 	local p, near, at
 	for _, q in ipairs(all) do
 		local less = now and now.line == q and 40 or 0 -- no wavering between two
@@ -745,7 +743,7 @@ local function approach(x, y, leg, now)
 			if not near or d < near then p, near, at = q, d, k end
 		end
 	end
-	if near > 300 then return nil end
+	if not near or near > most then return nil end
 	local held = now and now.line == p and now.from or 0
 	local aim, long, last = at + 1, 0, nil
 	local me = { x, y }
@@ -753,25 +751,69 @@ local function approach(x, y, leg, now)
 	for k = at + 1, #p do
 		long, last = long + far(last[1], last[2], p[k][1], p[k][2]), p[k]
 		local straight, slack = far(x, y, p[k][1], p[k][2]), k <= held and 1.8 or 1
-		if long <= straight * (1 + 0.2 * slack) + 30 then
-			local wide = math.max(100 * slack, near + 20)
+		if long <= straight * (1 + more * slack) + spare then
+			local wide = math.max(side * slack, near + 20)
 			local free = true
 			for i = at + 1, k - 1 do if off(p[i][1], p[i][2], me, p[k]) > wide then free = false break end end
 			if free then aim = k end
 		end
 	end
-	if aim == #p then return nil end -- nothing in between: straight to the pass
+	if side < 100 and held > aim and held < #p and at < held then aim = held end -- near the end never back again
+	if aim == #p then return nil end -- nothing in between: straight there
+	return p, aim
+end
+local function rest(p, aim, x, y)
+	local d = far(p[#p][1], p[#p][2], x, y)
+	for i = aim, #p - 1 do d = d + far(p[i][1], p[i][2], p[i + 1][1], p[i + 1][2]) end
+	return d
+end
+-- The last stretch to an outpost or a town, when a mountain lies between: the same.
+local clear -- once it was straight on to a town, it stays so, unless they turn away from it: no wavering
+local function outpost(x, y, goal, now)
+	if not ns.db.passes or not goal or goal.ship or goal.line or goal.pass or goal.road or goal.street or not goal[1] or goal[3] then return nil end
+	local d = far(x, y, goal[1], goal[2])
+	if d < 60 or d > 1500 then return nil end
+	for _, n in pairs(ns.Taxi) do
+		if n[1] == goal.c and n[4] ~= 1454 and n[4] ~= 1456 and n[4] ~= 1458 and far(goal[1], goal[2], n[2], n[3]) < 120 then -- the cities have their streets
+			local all = waysTo({ c = n[1], n[2], n[3] })
+			local p, aim
+			if not all then return nil end
+			if clear and clear.at == all then
+				if d < clear.d + 60 then clear.d = math.min(clear.d, d); return nil end
+				clear = nil
+			end
+			p, aim = bend(x, y, all, now, 250, 45, 0.1, 15)
+			if not p or far(p[aim][1], p[aim][2], goal[1], goal[2]) < 60 then
+				if d < 400 then clear = { at = all, d = d } end
+				return nil
+			end
+			local key = ("town%d:%d,%d"):format(aim, floor(p[1][1]), floor(p[1][2]))
+			if now and now.key == key then return now end
+			local leg = {}
+			for k, v in pairs(goal) do if goal.key then leg[k] = v end end
+			leg.c, leg.map, leg[1], leg[2], leg.key, leg.up, leg.npc = goal.c, goal.map, p[aim][1], p[aim][2], key, false, nil
+			leg.line, leg.from, leg.step, leg.rest = p, aim, 1, rest(p, aim, goal[1], goal[2])
+			leg.text = goal.key and goal.text or ("Way to %s\n|cff999999%s|r"):format(n[5], "round the mountain")
+			return leg
+		end
+	end
+end
+local function approach(x, y, leg, now, target)
+	if not (leg and leg.pass and leg.over) then return outpost(x, y, leg or target, now) end
+	if leg.sneak or leg.jump or leg.key:sub(-1) ~= "a" then return nil end
+	local all = waysTo(leg)
+	if not all then return nil end
+	local p, aim = bend(x, y, all, now, 300, 100, 0.2, 30)
+	if not p then return nil end
 	local key = leg.key .. "way" .. aim .. ":" .. floor(p[1][1]) .. "," .. floor(p[1][2])
 	if now and now.key == key then return now end
-	local rest = far(p[#p][1], p[#p][2], leg[1], leg[2])
-	for i = aim, #p - 1 do rest = rest + far(p[i][1], p[i][2], p[i + 1][1], p[i + 1][2]) end
 	return { c = leg.c, map = leg.map, p[aim][1], p[aim][2], key = key, pass = leg.pass, over = leg.over, via = leg.via, up = false,
-		line = p, from = aim, step = 1, rest = rest, text = leg.text }
+		line = p, from = aim, step = 1, rest = rest(p, aim, leg[1], leg[2]), text = leg.text }
 end
 
 function ns.GhostLeg(x, y, c, target, now)
 	local leg = through(x, y, c, target, now)
-	return road(x, y, leg or target, now) or approach(x, y, leg, now) or leg
+	return road(x, y, leg or target, now) or approach(x, y, leg, now, target) or leg
 end
 -- Flagged for PvP while dead: a ghost cannot be attacked, so the time is best waited out as one.
 function ns.Flagged()
@@ -1052,7 +1094,7 @@ function plan(x, y, c, target, now)
 	local here = leg and ns.db.danger and C_Map and C_Map.GetBestMapForUnit and readable(C_Map.GetBestMapForUnit("player"))
 	if here and leg.c == c and (HARSH[here] or 0) > (ns.level or 60) + 2 then leg = through(x, y, c, leg, now) or leg end
 	leg = leg or through(x, y, c, target, now)
-	if not (leg and leg.ship) then leg = road(x, y, leg or target, now) or approach(x, y, leg, now) or leg end
+	if not (leg and leg.ship) then leg = road(x, y, leg or target, now) or approach(x, y, leg, now, target) or leg end
 	return leg, say
 end
 

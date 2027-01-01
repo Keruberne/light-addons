@@ -5,6 +5,11 @@ Drag the lights to where you want them. They stay put when this window is closed
 Energy bar below	Energimätare under
 Show the number too	Visa siffran också
 Show without an enemy too	Visa också utan fiende
+Warn when mana is too low to change form	Varna när manan inte räcker till att byta form
+No mana to change back	Ingen mana för att byta tillbaka
+No mana for %s	Ingen mana för %s
+Mana to change back, but for no spell	Mana för att byta tillbaka, men inte för en trollformel
+Last mana for %s: change now	Sista manan för %s: byt nu
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

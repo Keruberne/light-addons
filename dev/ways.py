@@ -1,6 +1,6 @@
 """The real way to every pass between zones, from the places round it, by Polestar's walking router. Writes Pathlight/Ways.lua.
 Lines run into each other like a river: "x,y x,y>2,5" goes on at the 5th point of the 2nd line."""
-import re,math,os
+import re,math,os,sys
 from multiprocessing import Pool
 import walk
 S=open('Pathlight/Routes.lua').read()
@@ -32,9 +32,15 @@ def dense(p,gap=10):
     for a,b in zip(p,p[1:]):
         n=max(1,int(math.dist(a,b)/gap)); o+=[(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n) for k in range(n)]
     return o+[p[-1]]
-if __name__=='__main__':
-    N={c:walk.nodes(c) for c in(0,1)}; jobs=[]
+if __name__=='__main__': # "python3 ways.py towns" works out the towns alone
+    only='towns' in sys.argv; old=[l for l in open('Pathlight/Ways.lua').read().split('\n') if re.match(r'\d,-?\d+,-?\d+\t',l)] if only else []
+    N={c:walk.nodes(c) for c in(0,1)}; jobs=[]; passes=len(SIDES); key=lambda c,x,y:'%d,%d,%d\t'%(c,math.floor(x+.5),math.floor(y+.5))
+    for t in walk.T: SIDES.append((t[0],0,t[1],t[2],1e9,1e9)) # the outposts and towns with a flight master
     for i,(c,m,x,y,u,v) in enumerate(SIDES):
+        if i>=passes: # from all round, near by
+            Q=[q for q in N[c] if 60<math.dist(q,(x,y))<1700]+[(x+r*math.cos(a*math.pi/8),y+r*math.sin(a*math.pi/8)) for r in(220,420,750) for a in range(16)]
+            jobs+=[(i,c,q[0],q[1],x,y) for q in Q]; continue
+        if only: continue
         b=box(m)
         for q in N[c]:
             if b and not(b['bottom']<=q[0]<=b['top'] and b['right']<=q[1]<=b['left']): continue
@@ -42,6 +48,7 @@ if __name__=='__main__':
     print(len(SIDES),'sides',len(jobs),'ways',flush=True)
     with Pool(2) as pool: R=pool.map(job,jobs,chunksize=20)
     out=[]; lines=pts=none=0
+    towns={key(t[0],t[1],t[2]) for t in walk.T}; out=[l for l in old if l.split('\t')[0]+'\t' not in towns]
     for i,(c,m,x,y,u,v) in enumerate(SIDES):
         W=[]
         for k,r in R:

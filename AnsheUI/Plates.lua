@@ -180,6 +180,7 @@ local function face(unit)
 	local kind = ns.db.marks and readable(call(UnitClassification, unit)) or "normal"
 	local elite, rare = kind == "elite" or kind == "rareelite" or kind == "worldboss", kind == "rare" or kind == "rareelite"
 	local m = rare and SILVER or GOLD
+	d.quest:SetPoint("RIGHT", d.quest:GetParent(), "LEFT", not show and (elite or rare) and -24 or -3, 0) -- without a face the game's own mark is there
 	d.crown:SetShown(elite)
 	d.crown:SetVertexColor(m[1], m[2], m[3])
 	d.star:SetShown(rare)

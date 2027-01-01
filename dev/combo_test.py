@@ -41,4 +41,23 @@ lua,g,ns=new('DRUID'); g.TARGET=1; g.fire('PLAYER_TARGET_CHANGED'); assert not g
 g.FORM=5; g.fire('UPDATE_SHAPESHIFT_FORM'); assert not g.CombolightFrame.shown; g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); assert g.CombolightFrame.shown
 lua.execute('local t=os.clock() for i=1,20000 do fire("UNIT_POWER_FREQUENT","player","ENERGY") end US=(os.clock()-t)/20000*1e6'); print('%.1f us each time'%g.US)
 g.LightMenu.Speak(True); assert ns.T('Energy bar below')=='Energimätare under'
+# a druid's mana: the game says by our curve whether it is enough to change
+lua,g,ns=new('DRUID',5)
+lua.execute("""PCT=1 FIGHT=false REST=false KNOWN={[5487]=true,[768]=true} Enum=Enum or {} Enum.LuaCurveType={Step=1} function IsPlayerSpell(i) return KNOWN[i] or false end function UnitAffectingCombat() return FIGHT end function IsResting() return REST end function UnitIsDeadOrGhost() return false end
+ C_Spell={GetSpellName=function(i) return ({[5487]="Bear Form",[768]="Cat Form",[774]="Rejuvenation",[8921]="Moonfire"})[i] end,GetSpellTexture=function() return 1 end,IsSpellUsable=function() return not SHORT,SHORT or false end,
+  GetSpellPowerCost=function(s) return ({[5487]={{type=0,cost=300}},[768]={{type=0,cost=300}},Rejuvenation={{type=0,cost=80}},Moonfire={{type=0,cost=100}}})[s] end}
+ C_CurveUtil={CreateCurve=function() local p={} return {SetType=function() end,AddPoint=function(_,x,y) p[#p+1]={x,y} end,At=function(_,x) local r=p[1][2] for _,q in ipairs(p) do if x>=q[1] then r=q[2] end end return r end} end}
+ function UnitPowerMax() return 1000 end function UnitPowerPercent(u,k,m,c) assert(u=="player" and k==0) return c:At(PCT) end
+ SIGN={} for _,f in ipairs(frames) do if rawget(f,"icon") and rawget(f,"text") then SIGN[#SIGN+1]=f f.SetAlpha=function(s,a) s.alpha=a end end end""")
+red,yel=g.SIGN[1],g.SIGN[2]; M=g.CombolightMana
+def at(p,e='UNIT_POWER_UPDATE'): g.PCT=p; g.fire(e,'player'); return M.shown,red.alpha,yel.alpha
+g.fire('UPDATE_SHAPESHIFT_FORM'); assert at(.9)==(True,0,0) and at(.41)==(True,0,0) and at(.35)==(True,0,1) and at(.3)==(True,0,1) and at(.29)==(True,1,0),at(.29)
+assert red.text.text=='No mana to change back' and not g.CombolightFrame.shown
+g.FORM=None; g.fire('UPDATE_SHAPESHIFT_FORM'); assert not M.shown; g.FIGHT=True; g.fire('PLAYER_REGEN_DISABLED'); assert at(.35)==(True,0,1) and yel.text.text=='Last mana for Bear Form: change now' and at(.1)==(True,1,0) and red.text.text=='No mana for Bear Form'
+g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); g.FORM=None; g.fire('UPDATE_SHAPESHIFT_FORM'); assert red.text.text=='No mana for Cat Form' # the last one used
+g.FIGHT=False; g.FORM=5; g.REST=True; g.fire('PLAYER_UPDATE_RESTING'); assert not M.shown; g.REST=False; g.fire('PLAYER_UPDATE_RESTING'); assert M.shown
+lua.execute('C_CurveUtil=nil SHORT=true'); g.fire('UPDATE_SHAPESHIFT_FORM'); assert (red.alpha,yel.alpha)==(1,0); g.SHORT=False; assert at(.1)==(True,0,0) # without curves
+ns.db.forms=False; ns.Refresh(); assert not M.shown; ns.ToggleOptions(); g.CombolightOptions.onOnShow(g.CombolightOptions); assert not M.shown; ns.db.forms=True; ns.Refresh(); assert M.shown and red.alpha==1
+lua.execute('KNOWN={}'); g.CombolightOptions.shown=False; g.FORM=None; g.FIGHT=True; lua2,g2,n2=new('DRUID'); assert not g2.CombolightMana.shown # too young for a form
+assert not new('ROGUE')[1].CombolightMana
 print('combo ok')

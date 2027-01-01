@@ -11,7 +11,7 @@ They speak English or Swedish: press the button by the minimap, then **Language*
 | **Professionlight** | Says what to make, gather, cook or train next |
 | **Talentlight** | Shows where the next talent point goes |
 | **Encounterlight** | Dungeon tips for each boss, and a warning when enemies cast |
-| **Combolight** | Combo points as five lights below your character, for rogues and druids in cat form |
+| **Combolight** | Combo points as five lights below your character, for rogues and druids in cat form; warns a druid when mana is too low to change form |
 | **An'she UI** (optional) | Bars for you and your target, threat colours, faces and marks on the plates of enemies, and clear signs when you are stunned or hidden |
 
 ## Install and update on Linux

@@ -2,10 +2,10 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.3.6"
+ns.VERSION = "0.3.7"
 function AnsheUI_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\AnsheUI\\"
-local DEFAULTS = { plates = true, tank = "form", bars = true, barScale = 1, far = true, quest = true, health = true, words = true, faces = true, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
+local DEFAULTS = { plates = true, tank = "form", bars = true, barScale = 1, far = true, quest = true, health = true, words = true, faces = false, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
 local SIZE, GAP = 64, 12
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 function ns.call(fn, ...) -- what the game answers, hidden or not; nil when it refuses
@@ -255,6 +255,7 @@ f:SetScript("OnEvent", function(_, e)
 		AnsheUIDB = AnsheUIDB or {}
 		ns.db = AnsheUIDB
 		for k, v in pairs(DEFAULTS) do if ns.db[k] == nil then ns.db[k] = v end end
+		if not ns.db.plain then ns.db.plain, ns.db.faces = true, false end -- since 0.3.7 the plates are plain; who wants the faces turns them on
 		druid = select(2, UnitClass("player")) == "DRUID"
 		hidden.icon:SetTexture(druid and ns.PATH .. "prowl" or "Interface\\Icons\\Ability_Stealth")
 		ns.Place()

@@ -2,12 +2,12 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.2.0"
 function Combolight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 local class = select(2, UnitClass("player"))
 if class ~= "ROGUE" and class ~= "DRUID" then return end -- nothing to count: no frame, no event
 
-local DEFAULTS = { energy = false, number = false, always = false, mini = true, frame = true, scale = 1 }
+local DEFAULTS = { energy = false, number = false, always = false, forms = true, mini = true, frame = true, scale = 1 }
 local PATH = "Interface\\AddOns\\Combolight\\"
 local SIZE, GAP, MAX, ENERGY, CAT = 30, 4, 5, 3, 1
 local function readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
@@ -81,8 +81,101 @@ local function fill()
 		if type(most) == "number" and type(now) == "number" then power:SetMinMaxValues(0, most); power:SetValue(now) end
 	end
 end
+
+---------------------------------------------------------------- a druid's mana: enough to change into a bear or a cat (again)?
+-- The mana is hidden from addons. But the game itself lays it on a curve of ours, which says 1 or 0, and that goes on to the sign as
+-- it is: seen or not seen. So nothing here knows the number.
+local MANA, BEAR, DIRE, BEARS, CATS = 0, 5, 8, { 9634, 5487 }, { 768 }
+local SPELLS = { 774, 8921 } -- Rejuvenation, Moonfire: a spell between two changes
+local hold, low, near, last, curves, watched
+if class == "DRUID" then
+	hold = CreateFrame("Frame", "CombolightMana", UIParent)
+	hold:SetSize(10, 24)
+	hold:SetFrameStrata("MEDIUM")
+	hold:Hide()
+	local function sign(r, g, b)
+		local f = CreateFrame("Frame", nil, hold)
+		f:SetAllPoints()
+		f.text = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+		f.text:SetPoint("CENTER", 14, 0)
+		f.text:SetTextColor(r, g, b)
+		f.text:SetShadowOffset(1, -1)
+		f.icon = f:CreateTexture(nil, "ARTWORK")
+		f.icon:SetSize(24, 24)
+		f.icon:SetPoint("RIGHT", f.text, "LEFT", -6, 0)
+		f.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+		f:SetAlpha(0)
+		return f
+	end
+	low, near = sign(1, 0.3, 0.25), sign(1, 0.82, 0.2)
+end
+local function knows(list)
+	for _, id in ipairs(list) do if readable(call(IsPlayerSpell or C_SpellBook and C_SpellBook.IsSpellKnown or tostring, id)) == true then return id end end
+end
+local function cost(spell)
+	for _, c in ipairs(spell and C_Spell and call(C_Spell.GetSpellPowerCost, spell) or {}) do
+		if readable(c.type) == MANA then return readable(c.cost) end
+	end
+end
+local function steps(...) -- a curve of steps: from, value, from, value
+	local c = C_CurveUtil.CreateCurve()
+	c:SetType(Enum.LuaCurveType.Step)
+	for i = 1, select("#", ...), 2 do c:AddPoint((select(i, ...)), (select(i + 1, ...))) end
+	return c
+end
+local function mana()
+	if not (hold and hold:IsShown()) or placing() then return end
+	if curves then
+		local a, b = call(UnitPowerPercent, "player", MANA, false, curves[1]), call(UnitPowerPercent, "player", MANA, false, curves[2])
+		if type(a) == "number" and type(b) == "number" then
+			low:SetAlpha(a)
+			near:SetAlpha(b)
+			return
+		end
+	end
+	local ok, _, short = pcall(C_Spell and C_Spell.IsSpellUsable or tostring, watched) -- without a curve only the last step is known
+	low:SetAlpha(ok and readable(short) == true and 1 or 0)
+	near:SetAlpha(0)
+end
+local function forms()
+	if not hold then return end
+	local now = readable(call(GetShapeshiftFormID))
+	local bear, cat = knows(BEARS), knows(CATS)
+	local spell = (now == BEAR or now == DIRE) and bear or now == CAT and cat or nil
+	if spell then last = spell end
+	local inside = spell ~= nil
+	spell = spell or last or bear or cat
+	local fight = readable(call(UnitAffectingCombat, "player")) == true
+	local show = ns.db.forms and spell and readable(call(UnitIsDeadOrGhost, "player")) ~= true and (fight or inside and readable(call(IsResting)) ~= true)
+	show = placing() and ns.db.forms or show
+	hold:SetShown(show and true or false)
+	if not show then return end
+	hold:ClearAllPoints()
+	hold:SetScale(ns.db.scale)
+	hold:SetPoint("TOP", bar, "BOTTOM", 0, ns.db.energy and -16 or -8)
+	watched = spell or 5487
+	local name = call(C_Spell and C_Spell.GetSpellName or tostring, watched)
+	local icon = call(C_Spell and C_Spell.GetSpellTexture or tostring, watched)
+	low.icon:SetTexture(icon)
+	near.icon:SetTexture(icon)
+	if inside or placing() then low.text:SetText("No mana to change back") else low.text:SetFormattedText("No mana for %s", name) end
+	if inside then near.text:SetText("Mana to change back, but for no spell") else near.text:SetFormattedText("Last mana for %s: change now", name) end
+	curves = nil
+	local price, most = cost(spell), readable(call(UnitPowerMax, "player", MANA))
+	if type(price) == "number" and type(most) == "number" and most > 0 and price > 0 and price < most and C_CurveUtil and Enum and Enum.LuaCurveType then
+		local more = 0
+		for _, id in ipairs(SPELLS) do more = math.max(more, cost(call(C_Spell.GetSpellName, id)) or 0) end -- by its name: the rank that is used
+		if more == 0 then more = most * 0.1 end
+		local a, b = price / most, math.min(1, (price + more) / most)
+		local ok, x, y = pcall(function() return steps(0, 1, a, 0), steps(0, 0, a, 1, b, 0) end)
+		if ok then curves = { x, y } end
+	end
+	if placing() then low:SetAlpha(1); near:SetAlpha(0) end
+	mana()
+end
 function ns.Refresh()
 	if not ns.db then return end
+	forms()
 	bar:SetShown(placing() or fits() and (ns.db.always or enemy()) or false)
 	power:SetShown(ns.db.energy)
 	count:SetShown(ns.db.number)
@@ -106,8 +199,9 @@ bar:SetScript("OnDragStop", function(self)
 end)
 
 ---------------------------------------------------------------- the options
-local LIST = { { "energy", "Energy bar below" }, { "number", "Show the number too" }, { "always", "Show without an enemy too" }, { "mini", "Menu button by the minimap" },
+local LIST = { { "energy", "Energy bar below" }, { "number", "Show the number too" }, { "always", "Show without an enemy too" }, { "forms", "Warn when mana is too low to change form" }, { "mini", "Menu button by the minimap" },
 	{ "frame", "Frame like the game's own windows" } }
+if class ~= "DRUID" then table.remove(LIST, 4) end
 local function make()
 	options = CreateFrame("Frame", "CombolightOptions", UIParent)
 	options:SetSize(300, 84 + #LIST * 26 + 34)
@@ -179,12 +273,12 @@ f:SetScript("OnEvent", function(_, e)
 		for k, v in pairs(DEFAULTS) do if ns.db[k] == nil then ns.db[k] = v end end
 		ns.Place()
 		ns.PlaceButton()
-		for _, n in ipairs({ "PLAYER_TARGET_CHANGED", "COMBO_TARGET_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }) do pcall(f.RegisterEvent, f, n) end
+		for _, n in ipairs({ "PLAYER_TARGET_CHANGED", "COMBO_TARGET_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "PLAYER_UPDATE_RESTING", "PLAYER_DEAD" }) do pcall(f.RegisterEvent, f, n) end
 		for _, n in ipairs({ "UNIT_POWER_FREQUENT", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER" }) do pcall(f.RegisterUnitEvent, f, n, "player") end
 		pcall(f.RegisterUnitEvent, f, "UNIT_FACTION", "target") -- a duel begins, or a friend turns
 		return ns.Refresh()
 	end
-	if e == "UNIT_POWER_FREQUENT" or e == "UNIT_POWER_UPDATE" then return fill() end
+	if e == "UNIT_POWER_FREQUENT" or e == "UNIT_POWER_UPDATE" then mana(); return fill() end
 	ns.Refresh()
 end)
 if not ns.Pad then

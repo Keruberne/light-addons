@@ -41,6 +41,13 @@ for row in ns.Ways.split('\n'):
         if m[2]: q+=L[int(m[2])-1][int(m[3])-1:]
         L.append(q); bad+=math.dist(q[-1],(x,y))>62
 print('lines that miss their pass:',bad); assert not bad
+# the last stretch to an outpost, round the mountain: from the lake to Zoram'gar
+lua.execute('MAPNOW=1440 TGT={c=1,map=1440} function LEG2(now) MAPNOW=1440 return NS.Leg(W.x,W.y,1,TGT,now) end'); Z=bw(1440,12.2,33.8); g.TGT[1],g.TGT[2]=Z
+W.x,W.y=bw(1440,17.1,36.5); r=g.LEG2(None); l=r[0] if isinstance(r,tuple) else r; print("lake:",l and l.key,strip(l.text),round((math.hypot(l[1]-W.x,l[2]-W.y)+l.rest)*.9144),'m'); assert l.key.startswith('town') and l[1]<W.x+45
+now=None; n=turn=0; b0=None
+while n<200 and math.hypot(Z[0]-W.x,Z[1]-W.y)>30:
+    r=g.LEG2(now); now=r[0] if isinstance(r,tuple) else r; t=now or g.TGT; b=math.atan2(t[2]-W.y,t[1]-W.x); turn+=b0 is not None and math.cos(b-b0)<-.2; b0=b; W.x+=10*math.cos(b); W.y+=10*math.sin(b); n+=1
+print('walked',n*10,'yd, turned back',turn); assert n<60 and turn==0
 ns.db.passes=False; l=at(53.7,62.4); assert l is None or 'way' not in l.key; ns.db.passes=True
 W.x,W.y=bw(1442,53.7,62.4); lua.execute('local t=os.clock() for i=1,500 do LEG() end US=(os.clock()-t)/500*1e6'); print('%.0f us a look, every 2 s'%g.US)
 print('ways ok')
