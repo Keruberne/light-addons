@@ -223,6 +223,9 @@ local function add(unit)
 	local bar = u.HealthBarsContainer and u.HealthBarsContainer.healthBar or u.healthBar
 	if not bar then return end
 	strip(dressed[bar])
+	-- The number of the level jumps about in its box: the only text of the plate that the game forgot to set smooth.
+	local number = u.PlayerLevelDiffFrame and u.PlayerLevelDiffFrame.playerLevelDiffText
+	if number and number.SetSmoothScaling then call(number.SetSmoothScaling, number, true) end
 	if readable(call(UnitCanAttack, "player", unit)) ~= true then return end
 	local d = dress(bar)
 	d.class = u.ClassificationFrame

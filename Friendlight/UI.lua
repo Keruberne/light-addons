@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.3.3"
+ns.VERSION = "0.3.4"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -288,6 +288,7 @@ local function gates(again) -- again: also when nothing changed
 	if InCombatLockdown and InCombatLockdown() then waiting = true; return end
 	waiting, inCity = false, now
 	cvar("nameplateShowFriendlyPlayers", now and "0" or "1")
+	if not now then cvar("nameplateShowOnlyNameForFriendlyPlayerUnits", "1") end -- something else may have brought the bars back
 end
 function ns.Names(on)
 	if InCombatLockdown and InCombatLockdown() then print("|cff86c4ffFriendlight:|r not during a fight."); return false end

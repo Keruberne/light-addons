@@ -44,7 +44,7 @@ g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert g.GU.a is None; g.GT='<Nigh
 g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert T(); g.fire('NAME_PLATE_UNIT_REMOVED','nameplate1'); assert T() is None and f1.name.alpha==1; g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert T() and f1.name.alpha==0
 # not in the large cities; a fight delays it
 S='nameplateShowFriendlyPlayers'; g.MAP=1454; lua.execute('C_Map=C_Map or {} C_Map.GetBestMapForUnit=function() return MAP end'); g.fire('ZONE_CHANGED_NEW_AREA'); assert g.CV[S]=='0'
-g.MAP=None; g.fire('ZONE_CHANGED'); assert g.CV[S]=='0'; g.FIGHT=True; g.MAP=1411; g.fire('ZONE_CHANGED'); assert g.CV[S]=='0'; g.FIGHT=False; g.fire('PLAYER_REGEN_ENABLED'); assert g.CV[S]=='1'
+g.MAP=None; g.fire('ZONE_CHANGED'); assert g.CV[S]=='0'; g.FIGHT=True; g.MAP=1411; g.fire('ZONE_CHANGED'); assert g.CV[S]=='0'; g.CV['nameplateShowOnlyNameForFriendlyPlayerUnits']='0'; g.FIGHT=False; g.fire('PLAYER_REGEN_ENABLED'); assert g.CV[S]=='1' and g.CV['nameplateShowOnlyNameForFriendlyPlayerUnits']=='1'
 ns.db.city=False; g.MAP=1454; g.fire('ZONE_CHANGED'); assert g.CV[S]=='1'; ns.db.city=True
 t.onOnClick(t); assert ns.db.color=='white' and T().c=='1/1/1'; ns.Names(False); assert T() is None and f1.name.alpha==1 and ns.db.before is None; ns.ToggleOptions()
 ns.ToggleOptions(); assert g.FriendlightOptions.shown
