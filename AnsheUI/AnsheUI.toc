@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: An'she UI
 ## Notes: Bars for you and your target, threat and quest colours on the plates of enemies, and clear signs when you are stunned or hidden.
-## Version: 0.3.27
+## Version: 0.3.28
 ## Category: Light addons
 ## IconTexture: Interface\AddOns\AnsheUI\icon.tga
 ## X-License: GPL-3.0-only

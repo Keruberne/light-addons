@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 14
+local VERSION = 15
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -537,6 +537,33 @@ function ns.SwapLanguage() M.Speak(not M.sv) end
 -- The looks of the game's own windows: its metal frame and title bar, and the dark ground of its recipe list. Without it a plain one.
 local panels = {}
 local function atlas(name) return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) and true or false end
+-- The corners of the metal are about 95 high. In a lower window their ends stuck out above and below: there they are cut, each
+-- to its share of the height. ("frame" stands 16 above the window and 3 below it: NineSliceLayouts.lua of the game.)
+local CORNERS = { TopLeftCorner = true, TopRightCorner = true, BottomLeftCorner = false, BottomRightCorner = false } -- true: at the top
+local function trim(p)
+	local nine, high = p.skin.NineSlice, p.f:GetHeight()
+	if type(high) ~= "number" or high <= 0 then return end
+	p.cut = p.cut or {}
+	for name, top in pairs(CORNERS) do
+		local t = nine[name]
+		if type(t) == "table" and t.GetTexCoord and t.SetTexCoord and t.GetHeight then
+			local c = p.cut[name]
+			if not c then
+				c = { h = t:GetHeight(), t:GetTexCoord() }
+				p.cut[name] = c
+			end
+			if type(c.h) == "number" and c.h > 0 and #c == 8 then
+				local half = math.floor((high + 19) / 2)
+				local h = math.min(c.h, top and half or high + 19 - half)
+				local k = h / c.h
+				local ulx, uly, llx, lly, urx, ury, lrx, lry = unpack(c, 1, 8)
+				if top then lly, lry = uly + (lly - uly) * k, ury + (lry - ury) * k else uly, ury = lly + (uly - lly) * k, lry + (ury - lry) * k end
+				t:SetHeight(h)
+				t:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
+			end
+		end
+	end
+end
 local function wear(p)
 	local on = ns.db and ns.db.frame ~= false
 	if p.on then on = p.on() end
@@ -553,6 +580,8 @@ local function wear(p)
 				if skin.TopTileStreaks then skin.TopTileStreaks:Hide() end
 			end
 			p.skin = skin
+			pcall(trim, p)
+			if skin.HookScript then skin:HookScript("OnSizeChanged", function() pcall(trim, p) end) end
 		else p.failed = true end
 	end
 	if p.skin then p.skin:SetShown(on) end

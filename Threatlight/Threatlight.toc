@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Threatlight
 ## Notes: Who has the threat, in colour on the name plates of enemies. With health, quest enemies, elite and rare.
-## Version: 0.1.16
+## Version: 0.1.17
 ## Category: Light addons
 ## IconTexture: Interface\AddOns\Threatlight\icon.tga
 ## X-License: GPL-3.0-only

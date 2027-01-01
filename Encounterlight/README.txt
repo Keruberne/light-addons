@@ -1,4 +1,4 @@
-Encounterlight 0.12.12 (World of Warcraft: Forever, English game client)
+Encounterlight 0.12.13 (World of Warcraft: Forever, English game client)
 
 It was called Tanklight before 0.5.0: delete that folder.
 The way, the dangers and the bosses of every dungeon, in a few lines for your role: tank,
