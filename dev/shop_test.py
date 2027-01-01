@@ -43,4 +43,9 @@ canyon(2); assert 'Jayka' not in look('two slots free')
 canyon(0); ns.Skip(); assert 'Jayka' not in look('rather not')
 canyon(0,73.4,95.6); t=look('in Malaka\'jin'); assert "Denni'ka" in t and 'bags are full' in t; canyon(6,73.4,95.6); assert 'Denni' not in look('room enough: the hand-in')
 canyon(0,56,66); W.on[6461]=None; W.done[6461]=True; W.done[1069]=None; W.on[1069]=True; W.lines[1069]=1; W.prog[1069]=lua.table(False); ns.db.pos=next(i for i,s in ns.steps.items() for r in s.values() if hasattr(r,'q') and r.q==1069 and r.k=='O'); ns.Refresh(); t=look('eggs, bags full'); print(ns.errand and ns.errand.npc)
+# a shop in a crypt: to the way in, not to the spot above it; and nobody is "not here" as long as one stands above
+mk(6,15); ns.db.sell=True; ns.db.bank=False; lua.execute('IN=false function IsIndoors() return IN end SAID={} NS.Alert=function(t) SAID[#SAID+1]=t end NS.noBook=setmetatable({},{__index=function() return true end})')
+W.level=23; ns.level=23; ns.Open('horde/06-hillsbrad-foothills'); W.c,W.x,W.y=0,490,1690; W.now+=700; t=look('above the crypt'); print(strip(ns.leg.text),list(g.SAID.values())); assert ns.errand.npc=='Sebastian Meloche' and 'Sebastian Meloche (in the crypt)' in t and 'go in here' in ns.leg.text and abs(ns.leg[1]-508)<2 and 'in the crypt' in g.SAID[1]
+W.x,W.y=509,1630; W.now+=5; g.F(); W.now+=15; g.F(); W.now+=15; g.F(); assert not any('not here' in s for s in g.SAID.values()) and ns.errand
+g.IN=True; W.x,W.y=515,1634; g.F(); print(strip(ns.leg and ns.leg.text)); assert ns.leg and abs(ns.leg[1]-509)<15 and 'Way out' not in ns.leg.text
 print('canyon ok')

@@ -24,7 +24,8 @@ def put(i,away=False): b=g.bitem(lua.eval('LK')(i),away); b.Update(b); return b
 b=put(910001); print('better:',b.t.text,b.u.shown,b.u.red); assert b.t.text=='21' and b.u.shown and b.u.red==0.25
 l=put(910002); assert l.u.shown and l.u.red==1 and l.u.rot==0 # yellow: a level too early
 g.W.level=15; fire('PLAYER_LEVEL_UP'); g.RUN(); l=put(910002); assert l.u.shown and l.u.red==1 and l.u.rot==0; g.W.level=22; fire('PLAYER_LEVEL_UP'); g.RUN()
-p=put(910003); assert p.t.text=='23' and p.u.shown and abs(p.u.rot-3.14)<.01 and p.u.red==1 and b.u.rot==0 # not for a druid: red, down
+p=put(910003); assert p.t.text=='23' and p.u.shown and p.u.rot==0 and p.u.red==1 # bound and not for a druid: the red cross
+q=g.bitem(lua.eval('LK')(910003),False); q.info.isBound=False; q.Update(q); assert q.u.shown and abs(q.u.rot-3.14)<.01 and b.u.rot==0 # somebody else could use it: red, down
 assert not put(7005).u.shown # a skinning knife is a tool
 assert put(900001).t is None and put(910004).t is None and not put(910001,True).u.shown and put(910001,True).t.text=='21'
 # the button gets another item, then nothing
@@ -48,7 +49,7 @@ g.BIND=2; x.info.isBound=True; x.Update(x); assert not x.e.shown; x.info.isBound
 x.info.hyperlink=None; x.Update(x); assert not x.e.shown
 # for another character: purple, only while it can be sent
 lua.execute('KEEP0=NS.Keep NS.Keep=function(l,...) if l:find("910003") then return {act="send",text="For X"} end return KEEP0(l,...) end'); ns.NewVerdicts()
-x=boe(False); assert x.u.shown and x.u.red==0.85 and x.u.rot==0; x=boe(True); assert x.u.shown and x.u.rot>3 and x.u.red==1
+x=boe(False); assert x.u.shown and x.u.red==0.85 and x.u.rot==0; x=boe(True); assert x.u.shown and x.u.rot==0 and x.u.red==1
 lua.execute('NS.Keep=KEEP0'); ns.NewVerdicts()
 # a secret or a fault never reaches the game's code
 b.info=None; b.Update(b); n=g.MADE

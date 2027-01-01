@@ -296,7 +296,7 @@ local function tick(_, dt)
 			if ex then leg[1], leg[2], leg.z = ex, ey, ez end
 			if up then leg.text = leg.text:gsub("\n", HIGHER .. "\n", 1) end
 		end
-		dest:SetText(leg and leg.hill and goalText:gsub("\n.*", "") .. (leg.cave and "\n|cff999999through the cave|r" or leg.door and "\n|cff999999to the way in|r" or "\n|cff999999round the mountain|r") or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
+		dest:SetText(leg and leg.hill and not (leg.under and leg.under.mouth) and goalText:gsub("\n.*", "") .. (leg.cave and "\n|cff999999through the cave|r" or leg.door and "\n|cff999999to the way in|r" or "\n|cff999999round the mountain|r") or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
 		if ns.leg ~= leg then ns.MapStale() end
 		local other = (ns.leg and ns.leg.road) ~= (leg and leg.road)
 		ns.leg = leg

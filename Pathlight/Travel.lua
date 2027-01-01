@@ -352,6 +352,8 @@ local function fetch(x, y, c)
 end
 
 local WIDE = 800 -- yards, with full bags
+local UNDER = { ["Sebastian Meloche"] = { 60, "in the crypt" } } -- shops below the ground: the mouth (ns.Mouths), in words
+local function named(npc) return UNDER[npc] and npc .. " (" .. UNDER[npc][2] .. ")" or npc end
 local gone, waited = {}, nil -- shops nobody was found at; since when the player stands where one should be
 local function errand(x, y, c, target)
 	if not ns.db.sell or ns.sold and GetTime() - ns.sold < 600 then return nil end
@@ -374,7 +376,7 @@ local function errand(x, y, c, target)
 	if not why then return nil end
 	-- A while at the very spot and no shop opened: whoever sells here has walked off.
 	local e = ns.errand
-	if e and far(x, y, e[1], e[2]) < 8 then
+	if e and far(x, y, e[1], e[2]) < 8 and (not e.mouth or IsIndoors and readable(IsIndoors())) then
 		waited = waited or GetTime()
 		if GetTime() - waited > 10 then
 			gone[e.npc], ns.errand, waited = true, nil, nil
@@ -405,10 +407,11 @@ local function errand(x, y, c, target)
 	local what = repair and "Repair" or list[at + 3] and "Sell your junk and repair" or "Sell your junk"
 	if not ns.reminded or GetTime() - ns.reminded > 600 then
 		ns.reminded = GetTime()
-		ns.Alert((packed and "Your bags are full. %s: %s is the nearest." or "%s before you go: %s is close by."):format(what, list[at + 2]))
+		ns.Alert((packed and "Your bags are full. %s: %s is the nearest." or "%s before you go: %s is close by."):format(what, named(list[at + 2])))
 	end
-	return { c = c, list[at], list[at + 1], key = "shop" .. at, npc = list[at + 2], up = false, why = why,
-		text = ("%s\n|cff999999%s before you go|r"):format(list[at + 2], repair and "repair" or list[at + 3] and "sell and repair" or "sell your junk") }
+	local low = UNDER[list[at + 2]]
+	return { c = c, mouth = low and low[1], low = low and low[2], list[at], list[at + 1], key = "shop" .. at, npc = list[at + 2], up = false, why = why,
+		text = ("%s\n|cff999999%s before you go|r"):format(named(list[at + 2]), repair and "repair" or list[at + 3] and "sell and repair" or "sell your junk") }
 end
 
 -- The Hearthstone, when it is ready and worth its long cooldown: 4 minutes saved over any other way,
@@ -1299,8 +1302,9 @@ local function tunnel(x, y, c, target, leg, now)
 	atPoint = at
 	-- Is it in here? The place of it with the shortest way.
 	local to, way
-	for i = 1, leg and 0 or target and target.c == c and #target or 0, 2 do
-		local j, d = beside(t, target[i], target[i + 1])
+	local want = not leg and target and target.c == c and target or leg and leg.mouth == inCave and leg or {}
+	for i = 1, #want, 2 do
+		local j, d = beside(t, want[i], want[i + 1])
 		if j and d < 25 and not (j == 1 and d > 12) then
 			local p = trail(t, at, j)
 			if p and (not way or #p < #way) then to, way = j, p end
@@ -1323,7 +1327,7 @@ local function tunnel(x, y, c, target, leg, now)
 	if now and now.key == key then now.under = leg; return now end
 	local m = ns.Mouths[inCave]
 	return { c = c, map = target and target.map, aim[1], aim[2], key = key, up = false, cave = true, hill = not out or nil, line = line, from = 1, step = 1, rest = rest,
-		out = out and { m[2], m[3] } or nil, under = leg, text = "Way out of the cave\n|cff999999follow the arrow from bend to bend|r" }
+		out = out and { m[2], m[3] } or nil, under = leg, text = not out and leg and leg.text or "Way out of the cave\n|cff999999follow the arrow from bend to bend|r" }
 end
 local plan
 local SNEAK = { DRUID = "The short way, past enemies up to level 30: stay in cat form with Prowl, and go around them.",
@@ -1338,6 +1342,12 @@ function ns.Leg(x, y, c, target, now)
 	local leg, say = plan(x, y, c, target, now and (now.street or now.cave) and now.under or now and not now.cave and now or nil)
 	if UnitOnTaxi and readable(UnitOnTaxi("player")) then return leg, say end
 	if leg == nil and ns.homeward then return leg, say end -- the Hearthstone needs no streets
+	if leg and leg.mouth and not (IsIndoors and readable(IsIndoors())) then -- below the ground: to the way in, not to the spot above
+		local m = ns.Mouths[leg.mouth]
+		local key = "down" .. leg.mouth
+		if now and now.key == key then now.under = leg; return now, say end
+		return { c = c, map = leg.map, m[2], m[3], key = key, up = false, cave = true, under = leg, rest = 0, text = ("%s\n|cff999999%s: go in here|r"):format(leg.npc, leg.low) }, say
+	end
 	local inside = target and target[1] and tunnel(x, y, c, target, leg, now)
 	if inside then return inside, say end
 	local s = target and target[1] and street(x, y, c, target, leg, now)
@@ -1395,7 +1405,7 @@ function plan(x, y, c, target, now)
 	ns.errand = errand(x, y, c, target)
 	if ns.errand then
 		ns.homeward = nil
-		return ns.errand, (ns.errand.why == "your bags are full" and "First to a shop: stop at %s, %s. Or press Skip." or "A long way ahead: stop at %s first, %s. Or press Skip."):format(ns.errand.npc, ns.errand.why)
+		return ns.errand, (ns.errand.why == "your bags are full" and "First to a shop: stop at %s, %s. Or press Skip." or "A long way ahead: stop at %s first, %s. Or press Skip."):format(named(ns.errand.npc), ns.errand.why)
 	end
 	ns.book = book(x, y, c, target)
 	if ns.book then

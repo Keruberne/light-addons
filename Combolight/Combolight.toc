@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Combolight
 ## Notes: Your combo points, large and in the middle: for druids in cat form and rogues.
-## Version: 0.3.9
+## Version: 0.3.10
 ## Category: Light addons
 ## IconTexture: Interface\AddOns\Combolight\icon.tga
 ## X-License: GPL-3.0-only

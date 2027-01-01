@@ -2,7 +2,7 @@
 -- In the bags also an arrow on what is better than what is worn, by the same verdict as the tooltip: not the item
 -- level decides, but what the spec uses. And "BoE" on what binds when it is put on and is not bound yet. Green for the spec now, yellow when the level is still too low, blue for the second talent set,
 -- purple for another character, where it can still be sent;
--- red and down for what is worse or not for the class. None: about as good, a matter of taste, or a tool.
+-- red and down for what is worse or not for the class; a red cross for what is bound and not for the class: nobody can use it. None: about as good, a matter of taste, or a tool.
 local _, ns = ...
 local readable = ns.readable
 local NONE = { [""] = true, INVTYPE_NON_EQUIP = true, INVTYPE_NON_EQUIP_IGNORE = true, INVTYPE_BAG = true, INVTYPE_QUIVER = true, INVTYPE_AMMO = true, INVTYPE_BODY = true, INVTYPE_TABARD = true }
@@ -31,7 +31,7 @@ local function verdict(link, free) -- nil: not loaded yet
 		elseif v.kind == "no" or v.kind == "down" and not (ok2 and w and (has or w.kind ~= "down" and w.kind ~= "no")) then
 			local class, sub = select(6, C_Item.GetItemInfoInstant(link))
 			class, sub = readable(class), readable(sub)
-			if not (class == 2 and (sub == 14 or sub == 20)) then r = "down" end -- skinning knives, picks, hammers and fishing poles are not for fighting
+			if not (class == 2 and (sub == 14 or sub == 20)) then r = v.kind == "no" and not free and "never" or "down" end -- skinning knives, picks, hammers and fishing poles are not for fighting
 		end
 	end
 	if free and (r == false or r == "down") then -- the list says who
@@ -51,7 +51,9 @@ local function level(link) -- nil: not gear. Second result: its quality
 	return n or false, readable(quality)
 end
 local function clear(m) m.text:SetText(""); m.up:Hide(); if m.boe then m.boe:Hide() end end
-local TINT = { up = { 0.25, 1, 0.1 }, soon = { 1, 0.9, 0.1 }, second = { 0.35, 0.7, 1 }, alt = { 0.85, 0.45, 1 }, down = { 1, 0.2, 0.15 } }
+local TINT = { up = { 0.25, 1, 0.1 }, soon = { 1, 0.9, 0.1 }, second = { 0.35, 0.7, 1 }, alt = { 0.85, 0.45, 1 }, down = { 1, 0.2, 0.15 }, never = { 1, 1, 1 } }
+local ARROW, CROSS = "Interface\\AddOns\\Lootlight\\arrow.tga", "Interface\\RaidFrame\\ReadyCheck-NotReady"
+ns.CROSS = CROSS
 ns.TINT = TINT -- the help shows them too
 local draw
 -- where: which option it goes by. judge: whether an arrow belongs there. free: the game says that it is not bound.
@@ -69,8 +71,7 @@ function draw(button, link, where, judge, free, try)
 		m = { text = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal"), up = button:CreateTexture(nil, "OVERLAY", nil, 7) }
 		m.text:SetPoint("BOTTOMRIGHT", -2, 2)
 		m.up:SetPoint("BOTTOMLEFT", 0, 1)
-		m.up:SetSize(16, 19)
-		m.up:SetTexture("Interface\\AddOns\\Lootlight\\arrow.tga") -- white with a black edge (arrow.py): the game's own was lost on a green glow
+		-- The arrow is white with a black edge (arrow.py): the game's own was lost on a green glow
 		marks[button] = m
 	end
 	m.link, m.last, m.where, m.judge, m.free = link, link, where, judge, free
@@ -80,6 +81,8 @@ function draw(button, link, where, judge, free, try)
 	local v = false
 	if judge then v = verdict(link, free) end
 	m.up:SetShown(v and true or false)
+	m.up:SetTexture(v == "never" and CROSS or ARROW)
+	m.up:SetSize(16, v == "never" and 16 or 19)
 	m.up:SetRotation(v == "down" and math.pi or 0)
 	local t = TINT[v or "up"]
 	m.up:SetVertexColor(t[1], t[2], t[3])

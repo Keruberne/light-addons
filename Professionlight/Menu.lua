@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 12
+local VERSION = 13
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -153,7 +153,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 	function M.Watch()
 		if not watch then
 			watch = CreateFrame("Frame", "LightWatch", UIParent)
-			watch:SetWidth(270)
+			watch:SetWidth(300)
 			watch:SetPoint("TOP", 0, -120)
 			watch:SetFrameStrata("HIGH")
 			watch:SetClampedToScreen(true)
@@ -559,6 +559,7 @@ local function wear(p)
 	p.plain:SetAlpha(on and p.skin and 0 or 1)
 end
 function ns.GameFrame(f, title, close, on) -- on: who says whether, when it is not this addon alone
+	if f.SetClampRectInsets then f:SetClampRectInsets(-7, 5, 6, -6) end -- the metal lies outside: it has to stay on the screen too
 	local p = { f = f, on = on, plain = f:CreateTexture(nil, "BACKGROUND") }
 	p.plain:SetAllPoints()
 	p.plain:SetColorTexture(0.04, 0.05, 0.07, 0.92)

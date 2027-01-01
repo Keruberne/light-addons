@@ -10,6 +10,7 @@ local PAGE = {
 	{ arrow = "second", "Better for your second talent set" },
 	{ arrow = "alt", "Better for another of your characters: send it" },
 	{ arrow = "down", "Worse than yours, or not for your class" },
+	{ arrow = "never", "Bound to you, and not for your class: nobody can use it" },
 	{ mark = "|cff999999-|r", "No arrow: about as good, or read it yourself. Tools never get one" },
 	{ mark = "|cff1eff0022|r", "Item level. Higher is not always better: trust the arrow" },
 	{ mark = "|cff80d4ffBoE|r", "Not bound to you yet: you can still sell it or send it" },
@@ -70,6 +71,7 @@ local function build()
 			local t = ns.TINT[e.arrow]
 			r.arrow:SetVertexColor(t[1], t[2], t[3])
 			if e.arrow == "down" then r.arrow:SetRotation(math.pi) end
+			if e.arrow == "never" then r.arrow:SetTexture(ns.CROSS); r.arrow:SetSize(17, 17) end
 		elseif e.mark or e.on then
 			r.mark = help:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 			r.mark:SetText(e.mark or "")
