@@ -58,8 +58,6 @@ The time starts at once: take them right before you fight.	Tiden börjar direkt:
 The time starts at once: take them right before you fight, Razorhide last.	Tiden börjar direkt: ta dem precis innan du slåss, Razorhide sist.
 Garion Wendell in Stormwind, Mage Quarter	Garion Wendell i Stormwind, Mage Quarter
 Owen Thadd in the Undercity, Magic Quarter	Owen Thadd i Undercity, Magic Quarter
-you have %d library books, in your bags or bank, for %s.	du har %d biblioteksböcker, i väskorna eller banken, till %s.
-you have %d library book, in your bags or bank, for %s.	du har %d biblioteksbok, i väskorna eller banken, till %s.
 vendor pays %s	handlaren betalar %s
 a vendor gives nothing	en handlare ger inget
 your demons, Healthstones and Soulstones	dina demoner, Healthstones och Soulstones
@@ -95,7 +93,6 @@ Your way home	Din väg hem
 A tool you need	Ett verktyg du behöver
 Mangletooth, in the cage in Camp Taurajo, gives blessings for them, 4 each	Mangletooth, i buren i Camp Taurajo, ger välsignelser för dem, 4 för varje
 %s. For %s: %s	%s. För %s: %s
-A library book: hand it in to %s. You choose a reward after 10, 20, 25 and 35 books. It can wait in the bank	En biblioteksbok: lämna den till %s. Du får välja en belöning efter 10, 20, 25 och 35 böcker. Den kan vänta i banken
 Only %ss use it: %s	Bara %s använder det: %s
 For your Slow Fall or Levitate	Till Slow Fall eller Levitate
 For your Slow Fall	Till Slow Fall
@@ -488,6 +485,12 @@ Everything for %s into one mail. Sending it stays your click.	Allt till %s i ett
 this mail is for %s, and that is for %s. Send it first.	det här brevet är till %s, och det där är till %s. Skicka det först.
 For your Leatherworking: %s. You need the patterns; the belt's is a reward of Deviate Eradication in Wailing Caverns	Till ditt Leatherworking: %s. Du behöver mönstren; bältets är en belöning för Deviate Eradication i Wailing Caverns
 What a material is used for	Vad ett material används till
+you have %d library books, in your bags or bank, for %s. My bags shows the way, under Use now.	du har %d biblioteksböcker, i väskorna eller banken, till %s. Mina väskor visar vägen, under Använd nu.
+you have %d library book, in your bags or bank, for %s. My bags shows the way, under Use now.	du har %d biblioteksbok, i väskorna eller banken, till %s. Mina väskor visar vägen, under Använd nu.
+A library book for %s: you are in the right city. %s	En biblioteksbok till %s: du är i rätt stad. %s
+A library book for %s. %s. It can wait in the bank	En biblioteksbok till %s. %s. Den kan vänta i banken
+%d handed in, %d more to your next reward	%d inlämnade, %d till nästa belöning
+Show way	Visa vägen
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

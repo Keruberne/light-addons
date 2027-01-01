@@ -33,6 +33,7 @@ if __name__=='__main__':
     for i,(n,f) in enumerate(ALL.items()):
         t=ground(); t.alpha_composite(f()); t.alpha_composite(frame()); t.save(n+'/icon.tga',compression=None)
         p=n+'/'+n+'.toc'; s=open(p).read()
+        if '## Category' not in s: s=re.sub(r'(?m)^(## Version:.*)$',lambda m:m[1]+'\n## Category: Light addons',s,count=1); open(p,'w').write(s) # together in the game's list
         if 'IconTexture' not in s: s=re.sub(r'(?m)^(## Version:.*)$',lambda m:m[1]+'\n## IconTexture: Interface\\AddOns\\%s\\icon.tga'%n,s,count=1); assert 'IconTexture' in s; open(p,'w').write(s)
         sheet.alpha_composite(t.resize((120,120),Image.LANCZOS),(i*132+6,6)); sheet.alpha_composite(t.resize((20,20),Image.LANCZOS),(i*132+56,146))
     sheet.save('/tmp/icons.png'); print('icons',len(ALL))

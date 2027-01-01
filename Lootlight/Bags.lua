@@ -364,8 +364,15 @@ pig:SetScript("OnEvent", function(_, e, q)
 	if e == "GOSSIP_SHOW" or e:find("^QUEST") and not e:find("FINISHED", 1, true) or bless and bless:IsShown() then C_Timer.After(0.2, ns.ShowBless) end
 end)
 function ns.Librarian()
-	if readable(UnitFactionGroup("player")) == "Alliance" then return "Garion Wendell in Stormwind, Mage Quarter", "Stormwind City" end
-	return "Owen Thadd in the Undercity, Magic Quarter", "Undercity"
+	if readable(UnitFactionGroup("player")) == "Alliance" then return "Garion Wendell in Stormwind, Mage Quarter", "Stormwind City", { name = "Garion Wendell", map = 1453, x = 37.8, y = 80.3, npc = true } end
+	return "Owen Thadd in the Undercity, Magic Quarter", "Undercity", { name = "Owen Thadd", map = 1458, x = 73.4, y = 33, npc = true }
+end
+-- How many books were handed in, and how many more until the next of the four rewards.
+function ns.BooksDone()
+	local n = 0
+	for _, q in pairs(ns.Books or {}) do if readable(C_QuestLog.IsQuestFlaggedCompleted(q)) then n = n + 1 end end
+	for _, goal in ipairs({ 10, 20, 25, 35 }) do if n < goal then return n, goal - n end end
+	return n
 end
 -- In the librarian's city with books in the bags: said once a visit.
 local reminded = false
@@ -378,7 +385,7 @@ local function books()
 		if (tonumber(readable(C_Item.GetItemCount and C_Item.GetItemCount(id, true))) or 0) > 0 and not readable(C_QuestLog.IsQuestFlaggedCompleted(q)) then n = n + 1 end
 	end
 	reminded = true
-	if n > 0 then print(("|cffffd100Lootlight:|r you have %d library book%s, in your bags or bank, for %s."):format(n, n == 1 and "" or "s", who)) end
+	if n > 0 then print(("|cffffd100Lootlight:|r you have %d library book%s, in your bags or bank, for %s. My bags shows the way, under Use now."):format(n, n == 1 and "" or "s", who)) end
 end
 local guide = CreateFrame("Frame")
 guide:RegisterEvent("ZONE_CHANGED_NEW_AREA")
@@ -552,7 +559,11 @@ function judge(link, count, bound, opens)
 	end
 	local q = ns.Books and ns.Books[id]
 	if q and not readable(C_QuestLog.IsQuestFlaggedCompleted(q)) then
-		return say("keep", ("A library book: hand it in to %s. You choose a reward after 10, 20, 25 and 35 books. It can wait in the bank"):format(ns.Librarian()))
+		local who, city = ns.Librarian()
+		local n, more = ns.BooksDone()
+		local far = more and (" %d handed in, %d more to your next reward"):format(n, more) or ""
+		if readable(GetRealZoneText and GetRealZoneText()) == city then return say("use", ("A library book for %s: you are in the right city.%s"):format(who, far)) end
+		return say("keep", ("A library book for %s.%s. It can wait in the bank"):format(who, far))
 	end
 	local R = REAGENTS[id]
 	if R and R[1] == ns.class then return say("keep", "For " .. R[2]) end
@@ -1249,7 +1260,9 @@ end
 -- The button at the end of a line: into the mail at a mailbox, away with it at a vendor.
 local function handy(r, e)
 	local what, fn = nil, nil
-	if e and e.free and not useful(e) then
+	if e and shown == "use" and PathlightTo and ns.Books and ns.Books[tonumber(e.link:match("item:(%d+)"))] then
+		what, fn = "Show way", function() PathlightTo((select(3, ns.Librarian()))) end
+	elseif e and e.free and not useful(e) then
 		if e.bank then if shown ~= "keep" then what, fn = "Take out", fetch end
 		elseif shown == "send" and open(MailFrame) then what, fn = "Add to mail", attach
 		elseif shown ~= "keep" and not e.bound and open(AuctionHouseFrame) and (e.ah or e.each) then what, fn = "Auction", auction
