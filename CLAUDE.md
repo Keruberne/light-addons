@@ -38,6 +38,7 @@ Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 | skins.py (needs classic-db) | the line SKINNED in Professionlight/UI.lua: who gives leather without being a beast |
 | prof.py, made.py | Professionlight/Data.lua. Its last block, `ns.DishText`, was made from food.py by hand: keep it when prof.py is run again |
 | live.py, talents.py, train.py | Talentlight |
+| hybrid.py | nothing: works out the order of the druid's "bear and cat" plan, which stands in live.py |
 | tank.py, with Encounterlight/source/*.txt | Encounterlight/Data.lua |
 | arrow.py | Lootlight/arrow.tga |
 | button.py | Pathlight/button.tga: the frame and signs of the button for people and items |

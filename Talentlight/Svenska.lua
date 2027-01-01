@@ -111,6 +111,18 @@ Primal Bite: your strongest hit for holding a boss.	Primal Bite: ditt starkaste 
 Swiftmend uses up a Rejuvenation or Regrowth for a big instant heal.	Swiftmend använder upp en Rejuvenation eller Regrowth för en stor, direkt helning.
 Thick Hide: more armor as a bear.	Thick Hide: mer rustning som björn.
 and %d more	och %d till
+Feral: bear and cat	Feral: björn och katt
+(Feral: bear and cat)	(Feral: björn och katt)
+Ferocity first: your attacks cost less in both forms.	Ferocity först: dina attacker kostar mindre i båda formerna.
+Feral Swiftness: more dodge in every form, and a faster cat.	Feral Swiftness: du undviker fler slag i alla former, och katten blir snabbare.
+Thick Hide: more armor in both forms.	Thick Hide: mer rustning i båda formerna.
+Savage Fury: stronger attacks in both forms, and it opens Lacerate.	Savage Fury: starkare attacker i båda formerna, och det öppnar Lacerate.
+Sharpened Claws: more critical hits in both forms.	Sharpened Claws: fler kritiska träffar i båda formerna.
+Feral Charge: to the enemy at once, in both forms.	Feral Charge: direkt fram till fienden, i båda formerna.
+Lacerate: a bleed that holds one enemy on you as a bear.	Lacerate: en blödning som håller kvar en fiende på dig som björn.
+Rend and Tear: you hit bleeding enemies harder in both forms.	Rend and Tear: du slår hårdare på fiender som blöder, i båda formerna.
+Primal Bite: a strong hit as a bear.	Primal Bite: ett starkt slag som björn.
+Heart of the Wild: more Stamina as a bear, more Strength as a cat.	Heart of the Wild: mer Stamina som björn, mer Strength som katt.
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

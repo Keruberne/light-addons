@@ -46,7 +46,7 @@ if __name__=='__main__':
     body=lambda lua: re.sub(r'\|c........|\|r','',lua.eval('(function() for i=1,60 do local n,v=debug.getupvalue(TalentlightWindow and NS.Toggle or NS.Toggle,i) end for i=1,60 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="remind" then for j=1,60 do local m,b=debug.getupvalue(v,j) if m=="body" then return b.text end end end end end)()') or '')
     # every build of every class, one point at a time, as the game's own rules allow
     for cls in('DRUID','HUNTER','MAGE','PALADIN','PRIEST','ROGUE','SHAMAN','WARLOCK','WARRIOR'):
-        keys=re.findall(r'^B\t(\w+)\t',open('Talentlight/Builds.lua',encoding='utf8').read().split('B.%s ='%cls)[1].split(']==]')[0],re.M); assert len(keys)==(4 if cls=='DRUID' else 3)
+        keys=re.findall(r'^B\t(\w+)\t',open('Talentlight/Builds.lua',encoding='utf8').read().split('B.%s ='%cls)[1].split(']==]')[0],re.M); assert len(keys)==(5 if cls=='DRUID' else 3)
         for key in keys:
             lua,g,ns,(N,G,E,M),ids=new(cls,60,{'build':key})
             for p in range(51):
@@ -81,6 +81,7 @@ if __name__=='__main__':
     # at 20 with Furor 5 and Ferocity 5: as a bear, and the plan known by its points
     g.R[nid('Ferocity')]=5; g.FREE=5; ns.Refresh(); assert ns.talents.build.key=='feral'
     ns.db.build='bear'; ns.Refresh(); print('--- as a bear\n'+body(lua)); assert 'Feral Swiftness 2/2' in body(lua) and 'Feral Instinct 3/3' in body(lua) and 'Feral: bear tank' in body(lua)
+    ns.db.build='both'; ns.Refresh(); print('--- as both\n'+body(lua)); assert 'Feral: bear and cat' in body(lua) and 'Thick Hide 3/3' in body(lua) and 'Feral Instinct' not in body(lua).split('Thick Hide')[0]; ns.db.build='bear'; ns.Refresh()
     X=ns.talents.extra; print([(e.name,e.n,e.more) for e in X.values()]); assert len(X)==1 and (X[1].name,X[1].n,X[1].more)==('Furor',2,True) and ns.talents.outside==2
     lua.execute('OLD=nil') ; ns.Toggle(); tx=lua.eval('function() local seen,o={},{} local function go(f,d) if d>4 or seen[f] then return end seen[f]=true for i=1,60 do local n,v=debug.getupvalue(f,i) if not n then break end if n=="left" and type(v)=="table" and type(v.text)=="string" then o[1]=v.text elseif type(v)=="function" then go(v,d+1) end end end go(NS.Toggle,1) return o[1] end')(); print('window:',tx[-130:]); assert '2 extra in Furor. That is fine' in tx; ns.Toggle()
     ns.db.build=None; g.R[nid('Feral Swiftness')]=2; g.R[nid('Feral Instinct')]=3; g.R[nid('Savage Fury')]=2; g.R[nid('Thick Hide')]=3; ns.Refresh(); assert ns.talents.build.key=='bear' and ns.talents.auto; g.R[nid('Thick Hide')]=None
@@ -122,8 +123,8 @@ if __name__=='__main__':
     W=lambda k: lua.eval('(function() for i=1,60 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="fill" then for j=1,60 do local m,t=debug.getupvalue(v,j) if m=="%s" then return t end end end end end)()'%k)
     print('---',W('build').text,'|',W('goal').text); print(re.sub(r'\|c........|\|r','',W('left').text)); print('--\n'+re.sub(r'\|c........|\|r','',W('right').text))
     seen=[]
-    for i in range(5): b=W('build'); seen.append(b.text); b.onOnClick(b)
-    print(seen); assert seen==['Auto: Feral: cat','Feral: cat','Feral: bear tank','Balance','Restoration'] and W('build').text=='Auto: Feral: cat'
+    for i in range(6): b=W('build'); seen.append(b.text); b.onOnClick(b)
+    print(seen); assert seen==['Auto: Feral: cat','Feral: cat','Feral: bear tank','Feral: bear and cat','Balance','Restoration'] and W('build').text=='Auto: Feral: cat'
     seen=[]
     for i in range(5): b=W('goal'); seen.append(b.text); b.onOnClick(b)
     print(seen); assert W('goal').text=='Auto: Levelling'

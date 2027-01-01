@@ -195,7 +195,7 @@ local function talents()
 		for _, b in ipairs(list) do
 			local top = points[b.column]
 			if top > best then best, like = top, -1 end
-			if top == best and top > 0 then
+			if top == best and top > 0 and b.key ~= "both" then -- "bear and cat" only by choice
 				local left, same, had = spent, 0, {}
 				for _, p in ipairs(b) do
 					local id, n = find(p)
