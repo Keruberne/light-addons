@@ -53,3 +53,14 @@ lua.execute("""C_Map.GetBestMapForUnit=function() return ZONE or 1437 end C_Map.
 g.F(); g.MAPTICK(3); sh=lambda t:[(round(a[1],1),round(a[2],1)) for a in t.values()]
 v,d=sh(g.MARKS(True)),sh(g.MARKS(False)); print('Wetlands map: door',v,'| dots',len(d),d); assert abs(v[0][0]-53.9)<.3 and abs(v[0][1]-70.3)<.3 and len(d)>8
 print('map tunnel ok')
+
+# in Orgrimmar: a pin at the gate to go out by, and dots along the streets to it
+lua,g,W,ns=start('DRUID','Tauren',23); ns.db.paths=False; ns.db.hearth=False; ns.db.sell=False; ns.db.books=False; ns.db.setHome=False; W.c,W.x,W.y=1,1680,-4330
+lua.execute("""function UnitOnTaxi() return false end C_Map.GetBestMapForUnit=function() return 1454 end C_Map.GetMapInfo=function(m) return {name="Map"..m} end function F(n) for i=1,n or 200 do PathlightArrow.onOnUpdate(PathlightArrow,1/60) end end
+ function FIRST() for _,f in ipairs(frames) do if f.at and f.at[1]=="BOTTOM" and f.at[2]==CV and f.shown and f.label and (f.label.text or ""):find("Way out") then return f.at[3]*f.sc/CAN.w*100,-f.at[4]*f.sc/CAN.h*100,f.label.text end end end
+ function DOTS() local n=0 for _,f in ipairs(frames) do if f.at and f.at[2]==CV and f.shown and not rawget(f,"label") and rawget(f,"tex") then n=n+1 end end return n end WorldMapFrame.open=1454 CAN.es=0.5""")
+for q in (79007,79192,79980): W.done[q]=True
+W.on[79974]=True; W.prog[79974]='all'; g.BAG[2459]=3; ns.Open('miscellaneous/cozy-sleeping-bag')
+g.F(); print(ns.leg and ns.leg.text); g.MAPTICK(3); f=g.FIRST(); print('gate',f,'dots',g.DOTS()); assert f and 'Orgrimmar' in f[2] and g.DOTS()>5
+ns.OpenMap(); assert g.OPENED==1454
+print('way out ok')

@@ -1186,7 +1186,10 @@ local function street(x, y, c, target, leg, now)
 	-- Never back to a place already passed, as long as the player keeps to the street.
 	if on and now.over == under and now.next < g.left[to] then now.left = g.left[at]; return now end
 	if now and now.key == key and now.over == under then now.left = g.left[at]; return now end -- "next": how far it still is from there
-	return { c = c, left = g.left[at], next = g.left[to], map = target.map, g.x[to], g.y[to], key = key, up = false, street = map, gate = best, over = under, under = leg, via = leg and leg.via, 
+	local line, k = { { g.x[to], g.y[to] } }, to -- the rest of the streets, for the map
+	while g.aim[k] ~= k and #line < 80 do k = g.aim[k]; line[#line + 1] = { g.x[k], g.y[k] } end
+	line[#line + 1] = { g[1], g[2] }
+	return { c = c, left = g.left[at], next = g.left[to], line = line, from = 1, step = 1, out = { g[1], g[2] }, map = target.map, g.x[to], g.y[to], key = key, up = false, street = map, gate = best, over = under, under = leg, via = leg and leg.via, 
 		text = ("%s %s\n|cff999999%s|r"):format(here == map and "Way out of" or "Way from", s.name, lift and "take the lift" or g.name) }
 end
 local plan

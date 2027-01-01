@@ -76,6 +76,27 @@ local function makeDot(i)
 	dots[i] = f
 	return f
 end
+-- Where to go first, when that is not the goal itself: the gate of the city, a flight master, a zeppelin. Corners of a road are none.
+local first
+local function stop()
+	local leg = ns.leg
+	if not leg or not leg[1] or leg.road or leg.hill or leg.pass then return nil end
+	local at = leg.out or leg
+	return at[1], at[2], leg.c, leg.text and leg.text:match("^[^\n]+")
+end
+local function makeFirst()
+	first = CreateFrame("Frame")
+	first:SetParent(host)
+	first:SetFrameLevel(host:GetFrameLevel() + 5)
+	first:SetSize(28, 28)
+	local t = first:CreateTexture(nil, "OVERLAY")
+	t:SetAllPoints()
+	t:SetTexture("Interface\\AddOns\\Pathlight\\pin")
+	first.label = first:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	first.label:SetPoint("BOTTOM", first, "TOP", 0, 1)
+	first.label:SetShadowOffset(1, -1)
+	return first
+end
 function ns.MapStale() stale = true end
 
 -- A small pin: "!" or "?" for a quest to take or hand in, a dot for the rest.
@@ -91,11 +112,11 @@ local function place(i, canvas, b, c, wx, wy, scale, cave)
 	if b[1] ~= c then return false end
 	local x, y = (wy - b[2]) / (b[3] - b[2]), (wx - b[4]) / (b[5] - b[4])
 	if x < 0 or x > 1 or y < 0 or y > 1 then return false end
-	local f = cave == "dot" and (dots[i] or makeDot(i)) or cave == "way" and (ways[i] or makeWay(i)) or cave == true and (caves[i] or makeCave(i)) or not cave and (pins[i] or makePin(i))
+	local f = cave == "first" and (first or makeFirst()) or cave == "dot" and (dots[i] or makeDot(i)) or cave == "way" and (ways[i] or makeWay(i)) or cave == true and (caves[i] or makeCave(i)) or not cave and (pins[i] or makePin(i))
 	f:SetScale(scale)
 	f:ClearAllPoints()
 	-- The big pin's tip, not its middle, marks the place.
-	f:SetPoint(i == 1 and not cave and "BOTTOM" or "CENTER", canvas, "TOPLEFT",
+	f:SetPoint((i == 1 and not cave or cave == "first") and "BOTTOM" or "CENTER", canvas, "TOPLEFT",
 		x * canvas:GetWidth() / scale, -y * canvas:GetHeight() / scale)
 	f:Show()
 	return true
@@ -106,11 +127,12 @@ local function draw(canvas, map, scale)
 	for i = 1, #caves do caves[i]:Hide() end
 	for i = 1, #ways do ways[i]:Hide() end
 	for i = 1, #dots do dots[i]:Hide() end
+	if first then first:Hide() end
 	local b = map and ns.MapBounds(map, false)
 	if not b or #goals == 0 or not ns.db.map then return end
 	local ok, x, y, _, c = pcall(UnitPosition, "player")
 	x, y, c = ok and readable(x), ok and readable(y), ok and readable(c)
-	local n = 1
+	local n, main = 1, false
 	for g, goal in ipairs(goals) do
 		local w = ns.Points(goal)
 		if w and w[1] then
@@ -123,6 +145,7 @@ local function draw(canvas, map, scale)
 			end
 			if g == 1 then
 				if place(1, canvas, b, w.c, w[at], w[at + 1], scale) then
+					main = true
 					pins[1].label:SetText(ns.SignText(goal) .. (goal.who and goal.k == "C" and goal.who .. ": " .. goal.text or goal.who or goal.text))
 				end
 				for i = 1, #w, 2 do
@@ -134,6 +157,9 @@ local function draw(canvas, map, scale)
 			end
 		end
 	end
+	local sx, sy, sc, name = stop()
+	-- On the map of a whole continent only when the goal is not on it.
+	if sx and sc and (not main or math.abs(b[3] - b[2]) < 15000) and place(1, canvas, b, sc, sx, sy, scale, "first") then first.label:SetText(name or "") end
 	local leg = ns.leg
 	if leg and leg.line and x and y and c == leg.c then
 		local gap, k, ax, ay = math.abs(b[3] - b[2]) / 75, 0, x, y -- as close together on every map
@@ -210,7 +236,7 @@ function ns.OpenMap()
 	local w
 	for _, goal in ipairs(goals) do w = w or ns.Points(goal) end
 	if not w then ns.Say("this step has no place to show."); return end
-	if C_Map and C_Map.OpenWorldMap and not ns.Pad then C_Map.OpenWorldMap(w.map) else ns.Say("open the map to see the pins.") end
+	if C_Map and C_Map.OpenWorldMap and not ns.Pad then C_Map.OpenWorldMap(stop() and C_Map.GetBestMapForUnit and readable(C_Map.GetBestMapForUnit("player")) or w.map) else ns.Say("open the map to see the pins.") end
 end
 
 ---------------------------------------------------------------- one pin on the minimap: where the arrow leads

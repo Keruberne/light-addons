@@ -297,7 +297,7 @@ local function tick(_, dt)
 			if up then leg.text = leg.text:gsub("\n", HIGHER .. "\n", 1) end
 		end
 		dest:SetText(leg and leg.hill and goalText:gsub("\n.*", "") .. (leg.door and "\n|cff999999to the way in|r" or "\n|cff999999round the mountain|r") or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
-		if (ns.leg and ns.leg.via) ~= (leg and leg.via) or ns.leg ~= leg and (leg and leg.line or ns.leg and ns.leg.line) then ns.MapStale() end
+		if ns.leg ~= leg then ns.MapStale() end
 		local other = (ns.leg and ns.leg.road) ~= (leg and leg.road)
 		ns.leg = leg
 		local danger = ns.Danger()
