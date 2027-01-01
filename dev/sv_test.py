@@ -1,6 +1,6 @@
 # the Swedish version: the files are fresh, the girls' own way is all Swedish, names stay, the switch works while playing
 import sys,json; sys.path.insert(0,'/home/claude/build/sv'); import build,re,os
-B='/home/claude/build/'; A='Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI'.split()
+B='/home/claude/build/'; A='Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI Friendlight'.split()
 old={a:open(B+a+'/Svenska.lua').read() for a in A}; build.build(); assert old=={a:open(B+a+'/Svenska.lua').read() for a in A}
 exec(open('prof_test.py').read().split("print('a druid, 16')")[0])
 def loadsv(a='Professionlight'): lua.eval('function(s,n) assert(loadstring(s))(n,NS) end')(open(B+a+'/Svenska.lua').read(),a)

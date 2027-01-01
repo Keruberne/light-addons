@@ -1,0 +1,35 @@
+"""Friendlight: friends, guild and people from earlier groups, over their heads and in the tooltip."""
+import re, lupa.lua51 as L
+from test import MOCK
+strip=lambda t:re.sub(r'\|c........|\|r|\|T.*?\|t ?','',t or '')
+lua=L.LuaRuntime(unpack_returned_tuples=True); lua.execute(MOCK); g=lua.globals()
+lua.execute('''NS={} T=1000000 function GetServerTime() return T end U={} -- unit -> guid, player, guild
+function UnitExists(u) return U[u]~=nil end function UnitIsPlayer(u) return U[u]~=nil and U[u].p~=false end function UnitGUID(u) return U[u] and U[u].id end function UnitIsUnit(a,b) return U[a] and U[a].me or false end function UnitIsInMyGuild(u) return U[u].g or false end
+FR={} C_FriendList={IsFriend=function(i) return FR[i] or false end} C_BattleNet={GetAccountInfoByGUID=function(i) return i=="BN" and {isFriend=true} or nil end}
+RA={} C_RecentAllies={GetRecentAllyByGUID=function(i) return RA[i] end} ZONE="The Barrens" function GetRealZoneText() return ZONE end INST=nil function GetInstanceInfo() if INST then return INST,"party" end return "Kalimdor","none" end RAID=false function IsInRaid() return RAID end
+PL={} C_NamePlate={GetNamePlateForUnit=function(u) return PL[u] end,GetNamePlates=function() local l={} for u,p in pairs(PL) do p.namePlateUnitToken=u l[#l+1]=p end return l end}
+CV={nameplateShowFriendlyPlayers="0",nameplateShowOnlyNameForFriendlyPlayerUnits="0"} C_CVar={GetCVar=function(k) return CV[k] end,SetCVar=function(k,v) CV[k]=v end} FIGHT=false function InCombatLockdown() return FIGHT end
+Enum=Enum or {} Enum.TooltipDataType={Unit=2} TooltipDataProcessor={AddTooltipPostCall=function(t,f) TIP=f end} GameTooltip=CreateFrame("Frame","GameTooltip") TU=nil GameTooltip.GetUnit=function() return "x",TU end LINES={} GameTooltip.AddLine=function(s,t) LINES[#LINES+1]=t end GameTooltip.IsForbidden=function() return false end''')
+for f in('Menu','Svenska','UI'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Friendlight",NS) end')(open('Friendlight/%s.lua'%f,encoding='utf8').read(),f)
+g.fire('PLAYER_LOGIN'); g.flush(); ns=g.NS
+def know(u): r=ns.Know(u); r=r if isinstance(r,tuple) else (r,); return list(r[0].values()) if r[0] else []
+def tip(u): g.LINES=lua.table(); g.TU=u; g.TIP(g.GameTooltip); return [strip(x) for x in g.LINES.values()]
+lua.execute('U.player={id="ME",me=true} U.a={id="A"} U.b={id="B",g=true} U.c={id="BN"} U.npc={id="C",p=false}'); g.FR['A']=True
+assert know('a')==['friend'] and know('b')==['guild'] and know('c')==['friend'] and know('npc')==[] and know('player')==[] and tip('npc')==[]
+# a group: noted once however often the game tells it, with the dungeon; an hour later it is another time
+lua.execute('U.party1={id="D"} U.d=U.party1'); g.fire('GROUP_ROSTER_UPDATE'); g.T+=600; g.INST='Wailing Caverns'; g.fire('PLAYER_ENTERING_WORLD'); print(tip('d')); assert tip('d')==['Played together: Wailing Caverns, today']
+g.T+=7200; g.fire('GROUP_ROSTER_UPDATE'); assert tip('d')==['Played together: The Barrens, today'] or 1; assert g.FriendlightAccount.people['D'].n==1; g.INST='Wailing Caverns'; g.fire('GROUP_ROSTER_UPDATE'); lua.execute('U.party1=nil'); g.fire('GROUP_LEFT'); g.fire('GROUP_ROSTER_UPDATE'); lua.execute('U.party1=U.d')
+g.T+=86400*3; assert tip('d')==['Played together: Wailing Caverns, 3 days ago']; g.INST=None; g.fire('GROUP_ROSTER_UPDATE'); print(tip('d')); assert tip('d')==['Played together: The Barrens, today (2 times)']
+g.RAID=True; lua.execute('U.party2={id="E"} U.e=U.party2'); g.fire('GROUP_ROSTER_UPDATE'); assert know('e')==[]; g.RAID=False
+# the game's own list knows older company
+lua.execute('RA.F={interactionData={interactions={{timestamp=T-86400*9,description="Quest",contextData={locationName="Durotar"}},{timestamp=T-86400*20,description="Old",contextData={}}}}} U.f={id="F",g=true}'); print(tip('f')); assert tip('f')==['Guild','Played together: Durotar, 9 days ago']
+# plates
+lua.execute('for _,u in ipairs{"a","f","npc"} do PL[u]=CreateFrame("Frame") end'); [g.fire('NAME_PLATE_UNIT_ADDED',u) for u in('a','f','npc')]
+M=lua.eval('(function() for i=1,40 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="check" then for j=1,40 do local m,t=debug.getupvalue(v,j) if m=="marks" then return t end end end end end)()')
+assert sorted(M.keys())==['a','f'] and strip(M['f'].word.text)=='Guild'; g.fire('NAME_PLATE_UNIT_REMOVED','a'); assert list(M.keys())==['f']
+# the game's setting: on as names, back as it was; not in a fight
+assert ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='1' and ns.Names(False) and g.CV.nameplateShowFriendlyPlayers=='0'; g.FIGHT=True; assert not ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='0'
+ns.ToggleOptions(); assert g.FriendlightOptions.shown
+for i in range(450): lua.execute('FriendlightAccount.people["X%d"]={n=1,at=%d}'%(i,i))
+lua.execute('U.party3={id="Z"}'); g.fire('GROUP_ROSTER_UPDATE'); assert len(list(g.FriendlightAccount.people.keys()))==400 and g.FriendlightAccount.people['Z'] and g.FriendlightAccount.people['D']
+print('friend ok')

@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Friendlight
+## Notes: Shows who is a friend, a guild member, or somebody you have played with before.
+## Version: 0.1.0
+## X-License: GPL-3.0-only
+## SavedVariables: LightLang, FriendlightAccount
+## SavedVariablesPerCharacter: FriendlightDB
+## AddonCompartmentFunc: Friendlight_OnCompartment
+
+Menu.lua
+Svenska.lua
+UI.lua

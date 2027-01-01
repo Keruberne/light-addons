@@ -12,6 +12,7 @@ They speak English or Swedish: press the button by the minimap, then **Language*
 | **Talentlight** | Shows where the next talent point goes |
 | **Encounterlight** | Dungeon tips for each boss, and a warning when enemies cast |
 | **Combolight** | Combo points as five lights below your character, for rogues and druids in cat form; warns a druid when mana is too low to change form |
+| **Friendlight** | Shows who is a friend, a guild member or somebody you have played with before: over their head and in the tooltip |
 | **An'she UI** (optional) | Bars for you and your target, threat colours, faces and marks on the plates of enemies, and clear signs when you are stunned or hidden |
 
 ## Install and update on Linux

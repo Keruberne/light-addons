@@ -1,0 +1,75 @@
+-- The Swedish texts, made by dev/sv/build.py. English, tab, Swedish; Menu.lua looks them up. Copyright (C) 2026, GPL-3.0-only.
+local _, ns = ...
+ns.SvText = [==[
+Friend	Vän
+Guild	Guild
+Played together	Spelat ihop
+today	idag
+yesterday	igår
+%d days ago	för %d dagar sedan
+%d months ago	för %d månader sedan
+%s (%d times)	%s (%d gånger)
+Played together: %s	Spelat ihop: %s
+%s, today	%s, idag
+%s, yesterday	%s, igår
+%s, %d days ago	%s, för %d dagar sedan
+%s, %d months ago	%s, för %d månader sedan
+Friends (a heart)	Vänner (ett hjärta)
+Guild members (a green banner)	Guildmedlemmar (en grön fana)
+People I have been in a group with (two blue people)	De jag har varit i grupp med (två blå figurer)
+Say it in the tooltip, with where and when	Säg det i rutan vid muspekaren, med var och när
+Show the sign over their head	Visa märket över huvudet
+With a word above the sign	Med ett ord ovanför märket
+Name plates for other players, as names only	Namnskyltar för andra spelare, bara namnet
+The signs over their heads need name plates for other players. That is a setting of the game: the tick below turns it on, and puts it back as it was.	Märkena över huvudet behöver namnskyltar för andra spelare. Det är en inställning i spelet: rutan nedan slår på den, och ställer tillbaka den som den var.
+People remembered from your groups: %d	Ihågkomna från dina grupper: %d
+not during a fight.	inte under en strid.
+point at players to see whether you know them. For signs over their heads, turn on name plates in its options.	peka på spelare för att se om du känner dem. För märken över huvudet, slå på namnskyltar i alternativen.
+Light addons	Light-tillägg
+Click: the menu	Klicka: menyn
+Drag: move the button	Dra: flytta knappen
+To hide it: the options of any of them	Dölja den: valen i något av dem
+Language	Språk
+Options	Val
+Close	Stäng
+Show	Visa
+Hide	Dölj
+Back	Bakåt
+Next	Nästa
+Skip	Hoppa
+Cancel	Avbryt
+Menu button by the minimap	Menyknapp vid minikartan
+Reset position	Återställ plats
+Lock the window in place	Lås fönstret på plats
+Size %d%%	Storlek %d%%
+Auction House	Auktionshuset
+the Auction House	Auktionshuset
+Alliance	Alliansen
+Horde	Horden
+shop	affär
+Auto: %s	Auto: %s
+%s and %s	%s och %s
+%s and %d more	%s och %d till
+Say it in the chat too	Skriv det i chatten också
+First Aid	Första hjälpen
+Engineering	Ingenjörskonst
+Tailoring	Skrädderi
+Leatherworking	Läderarbete
+Blacksmithing	Smide
+Cooking	Matlagning
+Alchemy	Alkemi
+Enchanting	Förtrollning
+Fishing	Fiske
+Herbalism	Örtkunskap
+Mining	Gruvdrift
+Skinning	Flåning
+First: %s	Först: %s
+%s, from level %d.	%s, från nivå %d.
+%s, from level %d	%s, från nivå %d
+nothing	inget
+%s, %s	%s, %s
+Frame like the game's own windows	Ram som spelets egna fönster
+Reload	Ladda om
+Loads all addons again, the same as /reload. Press it after the updater has run.	Laddar alla addons igen, samma sak som /reload. Tryck här när uppdateringen är klar.
+The screen is gone for a few seconds. You stay in the game and nothing is lost.	Skärmen försvinner några sekunder. Du är kvar i spelet och inget går förlorat.
+]==]
