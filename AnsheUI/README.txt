@@ -1,4 +1,4 @@
-An'she UI 0.3.19 (World of Warcraft: Forever, English game client)
+An'she UI 0.3.20 (World of Warcraft: Forever, English game client)
 
 An interface that is built up piece by piece. So far:
 - A bar for you and one for your target, on both sides below your character, in the place of the game's own: face, health, mana or energy, what your target casts, how long your own spells last on it, and whom it looks at. Click and right-click them as before. A druid sees the mana in every form.

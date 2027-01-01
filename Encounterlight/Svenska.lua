@@ -232,11 +232,14 @@ ELITE	ELIT
 RARE ELITE	SÄLLSYNT ELIT
 RARE	SÄLLSYNT
 BOSS	BOSS
-All of ours: %s CPU. Click to keep it open	Alla våra: %s CPU. Klicka för att ha det öppet
 All of ours: measuring...	Alla våra: mäter...
 All of ours	Alla våra
 The memory they use. It does not slow the game.	Minnet de använder. Det gör inte spelet långsammare.
-Click: a small window that stays open and shows the work of each addon, now and at its highest. Below 1% you can't notice it.	Klicka: ett litet fönster som är öppet hela tiden och visar varje tilläggs arbete, nu och som högst. Under 1% märks det inte.
 Now	Nu
 Highest	Högst
+All of ours: %s CPU	Alla våra: %s CPU
+Debug: a small window that stays open and shows the work of each addon, now and at its highest. Below 1% you can't notice it.	Debug: ett litet fönster som är öppet hela tiden och visar varje tilläggs arbete, nu och som högst. Under 1% märks det inte.
+Other addons	Andra tillägg
+Pictures a second	Bilder per sekund
+Start again	Börja om
 ]==]

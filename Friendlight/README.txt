@@ -1,4 +1,4 @@
-Friendlight 0.4.8 (World of Warcraft: Forever, English game client)
+Friendlight 0.4.9 (World of Warcraft: Forever, English game client)
 
 Shows who you know when you run around the world: a heart for a friend, a green banner for your guild, two blue people for somebody you have been in a group with.
 Point at a player and the tooltip says it, with where and when you last played together. With name plates on, the same sign stands over their head: the options have a tick that turns the plates on, as names only.

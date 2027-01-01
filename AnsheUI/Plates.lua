@@ -17,6 +17,8 @@ ns.QUEST = "Interface\\GossipFrame\\AvailableQuestIcon"
 function ns.ForQuest(unit) -- the game itself knows whether a quest in the log asks for it
 	return ns.db.quest and C_QuestLog and readable(call(C_QuestLog.UnitIsRelatedToActiveQuest, unit)) == true or false
 end
+-- The game's own letters for plates are drawn sharp at every size; others break up as the plate grows and shrinks.
+local FONT = SystemFont_NamePlate_Outlined and "SystemFont_NamePlate_Outlined" or "GameFontHighlightSmallOutline"
 local function smooth(t) -- or it goes up and down in whole steps as the plate grows, and looks choppy while one is running
 	if t.SetSmoothScaling then pcall(t.SetSmoothScaling, t, true) end
 	if t.SetSnapToPixelGrid then pcall(t.SetSnapToPixelGrid, t, false) end
@@ -53,24 +55,24 @@ local function dress(bar)
 	d.fill = type(fill) == "table" and fill.SetAlpha and fill or nil
 	smooth(d.paint)
 	if d.fill then smooth(d.fill) end
-	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	d.word = bar:CreateFontString(nil, "OVERLAY", FONT, 2)
 	smooth(d.word)
 	d.word:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -4) -- where the cast bar lies over it while something is cast: inside are the numbers
-	d.aim = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	d.aim = bar:CreateFontString(nil, "OVERLAY", FONT, 2)
 	smooth(d.aim)
 	d.aim:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -2, -4)
 	d.quest = bar:CreateTexture(nil, "OVERLAY", nil, 2)
 	d.quest:SetSize(24, 24)
 	d.quest:SetPoint("RIGHT", bar, "LEFT", -3, 0)
 	d.quest:SetTexture(ns.QUEST)
-	d.part = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	d.part = bar:CreateFontString(nil, "OVERLAY", FONT, 2)
 	smooth(d.part)
 	d.part:SetPoint("RIGHT", bar, "RIGHT", -4, 0)
-	d.value = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	d.value = bar:CreateFontString(nil, "OVERLAY", FONT, 2)
 	smooth(d.value)
 	d.value:SetPoint("RIGHT", d.part, "LEFT", -6, 0)
 	-- Elite and rare: a word past the level and an edge round the bar. On the plate itself, so that it is there without the face as well.
-	d.rank = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalOutline", 2)
+	d.rank = bar:CreateFontString(nil, "OVERLAY", FONT, 2)
 	smooth(d.rank)
 	d.edge = {}
 	for i, at in ipairs({ { "TOPLEFT", -3, 3, "TOPRIGHT", 3, 1 }, { "BOTTOMLEFT", -3, -3, "BOTTOMRIGHT", 3, -1 }, { "TOPLEFT", -3, 3, "BOTTOMLEFT", -1, -3 }, { "TOPRIGHT", 3, 3, "BOTTOMRIGHT", 1, -3 } }) do
@@ -181,11 +183,13 @@ local function colour(unit)
 		ring = c
 		if not c then c, word, ring = mood(unit, d.wanted) end
 	end
+	local calm = c == GREEN and word == "on you" -- all is well: the green says it, and words for everybody are a mess in a crowd
+	if calm then word = "" end
 	if c then d.paint:SetVertexColor(c[1] * 0.85, c[2] * 0.85, c[3] * 0.85) end
 	d.paint:SetShown(c and true or false)
 	if d.fill then d.fill:SetAlpha(c and 0 or 1) end
 	local said = ns.db.words and word or ""
-	local part = ns.db.percent and not d.player and c and word and select(3, percent(unit)) -- may be hidden: only handed on
+	local part = ns.db.percent and not calm and not d.player and c and word and select(3, percent(unit)) -- may be hidden: only handed on
 	if type(part) == "number" and (readable(part) == nil or readable(part) > 0) then d.word:SetFormattedText("%s %.0f%%", ns.T(said), part) else d.word:SetText(said) end
 	ring = ring or PLAIN
 	local w = ring == PLAIN and WHITE or ring

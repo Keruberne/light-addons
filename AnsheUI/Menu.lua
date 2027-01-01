@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 8
+local VERSION = 9
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -42,7 +42,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 	local function cost()
 		if busy and GetTime() < busy then return end
 		local v = share(ours())
-		menu.cost:SetText(v and ("All of ours: %s CPU. Click to keep it open"):format(percent(v)) or "")
+		menu.cost:SetText(v and ("All of ours: %s CPU"):format(percent(v)) or "")
 	end
 	-- Asking for the memory of all addons is slow, and would count as our own work: only when the line is pointed at, once a minute.
 	local function remember()
@@ -77,8 +77,34 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		if not (busy and GetTime() < busy) then watch.most[1] = math.max(watch.most[1] or 0, v) end
 		watch.sum[2]:SetText(percent(v))
 		watch.sum[3]:SetText(percent(watch.most[1] or 0))
-		watch:SetHeight(66 + n * 15)
+		-- The others, for comparing: all together, and the one that works most.
+		local P, now, top, name = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric and Enum.AddOnProfilerMetric.RecentAverageTime, 0, nil
+		local rest = 0
+		if P and now and P.GetAddOnMetric and P.GetOverallMetric and P.IsEnabled and P.IsEnabled() and C_AddOns and C_AddOns.GetNumAddOns then
+			local mine, whole = {}, P.GetApplicationMetric(now)
+			for _, a in ipairs(all) do mine[a] = true end
+			for i = 1, C_AddOns.GetNumAddOns() do
+				local a = C_AddOns.GetAddOnInfo(i)
+				if a and not mine[a] and C_AddOns.IsAddOnLoaded(i) then
+					local w = P.GetAddOnMetric(a, now) or 0
+					rest = rest + w
+					if w > top then top, name = w, a end
+				end
+			end
+			rest, top = whole > 0 and rest / whole * 100 or 0, whole > 0 and top / whole * 100 or 0
+		end
+		local quiet = busy and GetTime() < busy
+		if not quiet then watch.most[2] = math.max(watch.most[2] or 0, rest) end
+		if not quiet and name and top > (watch.topmost or 0) then watch.topmost, watch.who = top, name end
+		local fps = GetFramerate and GetFramerate() or 0
+		if not quiet and fps > 0 then watch.low = math.min(watch.low or fps, fps) end
+		for i, l in ipairs({ { "Other addons", percent(rest), percent(watch.most[2] or 0) }, { "  most: " .. (watch.who or "-"), "", percent(watch.topmost or 0) }, { "Pictures a second", ("%.0f"):format(fps), ("%.0f"):format(watch.low or fps) } }) do
+			local t = watch.tail[i]
+			for k = 1, 3 do t[k]:ClearAllPoints(); t[k]:SetPoint("TOPLEFT", ({ 14, 150, 210 })[k], -50 - (n + i) * 15); t[k]:SetText(l[k]) end
+		end
+		watch:SetHeight(144 + n * 15)
 	end
+	local function begin() watch.most, watch.topmost, watch.who, watch.low = {}, nil, nil, nil end
 	function M.Watch()
 		if not watch then
 			watch = CreateFrame("Frame", "LightWatch", UIParent)
@@ -90,10 +116,25 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			watch:EnableMouse(true)
 			watch:RegisterForDrag("LeftButton")
 			watch:SetScript("OnDragStart", watch.StartMoving)
-			watch:SetScript("OnDragStop", watch.StopMovingOrSizing)
+			watch:SetScript("OnDragStop", function(self)
+				self:StopMovingOrSizing()
+				local x, y = self:GetCenter()
+				if x then each(function(db) db.watchAt = { x, y } end) end
+			end)
 			watch:Hide()
-			ns.GameFrame(watch, "What our addons cost", function() watch:Hide() end, function() return not M.plain() end)
-			watch.lines, watch.sum = {}, {}
+			ns.GameFrame(watch, "Debug", function() watch:Hide(); each(function(db) db.watch = nil end) end, function() return not M.plain() end)
+			local at = kept("watchAt")
+			if type(at) == "table" then watch:ClearAllPoints(); watch:SetPoint("CENTER", UIParent, "BOTTOMLEFT", at[1], at[2]) end
+			watch.lines, watch.sum, watch.tail = {}, {}, {}
+			for i = 1, 3 do
+				watch.tail[i] = {}
+				for k = 1, 3 do watch.tail[i][k] = watch:CreateFontString(nil, "OVERLAY", i == 1 and "GameFontNormalSmall" or "GameFontHighlightSmall") end
+			end
+			local zero = CreateFrame("Button", nil, watch, "UIPanelButtonTemplate")
+			zero:SetSize(90, 18)
+			zero:SetPoint("BOTTOMRIGHT", -12, 8)
+			zero:SetText("Start again")
+			zero:SetScript("OnClick", function() begin(); look() end)
 			for i, at in ipairs({ { 14, "All of ours" }, { 150, "" }, { 210, "" } }) do
 				watch.sum[i] = watch:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 				watch.sum[i]:SetPoint("TOPLEFT", at[1], -42)
@@ -110,12 +151,18 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 				if wait >= 0.5 then wait = 0; look() end
 			end)
 		end
-		if watch:IsShown() then return watch:Hide() end
-		watch.most = {}
+		if watch:IsShown() then each(function(db) db.watch = nil end); return watch:Hide() end
+		each(function(db) db.watch = true end)
+		begin()
 		busy = GetTime() + 2 -- opening windows is work too
 		look()
 		ns.WearFrames()
 		watch:Show()
+	end
+
+	function M.Again() -- it was open before the reload
+		M.Again = nil
+		if kept("watch") and not (watch and watch:IsShown()) then M.Watch() end
 	end
 
 	local function fill()
@@ -152,7 +199,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			end
 		end
 		menu.lang:SetText(M.sv and "Svenska" or "English")
-		menu:SetHeight(102 + n * ROW)
+		menu:SetHeight(106 + n * ROW)
 	end
 	function M.Toggle()
 		if not menu then
@@ -184,11 +231,15 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			end)
 			again:SetScript("OnLeave", function() GameTooltip:Hide() end)
 			local c = CreateFrame("Button", nil, menu)
-			c:SetSize(W - 28, 18)
+			c:SetSize(W - 130, 18)
 			c:SetPoint("BOTTOMLEFT", 14, 38)
+			local b = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
+			b:SetSize(90, 20)
+			b:SetPoint("BOTTOMRIGHT", -15, 37)
+			b:SetText("Debug")
+			b:SetScript("OnClick", function() menu:Hide(); M.Watch() end)
 			menu.cost = c:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 			menu.cost:SetPoint("LEFT")
-			c:SetScript("OnClick", function() menu:Hide(); M.Watch() end)
 			c:SetScript("OnEnter", function(self)
 				remember()
 				GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
@@ -199,7 +250,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 						ns.AddTwo(GameTooltip, e.name, megs(one) .. " MB", 1, 1, 1, 1, 0.82, 0)
 					end
 				end
-				ns.AddLine(GameTooltip, "The memory they use. It does not slow the game.\nClick: a small window that stays open and shows the work of each addon, now and at its highest. Below 1% you can't notice it.", 1, 1, 1, true)
+				ns.AddLine(GameTooltip, "The memory they use. It does not slow the game.\nDebug: a small window that stays open and shows the work of each addon, now and at its highest. Below 1% you can't notice it.", 1, 1, 1, true)
 				GameTooltip:Show()
 			end)
 			c:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -417,7 +468,10 @@ do -- each of them keeps the choice: the latest counts
 			M.lang = LightLang
 			if M.lang.sv ~= (M.sv or false) then M.Speak(M.lang.sv, true) end
 		elseif M.lang then LightLang = M.lang end
-		if e == "PLAYER_LOGIN" then f:UnregisterAllEvents() end
+		if e == "PLAYER_LOGIN" then
+			f:UnregisterAllEvents()
+			C_Timer.After(3, function() if M.Again then M.Again() end end)
+		end
 	end)
 end
 function ns.Language() return M.sv and "Language: Svenska" or "Language: English" end

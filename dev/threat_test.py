@@ -41,8 +41,8 @@ def add(u): g.plate(u); g.fire('NAME_PLATE_UNIT_ADDED',u)
 add('nameplate1'); assert not ns.db.on and g.dof('nameplate1') is None and g.CV==20
 ns.Switch(True); d=g.dof('nameplate1'); assert d and d.paint.on and d.fill.a==0 and g.CV==41   # the game's own red is hidden under ours
 def sit(s,p=None): g.THREAT['player/nameplate1']=s; g.TT['nameplate1']=p; d.word.str=None; d.word.fmt=None; g.fire('UNIT_THREAT_LIST_UPDATE','nameplate1'); g.flush(); return d.word.str,d.word.fmt
-lua.execute('local o=1'); print(sit(3)); assert sit(3)==('on you',None) and sit(None)[0]==''
-assert sit(3,110)[0] is None and sit(3,g.SECRET)[0] is None and sit(3,0)==('on you',None); ns.db.percent=False; assert sit(3,110)==('on you',None)
+lua.execute('local o=1'); print(sit(3)); assert sit(3)==('',None) and sit(None)[0]==''   # green and no words where all is well
+g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); g.GROUP=True; g.fire('GROUP_ROSTER_UPDATE'); g.flush(); print(sit(3,110)); assert sit(3,110)[0] is None and sit(3,g.SECRET)[0] is None and sit(3,0)==('on you',None); ns.db.percent=False; assert sit(3,110)==('on you',None); g.FORM=5; g.fire('UPDATE_SHAPESHIFT_FORM'); g.flush(); ns.db.percent=True; assert sit(3,110)==('',None)
 # whom it looks at: not the player, nobody alone
 g.FIGHT['nameplate1']=True; g.NAME=lua.table_from({'nameplate1target':'Mia'}); g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str=='Mia'; g.TARGET='nameplate1target'; lua.execute('local u=UnitIsUnit function UnitIsUnit(a,b) if b=="player" then return a==ME end return u(a,b) end ME="nameplate1target"'); g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str==''
 g.ME=None; g.NAME['nameplate1target']=g.SECRET; g.fire('UNIT_TARGET','nameplate1'); assert lua.eval('function(x) return rawequal(x,SECRET) end')(d.aim.str); g.GROUP=False; g.fire('GROUP_ROSTER_UPDATE'); g.flush(); assert d.aim.str==''

@@ -2,7 +2,7 @@
 ## Title: Pathlight
 ## Notes: Light Horde levelling guide. Routes from Polestar, small event-driven engine.
 ## Author: Unofficial, routes by the Polestar authors
-## Version: 0.29.1
+## Version: 0.29.2
 ## Category: Light addons
 ## IconTexture: Interface\AddOns\Pathlight\icon.tga
 ## X-License: GPL-3.0-only
