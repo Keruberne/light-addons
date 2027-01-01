@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Friendlight
 ## Notes: Shows who is a friend, a guild member, or somebody you have played with before.
-## Version: 0.3.6
+## Version: 0.4.0
 ## IconTexture: Interface\AddOns\Friendlight\icon.tga
 ## X-License: GPL-3.0-only
 ## SavedVariables: LightLang, FriendlightAccount

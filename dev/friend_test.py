@@ -36,7 +36,7 @@ lua.execute("""function UnitIsFriend() return true end PVP=false function UnitSe
 K='nameplateUseClassColorForFriendlyPlayerUnitNames'; ns.db.before=lua.table_from({K:'0'}); g.CV[K]='1'; ns.Names(True); assert g.CV[K]=='0' and g.HOOK
 f1,f2=g.PL.nameplate1.UnitFrame,g.PL.nameplate2.UnitFrame; T=lambda: ns.Text('nameplate1'); cols=[]; lua.execute('local m=getmetatable(NS.Text("nameplate1")) NS.Text("nameplate1").SetTextColor=function(s,r,g,b) s.c=r.."/"..g.."/"..b end'); g.HOOK(f1)
 assert T().text=='Mia Longfield' and T().c=='1/0.49/0.04' and f1.name.alpha==0 and f2.name.alpha is None and ns.Text('nameplate2') is None
-ns.ToggleOptions(); t=g.FriendlightOptions.turn; t.onOnClick(t); assert ns.db.color=='game' and T().c.startswith('0.376'); g.PVP=True; g.HOOK(f1); assert T().c=='0/1/0'; g.PVP=False
+ns.db.edge=False; ns.ToggleOptions(); t=g.FriendlightOptions.turn; t.onOnClick(t); assert ns.db.color=='game' and T().c.startswith('0.376'); g.PVP=True; g.HOOK(f1); assert T().c=='0/1/0'; g.PVP=False
 g.FriendlightOptions.set(3); assert ns.db.size==23; ns.db.last=False; g.HOOK(f1); assert T().text=='Mia'
 # the guild below the name: there, seen, also when the game hears of it late; and off
 lua.execute("""G=nil function GetGuildInfo() return G end CLAN=function() for i=1,40 do local n,v=debug.getupvalue(NS.Text,i) if n=="texts" then return v.nameplate1.clan end end end""")
@@ -48,6 +48,14 @@ S='nameplateShowFriendlyPlayers'; g.MAP=1454; lua.execute('C_Map=C_Map or {} C_M
 g.MAP=None; g.fire('ZONE_CHANGED'); assert g.CV[S]=='0'; g.FIGHT=True; g.MAP=1411; g.fire('ZONE_CHANGED'); assert g.CV[S]=='0'; g.CV['nameplateShowOnlyNameForFriendlyPlayerUnits']='0'; g.FIGHT=False; g.fire('PLAYER_REGEN_ENABLED'); assert g.CV[S]=='1' and g.CV['nameplateShowOnlyNameForFriendlyPlayerUnits']=='1'
 ns.db.city=False; g.MAP=1454; g.fire('ZONE_CHANGED'); assert g.CV[S]=='1'; ns.db.city=True
 t.onOnClick(t); assert ns.db.color=='white' and T().c=='1/1/1'; ns.Names(False); assert T() is None and f1.name.alpha==1 and ns.db.before is None; ns.ToggleOptions()
+# tank and healer of the group: first of the signs, and not "played together" for everybody in it
+lua.execute('IN=false ROLE={} function UnitInParty() return IN end function UnitInRaid() end function UnitGroupRolesAssigned(u) return ROLE[u] or "NONE" end KIND="none" function IsInInstance() return KIND~="none",KIND end RT={} function GetRaidTargetIndex(u) return RT[u] end')
+g.PL.nameplate1.namePlateUnitToken='nameplate1'; ns.db.names=True; ns.db.plates=True; g.IN=True; ns.Refresh(); assert strip(M['nameplate1'].word.text)=='Guild'; g.ROLE['nameplate1']='HEALER'; g.fire('PLAYER_ROLES_ASSIGNED'); g.flush(); assert strip(M['nameplate1'].word.text)=='Healer'; ns.db.role=False; ns.Refresh(); assert strip(M['nameplate1'].word.text)=='Guild'
+# in a dungeon: the button, with what is still to mark; gone when it is done, in a fight, and by a right click
+lua.execute('U.party1={id="P1"} U.party2={id="P2"} ROLE.player="TANK" ROLE.party2="HEALER" AT={} local mk=CreateFrame function CreateFrame(t,n,...) local f=mk(t,n,...) if n=="FriendlightMarkers" then f.SetAttribute=function(s,k,v) AT[k]=v end end return f end'); g.fire('GROUP_ROSTER_UPDATE'); assert g.FriendlightMarkers is None
+g.KIND='party'; g.fire('PLAYER_ENTERING_WORLD'); b=g.FriendlightMarkers; assert b.shown and g.AT.macrotext1=='/tm [@player] !6\n/tm [@party2] !4' and g.AT.type1=='macro'
+g.RT['player']=6; g.fire('RAID_TARGET_UPDATE'); assert b.shown and g.AT.macrotext1=='/tm [@party2] !4'; g.fire('PLAYER_REGEN_DISABLED'); assert not b.shown; g.fire('PLAYER_REGEN_ENABLED'); assert b.shown; g.RT['party2']=4; g.fire('RAID_TARGET_UPDATE'); assert not b.shown
+g.RT=lua.table(); g.fire('RAID_TARGET_UPDATE'); assert b.shown; b.onOnMouseUp(b,'RightButton'); assert not b.shown; g.KIND='none'; g.fire('PLAYER_ENTERING_WORLD'); g.KIND='party'; g.fire('PLAYER_ENTERING_WORLD'); assert b.shown; g.KIND='raid'; g.fire('PLAYER_ENTERING_WORLD'); assert not b.shown
 ns.ToggleOptions(); assert g.FriendlightOptions.shown
 for i in range(450): lua.execute('FriendlightAccount.people["X%d"]={n=1,at=%d}'%(i,i))
 lua.execute('U.party3={id="Z"}'); g.fire('GROUP_ROSTER_UPDATE'); assert len(list(g.FriendlightAccount.people.keys()))==400 and g.FriendlightAccount.people['Z'] and g.FriendlightAccount.people['D']
