@@ -542,6 +542,17 @@ function judge(link, count, bound, opens)
 		if name:find("^Scroll: ") then return say("use", "Decipher it with Comprehend Scroll" .. (skill and ", from Comprehension " .. skill or "")) end
 	end
 	if opens then return say("use", "Open it: there is something in it") end
+	local page = id and id >= 16645 and id <= 16656 and id - 16644 or nil
+	if page then -- twelve pages, four to a chapter, three chapters for The Lost Pages
+		if asks("IsQuestFlaggedCompleted", 6504) then return say("go", "You have done The Lost Pages: " .. vendor(price * (count or 1)) .. (not bound and ", or try the Auction House" or "")) end
+		local lack = {}
+		for n = 1, 12 do
+			local have = function(i) return (tonumber(readable((C_Item.GetItemCount or GetItemCount)(i, true))) or 0) > 0 end
+			if not have(16644 + n) and not have(16642 + math.floor((n - 1) / 4)) and n ~= page then lack[#lack + 1] = n end
+		end
+		return say("keep", ("Page %d of %d for The Lost Pages, from level %d: Gurda Ragescar in Splintertree Post. %s%s"):format(page, 12, 23,
+			#lack == 0 and "You have them all: right-click them" or "You lack " .. table.concat(lack, ", "), (count or 1) > 1 and ". One is enough" or ""))
+	end
 	local w = wanted(id, level)
 	if w.starts then return say(w.starts.min > level and "keep" or "use", ("Starts the quest %s%s"):format(w.starts.title, w.starts.min > level and ", from level " .. w.starts.min or ": right-click it")) end
 	if w.now and w.now.n == 0 then return say("keep", "Use it for your quest " .. w.now.e.title) end

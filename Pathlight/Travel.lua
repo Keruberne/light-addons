@@ -908,17 +908,41 @@ local function dig(f)
 		if f.ready or field ~= f then self:SetScript("OnUpdate", nil) end
 	end)
 end
+-- What lies in a cave: the way in first. The mouth next to the nearest of its places.
+local function doorOf(goal, x, y)
+	if goal.door ~= nil then return goal.door end
+	goal.door = false
+	local best, bx, by
+	for i = 1, #goal, 2 do
+		local d = far(x, y, goal[i], goal[i + 1])
+		if not best or d < best then best, bx, by = d, goal[i], goal[i + 1] end
+	end
+	local near
+	for _, id in ipairs(goal.doors) do
+		local m = ns.Mouths[id]
+		local d = m and m[1] == goal.c and far(bx, by, m[2], m[3])
+		if d and d < 350 and (not near or d < near) then near, goal.door = d, { c = goal.c, map = goal.map, m[2], m[3] } end
+	end
+	return goal.door
+end
 local function hill(x, y, goal, now)
 	if not ns.db.hills or not goal or goal ~= ns.Goal or goal.ship or not ns.Ground or not ns.Ground[goal.c] then return nil end
+	if IsIndoors and readable(IsIndoors()) then return nil end -- the cells know the open land only
+	local into = goal.doors and doorOf(goal, x, y) or nil
+	goal = into or goal
+	local function door() -- straight at the way in
+		if now and now.door == into then return now end
+		return { c = into.c, map = into.map, into[1], into[2], key = "door" .. into[1], up = false, hill = true, door = into, line = { { x, y }, { into[1], into[2] } }, from = 2, step = 1, rest = 0, text = "" }
+	end
 	local near, at = nil, nil
 	for i = 1, #goal, 2 do
 		local d = far(x, y, goal[i], goal[i + 1])
 		if not near or d < near then near, at = d, i end
 	end
-	if not near or near < 60 or near > 2000 or ns.Amid(x, y) then return nil end
+	if not near or near < (into and 20 or 60) or near > 2000 or not into and ns.Amid(x, y) then return nil end
 	local c, t = goal.c, GetTime()
 	local s = straight(c, x, y, goal[at], goal[at + 1])
-	if s and s <= near / CELL * 15 + 15 then return nil end -- nothing in between
+	if s and s <= near / CELL * 15 + 15 or into and near < 60 then return into and door() or nil end -- nothing in between
 	local me = (cell(x) + 4096) * KEY + cell(y) + 4096
 	local f = field
 	if not f or f.goal ~= goal then
@@ -951,7 +975,7 @@ local function hill(x, y, goal, now)
 		if s and s <= (best - p[n][3]) * 1.12 + 12 then aim, miss = n, 0 else miss = miss + 1 end
 		if miss > 12 then break end
 	end
-	if aim == #p then return nil end
+	if aim == #p then return into and door() or nil end
 	if far(x, y, p[aim][1], p[aim][2]) < 24 and aim < #p then aim = aim + 1 end
 	local left = 0
 	for n = aim, #p - 1 do left = left + far(p[n][1], p[n][2], p[n + 1][1], p[n + 1][2]) end

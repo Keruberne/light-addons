@@ -296,7 +296,7 @@ local function tick(_, dt)
 			if ex then leg[1], leg[2], leg.z = ex, ey, ez end
 			if up then leg.text = leg.text:gsub("\n", HIGHER .. "\n", 1) end
 		end
-		dest:SetText(leg and leg.hill and goalText:gsub("\n.*", "") .. "\n|cff999999round the mountain|r" or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
+		dest:SetText(leg and leg.hill and goalText:gsub("\n.*", "") .. (leg.door and "\n|cff999999to the way in|r" or "\n|cff999999round the mountain|r") or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
 		if (ns.leg and ns.leg.via) ~= (leg and leg.via) or ns.leg ~= leg and (leg and leg.line or ns.leg and ns.leg.line) then ns.MapStale() end
 		local other = (ns.leg and ns.leg.road) ~= (leg and leg.road)
 		ns.leg = leg
@@ -514,6 +514,7 @@ local function aim(rows)
 				if w and w[1] then
 					target, prey = w, (r.goal.k == "O" or r.goal.k == "C" and not r.goal.who) and r.goal or nil
 					local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(w.map)
+					w.doors = r.goal.mouths and #r.goal.mouths > 0 and (#w == 2 or r.goal.mapf:sub(1, 1) == "w") and r.goal.mouths or nil
 					goalNpc = r.goal.npc
 					ns.nearKind = r.goal.k
 					local does = r.goal.k == "A" and "Take quest" or r.goal.k == "T" and "Hand in quest"
@@ -530,6 +531,7 @@ local function aim(rows)
 			end
 		end
 	end
+	if target and not dead and not wish and ns.Led(target) then target, prey = nil, nil end
 	ns.Goal = not dead and target or nil
 	if target ~= shownTarget then
 		shownTarget, px, leg, ns.leg, ns.near, among = target, nil, nil, nil, nil, nil
@@ -942,7 +944,7 @@ local function handle(_, event, a)
 		if event == "BAG_UPDATE_DELAYED" then -- only what the step gathers matters here
 			local gathers = false
 			for _, r in ipairs(ns.rows or {}) do if r.goal.k == "C" then gathers = true end end
-			if not gathers then return end
+			if not gathers and not ns.RoomChanged() then return end
 		elseif event == "HEARTHSTONE_BOUND" then
 			if ns.steps then C_Timer.After(0.5, function() ns.Bound(); ns.Refresh() end) end
 			return

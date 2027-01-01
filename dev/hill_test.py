@@ -36,4 +36,12 @@ W.x,W.y=wx(25.5,38.4)
 
 lua.execute('function LEG(now) return NS.Leg(W.x,W.y,1,NS.Goal,now) end'); W.x,W.y=wx(25.5,38.4); t=time.time(); [g.LEG(None) for _ in range(300)]; ms=(time.time()-t)/300*1000
 print('ms a look (every other second): %.2f'%ms); assert ms<6
+# in a cave: the way in first, and inside no talk of mountains
+for q in(216,): W.on[q]=None; W.done[q]=True
+W.prog[6462]=lua.table(); lua.execute('function IsIndoors() return IN or false end'); ns.db.pos=i+1
+W.x,W.y=wx(33,38); ns.Refresh(); t=text(); l=ns.leg; d=ns.Goal.door; print(ns.steps[ns.cur].title,t,l and l.key,d and back(d[1],d[2])); assert ns.steps[ns.cur].title=='Thistlefur Hold' and d and l and l.hill and 'Troll Charm' in t[0]
+W.x,W.y=d[1]-40,d[2]; ns.Refresh(); t=text(); print(t); assert ns.leg.door and 'to the way in' in t[0]
+g.IN=True; W.x,W.y=d[1]+30,d[2]; ns.Refresh(); t=text(); print(t); assert not ns.leg and 'mountain' not in t[0]; g.IN=False
+# on the way with somebody who was met right here: no arrow back to that place
+W.on[6462]=None; W.done[6462]=True; W.on[6482]=True; W.lines[6482]=1; W.prog[6482]=lua.table(); ns.db.pos=i+2; ns.Refresh(); g.F(); print(ns.steps[ns.cur].title,ns.Escort(ns.cur),g.PathlightArrow.shown); assert ns.Escort(ns.cur)=='Ruul Snowhoof' and ns.Goal is None and not g.PathlightArrow.shown
 print('hill ok')

@@ -641,6 +641,14 @@ local function full() -- no room for loot: to town
 	end
 	return slots > 0 and free <= 1, free
 end
+local told -- what the window says about the bags now
+function ns.RoomChanged() -- there is room again, or no more
+	local low, free = full()
+	local now = low and free or nil
+	if now == told then return false end
+	told = now
+	return true
+end
 -- A quest to take in town for work on the very ground of that hunt: town first, then all of it in one go.
 local function givesMore(rows, hunt, j)
 	local step = ns.steps[j] -- the route does both at one stop
@@ -926,6 +934,15 @@ function ns.Escort(at)
 		local who = step[k].k == "O" and all[q]
 		if who and onQuest(q) and not ready(q) and not (QL.IsFailed and readable(QL.IsFailed(q))) then return who end
 	end
+end
+-- On the way with somebody, and the route knows no more than where he was met: nothing to point at but himself.
+function ns.Led(target)
+	if not ns.Escort(ns.cur) then return false end
+	for _, g in ipairs(ns.steps[ns.cur]) do
+		local w = g.k == "A" and onQuest(g.q) and walkers[ns.steps][g.q] and ns.Points(g)
+		if w and w.c == target.c and (w[1] - target[1]) ^ 2 + (w[2] - target[2]) ^ 2 < 2500 then return true end
+	end
+	return false
 end
 local function byTheWay(i, at, rows, hints)
 	late, ns.handin = ns.handin, nil
