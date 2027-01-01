@@ -171,6 +171,8 @@ function ns.LearnRecipes()
 	ns.db.uses = ns.db.uses or {}
 	ns.db.uses[p] = found
 end
+-- Two scales that only special patterns ask for: until which skill, and for what.
+local SCALES = { [6470] = { 125, "a cloak (%d of them, skill %d), gloves (%d, skill %d) and a belt (%d, skill %d)", 8, 65, 6, 80, 10, 90 }, [6471] = { 140, "Deviate Scale Gloves (%d of them, skill %d) and Belt (%d, skill %d)", 2, 80, 10, 90 } }
 local function madeOf(id, sub) -- "First Aid: Anti-Venom"
 	local out = {}
 	for p, items in pairs(ns.db.uses or {}) do
@@ -677,6 +679,10 @@ function judge(link, count, bound, opens)
 		if far and not (uses and #uses > 0) and readable(UnitFactionGroup("player")) == "Horde" then
 			return say("go", ("Only for %s, a recipe of the Alliance. %s%s"):format(far, vendor(price):gsub("^%l", string.upper), trade))
 		end
+		local S = SCALES[id]
+		if S and who[1] == "Leatherworking" and (rank("Leatherworking") or 0) < S[1] then
+			return say("keep", "For your Leatherworking: " .. S[2]:format(unpack(S, 3)) .. ". You need the patterns; the belt's is a reward of Deviate Eradication in Wailing Caverns")
+		end
 		if #who > 0 then return say("keep", "For your " .. table.concat(who, " and ") .. (#who == 1 and who[1] == "Cooking" and cook(id) or "")) end
 		if #left > 0 then
 			local n, what = camp(id)
@@ -972,6 +978,15 @@ local function attach(e)
 	if not open(MailFrame) or not still(e) then return end
 	if not open(SendMailFrame) and MailFrameTab2 then MailFrameTab2:Click() end
 	if not open(SendMailFrame) then return say("open Send Mail first.") end
+	-- A mail for one character of the player's is no place for what another one wants.
+	local now = SendMailNameEditBox and readable(SendMailNameEditBox:GetText()) or ""
+	local whom = now:match("^%S+")
+	for _, c in pairs(whom and e.to and LootlightAccount.chars or {}) do
+		if c.name and c.name:lower() == whom:lower() and c.name ~= e.to.name and not e.text:find(c.name, 1, true) then
+			say(("this mail is for %s, and that is for %s. Send it first."):format(c.name, e.to.name))
+			return true
+		end
+	end
 	local id, max, place = e.link:match("item:(%d+)"), ATTACHMENTS_MAX_SEND or 7, 0
 	local function free() -- the next empty place in the mail
 		repeat place = place + 1 until place > max or not (HasSendMailItem and readable(HasSendMailItem(place)))
@@ -994,15 +1009,17 @@ local function attach(e)
 		end
 	end
 	if left > 0 then say("this mail is full. Send it, then go on with the rest.") end
-	if put == 0 then return end
+	if put == 0 then return left > 0 end
 	local c, to = e.to, SendMailNameEditBox
 	if not (c and to) then return end
 	if e.gear or select(6, C_Item.GetItemInfoInstant(e.link)) == 1 then mailed[#mailed + 1] = { c = c, id = e.link:match("item:(%d+)") } end
 	local full = c.last and c.name .. " " .. c.last
-	if (to:GetText() or "") ~= "" then return end -- a name is there: the player's choice
+	if (to:GetText() or "") ~= "" then return left > 0 end -- a name is there: the player's choice
 	if full then to:SetText(full)
 	else say(("I don't know %s's last name yet: log in with that character once, or type the name yourself."):format(c.name)) end
+	return left > 0
 end
+local function together(l) for _, e in ipairs(l) do if attach(e) then return end end end -- all for one character, until the mail is full
 local sure, arm
 local function sellOne(e, b)
 	if e.ah and not sure(e) then return arm(e, b) end -- worth more at the Auction House: asks once
@@ -1251,7 +1268,8 @@ local function handy(r, e)
 	end
 	-- Always keep it, always sell it, or let the addon judge again.
 	local word, tip
-	if e and e.free and shown ~= "send" then
+	if e and e.all then word, tip = ("All %d"):format(#e.all), ("Everything for %s into one mail. Sending it stays your click."):format(e.to.name)
+	elseif e and e.free and shown ~= "send" then
 		local class = readable((select(12, C_Item.GetItemInfo(e.link))))
 		if e.mine then word, tip = "Undo", "Let Lootlight judge it again."
 		elseif shown ~= "keep" then word, tip = "Keep", "Always keep it. It goes to the Keep list."
@@ -1260,7 +1278,10 @@ local function handy(r, e)
 	if word and not r.mark then
 		r.mark = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
 		r.mark:SetSize(46, 20)
-		r.mark:SetScript("OnClick", function(self) ns.Mark(self.e.link, not self.e.mine and (self.word == "Keep" and "keep" or "sell") or nil) end)
+		r.mark:SetScript("OnClick", function(self)
+			if self.e.all then together(self.e.all); return C_Timer.After(0.3, function() draw() end) end
+			ns.Mark(self.e.link, not self.e.mine and (self.word == "Keep" and "keep" or "sell") or nil)
+		end)
 		r.mark:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); ns.TipText(GameTooltip, self.tip, 1, 1, 1, 1, true); GameTooltip:Show() end)
 		r.mark:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	end
@@ -1416,6 +1437,26 @@ function draw()
 		b.line:SetShown(g[1] == shown)
 	end
 	local list = all[shown]
+	if shown == "send" then -- what one character gets stands together, and can go in one click
+		local of, first = {}, {}
+		for i, e in ipairs(list) do
+			e.at, e.all = i, nil
+			if e.to then
+				local l = of[e.to] or {}
+				of[e.to], first[e.to] = l, first[e.to] or i
+				if e.free and not e.bank then l[#l + 1] = e end
+			end
+		end
+		table.sort(list, function(a, b)
+			local x, y = a.to and first[a.to] or a.at, b.to and first[b.to] or b.at
+			if x ~= y then return x < y end
+			return a.at < b.at
+		end)
+		if open(MailFrame) then for _, l in pairs(of) do
+			table.sort(l, function(a, b) return a.at < b.at end)
+			if #l > 1 then l[1].all = l end
+		end end
+	end
 	page = math.max(1, math.min(page, math.ceil(#list / PER)))
 	for i = 1, PER do
 		local e, r = list[(page - 1) * PER + i], rows[i]

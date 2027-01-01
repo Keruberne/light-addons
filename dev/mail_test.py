@@ -1,6 +1,6 @@
 import runpy
 T=runpy.run_path('keep_test.py'); mk=T['mk']; strip=T['strip']; I=dict(T['I'])
-I.update({900050:('Feathered Arrow','',6,2,30,''),900052:('Bow','INVTYPE_RANGED',2,2,1,'(5.0 damage per second)'),900070:('Old Pants','INVTYPE_LEGS',4,2,1,'1 Armor')})
+I.update({900050:('Feathered Arrow','',6,2,30,''),900052:('Bow','INVTYPE_RANGED',2,2,1,'(5.0 damage per second)'),900071:('Sharp Arrow','',6,2,25,''),17056:('Light Feather','',15,0,0,''),900070:('Old Pants','INVTYPE_LEGS',4,2,1,'1 Armor')})
 lua,g,ns,fire=mk('DRUID',18,I,{},('Staves',))
 for i in I: g.ITEMS[i].price=8
 lua.execute('''function UnitClass() return "Druid","DRUID",11 end C_SkillInfo={GetSkillLineInfoByID=function() end}
@@ -23,6 +23,12 @@ lua.execute('LOCK={} MAILS={} SendMailNameEditBox.t="" for _,c in pairs(Lootligh
 lua.execute('LOCK={} for i=1,12 do MAILS[i]=99 end'); fire('MAIL_SEND_INFO_UPDATE'); g.RUN(); b=g.BTN('Add to mail'); b.onOnClick(b); assert 'full' in g.SAY[len(g.SAY)]
 # room for one of the three piles: that one goes, the rest is said
 lua.execute('LOCK={} MAILS={} for i=1,(ATTACHMENTS_MAX_SEND or 7)-1 do MAILS[i]=99 end'); fire('MAIL_SEND_INFO_UPDATE'); g.RUN(); b=g.BTN('Add to mail'); b.onOnClick(b); g.RUN(); assert any('full' in x for x in list(g.SAY.values())[-2:]) and [x for x in g.MAILS.values() if x!=99]==[1] and g.BTN('Add to mail')
+# two things for one character, one for another: together in the list, in one click
+lua.execute('CH=LootlightAccount BAGOLD=BAGS LOCK={} MAILS={} SendMailNameEditBox.t="" LootlightAccount={chars={["Salvia-R-Wildfern"]={name="Salvia",last="Wildfern",class="Hunter",token="HUNTER",level=40,side="Horde",spec="ranged",skills={},gear={[18]=LK(900052)}},["Zug-R-Ember"]={name="Zug",last="Ember",class="Mage",token="MAGE",level=20,side="Horde",spec="any",skills={},gear={}}}} BAGS={[0]={{900050,200},{17056,3},{900071,100}}}')
+fire('MAIL_SEND_INFO_UPDATE'); g.RUN(); names=[strip(r.e.link) for r in g.BT.values() if r.shown and r.text=='Add to mail' and r.e]; print(names); assert len(names)==3
+b=g.BTN('All 2'); assert b; b.onOnClick(b); g.RUN(); assert sorted(g.MAILS.values())==[1,3] and g.SendMailNameEditBox.t=='Salvia Wildfern' and not g.BTN('All 2')
+b=g.BTN('Add to mail'); b.onOnClick(b); g.RUN(); assert sorted(g.MAILS.values())==[1,3] and 'this mail is for Salvia, and that is for Zug' in g.SAY[len(g.SAY)]
+lua.execute('LootlightAccount=CH BAGS=BAGOLD LOCK={} MAILS={} SendMailNameEditBox.t=""')
 g.MailFrame.s=False; fire('MAIL_CLOSED'); g.RUN(); assert not g.LootlightBags.shown
 # at a vendor
 lua.execute('LootlightAccount={chars={}} LOCK={} MerchantFrame.s=true'); fire('MERCHANT_SHOW'); g.RUN(); assert g.LootlightBags.shown
