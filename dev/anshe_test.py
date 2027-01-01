@@ -48,8 +48,8 @@ def sit(u,s,lead=None,who='player'): g.THREAT[who+'/'+u]=s; g.LEAD[u]=lead; g.fi
 assert sit('nameplate1',3,0)==(G,'on you') and sit('nameplate1',3,1)==(O,'slipping away') and sit('nameplate1',2)==(O,'slipping away') and sit('nameplate1',0)==(R,'on a friend')
 # never touched by the bear, but already on a friend
 add('nameplate2'); g.FIGHT['nameplate2']=True; assert sit('nameplate2',3,None,'party2')==(R,'on a friend'); g.FIGHT['nameplate2']=False; assert sit('nameplate2',None)==(C,'')
-# neutral beasts keep the game's colour, friends get nothing, players keep the colour of their class
-g.REACT['nameplate3']=4; add('nameplate3'); assert see('nameplate3')==(None,''); g.REACT['nameplate4']=8; add('nameplate4'); assert see('nameplate4') is None
+# neutral beasts are sand, friends get nothing, players keep the colour of their class
+g.REACT['nameplate3']=4; add('nameplate3'); assert see('nameplate3')==((.66,.6,.44),''); g.REACT['nameplate4']=8; add('nameplate4'); assert see('nameplate4') is None
 g.PLAYER['nameplate5']=True; add('nameplate5'); assert sit('nameplate5',3)==(None,'')
 # the form changes: a cat does not want it
 g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); g.flush(); g.THREAT['player/nameplate1']=3; g.fire('UNIT_THREAT_LIST_UPDATE','nameplate1'); g.flush(); assert see('nameplate1')==(R,'on you'); assert sit('nameplate1',1)==(O,'careful') and sit('nameplate1',0)==(G,'')
@@ -74,7 +74,7 @@ for k,crown,star in(('elite',1,0),('worldboss',1,0),('rareelite',1,1),('rare',0,
 ns.db.faceTarget=True; g.TARGET='nameplate2'; ns.Refresh(); assert not d.shown and g.dof('nameplate2').shown and d['class'].alpha==1 and g.dof('nameplate2')['class'].alpha==0
 g.HIDE=True; g.TARGET='nameplate1'; g.fire('PLAYER_TARGET_CHANGED'); assert d.shown and not g.dof('nameplate2').shown; g.HIDE=False; ns.db.faceTarget=False; ns.Refresh(); assert g.dof('nameplate2').shown
 # a sign for what a quest asks for, until it is done
-lua.execute('QU={nameplate1=true} C_QuestLog={UnitIsRelatedToActiveQuest=function(u) return QU[u] or false end}'); g.fire('QUEST_LOG_UPDATE'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert d.quest.on and not g.dof('nameplate2').quest.on; ns.db.quest=False; ns.Refresh(); assert not d.quest.on; ns.db.quest=True; ns.Refresh(); assert d.quest.on; lua.execute('QU={}'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert not d.quest.on
+lua.execute('QU={nameplate1=true} C_QuestLog={UnitIsRelatedToActiveQuest=function(u) return QU[u] or false end}'); g.fire('QUEST_LOG_UPDATE'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert see('nameplate1')==((1,.82,.08),'enemy') or see('nameplate1')[1]=='on you',see('nameplate1'); g.REACT['nameplate1']=4; sv=g.THREAT['player/nameplate1']; g.THREAT['player/nameplate1']=None; ns.Refresh(); assert see('nameplate1')==((1,.82,.08),'neutral'); g.REACT['nameplate1']=2; ns.Refresh(); assert see('nameplate1')==((1,.82,.08),'enemy') and round(d.ring.col[1],2)==.95; g.THREAT['player/nameplate1']=sv; ns.Refresh(); assert d.quest.on and not g.dof('nameplate2').quest.on; ns.db.quest=False; ns.Refresh(); assert not d.quest.on; ns.db.quest=True; ns.Refresh(); assert d.quest.on; lua.execute('QU={}'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert not d.quest.on
 # gone, and everything of ours with it
 g.fire('NAME_PLATE_UNIT_REMOVED','nameplate2'); x=g.dof('nameplate2'); assert not x.shown and not x.paint.on and x['class'].alpha==1
 # turned off: no event, no colour; and on again with what is there

@@ -31,6 +31,8 @@ Bars %d%%	Mätare %d%%
 Plates from farther away	Skyltar på längre håll
 Plates from farther away (now %d m)	Skyltar på längre håll (nu %d m)
 Mark enemies for my quests	Märk fiender till mina uppdrag
+enemy	fiende
+neutral	fredlig
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

@@ -4,6 +4,7 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame
 local readable, call = ns.readable, ns.call
 local GREEN, ORANGE, RED, CALM, PURPLE, BLUE = { 0.31, 0.77, 0.42 }, { 0.96, 0.62, 0.16 }, { 1, 0.2, 0.16 }, { 0.5, 0.17, 0.14 }, { 0.75, 0.38, 1 }, { 0.3, 0.6, 0.95 }
+local WHITE = { 1, 1, 1 }
 local GOLD, SILVER, PLAIN = { 1, 0.8, 0.3 }, { 0.82, 0.88, 0.96 }, { 0.66, 0.53, 0.28 }
 local FACE, NEAR = 30, 5 -- the size of a face, and its distance from the bar
 local BEAR, DIRE, DEFENSIVE = 5, 8, 18
@@ -44,7 +45,7 @@ local function dress(bar)
 	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
 	d.word:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -4) -- where the cast bar lies over it while something is cast: inside are the numbers
 	d.quest = bar:CreateTexture(nil, "OVERLAY", nil, 2)
-	d.quest:SetSize(18, 18)
+	d.quest:SetSize(24, 24)
 	d.quest:SetPoint("RIGHT", bar, "LEFT", -3, 0)
 	d.quest:SetTexture(ns.QUEST)
 	dressed[bar] = d
@@ -110,22 +111,37 @@ local function threat(d, unit)
 	if s == 1 then return ORANGE, "careful" end
 	if s or u then return GREEN, "" end
 end
+-- Before a fight: gold is for a quest; else dark red attacks, sand leaves you alone. For a quest the ring and a word tell which of the two it is.
+local QUEST, ENEMY, NEUTRAL = { 1, 0.82, 0.08 }, { 0.95, 0.3, 0.25 }, { 0.66, 0.6, 0.44 }
+local function mood(unit, quest)
+	if readable(call(UnitIsTapDenied, unit)) then return end
+	local foe = (readable(call(UnitReaction, unit, "player")) or 4) <= 3
+	if quest then return QUEST, foe and "enemy" or "neutral", foe and ENEMY or NEUTRAL end
+	return foe and CALM or NEUTRAL
+end
+function ns.Mood(unit) return mood(unit, ns.ForQuest(unit)) end
 local function colour(unit)
 	local d = units[unit]
 	if not d then return end
-	local c, word
-	if ns.db.plates then
-		if d.player then c = nil -- the colours of the classes stay
-		else
-			c, word = threat(d, unit)
-			if not c and not readable(call(UnitIsTapDenied, unit)) and (readable(call(UnitReaction, unit, "player")) or 4) <= 3 then c = CALM end -- so that red means something
-		end
+	local c, word, ring
+	if ns.db.plates and not d.player then -- the colours of the classes stay
+		c, word = threat(d, unit)
+		ring = c
+		if not c then c, word, ring = mood(unit, d.wanted) end
 	end
 	if c then d.paint:SetVertexColor(c[1], c[2], c[3]) end
 	d.paint:SetShown(c and true or false)
 	d.word:SetText(ns.db.words and word or "")
-	local r = c and c ~= CALM and c or PLAIN
-	d.ring:SetVertexColor(r[1], r[2], r[3])
+	ring = ring or PLAIN
+	local w = ring == PLAIN and WHITE or ring
+	d.word:SetTextColor(w[1], w[2], w[3])
+	d.ring:SetVertexColor(ring[1], ring[2], ring[3])
+end
+local function quest(unit)
+	local d = units[unit]
+	if not d then return end
+	d.wanted = not d.player and ns.ForQuest(unit)
+	d.quest:SetShown(d.wanted)
 end
 local function face(unit)
 	local d = units[unit]
@@ -166,7 +182,7 @@ local function add(unit)
 	d.player = readable(call(UnitIsPlayer, unit)) == true
 	d.on = nil
 	units[unit] = d
-	d.quest:SetShown(ns.ForQuest(unit))
+	quest(unit)
 	colour(unit)
 	face(unit)
 end
@@ -214,7 +230,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 	if e == "QUEST_LOG_UPDATE" then -- it comes many at a time
 		if not f.quests then
 			f.quests = true
-			C_Timer.After(0.5, function() f.quests = nil; for u, d in pairs(units) do d.quest:SetShown(ns.ForQuest(u)) end end)
+			C_Timer.After(0.5, function() f.quests = nil; for u in pairs(units) do quest(u); colour(u) end end)
 		end
 		return
 	end
@@ -259,6 +275,6 @@ function ns.Plates() -- after a change in the options
 	end
 	if not want then return end
 	role()
-	if next(units) then for u, d in pairs(units) do colour(u); face(u); d.quest:SetShown(ns.ForQuest(u)) end
+	if next(units) then for u in pairs(units) do quest(u); colour(u); face(u) end
 	else for i = 1, 40 do local u = "nameplate" .. i; if readable(call(UnitExists, u)) then add(u) end end end
 end

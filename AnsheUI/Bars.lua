@@ -3,7 +3,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame
 local readable, call = ns.readable, ns.call
-local GREEN, YELLOW, ORANGE, RED, GREY = { 0.3, 0.72, 0.28 }, { 0.93, 0.78, 0.2 }, { 0.95, 0.5, 0.12 }, { 0.86, 0.2, 0.16 }, { 0.55, 0.55, 0.55 }
+local GREEN, ORANGE, RED, GREY = { 0.3, 0.72, 0.28 }, { 0.95, 0.5, 0.12 }, { 0.86, 0.2, 0.16 }, { 0.55, 0.55, 0.55 }
 local GOLD, SILVER, BRONZE = { 1, 0.8, 0.3 }, { 0.82, 0.88, 0.96 }, { 0.66, 0.53, 0.28 }
 local WIDTH, FACE, SIDE, DOWN = 310, 66, 160, 0.21 -- a bar with its face; how far from the middle; how far down, as a part of the screen
 local MANA, POWER = 0, { [0] = { 0.25, 0.48, 0.95 }, [1] = { 0.85, 0.24, 0.18 }, [2] = { 1, 0.55, 0.25 }, [3] = { 0.95, 0.8, 0.22 } }
@@ -228,7 +228,7 @@ local function powerKind(f)
 end
 local function tone(f) -- the colour of the target's health, and who has it
 	local u = f.unit
-	local c, word
+	local c, word, ring
 	f.steps = false
 	if u == "player" then f.steps = true
 	elseif readable(call(UnitIsPlayer, u)) then
@@ -237,14 +237,13 @@ local function tone(f) -- the colour of the target's health, and who has it
 		local k = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
 		c = k and { k.r, k.g, k.b } or GREEN
 	elseif readable(call(UnitCanAttack, "player", u)) then
-		if ns.Threat and ns.db.plates then c, word = ns.Threat(u) end
-		if not c then
-			if readable(call(UnitIsTapDenied, u)) then c = GREY
-			else c = (readable(call(UnitReaction, u, "player")) or 4) <= 3 and RED or YELLOW end
-		end
+		if ns.db.plates then c, word = ns.Threat(u) end
+		ring = c
+		if not c then c, word, ring = ns.Mood(u) end
+		c = c or GREY
 	else f.steps = true end
 	if c then f.health:SetStatusBarColor(c[1], c[2], c[3]) end
-	local r = word and word ~= "" and c or BRONZE
+	local r = word and word ~= "" and ring or BRONZE
 	f.ring:SetVertexColor(r[1], r[2], r[3])
 	f.word:SetText(ns.db.words and word or "")
 	f.word:SetTextColor(r[1], r[2], r[3])
@@ -412,7 +411,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 		elseif e == "UNIT_FACTION" then all(b)
 		elseif DO[e] then DO[e](b) end
 	elseif e == "PLAYER_TARGET_CHANGED" then all(bars.target)
-	elseif e == "QUEST_LOG_UPDATE" then bars.target.quest:SetShown(readable(call(UnitExists, "target")) == true and ns.ForQuest("target"))
+	elseif e == "QUEST_LOG_UPDATE" then if readable(call(UnitExists, "target")) then who(bars.target); tone(bars.target) end
 	elseif e == "RAID_TARGET_UPDATE" then who(bars.player); who(bars.target)
 	else
 		all(bars.player)
