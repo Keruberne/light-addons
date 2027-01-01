@@ -1,6 +1,6 @@
 # Light addons
 
-Seven small addons for World of Warcraft: Forever (Horde, English game client). They are light on the computer, work together, and everything can be turned off in their options.
+Eight small addons for World of Warcraft: Forever (Horde, English game client). They are light on the computer, work together, and everything can be turned off in their options.
 
 They speak English or Swedish: press the button by the minimap, then **Language**. Names of quests, enemies and items stay English, as in the game.
 
