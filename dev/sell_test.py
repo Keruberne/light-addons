@@ -59,4 +59,7 @@ assert any('Bear tank:' in x and x.endswith('better (instead of Odd Loop)') for 
 # bear and cat: what is better for the bear alone is not sold
 lua,g,ns,fire=mk('DRUID',23,J,{11:21,12:23},('Staves',)); ns.db.spec='both'; lua.execute('local o=C_Item.GetItemInfo C_Item.GetItemInfo=function(l) local t={o(l)} if #t>0 then t[3]=2 t[11]=837 t[14]=1 end return unpack(t,1,14) end')
 k=ns.Keep(g.LK(22),1,True); print(ns.Judge(g.LK(22)).kind,k.act,k.text); assert ns.Judge(g.LK(22)).kind!='up' and k.act=='keep' and 'Bear form' in k.text and not ns.Replaced(g.LK(22),True) and ns.Replaced(g.LK(24),True)
+g.UnitLevel=lua.eval('function() return 23 end'); ns.db.tip=True
+def tip(i): lua.execute('SAID={} GameTooltip.AddLine=function(s,t) SAID[#SAID+1]=t end GameTooltip.l=LK(%d) TIP(GameTooltip,{id=%d})'%(i,i)); return [strip(x) for x in g.SAID.values()]
+x=tip(22); print(x); assert any(l.startswith('Bear and cat: Worse') for l in x) and any(l.startswith('Bear form: Slightly better (instead of Odd Loop)') for l in x)
 print('sell ok')

@@ -1280,31 +1280,56 @@ local function trail(t, a, b) -- the points from a to b
 	return p
 end
 local inCave, atPoint -- the cave the player is in, and the point he was at
+-- Two caves can lie above each other, and the game doesn't say how high one is: the one with what is wanted comes first, and a
+-- large one before a niche of a few steps.
+local function nearest(x, y, c, want)
+	local id, at, off, worth
+	for i in pairs(ns.Caves) do
+		local m = ns.Mouths[i]
+		if m and m[1] == c and far(x, y, m[2], m[3]) < 900 then
+			local t = cave(i)
+			local k, d = beside(t, x, y)
+			if k and d < 25 then
+				local v = d - math.min(#t, 20) / 2
+				for n = 1, #want, 2 do
+					local door = ns.Doors and ns.Doors[i]
+					door = door and far(want[n], want[n + 1], door[3], door[4]) < 5
+					if door or select(2, beside(t, want[n], want[n + 1])) < 12 then v = v - 30 break end
+				end
+				if not worth or v < worth then id, at, off, worth = i, k, d, v end
+			end
+		end
+	end
+	return id, at, off
+end
 local function tunnel(x, y, c, target, leg, now)
 	if not (ns.db.tunnels and ns.Caves and IsIndoors and readable(IsIndoors())) then inCave, atPoint = nil, nil; return nil end
 	local t, at, off
+	local want = not leg and target and target.c == c and target or leg and leg.mouth == inCave and leg or {}
 	if inCave then
 		t = cave(inCave)
 		at, off = beside(t, x, y, atPoint)
 		if off > 22 then at, off = beside(t, x, y) end
-		if off > 40 then inCave = nil end
+		if off > 40 then inCave = nil
+		elseif off > 12 then -- in another one all along?
+			local id, k, d = nearest(x, y, c, want)
+			if id and id ~= inCave and d < off - 6 then inCave, t, at, off = id, cave(id), k, d end
+		end
 	end
 	if not inCave then
-		for id in pairs(ns.Caves) do
-			local m = ns.Mouths[id]
-			if m and m[1] == c and far(x, y, m[2], m[3]) < 900 then
-				local i, d = beside(cave(id), x, y)
-				if i and d < 25 and (not off or d < off) then t, at, off, inCave = cave(id), i, d, id end
-			end
-		end
+		inCave, at, off = nearest(x, y, c, want)
+		t = inCave and cave(inCave)
 	end
 	if not inCave then atPoint = nil; return nil end
 	atPoint = at
 	-- Is it in here? The place of it with the shortest way.
 	local to, way
-	local want = not leg and target and target.c == c and target or leg and leg.mouth == inCave and leg or {}
+	want = not leg and target and target.c == c and target or leg and leg.mouth == inCave and leg or {}
+	local door = ns.Doors and ns.Doors[inCave] -- to a dungeon: what is wanted lies behind its portal, at the end of the cave
 	for i = 1, #want, 2 do
-		local j, d = beside(t, want[i], want[i + 1])
+		local wx, wy = want[i], want[i + 1]
+		if door and far(wx, wy, door[3], door[4]) < 5 then wx, wy = door[1], door[2] end
+		local j, d = beside(t, wx, wy)
 		if j and d < 25 and not (j == 1 and d > 12) then
 			local p = trail(t, at, j)
 			if p and (not way or #p < #way) then to, way = j, p end

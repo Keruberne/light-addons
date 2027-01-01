@@ -323,7 +323,7 @@ function ns.HookTips()
 			ns.AddLine(tip, "|cffffd100" .. ns.Spec().name .. ":|r |c" .. ns.COLOR[v.kind] .. v.text .. "|r" .. whose(v, link))
 		end
 		if v then
-			if w and (has or w.kind == "up") then ns.AddLine(tip, "|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r" .. whose(w, link)) end
+			if w and (has or w.kind == "up") and not (v.kind == "up" and name:find(" form$")) then ns.AddLine(tip, "|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r" .. whose(w, link)) end
 		end
 		local class = link and v == nil and select(6, C_Item.GetItemInfoInstant(link))
 		local worn = (class == 1 or class == 11) and isWorn(tip, data) -- a bag in use needs no advice

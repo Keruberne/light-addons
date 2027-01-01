@@ -27,4 +27,17 @@ a,b=walk('out',lambda l: not l or not l.cave); assert 120<a<260 and math.dist((W
 g.IN=False; r=[r for r in ns.rows.values() if r.state=='open'][0]; print(r.goal.text,r.goal.q); assert r.goal.k=='T' and r.goal.q==516 and ns.Soon()['list']
 lua.execute('local p=NS.Points(NS.rows[1].goal) local t=os.clock() IN=true W.x,W.y=-330,1032 for i=1,500 do NS.Leg(W.x,W.y,W.c,p,NS.leg) end US=(os.clock()-t)/500*1e6'); print('%.0f us a look'%g.US)
 g.IN=True; ns.db.tunnels=False; g.F(300); assert not (ns.leg and ns.leg.cave)
+# the outer cave of the Wailing Caverns: in at the mouth, to the portal, and never "the way out" on the way in
+T=[tuple(map(int,p.split(','))) for p in ns.Caves[63].split(';')]
+def chain(i):
+    o=[]
+    while i: o.append(T[i-1][:2]); i=T[i-1][2]
+    return o[::-1]
+way=chain(min(range(len(T)),key=lambda i:math.dist(T[i][:2],(-740,-2214)))+1); ns.db.tunnels=True; ns.db.books=False; lua.execute('NS.noBook=nil'); g.IN=False; W.c=1; W.x,W.y=-850,-2045
+ns.Open('dungeon/wailing-caverns'); ns.db.pos=next(i for i,s in ns.steps.items() if s.title=='Wailing Caverns'); W.on[1486]=True; W.lines[1486]=1; W.prog[1486]=lua.table(); ns.Refresh(); g.F(60); g.IN=True; ahead=0
+for k,(x,y) in enumerate(way[:-3]):
+    if k==0: continue
+    W.x,W.y=x+2,y+2; g.F(150); l=ns.leg; assert l and l.cave and l.key.startswith('cave63:') and l.key.endswith('i'),(k,x,y,l and l.key)
+    ahead+=min(range(len(way)),key=lambda i:math.dist(way[i],(l[1],l[2])))>k
+print('the tunnel of the Wailing Caverns:',ahead,'of',len(way)-4); assert ahead>=len(way)-8
 print('tunnel ok')

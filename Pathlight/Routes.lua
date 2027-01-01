@@ -519,10 +519,10 @@ A	1486	17	13				1413e	45.99,35.66			Deviate Hides|Nalpak			n	*10
 A	1487	21	15				1413e	46.01,35.74			Deviate Eradication|Ebru			n	*10
 S	D	g20 o1486,1487,1491,959			Wailing Caverns	Wailing Caverns is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its mouth is just north of Hezrul Bloodmark's shore, at the north end of Lushwater Oasis, under Nalpak's cave. In the caves before the portal: Mad Magglish, stealthed, with the 99-Year-Old Port (he moves between a few spots and comes back slowly: leave him if he's gone). Inside: the Deviates for Ebru, and their hides for Nalpak (they drop rarely: one run may not be enough, so leave the rest for another run), Wailing Essence from the Ectoplasms. After the four Fanglords, the Disciple of Naralex at the entrance leads you to Naralex: Mutanus the Devourer drops the Glowing Shard: its quest (someone in Ratchet, then Falla Sagewind above the caverns) is not on this route; the Dungeons page's hand-in guide takes it.
 N							1413	46.6,35.7			Enter Wailing Caverns				*63
-O	1486	1					1413e	46.6,36.2;46.3,34.5;47.9,33.7;47.4,32.7;46,35.9;46.8,36.3;46,33			Get Deviate Hide x20			h	11
+O	1486	1					1413e	46.6,36.2;46.3,34.5;47.9,33.7;47.4,32.7;46,35.9;46.8,36.3;46,33			Get Deviate Hide x20			h	63
 O	1487						1413e	46.6,36.2			Finish Deviate Eradication			
-O	1491	1					1413e	47.55,34.28;47.7,34.1;47.6,32.8;46,33.6;48.5,32.2;49.2,33.6			Get Wailing Essence x6 (Devouring Ectoplasm)			h	*11,9
-O	959	1					1413e	46.83,34.66;46.6,35.1;45.7,33.6			Get 99-Year-Old Port (Mad Magglish)			h	9
+O	1491	1					1413e	47.55,34.28;47.7,34.1;47.6,32.8;46,33.6;48.5,32.2;49.2,33.6			Get Wailing Essence x6 (Devouring Ectoplasm)			h	*63
+O	959	1					1413e	46.83,34.66;46.6,35.1;45.7,33.6			Get 99-Year-Old Port (Mad Magglish)			h	63
 S	D	c1486			Nalpak	Back out of the caverns and up to the cave above the entrance.
 T	1486						1413e	45.99,35.66			Deviate Hides|Nalpak			n	*10
 S	D	c1487			Ebru	

@@ -20,7 +20,23 @@ def heights(k,c,x,y):
     n=[a for i in(-1,0,1) for j in(-1,0,1) for a in Z[(c,int(x//25)+i,int(y//25)+j)] if math.dist(a[:2],(x,y))<15]
     if n: return x,y,[min(n,key=lambda a:math.dist(a[:2],(x,y)))[2]]
     return x,y,[h for h,m in surf(c,x,y) if m>=2] or [h for h,m in surf(c,x,y)]
+# The outer cave of the Wailing Caverns (63): from outside the router only knew a way over the roof and down a hole. From within it
+# finds the true tunnel, so its ways are walked backwards. DOOR: the portal of a dungeon at the end of a cave.
+BACK={63}; DOOR={63:(-740,-2214,18,-799.5,-2099.2)} # and the place the guides name for it: a hall on the way, a dead end
+def back(c,q,m): # from a place inside out to the mouth, turned round
+    best=None
+    for z in q[2]:
+        for z0,_ in surf(c,m[1],m[2]):
+            r=FIND(c,q[0],q[1],z,m[1],m[2],z0).decode()
+            P=[tuple(map(float,p.split(','))) for p in r.split(';')] if r else []
+            if len(P)<2 or math.dist(P[-1][:2],m[1:])>8: continue
+            d=sum(math.dist(a,b) for a,b in zip(P,P[1:]))
+            if d<1200 and (not best or d<best[0]): best=(d,P[::-1])
+    return best and best[1]
 ways=collections.defaultdict(list); lost=[]; t0=time.time()
+for m,q in DOOR.items():
+    P=back(MO[m-1][0],(q[0],q[1],[q[2]]),MO[m-1])
+    assert P; ways[m].append(P)
 for key,m in sorted(CV['places'].items()):
     mp,raw=key.split('|'); q=tuple(map(float,raw.split(',')[:2]))
     if mp[0]=='w': c=int(mp[1:].split(':')[0]); x,y=q
@@ -31,6 +47,11 @@ for key,m in sorted(CV['places'].items()):
     mc,mx,my=MO[m-1]
     if mc!=c: continue
     X,Y,zs=heights((mp,raw),c,x,y); best=None
+    if m in BACK:
+        P=back(c,(X,Y,zs),MO[m-1]) if math.dist((X,Y),MO[m-1][1:])>12 else None
+        if P: ways[m].append(P)
+        else: lost.append(key)
+        continue
     for z0,_ in surf(c,mx,my):
         for z in zs:
             r=FIND(c,mx,my,z0,X,Y,z).decode()
@@ -62,5 +83,5 @@ for m in sorted(ways):
             if not fresh: N[at][4]=1; fresh=True
             N.append([*p,at+1,bend]); at=len(N)-1
     total+=len(N); out.append('\t[%d] = "%s",'%(m,';'.join('%d,%d,%d,%d'%(round(a),round(b),f,e) for a,b,_,f,e in N)))
-open('Pathlight/Caves.lua','w').write('-- The ways inside caves (made by source/tunnels.py with Polestar\'s walking router). Copyright (C) 2026, GPL-3.0-only.\n-- For each mouth of ns.Mouths: north, west, the point before this one on the way in (0: the mouth), 1 where the way bends.\nlocal _, ns = ...\nns.Caves = {\n'+'\n'.join(out)+'\n}\n')
+open('Pathlight/Caves.lua','w').write('-- The ways inside caves (made by source/tunnels.py with Polestar\'s walking router). Copyright (C) 2026, GPL-3.0-only.\n-- For each mouth of ns.Mouths: north, west, the point before this one on the way in (0: the mouth), 1 where the way bends.\nlocal _, ns = ...\nns.Caves = {\n'+'\n'.join(out)+'\n}\n-- The portal of a dungeon at the end of such a cave, and the place on the map that stands for it.\nns.Doors = {\n'+''.join('\t[%d] = { %d, %d, %g, %g },\n'%(m,q[0],q[1],q[3],q[4]) for m,q in sorted(DOOR.items()))+'}\n')
 print('caves',len(ways),'points',total,'bytes',len(open('Pathlight/Caves.lua').read()))
