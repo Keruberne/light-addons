@@ -52,4 +52,8 @@ F='INVTYPE_FINGER'; J=dict(I); J.update({21:('Agile Ring',F,4,0,1,'+3 Agility\n+
 lua,g,ns,fire=mk('DRUID',23,J,{11:21,12:22},('Staves',)); ns.db.spec='bear'; lua.execute('local o=C_Item.GetItemInfo C_Item.GetItemInfo=function(l) local t={o(l)} if #t>0 then t[3]=2 t[11]=267 t[14]=1 end return unpack(t,1,14) end')
 k=ns.Keep(g.LK(23),1,True); print(k.act,k.text); assert ns.Judge(g.LK(23)).kind=='down' and k.act=='keep' and 'Cat form' in k.text and not ns.Replaced(g.LK(23),True) and ns.Replaced(g.LK(24),True)
 ns.db.spec2='none'; assert ns.Replaced(g.LK(23),True)
+# with two rings on, the tooltip says which one should go
+lua,g,ns,fire=mk('DRUID',23,J,{11:21,12:23},('Staves',)); ns.db.spec='bear'; ns.db.tip=True
+lua.execute('SAID={} GameTooltip.AddLine=function(s,t) SAID[#SAID+1]=t end GameTooltip.l=LK(22) if TIP then TIP(GameTooltip,{id=22}) end'); said=[strip(x) for x in g.SAID.values()]; print(said)
+assert any('Bear tank:' in x and x.endswith('better (instead of Odd Loop)') for x in said)
 print('sell ok')

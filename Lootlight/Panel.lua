@@ -282,6 +282,11 @@ end
 function ns.HookTips()
 	local P, T = TooltipDataProcessor, Enum and Enum.TooltipDataType
 	if not (P and P.AddTooltipPostCall and T and T.Item) then return end
+	local function whose(v, link) -- two rings or trinkets are worn: which of them should go
+		local loc = v.kind == "up" and v.worn and select(4, C_Item.GetItemInfoInstant(link))
+		local name = (loc == "INVTYPE_FINGER" or loc == "INVTYPE_TRINKET") and C_Item.GetItemInfo(v.worn)
+		return name and (" |cff9d9d9d(instead of %s)|r"):format(name) or ""
+	end
 	P.AddTooltipPostCall(T.Item, function(tip, data)
 		if not (ns.db.tip or ns.db.source) or (tip ~= GameTooltip and tip ~= ItemRefTooltip) then return end
 		if tip.IsForbidden and tip:IsForbidden() then return end
@@ -298,11 +303,11 @@ function ns.HookTips()
 		if not ns.db.tip then return ns.SourceTip and ns.SourceTip(tip, id or link and tonumber(link:match("item:(%d+)"))) end
 		local v = link and ns.Judge(link)
 		if v and not isWorn(tip, data) then
-			ns.AddLine(tip, "|cffffd100" .. ns.Spec().name .. ":|r |c" .. ns.COLOR[v.kind] .. v.text .. "|r")
+			ns.AddLine(tip, "|cffffd100" .. ns.Spec().name .. ":|r |c" .. ns.COLOR[v.kind] .. v.text .. "|r" .. whose(v, link))
 		end
 		if v then
 			local w, name, has = ns.JudgeSecond(link)
-			if w and (has or w.kind == "up") then ns.AddLine(tip, "|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r") end
+			if w and (has or w.kind == "up") then ns.AddLine(tip, "|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r" .. whose(w, link)) end
 		end
 		local class = link and v == nil and select(6, C_Item.GetItemInfoInstant(link))
 		local worn = (class == 1 or class == 11) and isWorn(tip, data) -- a bag in use needs no advice

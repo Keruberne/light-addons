@@ -511,6 +511,7 @@ Full: bring it to Dokimi, outside the west gate of the Crossroads, for Merchant'
 You can fill it: %s. Then to Dokimi at the Crossroads	Du kan fylla den: %s. Sedan till Dokimi i Crossroads
 Fill it with %s, and bring it to Dokimi at the Crossroads for Merchant's Favor. Or sell it at the Auction House	Fyll den med %s och ta den till Dokimi i Crossroads. Du får Merchant's Favor. Eller sälj den på Auction House
 Fill it, and bring it to Dokimi at the Crossroads for Merchant's Favor. Or sell it at the Auction House	Fyll den och ta den till Dokimi i Crossroads. Du får Merchant's Favor. Eller sälj den på Auction House
+(instead of %s)	(i stället för %s)
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
