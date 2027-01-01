@@ -493,6 +493,10 @@ function whose(link, count, bound, opens, spare)
 		for l in (ns.MatText:match(";" .. id .. ":([%d,]+)") or ""):gmatch("%d+") do lines[#lines + 1] = tonumber(l) end
 		if #lines == 0 and sub ~= 10 then for _, p in ipairs(MATS[sub] or {}) do lines[#lines + 1] = SKILL[p] end end
 	end
+	if kind == "craft" and ns.AllyFood and ns.AllyFood[id] and readable(UnitFactionGroup("player")) == "Horde" then -- no cook of the Horde gets its recipe, the others neither
+		for i = #lines, 1, -1 do if lines[i] == SKILL.Cooking then table.remove(lines, i) end end
+		if #lines == 0 then return v end
+	end
 	local c, why, much, unsure = nil, nil, nil, nil
 	if kind then c, why, much, unsure = ns.ForOther(link, kind, sub, min, lines) end
 	if unsure then
