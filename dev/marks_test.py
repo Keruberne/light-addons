@@ -23,6 +23,7 @@ g.PaperDollItemSlotButton_Update(g.AMMO); assert g.AMMO.t is None
 def put(i,away=False): b=g.bitem(lua.eval('LK')(i),away); b.Update(b); return b
 b=put(910001); print('better:',b.t.text,b.u.shown,b.u.alpha); assert b.t.text=='21' and b.u.shown and b.u.alpha==1 and b.u.red==1
 l=put(910002); assert l.u.shown and l.u.alpha==0.6 # a level too early
+g.W.level=15; fire('PLAYER_LEVEL_UP'); g.RUN(); l=put(910002); assert l.u.shown and l.u.alpha==0.6 and l.u.red==1; g.W.level=22; fire('PLAYER_LEVEL_UP'); g.RUN()
 p=put(910003); assert p.t.text=='23' and p.u.shown and abs(p.u.rot-3.14)<.01 and p.u.red==1 and b.u.rot==0 # not for a druid: red, down
 assert not put(7005).u.shown # a skinning knife is a tool
 assert put(900001).t is None and put(910004).t is None and not put(910001,True).u.shown and put(910001,True).t.text=='21'

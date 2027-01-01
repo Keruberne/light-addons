@@ -20,9 +20,9 @@ local function verdict(link) -- nil: not loaded yet
 	if not ok then return false end
 	if v == false then return nil end
 	local r = false
-	if v and v.kind == "up" and not v.slight and not v.later then
+	if v and v.kind == "up" and not v.slight then
 		local min, level = readable((select(5, C_Item.GetItemInfo(link)))), readable(UnitLevel("player"))
-		r = min and level and min > level and "soon" or "up"
+		r = (v.later or min and level and min > level) and "soon" or "up" -- a fainter green: keep it for later
 	elseif v then
 		local ok2, w, _, has = pcall(ns.JudgeSecond, link)
 		if ok2 and w and not has and w.kind == "up" and not w.slight and not w.later then r = "second"
@@ -71,7 +71,7 @@ function draw(button, link, where, judge, free, try)
 	local v = false
 	if judge then v = verdict(link) end
 	m.up:SetShown(v and true or false)
-	m.up:SetDesaturated(v == "second" or v == "soon" or v == "down")
+	m.up:SetDesaturated(v == "second" or v == "down")
 	m.up:SetRotation(v == "down" and math.pi or 0)
 	if v == "second" then m.up:SetVertexColor(0.35, 0.65, 1) elseif v == "down" then m.up:SetVertexColor(1, 0.25, 0.2) else m.up:SetVertexColor(1, 1, 1) end
 	m.up:SetAlpha(v == "soon" and 0.6 or 1)
