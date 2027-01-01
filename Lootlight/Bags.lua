@@ -884,6 +884,33 @@ local function dusty(r, e) -- the Disenchant button of a line: only the game's o
 	if on then r.dust:SetAttribute("target-bag", e.bag); r.dust:SetAttribute("target-slot", e.slot) end
 	r.dust:SetShown(on or false)
 end
+-- What is to be used now, with one click. By its number, not by its place in the bag: a place would be sold at a vendor,
+-- put into the mail or into the bank. And by the game's own kind of button, as only that may use things.
+local USES = { { "^Open it", "Open" }, { "^Learn it", "Learn" }, { "^Put it on", "Put on" }, { "^Wear it", "Put on" }, { "^Starts the quest", "Start" }, { "^A pet or a mount", "Use" } }
+local function useful(e)
+	if not (e and e.free and shown == "use") or e.bank then return nil end
+	for _, u in ipairs(USES) do if e.text:find(u[1]) then return u[2] end end
+end
+local function using(r, e)
+	if InCombatLockdown() then return end
+	local word = useful(e)
+	if word and not r.use then
+		local b = CreateFrame("Button", nil, box, "SecureActionButtonTemplate,UIPanelButtonTemplate")
+		b:SetSize(84, 20)
+		b:SetPoint("RIGHT", r, "RIGHT", -2, 0)
+		b:SetFrameLevel(r:GetFrameLevel() + 3)
+		b:RegisterForClicks("AnyUp", "AnyDown")
+		b:SetAttribute("type", "item")
+		r.use, box.secure = b, true
+	end
+	if not r.use then return end
+	if word then
+		r.use.e = e
+		r.use:SetAttribute("item", "item:" .. e.link:match("item:(%d+)"))
+		r.use:SetText(word)
+	end
+	r.use:SetShown(word ~= nil)
+end
 local function say(t) print("|cffffd100Lootlight:|r " .. t) end
 local function still(e) -- whether that pile is where the list says
 	local i = C_Container.GetContainerItemInfo(e.bag, e.slot)
@@ -1168,7 +1195,7 @@ end
 -- The button at the end of a line: into the mail at a mailbox, away with it at a vendor.
 local function handy(r, e)
 	local what, fn = nil, nil
-	if e and e.free then
+	if e and e.free and not useful(e) then
 		if e.bank then if shown ~= "keep" then what, fn = "Take out", fetch end
 		elseif shown == "send" and open(MailFrame) then what, fn = "Add to mail", attach
 		elseif shown ~= "keep" and not e.bound and open(AuctionHouseFrame) and (e.ah or e.each) then what, fn = "Auction", auction
@@ -1200,7 +1227,7 @@ local function handy(r, e)
 		r.mark:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); ns.TipText(GameTooltip, self.tip, 1, 1, 1, 1, true); GameTooltip:Show() end)
 		r.mark:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	end
-	local wide = what or e and e.dust and not e.bank -- something stands at the end already
+	local wide = what or useful(e) or e and e.dust and not e.bank -- something stands at the end already
 	if r.mark then
 		if word then
 			r.mark.e, r.mark.word, r.mark.tip = e, word, tip
@@ -1364,6 +1391,7 @@ function draw()
 		end
 		r:SetShown(e ~= nil)
 		dusty(r, e)
+		using(r, e)
 		handy(r, e)
 	end
 	local sum, ah, some = 0, 0, 0
