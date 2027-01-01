@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.1.3"
+ns.VERSION = "0.2.0"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -11,7 +11,7 @@ local function ask(fn, ...) -- a question to the game that may not exist, or not
 	local ok, v = pcall(fn, ...)
 	if ok then return readable(v) end
 end
-local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, color = "class", mini = true, frame = true }
+local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, city = true, color = "class", mini = true, frame = true }
 local SIGNS = "Interface\\AddOns\\Friendlight\\signs"
 local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" } }
 local MOST, LONG = 400, 3600 -- people remembered; seconds until being in a group again counts as another time
@@ -179,6 +179,19 @@ local function color()
 	if ns.db.color == "game" and not hooked and hooksecurefunc and CompactUnitFrame_UpdateName then hooked = pcall(hooksecurefunc, "CompactUnitFrame_UpdateName", function(f) paint(f) end) end
 	for _, plate in ipairs(C_NamePlate and C_NamePlate.GetNamePlates and C_NamePlate.GetNamePlates() or {}) do paint(plate.UnitFrame, ns.db.color == "white") end
 end
+-- In the large cities there are too many of them: off there, if wanted, and on again outside.
+local CITIES = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
+local inCity, waiting = nil, false
+local function gates(again) -- again: also when nothing changed
+	if not ns.db.names then inCity = nil; return end
+	local map = C_Map and ask(C_Map.GetBestMapForUnit, "player")
+	if not map and not again then return end -- between two places
+	local now = ns.db.city and CITIES[map] or false
+	if now == inCity and not again then return end
+	if InCombatLockdown and InCombatLockdown() then waiting = true; return end
+	waiting, inCity = false, now
+	cvar("nameplateShowFriendlyPlayers", now and "0" or "1")
+end
 function ns.Names(on)
 	if InCombatLockdown and InCombatLockdown() then print("|cff86c4ffFriendlight:|r not during a fight."); return false end
 	if on then
@@ -190,6 +203,7 @@ function ns.Names(on)
 	end
 	ns.db.names = on
 	if on then color() end
+	gates(true)
 	return true
 end
 
@@ -217,7 +231,7 @@ end
 
 ---------------------------------------------------------------- the options
 local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "tip", "Say it in the tooltip, with where and when" },
-	{ "plates", "Show the sign over their head" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
+	{ "plates", "Show the sign over their head" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local options
 local function make()
 	options = CreateFrame("Frame", "FriendlightOptions", UIParent)
@@ -247,6 +261,7 @@ local function make()
 			if o[1] == "names" then
 				if not ns.Names(on) then self:SetChecked(ns.db.names) end
 			else ns.db[o[1]] = on end
+			if o[1] == "city" then gates(true) end
 			if o[1] == "mini" then ns.ShareButton() elseif o[1] == "frame" then ns.WearFrames() end
 			all()
 		end)
@@ -301,7 +316,8 @@ f:SetScript("OnEvent", function(_, e, unit)
 		ns.PlaceButton()
 		tooltip()
 		color()
-		for _, n in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "GROUP_ROSTER_UPDATE", "GROUP_LEFT", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "FRIENDLIST_UPDATE", "BN_FRIEND_INFO_CHANGED", "PLAYER_GUILD_UPDATE", "RECENT_ALLIES_CACHE_UPDATE" }) do pcall(f.RegisterEvent, f, n) end
+		gates(true)
+		for _, n in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "GROUP_ROSTER_UPDATE", "GROUP_LEFT", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "PLAYER_REGEN_ENABLED", "FRIENDLIST_UPDATE", "BN_FRIEND_INFO_CHANGED", "PLAYER_GUILD_UPDATE", "RECENT_ALLIES_CACHE_UPDATE" }) do pcall(f.RegisterEvent, f, n) end
 		if not ns.db.hello then
 			ns.db.hello = true
 			print("|cff86c4ffFriendlight:|r point at players to see whether you know them. For signs over their heads, turn on name plates in its options.")
@@ -311,7 +327,10 @@ f:SetScript("OnEvent", function(_, e, unit)
 	elseif e == "NAME_PLATE_UNIT_REMOVED" then release(unit)
 	elseif e == "GROUP_ROSTER_UPDATE" or e == "PLAYER_ENTERING_WORLD" or e == "ZONE_CHANGED_NEW_AREA" then
 		note()
+		gates()
 		soon()
+	elseif e == "ZONE_CHANGED" or e == "ZONE_CHANGED_INDOORS" then gates()
+	elseif e == "PLAYER_REGEN_ENABLED" then if waiting then gates(true) end
 	else soon() end
 end)
 ns.Menu({ name = "Friendlight", order = 8, db = function() return ns.db end, { "Options", function() ns.ToggleOptions() end } })

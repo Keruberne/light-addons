@@ -28,6 +28,7 @@ point at players to see whether you know them. For signs over their heads, turn 
 Names: colour of the class	Namn: klassens färg
 Names: blue, as without plates	Namn: blå, som utan skyltar
 Names: white	Namn: vita
+But not in the large cities	Men inte i de stora städerna
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
