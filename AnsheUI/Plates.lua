@@ -16,8 +16,7 @@ local function dress(bar)
 	if d then return d end
 	d = CreateFrame("Frame", nil, bar)
 	d:SetSize(FACE, FACE)
-	d:SetPoint("RIGHT", bar, "LEFT", -NEAR, 0)
-	d:SetFrameLevel(bar:GetFrameLevel() or 1) -- below the raid mark, which lies here too
+	d:SetFrameLevel(bar:GetFrameLevel() or 1)
 	local function piece(layer, grow, picture)
 		local t = d:CreateTexture(nil, layer)
 		t:SetPoint("TOPLEFT", -grow, grow)
@@ -26,11 +25,12 @@ local function dress(bar)
 		return t
 	end
 	d.crown = piece("BACKGROUND", 9, "crown")
+	d.crown:SetTexCoord(1, 0, 0, 1) -- its spikes on the outer side
 	d.face = piece("BORDER", 0)
 	d.ring = piece("ARTWORK", 3, "ring")
 	d.star = d:CreateTexture(nil, "OVERLAY")
 	d.star:SetSize(18, 18)
-	d.star:SetPoint("CENTER", d, "TOPLEFT", 4, -4)
+	d.star:SetPoint("CENTER", d, "TOPRIGHT", -4, -4)
 	d.star:SetTexture(ns.PATH .. "star")
 	-- Over the part of the bar that the game has filled: how much that is need not be known.
 	local fill = bar:GetStatusBarTexture()
@@ -140,15 +140,6 @@ local function face(unit)
 	if d.class then d.class:SetAlpha(show and ns.db.marks and 0 or 1) end -- the game's own small mark lies under the face
 	if show then call(SetPortraitTexture, d.face, unit) end
 end
--- Another addon (Questie) may put its quest sign on the left of the plate, a moment later, just where the face is: it goes below the face.
--- Only its one point is set anew, the same that addon sets itself: so it is right again wherever that addon uses it next.
-local function room(unit)
-	local d = units[unit]
-	if not d or not d.plate or not ns.db.faces or not d:IsShown() then return end
-	for _, c in ipairs({ d.plate:GetChildren() }) do
-		if c ~= d.plate.UnitFrame and not (c.IsForbidden and c:IsForbidden()) and type(c.Icon) == "table" and c:IsShown() then c:SetPoint("LEFT", d, "BOTTOM", -(c:GetWidth() or 16) / 2, -6) end
-	end
-end
 local function add(unit)
 	local plate = call(C_NamePlate.GetNamePlateForUnit, unit)
 	local u = type(plate) == "table" and plate.UnitFrame
@@ -158,13 +149,16 @@ local function add(unit)
 	strip(dressed[bar])
 	if readable(call(UnitCanAttack, "player", unit)) ~= true then return end
 	local d = dress(bar)
-	d.class, d.plate = u.ClassificationFrame, plate
+	d.class = u.ClassificationFrame
+	-- On the right, past the level: the left is taken by the game's raid marks and the quest signs and numbers of other addons.
+	local level = u.PlayerLevelDiffFrame
+	d:ClearAllPoints()
+	if level and readable(call(level.IsShown, level)) then d:SetPoint("LEFT", level, "RIGHT", NEAR, 0) else d:SetPoint("LEFT", bar, "RIGHT", NEAR, 0) end
 	d.player = readable(call(UnitIsPlayer, unit)) == true
 	d.on = nil
 	units[unit] = d
 	colour(unit)
 	face(unit)
-	if ns.db.faces then C_Timer.After(0.3, function() room(unit) end) end
 end
 local function remove(unit)
 	strip(units[unit])

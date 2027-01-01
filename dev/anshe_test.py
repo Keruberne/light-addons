@@ -28,6 +28,9 @@ def new(cls,form=None,db=None,group=False,pet=False):
     C_CurveUtil={CreateColorCurve=function() return {col=true,AddPoint=function() end} end} function CreateColor() return {} end CurveConstants={ScaleTo100={}} RMARK=nil function GetRaidTargetIndex() return RMARK end
     AUR={} C_UnitAuras={GetUnitAuras=function(u,f) return AUR[f] or {} end,GetAuraDuration=function() return CLOCK end} CAST=nil function UnitCastingInfo() return CAST end function UnitCastingDuration() return CLOCK end function UnitChannelInfo() end function UnitChannelDuration() end
     PlayerFrame=CreateFrame("Button") PlayerFrame.SetAlpha=function(s,a) s.alpha=a end PlayerFrame.GetChildren=function() end TargetFrame=CreateFrame("Button") TargetFrame.SetParent=function(s,p) s.par=p end''')
+    lua.execute('''AnchorUtil={FlowDirection={Left=-1,Right=1,Up=1,Down=-1}} local mk=CreateFrame function CreateFrame(k,...) local f=mk(k,...) if k=="AuraContainer" then f.looked=0 f.SetUnit=function(s,u) s.unit=u end
+      f.AddAuraGroup=function(s,n,x,o) assert(n=="all" and o.maxFrameCount==8) s.filter=x local b=mk("AuraButton") local got={} b.SetIcon=function(_,t) got.i=t end b.SetDurationCooldown=function(_,t) got.c=t end b.SetDurationText=function(_,t) got.t=t end b.GetDurationText=function() return got.t end o.initializeFrame(b) assert(got.i and got.c and got.t) end
+      f.SetAuraGroupFilterString=function(s,n,x) s.filter=x end f.UpdateAllAuras=function(s) s.looked=s.looked+1 end end return f end''')
     for f in('Menu','Svenska','UI','Plates','Bars'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("AnsheUI",NS) end')(open('AnsheUI/%s.lua'%f,encoding='utf8').read(),f)
     if db: g.AnsheUIDB=lua.table_from(db)
     g.fire('PLAYER_LOGIN'); g.flush(); return lua,g,g.NS
@@ -70,8 +73,6 @@ d=g.dof('nameplate1'); assert d.shown and d.face.portrait=='nameplate1' and not 
 for k,crown,star in(('elite',1,0),('worldboss',1,0),('rareelite',1,1),('rare',0,1),('normal',0,0),('trivial',0,0)): g.KIND['nameplate1']=k; g.fire('UNIT_CLASSIFICATION_CHANGED','nameplate1'); assert (bool(d.crown.on),bool(d.star.on))==(bool(crown),bool(star)),k
 ns.db.faceTarget=True; g.TARGET='nameplate2'; ns.Refresh(); assert not d.shown and g.dof('nameplate2').shown and d['class'].alpha==1 and g.dof('nameplate2')['class'].alpha==0
 g.HIDE=True; g.TARGET='nameplate1'; g.fire('PLAYER_TARGET_CHANGED'); assert d.shown and not g.dof('nameplate2').shown; g.HIDE=False; ns.db.faceTarget=False; ns.Refresh(); assert g.dof('nameplate2').shown
-# Questie's sign: it goes below the face, by the same point that Questie sets
-lua.execute('QF=CreateFrame("Frame") QF.Icon={} QF.GetWidth=function() return 16 end QF.SetPoint=function(s,...) s.at={...} end PL.nameplate2.quest=QF'); g.fire('UNIT_FACTION','nameplate2'); g.flush(); q=list(g.QF.at.values()); assert q[0]=='LEFT' and q[2:]==['BOTTOM',-8,-6]
 # gone, and everything of ours with it
 g.fire('NAME_PLATE_UNIT_REMOVED','nameplate2'); x=g.dof('nameplate2'); assert not x.shown and not x.paint.on and x['class'].alpha==1
 # turned off: no event, no colour; and on again with what is there
@@ -96,10 +97,8 @@ lua,g,ns=new('DRUID',1); ex=lua.eval('function(u) PL[u]=PL[u] or {} end'); me,it
 assert me.shown and g.PlayerFrame.alpha==0 and not g.PlayerFrame.mouse and g.TargetFrame.par is not None and not same(g.TargetFrame.par,g.UIParent) and same(g.WATCH,it)
 assert isS(me.value.str) and me.mana.shown and isS(me.part.fmt) and not it.cast.shown; g.KINDP=0; g.fire('UNIT_DISPLAYPOWER','player'); assert not me.mana.shown
 g.NAME=lua.table_from({'target':g.SECRET,'targettarget':'Friend'}); ex('target'); ex('targettarget'); g.KIND['target']='rareelite'; g.CAST=g.SECRET; g.RMARK=g.SECRET
-lua.execute('AUR["HARMFUL|PLAYER"]={{icon=SECRET,auraInstanceID=5},{icon=1,auraInstanceID=6}} AUR["HELPFUL"]={{icon=SECRET,auraInstanceID=7}}')
-g.fire('PLAYER_TARGET_CHANGED'); assert it.cast.shown and isS(it.cast.name.str) and it.crown.on and it.star.on and it.bad.n==2 and it.good.n==1 and it.bad.shown and it.face.portrait=='target'
-r=it.bad; r.onOnUpdate(r,1); assert isS(r.icons[1].left.fmt); g.CAST=None; g.fire('UNIT_SPELLCAST_STOP','target'); assert not it.cast.shown
-lua.execute('AUR={}'); g.fire('UNIT_AURA','target'); g.fire('UNIT_AURA','target'); g.flush(); assert r.n==0 and not r.shown and not it.good.shown
+g.fire('PLAYER_TARGET_CHANGED'); assert it.cast.shown and isS(it.cast.name.str) and it.crown.on and it.star.on and it.bad.filter=='HARMFUL|PLAYER' and it.good.filter=='HELPFUL' and it.bad.unit=='target' and it.bad.looked>0 and it.amount.str=='' and it.face.portrait=='target'
+g.REACT['target']=8; g.fire('PLAYER_TARGET_CHANGED'); assert it.bad.filter=='HARMFUL' and it.good.filter=='HELPFUL|PLAYER'; g.REACT['target']=None; g.fire('PLAYER_TARGET_CHANGED'); g.CAST=None; g.fire('UNIT_SPELLCAST_STOP','target'); assert not it.cast.shown
 g.THREAT['player/target']=3; g.fire('UNIT_THREAT_LIST_UPDATE','target'); assert it.word.str=='on you' # alone
 # in a fight nothing of the game's is moved: it waits until after it
 g.COMBAT=True; ns.db.bars=False; ns.Refresh(); assert me.shown and g.PlayerFrame.alpha==0; g.COMBAT=False; g.fire('PLAYER_REGEN_ENABLED'); assert not me.shown and g.PlayerFrame.alpha==1 and g.PlayerFrame.mouse and same(g.TargetFrame.par,g.UIParent) and not g.WATCH

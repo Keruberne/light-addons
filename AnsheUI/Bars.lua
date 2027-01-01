@@ -3,7 +3,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame
 local readable, call = ns.readable, ns.call
-local GREEN, YELLOW, RED, GREY = { 0.3, 0.72, 0.28 }, { 0.93, 0.78, 0.2 }, { 0.86, 0.2, 0.16 }, { 0.55, 0.55, 0.55 }
+local GREEN, YELLOW, ORANGE, RED, GREY = { 0.3, 0.72, 0.28 }, { 0.93, 0.78, 0.2 }, { 0.95, 0.5, 0.12 }, { 0.86, 0.2, 0.16 }, { 0.55, 0.55, 0.55 }
 local GOLD, SILVER, BRONZE = { 1, 0.8, 0.3 }, { 0.82, 0.88, 0.96 }, { 0.66, 0.53, 0.28 }
 local WIDTH, FACE, SIDE, DOWN = 310, 66, 160, 0.21 -- a bar with its face; how far from the middle; how far down, as a part of the screen
 local MANA, POWER = 0, { [0] = { 0.25, 0.48, 0.95 }, [1] = { 0.85, 0.24, 0.18 }, [2] = { 1, 0.55, 0.25 }, [3] = { 0.95, 0.8, 0.22 } }
@@ -37,67 +37,45 @@ local function under(b, a, flip, gap) -- b lies below a
 end
 
 ---------------------------------------------------------------- icons of what lasts on the target
-local function row(f, size, most)
-	local r = CreateFrame("Frame", nil, f)
-	r:SetSize(size, size)
-	r.size, r.most, r.n, r.icons = size, most, 0, {}
-	r:Hide()
-	r:SetScript("OnUpdate", function(self, gone) -- only while there is something on it
-		self.wait = (self.wait or 0) - gone
-		if self.wait > 0 then return end
-		self.wait = 0.2
-		for i = 1, self.n do
-			local o = self.icons[i]
-			local s = o.clock and call(o.clock.GetRemainingDuration, o.clock)
-			if type(s) == "number" then o.left:SetFormattedText("%.0f", s) else o.left:SetText("") end
-		end
-	end)
-	return r
-end
-local function icon(r, i)
-	local o = r.icons[i]
-	if o then return o end
-	o = CreateFrame("Frame", nil, r)
-	o:SetSize(r.size, r.size)
-	o:SetPoint(r.flip and "RIGHT" or "LEFT", (r.flip and -1 or 1) * (i - 1) * (r.size + 4), 0)
-	local edge = o:CreateTexture(nil, "BACKGROUND")
-	edge:SetPoint("TOPLEFT", -1, 1)
-	edge:SetPoint("BOTTOMRIGHT", 1, -1)
-	edge:SetColorTexture(0.36, 0.3, 0.2)
-	o.tex = o:CreateTexture(nil, "ARTWORK")
-	o.tex:SetAllPoints()
-	o.tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-	o.wheel = CreateFrame("Cooldown", nil, o, "CooldownFrameTemplate")
-	o.wheel:SetAllPoints()
-	o.wheel:SetHideCountdownNumbers(true)
-	if o.wheel.SetReverse then o.wheel:SetReverse(true) end
-	local top = CreateFrame("Frame", nil, o)
-	top:SetAllPoints()
-	top:SetFrameLevel((o.wheel:GetFrameLevel() or 1) + 2)
-	o.left = text(top, "GameFontHighlightOutline")
-	o.left:SetPoint("CENTER")
-	r.icons[i] = o
-	return o
-end
-local function fill(r, unit, filter)
-	local A = C_UnitAuras
-	local list = A and call(A.GetUnitAuras, unit, filter, r.most)
-	local n = 0
-	if type(list) == "table" then
-		for i = 1, r.most do
-			local a = list[i]
-			if type(a) ~= "table" then break end
-			local o = icon(r, i)
-			if not pcall(o.tex.SetTexture, o.tex, a.icon) then break end
-			o.clock = call(A.GetAuraDuration, unit, a.auraInstanceID)
-			if not (o.clock and o.wheel.SetCooldownFromDurationObject and pcall(o.wheel.SetCooldownFromDurationObject, o.wheel, o.clock)) then o.wheel:Clear() end
-			o:Show()
-			n = i
-		end
+-- In a fight the game tells addons nothing about these any more. It fills a container of its own instead: here is only said what goes in and how it looks.
+local function row(f, size, most, point, up)
+	local ok, r = pcall(CreateFrame, "AuraContainer", nil, f, "CustomAuraContainerTemplate")
+	if not ok or type(r) ~= "table" then return end
+	local function dress(b)
+		b:SetSize(size, size)
+		local edge = b:CreateTexture(nil, "BACKGROUND")
+		edge:SetPoint("TOPLEFT", -1, 1)
+		edge:SetPoint("BOTTOMRIGHT", 1, -1)
+		edge:SetColorTexture(0.36, 0.3, 0.2)
+		local pic = b:CreateTexture(nil, "ARTWORK")
+		pic:SetAllPoints()
+		pic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+		b:SetIcon(pic)
+		local wheel = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
+		wheel:SetAllPoints()
+		wheel:SetHideCountdownNumbers(true)
+		wheel:SetReverse(true)
+		b:SetDurationCooldown(wheel)
+		local top = CreateFrame("Frame", nil, b)
+		top:SetAllPoints()
+		top:SetFrameLevel((wheel:GetFrameLevel() or 1) + 2)
+		b:SetDurationText(text(top, "GameFontHighlightSmallOutline"))
+		local t = b:GetDurationText()
+		if t then t:SetPoint("CENTER") end
 	end
-	for i = n + 1, #r.icons do r.icons[i]:Hide() end
-	r.n, r.wait = n, 0
-	r:SetShown(n > 0)
+	local done = pcall(function()
+		r:SetSize(size, size)
+		r:SetFlowLayoutAnchorPoint(point)
+		r:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Left, up and AnchorUtil.FlowDirection.Up or AnchorUtil.FlowDirection.Down)
+		r:AddAuraGroup("all", "HARMFUL|PLAYER", { maxFrameCount = most, initializeFrame = dress, layout = { elementSpacing = 4 } })
+		r:SetUnit("target")
+	end)
+	return done and r or nil
+end
+local function fill(r, filter)
+	if not r then return end
+	pcall(r.SetAuraGroupFilterString, r, "all", filter)
+	pcall(r.UpdateAllAuras, r) -- it does not notice by itself that the target is another one
 end
 
 ---------------------------------------------------------------- a bar
@@ -133,6 +111,7 @@ local function build(unit, flip)
 	f.mark:SetSize(26, 26)
 	f.mark:SetPoint("CENTER", face, "TOP", 0, 2)
 	f.mark:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+	if flip then f.crown:SetTexCoord(1, 0, 0, 1) end -- its spikes on the outer side
 	f.crown:Hide(); f.star:Hide(); f.mark:Hide()
 
 	local space = FACE + 10
@@ -171,12 +150,10 @@ local function build(unit, flip)
 		f.cast:Hide()
 		f.on = text(over, "GameFontHighlightSmall", 11) -- whom it looks at
 		f.on:SetPoint("LEFT", f.power, "LEFT", 8, 0)
-		f.bad = row(f, 28, 8)
-		f.bad.flip = true
-		f.bad:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -space, 8)
-		f.good = row(f, 20, 8)
-		f.good.flip = true
-		f.good:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", -space, -18)
+		f.bad = row(f, 28, 8, "BOTTOMRIGHT", true)
+		if f.bad then f.bad:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", -space, 8) end
+		f.good = row(f, 20, 8, "TOPRIGHT")
+		if f.good then f.good:SetPoint("TOPRIGHT", f, "BOTTOMRIGHT", -space, -18) end
 	end
 	f:SetScript("OnEnter", function(self)
 		if not GameTooltip or not GameTooltip_SetDefaultAnchor then return end
@@ -190,15 +167,15 @@ end
 
 ---------------------------------------------------------------- what they show; nearly all of it may be hidden, so it is only handed on
 local curve
-local function steps() -- green, yellow below a half, red when it gets dangerous: the game itself looks the colour up
+local function steps() -- green, orange below a half (yellow is the energy), red when it gets dangerous: the game itself looks the colour up
 	if curve ~= nil then return curve or nil end
 	curve = false
 	pcall(function()
 		local c = C_CurveUtil.CreateColorCurve()
 		c:AddPoint(0, CreateColor(RED[1], RED[2], RED[3]))
-		c:AddPoint(0.25, CreateColor(RED[1], RED[2], RED[3]))
-		c:AddPoint(0.5, CreateColor(YELLOW[1], YELLOW[2], YELLOW[3]))
-		c:AddPoint(0.75, CreateColor(GREEN[1], GREEN[2], GREEN[3]))
+		c:AddPoint(0.2, CreateColor(RED[1], RED[2], RED[3]))
+		c:AddPoint(0.35, CreateColor(ORANGE[1], ORANGE[2], ORANGE[3]))
+		c:AddPoint(0.5, CreateColor(GREEN[1], GREEN[2], GREEN[3]))
 		c:AddPoint(1, CreateColor(GREEN[1], GREEN[2], GREEN[3]))
 		curve = c
 	end)
@@ -228,7 +205,7 @@ local function put(b, unit, kind)
 end
 local function power(f)
 	local ok, now = put(f.power, f.unit)
-	if ok then f.amount:SetText(now) else f.amount:SetText("") end
+	if ok and not f.quiet then f.amount:SetText(now) else f.amount:SetText("") end
 	if f.mana and f.mana.on then put(f.mana, "player", MANA) end
 end
 local function powerKind(f)
@@ -240,12 +217,9 @@ local function powerKind(f)
 		f.mana:SetShown(f.mana.on)
 	end
 	if f.unit == "target" then -- most beasts have none
-		local most = readable(call(UnitPowerMax, "target"))
-		f.power.none = most == 0
-		if most == 0 then f.amount:SetText("") end
+		f.quiet = (readable(call(UnitPowerMax, "target")) or 0) <= 0 -- none, or hidden: then no number either
 	end
 	power(f)
-	if f.power.none then f.amount:SetText("") end
 end
 local function tone(f) -- the colour of the target's health, and who has it
 	local u = f.unit
@@ -308,11 +282,11 @@ local function casting(f)
 end
 local function lasting(f)
 	local foe = readable(call(UnitCanAttack, "player", "target"))
-	fill(f.bad, "target", foe and "HARMFUL|PLAYER" or "HARMFUL") -- my own on an enemy, everything bad on a friend
-	fill(f.good, "target", foe and "HELPFUL" or "HELPFUL|PLAYER") -- and the other way round
+	fill(f.bad, foe and "HARMFUL|PLAYER" or "HARMFUL") -- my own on an enemy, everything bad on a friend
+	fill(f.good, foe and "HELPFUL" or "HELPFUL|PLAYER") -- and the other way round
 end
 local function all(f)
-	if f.unit == "target" and not readable(call(UnitExists, "target")) then f.bad:Hide(); f.good:Hide(); f.cast:Hide(); return end
+	if f.unit == "target" and not readable(call(UnitExists, "target")) then f.cast:Hide(); return end
 	f.fresh = true
 	who(f); portrait(f); tone(f); health(f); powerKind(f)
 	if f.unit == "target" then looks(f); casting(f); lasting(f) end
@@ -411,7 +385,7 @@ end
 ---------------------------------------------------------------- when to look
 local f = CreateFrame("Frame")
 local BOTH = { "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_FREQUENT", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_PORTRAIT_UPDATE", "UNIT_NAME_UPDATE", "UNIT_LEVEL", "UNIT_FACTION", "UNIT_CLASSIFICATION_CHANGED" }
-local HIS = { "UNIT_AURA", "UNIT_TARGET", "UNIT_THREAT_LIST_UPDATE", "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_DELAYED",
+local HIS = { "UNIT_TARGET", "UNIT_THREAT_LIST_UPDATE", "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_DELAYED",
 	"UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP", "UNIT_SPELLCAST_CHANNEL_UPDATE" }
 local PLAIN = { "PLAYER_TARGET_CHANGED", "PLAYER_ENTERING_WORLD", "PORTRAITS_UPDATED", "RAID_TARGET_UPDATE", "UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "PLAYER_LEVEL_UP" }
 local DO = { UNIT_HEALTH = health, UNIT_MAXHEALTH = health, UNIT_POWER_FREQUENT = power, UNIT_MAXPOWER = powerKind, UNIT_DISPLAYPOWER = powerKind, UNIT_PORTRAIT_UPDATE = portrait, UNIT_NAME_UPDATE = who, UNIT_LEVEL = who,
@@ -428,9 +402,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 	local b = bars[unit]
 	if e:find("^UNIT_") then
 		if not b then return end
-		if e == "UNIT_AURA" then
-			if not f.aura then f.aura = true; C_Timer.After(0.1, function() f.aura = nil; if ns.db.bars and readable(call(UnitExists, "target")) then lasting(bars.target) end end) end -- many at once
-		elseif e:find("SPELLCAST") then casting(b)
+		if e:find("SPELLCAST") then casting(b)
 		elseif e == "UNIT_FACTION" then all(b)
 		elseif DO[e] then DO[e](b) end
 	elseif e == "PLAYER_TARGET_CHANGED" then all(bars.target)

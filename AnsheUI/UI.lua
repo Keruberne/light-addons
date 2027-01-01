@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.3.1"
+ns.VERSION = "0.3.2"
 function AnsheUI_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\AnsheUI\\"
 local DEFAULTS = { plates = true, tank = "form", bars = true, barScale = 1, far = true, words = true, faces = true, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
