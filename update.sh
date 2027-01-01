@@ -153,21 +153,40 @@ if [ -f "$WANT" ]; then
 	if [[ "$since" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]]; then
 		echo
 		echo "Game data in the addons: from $(day "$since")"
-		news=0
-		while IFS=$'\t' read -r what path; do
-			[ -n "$path" ] || continue
-			if ! got="$(curl -fsS --retry 1 --max-time 15 "$API?path=$path&since=$since&per_page=50" 2>/dev/null)" || [ "${got:0:1}" != "[" ]; then
-				printf '  %-14s %s\n' "$what:" "can't be checked right now"; continue
-			fi
-			last="$(grep -oE '"date": *"[^"]+"' <<<"$got" | grep -oE '[0-9]{4}-[0-9T:-]+Z' | sort | tail -n 1 || true)"
-			if [ -z "$last" ]; then printf '  %-14s %s\n' "$what:" "nothing new"
+		# GitHub answers only so many questions an hour: a full answer is kept for twelve hours.
+		SEEN="$DATA/data-seen"
+		now="$(date +%s)"
+		key="" at=""
+		[ -f "$SEEN" ] && { read -r at key < "$SEEN" || true; }
+		if [ "$data" != yes ] && [ "$key" = "$since" ] && [[ "$at" =~ ^[0-9]+$ ]] && [ $((now - at)) -ge 0 ] && [ $((now - at)) -lt 43200 ]; then
+			tail -n +2 "$SEEN"
+			echo "  Looked up at $(date -d "@$at" +%H:%M 2>/dev/null || echo "an earlier run"). It looks again after twelve hours."
+		else
+			news=0 why=""
+			: > "$tmp/seen"
+			while IFS=$'\t' read -r what path; do
+				[ -n "$path" ] || continue
+				code="$(curl -sS --max-time 15 -o "$tmp/got" -w '%{http_code}' "$API?path=$path&since=$since&per_page=50" 2>/dev/null || true)"
+				got="$(cat "$tmp/got" 2>/dev/null || true)"; rm -f "$tmp/got"
+				if [ "${got:0:1}" != "[" ]; then
+					case "$code" in 403|429) why="GitHub has had too many questions from here for now. Try again in an hour." ;; *) why="GitHub gave no answer. Try again later." ;; esac
+					break
+				fi
+				last="$(grep -oE '"date": *"[^"]+"' <<<"$got" | grep -oE '[0-9]{4}-[0-9T:-]+Z' | sort | tail -n 1 || true)"
+				if [ -z "$last" ]; then printf '  %-14s %s\n' "$what:" "nothing new"
+				else
+					n="$(grep -o '"comment_count"' <<<"$got" | wc -l)"
+					[ "$n" -ge 50 ] && n="50 or more"
+					printf '  %-14s %s\n' "$what:" "NEW, $n change$([ "$n" = 1 ] || echo s), the last on $(day "$last")"; news=1
+				fi >> "$tmp/seen"
+			done < <(grep -v -e '^#' -e '^since ' "$tmp/new/dev/data.txt" | tr -d '\r')
+			if [ -n "$why" ]; then echo "  Not checked: $why Your addons are not affected."
 			else
-				n="$(grep -o '"comment_count"' <<<"$got" | wc -l)"
-				[ "$n" -ge 50 ] && n="50 or more"
-				printf '  %-14s %s\n' "$what:" "NEW, $n change$([ "$n" = 1 ] || echo s), the last on $(day "$last")"; news=1
+				[ $news = 0 ] || echo "  Ask Claude to look at what is new. Your addons stay as they are until then." >> "$tmp/seen"
+				cat "$tmp/seen"
+				{ echo "$now $since"; cat "$tmp/seen"; } > "$SEEN"
 			fi
-		done < <(grep -v -e '^#' -e '^since ' "$tmp/new/dev/data.txt" | tr -d '\r')
-		[ $news = 0 ] || echo "  Ask Claude to look at what is new. Your addons stay as they are until then."
+		fi
 	fi
 fi
 
