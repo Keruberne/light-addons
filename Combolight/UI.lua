@@ -2,12 +2,12 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.2.2"
+ns.VERSION = "0.3.0"
 function Combolight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 local class = select(2, UnitClass("player"))
 if class ~= "ROGUE" and class ~= "DRUID" then return end -- nothing to count: no frame, no event
 
-local DEFAULTS = { energy = false, number = false, always = false, forms = true, mini = true, frame = true, scale = 1 }
+local DEFAULTS = { energy = false, number = false, always = false, forms = true, mini = true, frame = true, lock = true, scale = 1 }
 local PATH = "Interface\\AddOns\\Combolight\\"
 local SIZE, GAP, MAX, ENERGY, CAT = 30, 4, 5, 3, 1
 local function readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
@@ -18,7 +18,7 @@ bar:SetSize(MAX * SIZE + (MAX - 1) * GAP, SIZE)
 bar:SetFrameStrata("MEDIUM")
 bar:SetClampedToScreen(true)
 bar:SetMovable(true)
-bar:EnableMouse(false) -- in the middle of the screen: clicks go through, but while the options are open
+bar:EnableMouse(false) -- in the middle of the screen: clicks go through, unless it is unlocked to be moved
 bar:RegisterForDrag("LeftButton")
 bar:Hide()
 -- A light is a status bar from one point less to its own: the game fills it or not. So the number need not be known here,
@@ -57,7 +57,9 @@ local count = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
 count:SetPoint("RIGHT", bar, "LEFT", -8, 0)
 
 local options
-local function placing() return options and options:IsShown() end
+local function placing() -- to look at: the options are open, or it is unlocked and nothing is going on
+	return options and options:IsShown() or not ns.db.lock and not (UnitAffectingCombat and readable(UnitAffectingCombat("player")) == true)
+end
 local function call(fn, ...) -- what the game answers, hidden or not; nil when it refuses
 	local ok, v = pcall(fn, ...)
 	if ok then return v end
@@ -90,7 +92,11 @@ local SPELLS = { 774, 8921 } -- Rejuvenation, Moonfire: a spell between two chan
 local hold, low, near, last, curves, watched
 if class == "DRUID" then
 	hold = CreateFrame("Frame", "CombolightMana", UIParent)
-	hold:SetSize(10, 24)
+	hold:SetSize(240, 24)
+	hold:SetClampedToScreen(true)
+	hold:SetMovable(true)
+	hold:EnableMouse(false)
+	hold:RegisterForDrag("LeftButton")
 	hold:SetFrameStrata("MEDIUM")
 	hold:Hide()
 	local function sign(r, g, b)
@@ -150,9 +156,13 @@ local function forms()
 	show = placing() and ns.db.forms or show
 	hold:SetShown(show and true or false)
 	if not show then return end
-	hold:ClearAllPoints()
-	hold:SetScale(ns.db.scale)
-	hold:SetPoint("TOP", bar, "BOTTOM", 0, ns.db.energy and -16 or -8)
+	if not hold.moving then
+		local at = ns.db.manaAt -- a place of its own, or below the lights
+		hold:ClearAllPoints()
+		hold:SetScale(ns.db.scale)
+		if at then hold:SetPoint("CENTER", UIParent, "CENTER", at[1] / ns.db.scale, at[2] / ns.db.scale)
+		else hold:SetPoint("TOP", bar, "BOTTOM", 0, ns.db.energy and -16 or -8) end
+	end
 	watched = spell or 5487
 	local name = call(C_Spell and C_Spell.GetSpellName or tostring, watched)
 	local icon = call(C_Spell and C_Spell.GetSpellTexture or tostring, watched)
@@ -176,35 +186,43 @@ end
 function ns.Refresh()
 	if not ns.db then return end
 	forms()
-	bar:SetShown(placing() or fits() and (ns.db.always or enemy()) or false)
+	bar:SetShown(placing() or not ns.db.lock or fits() and (ns.db.always or enemy()) or false)
 	power:SetShown(ns.db.energy)
 	count:SetShown(ns.db.number)
 	fill()
 end
 function ns.Place(reset)
-	if reset then ns.db.at = nil end
+	if reset then ns.db.at, ns.db.manaAt = nil, nil end
 	bar:SetScale(ns.db.scale)
 	bar:ClearAllPoints()
 	local at = ns.db.at
 	if at then bar:SetPoint("CENTER", UIParent, "CENTER", at[1] / ns.db.scale, at[2] / ns.db.scale)
 	else bar:SetPoint("CENTER", UIParent, "CENTER", 0, -150 / ns.db.scale) end
 end
-bar:SetScript("OnDragStart", bar.StartMoving)
-bar:SetScript("OnDragStop", function(self)
-	self:StopMovingOrSizing()
-	local x, y = self:GetCenter()
-	local mx, my = UIParent:GetCenter()
-	if x and mx then ns.db.at = { x * ns.db.scale - mx, y * ns.db.scale - my } end -- its middle stays where it is when the size changes
-	ns.Place()
-end)
+for key, w in pairs({ at = bar, manaAt = hold }) do
+	w:SetScript("OnDragStart", function(self) self.moving = true; self:StartMoving() end)
+	w:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		self.moving = nil
+		local x, y = self:GetCenter()
+		local mx, my = UIParent:GetCenter()
+		if x and mx then ns.db[key] = { x * ns.db.scale - mx, y * ns.db.scale - my } end -- its middle stays where it is when the size changes
+		ns.Place()
+		ns.Refresh()
+	end)
+end
+function ns.Lock() -- locked, clicks go through to the game
+	bar:EnableMouse(not ns.db.lock)
+	if hold then hold:EnableMouse(not ns.db.lock) end
+end
 
 ---------------------------------------------------------------- the options
-local LIST = { { "energy", "Energy bar below" }, { "number", "Show the number too" }, { "always", "Show without an enemy too" }, { "forms", "Warn when mana is too low to change form" }, { "mini", "Menu button by the minimap" },
+local LIST = { { "lock", "Lock it in place" }, { "energy", "Energy bar below" }, { "number", "Show the number too" }, { "always", "Show without an enemy too" }, { "forms", "Warn when mana is too low to change form" }, { "mini", "Menu button by the minimap" },
 	{ "frame", "Frame like the game's own windows" } }
-if class ~= "DRUID" then table.remove(LIST, 4) end
+if class ~= "DRUID" then table.remove(LIST, 5) end
 local function make()
 	options = CreateFrame("Frame", "CombolightOptions", UIParent)
-	options:SetSize(300, 84 + #LIST * 26 + 34)
+	options:SetSize(350, 84 + #LIST * 26 + 34)
 	options:SetPoint("CENTER", 0, 140)
 	options:SetFrameStrata("DIALOG")
 	options:SetClampedToScreen(true)
@@ -217,9 +235,9 @@ local function make()
 	ns.GameFrame(options, "Combolight", function() options:Hide() end)
 	local t = options:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	t:SetPoint("TOPLEFT", 16, -34)
-	t:SetWidth(268)
+	t:SetWidth(318)
 	t:SetJustifyH("LEFT")
-	t:SetText("Drag the lights to where you want them. They stay put when this window is closed.")
+	t:SetText(class == "DRUID" and "To move the lights or the mana warning: take away the lock, drag them, and lock again." or "To move the lights: take away the lock, drag them, and lock again.")
 	for i, o in ipairs(LIST) do
 		local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
 		c:SetSize(24, 24)
@@ -227,7 +245,7 @@ local function make()
 		c:SetChecked(ns.db[o[1]])
 		c:SetScript("OnClick", function(self)
 			ns.db[o[1]] = self:GetChecked() and true or false
-			if o[1] == "mini" then ns.ShareButton() elseif o[1] == "frame" then ns.WearFrames() end
+			if o[1] == "mini" then ns.ShareButton() elseif o[1] == "frame" then ns.WearFrames() elseif o[1] == "lock" then ns.Lock() end
 			ns.Refresh()
 		end)
 		local s = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -250,9 +268,9 @@ local function make()
 	end
 	press("-", 26, 14, function() set(-0.1) end)
 	press("+", 26, 44, function() set(0.1) end)
-	press("Reset position", 110, 172, function() ns.Place(true) end)
+	press("Reset position", 110, 222, function() ns.Place(true); ns.Refresh() end)
 	set(0)
-	local function turn() bar:EnableMouse(options:IsShown()); ns.Refresh() end
+	local function turn() ns.Refresh() end
 	options:SetScript("OnShow", turn)
 	options:SetScript("OnHide", turn)
 	if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, "CombolightOptions") end
@@ -272,6 +290,7 @@ f:SetScript("OnEvent", function(_, e)
 		ns.db = CombolightDB
 		for k, v in pairs(DEFAULTS) do if ns.db[k] == nil then ns.db[k] = v end end
 		ns.Place()
+		ns.Lock()
 		ns.PlaceButton()
 		for _, n in ipairs({ "PLAYER_TARGET_CHANGED", "COMBO_TARGET_CHANGED", "UPDATE_SHAPESHIFT_FORM", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "PLAYER_UPDATE_RESTING", "PLAYER_DEAD" }) do pcall(f.RegisterEvent, f, n) end
 		for _, n in ipairs({ "UNIT_POWER_FREQUENT", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER" }) do pcall(f.RegisterUnitEvent, f, n, "player") end

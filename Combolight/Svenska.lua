@@ -1,7 +1,9 @@
 -- The Swedish texts, made by dev/sv/build.py. English, tab, Swedish; Menu.lua looks them up. Copyright (C) 2026, GPL-3.0-only.
 local _, ns = ...
 ns.SvText = [==[
-Drag the lights to where you want them. They stay put when this window is closed.	Dra lamporna dit du vill ha dem. De stannar där när du stänger fönstret.
+Lock it in place	Lås på plats
+To move the lights or the mana warning: take away the lock, drag them, and lock again.	Flytta lamporna eller manavarningen: ta bort låset, dra dem dit du vill, och lås igen.
+To move the lights: take away the lock, drag them, and lock again.	Flytta lamporna: ta bort låset, dra dem dit du vill, och lås igen.
 Energy bar below	Energimätare under
 Show the number too	Visa siffran också
 Show without an enemy too	Visa också utan fiende

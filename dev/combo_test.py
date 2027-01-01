@@ -32,10 +32,12 @@ g.DEAD=False; g.TARGET=None; g.fire('PLAYER_TARGET_CHANGED'); assert not bar.sho
 # hidden numbers go straight through, nothing looks at them
 g.TARGET=1; ns.db.number=True; ns.db.energy=True; g.CP=g.SECRET; g.EN=g.SECRET; g.fire('PLAYER_TARGET_CHANGED'); g.fire('UNIT_POWER_FREQUENT','player','ENERGY')
 assert lua.eval('(function() for _,b in ipairs(SETS) do if not rawequal(b.v,SECRET) then return false end end return #SETS==11 end)()'); print('secret ok'); g.CP=2; g.EN=40; g.fire('UNIT_POWER_FREQUENT','player','ENERGY'); assert lit(g)==(2,0) and [b.v for b in g.SETS.values() if 'StatusBar' in (b.tx or '')]==[40]
-# the options: the lights show to be moved, and take the mouse only then
+# the options: the lights show; they take the mouse and can be dragged only without the lock
 g.TARGET=None; g.fire('PLAYER_TARGET_CHANGED'); assert not bar.shown; ns.ToggleOptions(); o=g.CombolightOptions
 if not bar.shown: o.onOnShow(o)
-assert bar.shown and bar.mouse and lit(g)==(3,0); o.shown=False; o.onOnHide(o); assert not bar.shown and not bar.mouse
+assert bar.shown and not bar.mouse and lit(g)==(3,0); o.shown=False; o.onOnHide(o); assert not bar.shown
+ns.db.lock=False; ns.Lock(); ns.Refresh(); assert bar.shown and bar.mouse and lit(g)==(3,0); g.TARGET=1; lua.execute('function UnitAffectingCombat() return true end'); g.CP=2; g.fire('PLAYER_REGEN_DISABLED'); assert bar.shown and lit(g)==(2,0) # in a fight the real ones
+lua.execute('UnitAffectingCombat=nil'); g.TARGET=None; ns.db.lock=True; ns.Lock(); ns.Refresh(); assert not bar.shown and not bar.mouse
 # a druid: only as a cat
 lua,g,ns=new('DRUID'); g.TARGET=1; g.fire('PLAYER_TARGET_CHANGED'); assert not g.CombolightFrame.shown
 g.FORM=5; g.fire('UPDATE_SHAPESHIFT_FORM'); assert not g.CombolightFrame.shown; g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); assert g.CombolightFrame.shown
@@ -58,6 +60,10 @@ g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); g.FORM=None; g.fire('UPDATE_SHAPESHI
 g.FIGHT=False; g.FORM=5; g.REST=True; g.fire('PLAYER_UPDATE_RESTING'); assert not M.shown; g.REST=False; g.fire('PLAYER_UPDATE_RESTING'); assert M.shown
 lua.execute('C_CurveUtil=nil SHORT=true'); g.fire('UPDATE_SHAPESHIFT_FORM'); assert (red.alpha,yel.alpha)==(1,0); g.SHORT=False; assert at(.1)==(True,0,0) # without curves
 ns.db.forms=False; ns.Refresh(); assert not M.shown; ns.ToggleOptions(); g.CombolightOptions.onOnShow(g.CombolightOptions); assert not M.shown; ns.db.forms=True; ns.Refresh(); assert M.shown and red.alpha==1
+# the warning has a place of its own, and comes back below the lights
+g.CombolightOptions.shown=False; ns.db.lock=False; ns.Lock(); ns.Refresh(); assert M.shown and M.mouse
+lua.execute('UIParent.GetCenter=function() return 960,540 end CombolightMana.GetCenter=function() return 700,400 end'); M.onOnDragStart(M); M.onOnDragStop(M); assert (ns.db.manaAt[1],ns.db.manaAt[2])==(-260,-140) and ns.db.at is None
+ns.Place(True); ns.Refresh(); assert ns.db.manaAt is None; ns.db.lock=True; ns.Lock(); assert not M.mouse
 lua.execute('KNOWN={}'); g.CombolightOptions.shown=False; g.FORM=None; g.FIGHT=True; lua2,g2,n2=new('DRUID'); assert not g2.CombolightMana.shown # too young for a form
 assert not new('ROGUE')[1].CombolightMana
 print('combo ok')
