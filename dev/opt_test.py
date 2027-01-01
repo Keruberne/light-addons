@@ -21,4 +21,11 @@ g.CLICK('Reset positions'); g.CLICK('List my quests in chat'); g.PathlightOption
 g.CLICK('Options'); assert g.PathlightOptions.shown; g.CLICK('Sections'); assert not g.PathlightOptions.shown; g.CLICK('Options'); assert not g.PathlightMenu.shown
 g.Pathlight_OnCompartment(); assert not db.shown; g.SlashCmdList.PATHLIGHT(''); assert db.shown
 _,_,_,ns=mk({'auto':False,'id':'horde/02-the-barrens','pos':5}); assert ns.db.take==False and ns.db.hand==False and ns.db.winScale==1
+# the game's frame round the window and the sections: off by itself, on by its tick, the upper edge stays
+lua,g,W,ns=mk(); w=g.PathlightFrame; assert w.trim is None
+lua.execute('for _,f in ipairs(frames) do f.GetPoint=function() return "TOPLEFT",UIParent,"BOTTOMLEFT",500,600 end f.SetPoint=function(s,...) s.pt={...} end end')
+ns.db.winAt=lua.table('TOPLEFT','BOTTOMLEFT',500,600); g.SlashCmdList.PATHLIGHT('options'); g.CLICK("The same frame round Pathlight's window")
+assert ns.db.winFrame and w.trim.shown and ns.db.winAt[4]==578 and w.pt[5]==578
+g.CLICK('Sections'); assert g.PathlightMenu.trim.shown
+g.SlashCmdList.PATHLIGHT('options'); g.CLICK("The same frame round Pathlight's window"); assert not w.trim.shown and not g.PathlightMenu.trim.shown and ns.db.winAt[4]==600
 print('options ok')

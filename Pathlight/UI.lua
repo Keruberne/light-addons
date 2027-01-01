@@ -745,6 +745,51 @@ end
 -- Sections menu, built the first time it is opened: the levelling path, class and special quests, the dungeons.
 local menu
 local lines = {} -- { section id, text, open mark }
+-- The game's own frame round the window and the sections, if the player wants it. It lies outside them: nothing in them moves.
+local function trim(f, name, close)
+	if not f.trim then
+		local t = CreateFrame("Frame", nil, f)
+		t:SetPoint("TOPLEFT", -8, 22)
+		t:SetPoint("BOTTOMRIGHT", 8, -6)
+		t:SetFrameLevel(f:GetFrameLevel())
+		ns.GameFrame(t, name, close, function() return true end)
+		f.trim = t
+	end
+	return f.trim
+end
+local function dressMenu()
+	if not menu then return end
+	local on = ns.db.winFrame
+	if on then trim(menu, "Sections", function() menu:Hide() end) end
+	if menu.trim then menu.trim:SetShown(on) end
+	menu.ground:SetAlpha(on and 0 or 1)
+	menu:ClearAllPoints()
+	menu:SetPoint("TOPRIGHT", win, "TOPLEFT", on and -20 or -4, 0)
+	menu:SetClampRectInsets(on and -8 or 0, on and 8 or 0, on and 22 or 0, on and -6 or 0)
+end
+function ns.Dress(moved) -- moved: by its tick just now, so the upper edge stays where it was
+	local on = ns.db.winFrame
+	if on then
+		local t = trim(win, "Pathlight", function() if ns.Shown() then flip() end end)
+		if not t.drags then
+			t.drags = true
+			t:RegisterForDrag("LeftButton")
+			t:SetScript("OnDragStart", function() win:GetScript("OnDragStart")(win) end)
+			t:SetScript("OnDragStop", function() win:GetScript("OnDragStop")(win) end)
+		end
+		t:EnableMouse(not ns.db.lock)
+	end
+	if win.trim then win.trim:SetShown(on) end
+	bg:SetAlpha(on and 0 or 1)
+	win:SetClampRectInsets(on and -8 or 0, on and 8 or 0, on and 22 or 0, on and -6 or 0)
+	if moved then
+		local d = on and -22 or 22
+		local p, _, to, x, y = win:GetPoint(1)
+		if p and y then win:ClearAllPoints(); win:SetPoint(p, UIParent, to, x, y + d) end
+		if ns.db.winAt and ns.db.winAt[4] then ns.db.winAt[4] = ns.db.winAt[4] + d end
+	end
+	dressMenu()
+end
 function ns.HideMenu() if menu then menu:Hide() end end
 local function mine(list, me) return list == "" or ("," .. list .. ","):find("," .. me .. ",", 1, true) end
 local function allDone(g) -- every hand-in of a class or special section that is for this character
@@ -790,6 +835,7 @@ function ns.ToggleMenu()
 	local mbg = menu:CreateTexture(nil, "BACKGROUND")
 	mbg:SetAllPoints()
 	mbg:SetColorTexture(0.04, 0.05, 0.07, 0.95)
+	menu.ground = mbg
 	-- One kind of section under its own heading. Gives back where the next one can start.
 	local function block(x, y, width, title, color, icon, want)
 		local ids = {}
@@ -850,6 +896,7 @@ function ns.ToggleMenu()
 	hint:SetPoint("BOTTOMLEFT", 16, 8)
 	hint:SetText("Green levels: right for you now. Grey names: earlier or later. For dungeons, the levels are the quests' own.")
 	menu:SetSize(32 + L + M + R, 24 - math.min(a, m, d))
+	dressMenu()
 	paint()
 end
 
@@ -875,6 +922,7 @@ end
 function ns.Lock()
 	win:EnableMouse(not ns.db.lock)
 	arrow:EnableMouse(not ns.db.lock)
+	if win.trim then win.trim:EnableMouse(not ns.db.lock) end
 end
 function ns.ResetPlaces()
 	ns.ResetItem()
@@ -911,7 +959,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0
@@ -920,6 +968,7 @@ local function handle(_, event, a)
 		db.skip, db.pos = db.skip or {}, db.pos or 1
 		ns.Rescale()
 		ns.Lock()
+		ns.Dress()
 		ns.PlaceItem()
 		ns.BeaconStart()
 		ns.PlaceButton()

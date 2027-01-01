@@ -495,3 +495,4 @@ On the map	På kartan
 Good to know	Bra att veta
 For both buttons	För båda knapparna
 More	Mer
+The same frame round Pathlight's window	Samma ram runt Pathlights fönster

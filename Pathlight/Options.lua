@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.28.2"
+ns.VERSION = "0.28.3"
 local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
 local W = COL + GAP * 2
 local panel, host, x, y -- host: the page that is being filled
@@ -212,6 +212,7 @@ local function build()
 	check("alert", "Alerts: junk to sell, shop sold out, wrong zeppelin")
 	check("mini", "Menu button by the minimap", nil, function() ns.ShareButton() end)
 	check("frame", "Frame like the game's own windows", nil, function() ns.WearFrames() end)
+	check("winFrame", "The same frame round Pathlight's window", nil, function() ns.Dress(true) end)
 	if ns.Language then -- for all the Light addons at once
 		y = y - 8
 		local lang
