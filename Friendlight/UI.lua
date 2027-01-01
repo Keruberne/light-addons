@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.4.4"
+ns.VERSION = "0.4.5"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -11,7 +11,7 @@ local function ask(fn, ...) -- a question to the game that may not exist, or not
 	local ok, v = pcall(fn, ...)
 	if ok then return readable(v) end
 end
-local DEFAULTS = { friend = true, guild = true, met = true, plates = true, role = true, markers = true, word = true, tip = true, names = false, city = true, size = 20, edge = true, last = true, clan = true, color = "class", mini = true, frame = true }
+local DEFAULTS = { friend = true, guild = true, met = true, plates = true, role = true, marks = false, word = true, tip = true, names = false, city = true, size = 20, edge = true, last = true, clan = true, color = "class", mini = true, frame = true }
 local SIGNS = "Interface\\AddOns\\Friendlight\\signs"
 local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" } }
 local MOST, LONG = 400, 3600 -- people remembered; seconds until being in a group again counts as another time
@@ -358,7 +358,7 @@ end
 
 ---------------------------------------------------------------- the options
 local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "tip", "Say it in the tooltip, with where and when" },
-	{ "plates", "Show the sign over their head" }, { "role", "Tank and healer of my group" }, { "markers", "In dungeons: a button that marks them" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "last", "Last names too" }, { "clan", "Guild names below" }, { "edge", "Black edge round the letters" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
+	{ "plates", "Show the sign over their head" }, { "role", "Tank and healer of my group" }, { "marks", "In dungeons: a small button that marks them" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "last", "Last names too" }, { "clan", "Guild names below" }, { "edge", "Black edge round the letters" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local options
 local function make()
 	options = CreateFrame("Frame", "FriendlightOptions", UIParent)
@@ -454,7 +454,7 @@ function ns.Markers(fight)
 	local _, kind = IsInInstance()
 	if readable(kind) ~= "party" then away = nil end
 	local text = {}
-	if not fight and not away and ns.db and ns.db.markers and readable(kind) == "party" then
+	if not fight and not away and ns.db and ns.db.marks and readable(kind) == "party" then
 		for _, u in ipairs({ "player", "party1", "party2", "party3", "party4" }) do
 			local r = readable(UnitExists(u)) and ask(UnitGroupRolesAssigned, u)
 			local want = r == "TANK" and SQUARE or r == "HEALER" and TRIANGLE
@@ -463,14 +463,21 @@ function ns.Markers(fight)
 	end
 	if #text == 0 then if mark then mark:Hide() end return end
 	if not mark then
-		mark = CreateFrame("Button", "FriendlightMarkers", UIParent, "SecureActionButtonTemplate,UIPanelButtonTemplate")
-		mark:SetSize(170, 24)
+		mark = CreateFrame("Button", "FriendlightMarkers", UIParent, "SecureActionButtonTemplate") -- small and faint, until the mouse is on it
+		mark:SetSize(24, 24)
+		mark:SetAlpha(0.5)
+		for i = 0, 1 do -- the shield and the cross
+			local t = mark:CreateTexture(nil, "ARTWORK")
+			t:SetTexture(ART)
+			t:SetSize(16, 16)
+			t:SetPoint(i == 0 and "TOPLEFT" or "BOTTOMRIGHT")
+			t:SetTexCoord(i / 2, (i + 1) / 2, 0, 1)
+		end
 		mark:SetMovable(true)
 		mark:SetClampedToScreen(true)
 		mark:RegisterForClicks("AnyUp", "AnyDown")
 		mark:RegisterForDrag("LeftButton")
 		mark:SetAttribute("type1", "macro")
-		mark:SetText("Mark tank and healer")
 		mark:SetScript("OnDragStart", function(self) if not InCombatLockdown() then self:StartMoving() end end)
 		mark:SetScript("OnDragStop", function(self)
 			if InCombatLockdown() then return end
@@ -480,12 +487,13 @@ function ns.Markers(fight)
 		end)
 		mark:HookScript("OnMouseUp", function(_, b) if b == "RightButton" then away = true; ns.Markers() end end)
 		mark:SetScript("OnEnter", function(self)
+			self:SetAlpha(1)
 			GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
 			ns.TipText(GameTooltip, "Mark tank and healer")
-			ns.AddLine(GameTooltip, "A blue square over the tank, a green triangle over the healer. Everybody in the group sees them.\nRight click: not in this dungeon", 1, 1, 1, true)
+			ns.AddLine(GameTooltip, "A blue square over the tank, a green triangle over the healer. Everybody in the group sees them.\nDrag: move the button\nRight click: not in this dungeon", 1, 1, 1, true)
 			GameTooltip:Show()
 		end)
-		mark:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		mark:SetScript("OnLeave", function(self) self:SetAlpha(0.5); GameTooltip:Hide() end)
 		local at = ns.db.markAt
 		if at then mark:SetPoint("CENTER", UIParent, "BOTTOMLEFT", at[1], at[2]) else mark:SetPoint("TOP", UIParent, "TOP", 0, -120) end
 	end
@@ -523,7 +531,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 		note()
 		ns.Learn()
 		C_Timer.After(8, ns.Learn) -- not always there at once
-		FriendlightAccount.ask = nil
+		FriendlightAccount.ask, ns.db.markers = nil, nil -- of older versions
 	elseif e == "NAME_PLATE_UNIT_ADDED" then release(unit); ns.Write(unit); check(unit)
 	elseif e == "NAME_PLATE_UNIT_REMOVED" then release(unit); ns.Erase(unit)
 	elseif e == "GROUP_ROSTER_UPDATE" or e == "PLAYER_ENTERING_WORLD" or e == "ZONE_CHANGED_NEW_AREA" then

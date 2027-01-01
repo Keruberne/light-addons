@@ -36,7 +36,7 @@ Guild names below	Guildnamn under
 Tank	Tank
 Healer	Helare
 Tank and healer of my group	Tank och helare i min grupp
-In dungeons: a button that marks them	I dungeons: en knapp som märker dem
+In dungeons: a small button that marks them	I dungeons: en liten knapp som märker dem
 Mark tank and healer	Märk tank och helare
 A blue square over the tank, a green triangle over the healer. Everybody in the group sees them.	En blå fyrkant över tanken, en grön triangel över helaren. Alla i gruppen ser dem.
 Right click: not in this dungeon	Högerklick: inte i den här dungeon
