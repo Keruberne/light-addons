@@ -220,12 +220,114 @@ local function testMana()
 	C_Timer.After(8.1, function() testing = 0; low:Hide(); ns.Mana() end)
 end
 
+---------------------------------------------------------------- did I interrupt it?
+-- The game names who stopped a cast. In a fight that name may be secret: then it counts that the own stun or kick went off just
+-- now, and the name is shown below, which the game allows. Everywhere, not only in dungeons: one has to practise.
+local STOPS = {}
+for s in ("Bash,War Stomp,Feral Charge,Feral Charge - Bear,Feral Charge - Cat,Maim,Pounce,Kick,Gouge,Kidney Shot,Cheap Shot,Blind,Sap,Pummel,Shield Bash,Concussion Blow,Intercept,Charge,Intimidating Shout,Counterspell,Polymorph,Silence,Psychic Scream,Earth Shock,Wind Shear,Hammer of Justice,Repentance,Fear,Howl of Terror,Death Coil,Spell Lock,Scatter Shot,Intimidation,Shockwave,Blackout"):gmatch("[^,]+") do STOPS[s] = true end
+local AGO = 0.7 -- seconds between the own spell and the end of the cast
+local kick, kicks, pressed, stopped, aimed = nil, 0, -9, -9, false
+local function kicked(good, spell, by)
+	if not kick then
+		kick = CreateFrame("Frame", "EncounterlightKick", UIParent)
+		kick:SetSize(420, 44)
+		kick:SetFrameStrata("HIGH")
+		kick.text = kick:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+		kick.text:SetPoint("TOP")
+		kick.sub = kick:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		kick.sub:SetPoint("TOP", 0, -26)
+		kick.sub:SetTextColor(0.9, 0.9, 0.9)
+	end
+	kick:SetScale(ns.db.scale)
+	kick:ClearAllPoints() -- right above the big warning
+	if ns.db.alertAt then kick:SetPoint("CENTER", UIParent, "BOTTOMLEFT", ns.db.alertAt[1], ns.db.alertAt[2] + 60)
+	else kick:SetPoint("CENTER", UIParent, "CENTER", 0, 250) end
+	kick.text:SetText(good and "Interrupted!" or "Not interrupted")
+	if good then kick.text:SetTextColor(0.3, 0.9, 0.42) else kick.text:SetTextColor(0.96, 0.62, 0.16) end
+	kick.sub:SetText("")
+	if type(by) ~= "nil" then -- both may be secret: only handed on
+		if type(spell) == "nil" or not pcall(kick.sub.SetFormattedText, kick.sub, "%s, by %s", spell, by) then pcall(kick.sub.SetFormattedText, kick.sub, "by %s", by) end
+	elseif type(spell) ~= "nil" then pcall(kick.sub.SetText, kick.sub, spell) end
+	kick:Show()
+	kicks = kicks + 1
+	local n = kicks
+	C_Timer.After(2, function() if n == kicks then kick:Hide() end end)
+end
+local function spellName(id)
+	local ok, v = pcall(C_Spell and C_Spell.GetSpellName or type, id)
+	if ok and C_Spell then return v end
+end
+local function busy() -- whether the target casts something that can be stopped
+	for i, info in ipairs({ UnitCastingInfo or false, UnitChannelInfo or false }) do
+		if info then
+			local ok, spell, _, _, _, _, _, a, b = pcall(info, "target")
+			if ok and type(spell) ~= "nil" then return readable(i == 1 and b or i == 2 and a) ~= true end
+		end
+	end
+	return false
+end
+local waits -- what ended just before the own spell was told: the two may come in any order
+local function press(e, unit, a, b, c)
+	local spell = readable(spellName(e == "UNIT_SPELLCAST_SENT" and c or b))
+	if not (spell and STOPS[spell]) then return end
+	if e == "UNIT_SPELLCAST_SENT" then aimed = busy(); return end
+	pressed = GetTime()
+	if waits and pressed - waits.at < 0.3 then
+		local w = waits
+		waits, stopped = nil, pressed
+		return kicked(true, w.spell, w.by)
+	end
+	if not aimed then return end
+	aimed = false
+	local at = pressed
+	C_Timer.After(0.6, function() if stopped < at - 0.3 then kicked(false) end end)
+end
+local function ended(e, unit, _, spell, by)
+	unit = readable(unit)
+	if type(unit) ~= "string" or not (unit == "target" or unit:find("^nameplate")) or not foe(unit) then return end
+	local now = GetTime()
+	if now - stopped < 0.3 then return end -- the same one by another name, or several at once
+	local none = type(by) == "nil"
+	local who = not none and readable(by)
+	if who then
+		if who ~= readable(UnitGUID("player")) and who ~= readable(UnitGUID("pet")) then return end -- somebody else did it
+		stopped = now
+		return kicked(true, spellName(spell))
+	end
+	if none and e == "UNIT_SPELLCAST_CHANNEL_STOP" and now - pressed > 0.3 then return end -- it came to its end
+	local name
+	if not none and UnitNameFromGUID then
+		local ok, v = pcall(UnitNameFromGUID, by)
+		if ok then name = v end
+	end
+	if now - pressed < AGO then
+		stopped = now
+		return kicked(true, spellName(spell), name)
+	end
+	waits = { at = now, spell = spellName(spell), by = name }
+end
+local K, P = CreateFrame("Frame"), CreateFrame("Frame")
+K:SetScript("OnEvent", function(_, ...) ended(...) end)
+P:SetScript("OnEvent", function(_, ...) press(...) end)
+local kicking = false
+local function kickListen()
+	local want = ns.db.kick and true or false
+	if want == kicking then return end
+	kicking = want
+	K:UnregisterAllEvents()
+	P:UnregisterAllEvents()
+	if not want then return end
+	for _, e in ipairs({ "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_CHANNEL_STOP" }) do pcall(K.RegisterEvent, K, e) end
+	for _, e in ipairs({ "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED" }) do pcall(P.RegisterUnitEvent, P, e, "player") end
+end
+
 function ns.TestAlert() -- also the time to drag it somewhere else
 	put("test", "Druid's Slumber", "Lord Cobrahn casts: drag me where you want me", 8)
 	stop:SetAlpha(1)
 	box:EnableMouse(true)
 	heard = 0
 	testMana()
+	if ns.db.kick then kicked(true, "Druid's Slumber") end
 	sound()
 end
 
@@ -244,6 +346,7 @@ local listening = false
 ns.PlaceMana = place
 function ns.Listen() -- only in a dungeon
 	watch()
+	kickListen()
 	local want = ns.inside and ns.db.alert and (ns.db.alertMobs and "all" or "boss") or false
 	if want == listening then return end
 	listening = want

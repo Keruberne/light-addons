@@ -180,6 +180,11 @@ Copy boss times	Kopiera tider
 Press Ctrl+C to copy, then Escape	Tryck Ctrl+C för att kopiera, sedan Escape
 no boss fights noted yet.	inga bosstrider nedskrivna än.
 Boss times	Bossarnas tider
+Interrupted!	Avbruten!
+Not interrupted	Inte avbruten
+%s, by %s	%s, av %s
+by %s	av %s
+Tell me whether I interrupted a cast	Säg om jag avbröt en trollformel
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

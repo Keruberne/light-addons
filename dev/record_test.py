@@ -1,6 +1,6 @@
 # when bosses cast: noted in a fight only, short, kept, light
 s=open('tank_test.py').read().split("mk(); n=len(ns.All)")[0]; exec(s)
-mk(inst=('Wailing Caverns',43)); lua.execute('T0=1000 GetTime=function() return T0 end SECRET=setmetatable({},{}) issecretvalue=function(v) return v==SECRET end')
+mk(inst=('Wailing Caverns',43)); ns.db.kick=False; ns.Listen(); lua.execute('T0=1000 GetTime=function() return T0 end SECRET=setmetatable({},{}) issecretvalue=function(v) return v==SECRET end')
 R=lambda: lua.eval('function() local n=0 for _,f in ipairs(frames) do if f.ev and f.ev.UNIT_SPELLCAST_SUCCEEDED then n=n+1 end end return n end')()
 def at(t,*a): g.T0=1000+t; fire(*a)
 assert R()==0 and ns.db.record is True

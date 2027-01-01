@@ -192,3 +192,25 @@ g.CL['party1']='MAGE'; g.P['party2']=10; g.TICK(); assert m.shown; ns.db.mana=Fa
 ns.db.mana=True; lua.execute('function UnitPower() return 10 end function UnitPowerMax() return 100 end UnitPowerPercent=nil'); g.TICK(); assert m.shown and m.alpha==1
 g.INST=None; fire('PLAYER_ENTERING_WORLD'); flush(); g.TICK(); assert not m.shown
 print('mana ok')
+
+# did I interrupt it?
+mk(inst=None); g.T0=100
+lua.execute("""SEC={} issecretvalue=function(v) return v==SEC end function GetTime() return T0 end function UnitGUID(u) return u=="player" and "ME" or u=="pet" and "PET" or nil end function UnitCanAttack(a,u) return u~="friend" end
+C_Spell=C_Spell or {} C_Spell.GetSpellName=function(i) return i==SEC and SEC or ({[1]="War Stomp",[2]="Claw",[3]="Healing Touch"})[i] end function UnitNameFromGUID(x) return x end BUSY=nil function UnitCastingInfo(u) if u=="target" and BUSY then return "x",1,1,1,1,1,1,false end end function UnitChannelInfo() end""")
+def K(): k=g.EncounterlightKick; r=k and k.shown and k.text.text or None; return r
+def later(s): g.T0+=s; flush()
+def stomp(): fire('UNIT_SPELLCAST_SENT','player','x','y',1); fire('UNIT_SPELLCAST_SUCCEEDED','player','y',1)
+fire('UNIT_SPELLCAST_INTERRUPTED','nameplate1','c',3,'OTHER'); assert K() is None                       # somebody else
+fire('UNIT_SPELLCAST_INTERRUPTED','nameplate1','c',3,'ME'); assert K()=='Interrupted!'; print('mine:',K()); fire('UNIT_SPELLCAST_INTERRUPTED','target','c',3,'ME'); later(3); assert K() is None
+fire('UNIT_SPELLCAST_INTERRUPTED','target','c',3,'PET'); assert K()=='Interrupted!'; later(3)
+# the name is secret: by the own stun just before, or just after
+fire('UNIT_SPELLCAST_INTERRUPTED','nameplate1','c',g.SEC,g.SEC); assert K() is None; later(3)
+g.BUSY=True; stomp(); g.T0+=.2; fire('UNIT_SPELLCAST_INTERRUPTED','nameplate1','c',g.SEC,g.SEC); assert K()=='Interrupted!'; n=g.EncounterlightKick; later(3); assert K() is None
+fire('UNIT_SPELLCAST_INTERRUPTED','nameplate1','c',3,None); g.T0+=.1; stomp(); assert K()=='Interrupted!'; later(3); assert K() is None
+# pressed while it cast, and it went on; pressed with nobody casting; another spell
+stomp(); lua.execute('local t=W.timers W.timers={} T0=T0+.6 for _,f in ipairs(t) do f() end'); assert K()=='Not interrupted'; print('missed:',K()); later(3); assert K() is None
+g.BUSY=None; stomp(); lua.execute('local t=W.timers W.timers={} T0=T0+.6 for _,f in ipairs(t) do f() end'); assert K() is None
+g.BUSY=True; fire('UNIT_SPELLCAST_SENT','player','x','y',2); fire('UNIT_SPELLCAST_SUCCEEDED','player','y',2); later(1); assert K() is None
+fire('UNIT_SPELLCAST_CHANNEL_STOP','nameplate1','c',3,None); assert K() is None
+ns.db.kick=False; ns.Listen(); fire('UNIT_SPELLCAST_INTERRUPTED','nameplate1','c',3,'ME')
+assert K() is None; print('kick ok')
