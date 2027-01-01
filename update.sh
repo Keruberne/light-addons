@@ -62,19 +62,20 @@ folder="${folder%/}"
 mkdir -p "$(dirname "$CONF")" "$DATA"
 printf '%s\n' "$folder" > "$CONF"
 
-# ---- An'she UI changes how the game looks, so it is only there for who wants it. It is asked once; a no is kept.
+# ---- An'she UI changes how the game looks, so it is only there for who wants it. It is asked once.
+# The file says that it was asked: whoever said no, or took the folder away, hears no more of it.
 NOANSHE="$(dirname "$CONF")/no-anshe"
 if [ -z "$anshe" ]; then
 	if [ -d "$folder/AnsheUI" ]; then anshe=yes
-	elif [ -f "$NOANSHE" ]; then anshe=later
+	elif [ -f "$NOANSHE" ] || [ -d "$DATA/before/AnsheUI" ]; then anshe=later
 	elif [ -t 0 ]; then
 		echo
-		echo "An'she UI is an extra: a new look with threat colours and faces on the plates of enemies, and signs when you are stunned or hidden."
+		echo "An'she UI is an extra: a new look with threat colours on the plates of enemies, and signs when you are stunned or hidden."
 		read -r -p "Do you want it? (y/n) " a || a=""
 		case "$a" in [yYjJ]*) anshe=yes ;; [nN]*) anshe=later; : > "$NOANSHE" ;; *) anshe=ask ;; esac
 	else anshe=ask; fi
 fi
-if [ "$anshe" = yes ]; then rm -f "$NOANSHE"; ADDONS+=(AnsheUI); fi
+if [ "$anshe" = yes ]; then ADDONS+=(AnsheUI); fi
 
 # ---- the newest version: everything is checked before anything is replaced
 tmp="$(mktemp -d)"
@@ -111,8 +112,8 @@ for n in "${ADDONS[@]}"; do
 	changed=$((changed + 1))
 done
 
+if [ "$anshe" = yes ] || [ "$anshe" = no ]; then : > "$NOANSHE"; fi
 if [ "$anshe" = no ]; then
-	: > "$NOANSHE"
 	if [ -d "$folder/AnsheUI" ] && [ ! -L "$folder/AnsheUI" ]; then
 		mkdir -p "$DATA/before"
 		rm -rf "$DATA/before/AnsheUI"
@@ -120,8 +121,7 @@ if [ "$anshe" = no ]; then
 		echo "  AnsheUI: taken away"
 		changed=$((changed + 1)); restart=yes
 	fi
-elif [ "$anshe" = later ]; then echo "  AnsheUI: not installed, as you chose. To get it: bash '$SELF' --anshe"
-elif [ "$anshe" = ask ]; then echo "  AnsheUI: not installed. To get it: bash '$SELF' --anshe"; fi
+fi
 
 # ---- the voice: a big download, so only where it is wanted and only when there is a newer one
 V="$folder/Pathlight_Voice"

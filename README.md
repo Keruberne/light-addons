@@ -40,7 +40,7 @@ If it can't find the folder, add it at the end of the line: `-Folder "C:\...\Int
 
 ## An'she UI is a choice
 
-It changes how the game looks, so the updater asks once whether you want it. If you change your mind, run the updater once with `--anshe` to get it or `--no-anshe` to take it away. On Windows that is `-Anshe` and `-NoAnshe`.
+It changes how the game looks, so the updater asks once whether you want it. After a no, or if you remove it, the updater says no more about it. If you change your mind, run the updater once with `--anshe` to get it or `--no-anshe` to take it away. On Windows that is `-Anshe` and `-NoAnshe`.
 
 ```
 bash ~/.local/share/light-addons/update.sh --anshe

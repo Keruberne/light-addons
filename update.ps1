@@ -77,18 +77,19 @@ function Update-All {
 	New-Item -ItemType Directory -Force -Path $Folder | Out-Null
 	[IO.File]::WriteAllText($conf, $Folder)
 
-	# An'she UI changes how the game looks, so it is only there for who wants it. It is asked once; a no is kept.
+	# An'she UI changes how the game looks, so it is only there for who wants it. It is asked once.
+	# The file says that it was asked: whoever said no, or took the folder away, hears no more of it.
 	$no = Join-Path $data "no-anshe.txt"; $extra = Join-Path $Folder "AnsheUI"; $want = "ask"
 	if ($NoAnshe) { $want = "no" }
 	elseif ($Anshe -or (Test-Path -LiteralPath $extra)) { $want = "yes" }
-	elseif (Test-Path -LiteralPath $no) { $want = "later" }
+	elseif ((Test-Path -LiteralPath $no) -or (Test-Path -LiteralPath (Join-Path (Join-Path $data "before") "AnsheUI"))) { $want = "later" }
 	elseif (-not [Console]::IsInputRedirected) {
 		Write-Host ""
-		Write-Host "An'she UI is an extra: a new look with threat colours and faces on the plates of enemies, and signs when you are stunned or hidden."
+		Write-Host "An'she UI is an extra: a new look with threat colours on the plates of enemies, and signs when you are stunned or hidden."
 		$a = Read-Host "Do you want it? (y/n)"
 		if ($a -match '^\s*[yj]') { $want = "yes" } elseif ($a -match '^\s*n') { $want = "later"; [IO.File]::WriteAllText($no, "") }
 	}
-	if ($want -eq "yes") { $addons = @($addons) + "AnsheUI"; if (Test-Path -LiteralPath $no) { Remove-Item -LiteralPath $no -Force } }
+	if ($want -eq "yes") { $addons = @($addons) + "AnsheUI" }
 
 	# everything is checked before anything is replaced
 	Write-Host "Getting the newest version..."
@@ -127,9 +128,8 @@ function Update-All {
 		$changed++
 	}
 
-	$how = "powershell -ExecutionPolicy Bypass -File `"$(Join-Path $data "update.ps1")`" -Anshe"
+	if ($want -eq "yes" -or $want -eq "no") { [IO.File]::WriteAllText($no, "") }
 	if ($want -eq "no") {
-		[IO.File]::WriteAllText($no, "")
 		if ((Test-Path -LiteralPath $extra) -and -not (Get-Item -LiteralPath $extra).LinkType) {
 			$before = Join-Path $data "before"; $keep = Join-Path $before "AnsheUI"
 			New-Item -ItemType Directory -Force -Path $before | Out-Null
@@ -140,8 +140,6 @@ function Update-All {
 			$changed++; $restart = $true
 		}
 	}
-	elseif ($want -eq "later") { Write-Host "  AnsheUI: not installed, as you chose. To get it: $how" }
-	elseif ($want -eq "ask") { Write-Host "  AnsheUI: not installed. To get it: $how" }
 
 	# the voice: a big download, so only where it is wanted and only when there is a newer one
 	$v = Join-Path $Folder "Pathlight_Voice"
