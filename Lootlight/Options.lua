@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.32.0"
+ns.VERSION = "0.32.1"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -119,6 +119,7 @@ local function build()
 	local left, top = y, y + 8 * ROW
 	col, y = W, top -- the second column: bags, vendors, mail
 	check("beside", "The bag list beside the vendor, mail or bank", function() ns.PlaceBags() end)
+	check("under", "\"My bags\" button under the vendor", ns.VendorButton)
 	check("shop", "Show what can go when I open a vendor")
 	check("sell", "Sell my worse gear when I open a vendor")
 	check("junk", "Sell grey junk when I open a vendor")

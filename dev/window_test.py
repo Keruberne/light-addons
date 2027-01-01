@@ -13,4 +13,10 @@ b.onOnDragStop(b); assert b.moved and ns.db.bagsAt[1]==300; b.at=None; ns.Redraw
 g.MerchantFrame.shown=False; ns.Redraw(); assert same(b.at[2],g.UIParent)
 g.AuctionHouseFrame.shown=True; ns.Redraw(); assert b.at[1]=='TOPRIGHT' and same(b.at[2],g.AuctionHouseFrame) # no room on the right
 ns.db.beside=False; ns.PlaceBags(); assert same(b.at[2],g.UIParent)
+ns.db.beside=True
+g.AuctionHouseFrame.shown=False; b.shown=False
+ns.VendorButton(); lua.execute('for _,f in ipairs(frames) do if f.text=="My bags" and f.onOnClick then UB=f end end'); u=g.UB; assert u.shown
+g.MerchantFrame.shown=True; u.onOnClick(u); assert b.shown and same(b.at[2],g.MerchantFrame); u.onOnClick(u); assert not b.shown
+assert g.opened is None
+ns.db.under=False; ns.VendorButton(); assert not u.shown
 print('window ok')

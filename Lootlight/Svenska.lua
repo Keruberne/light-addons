@@ -430,6 +430,7 @@ ranged attack power	anfallskraft på håll
 healing spells	helande formler
 spell damage and healing	trollskada och helning
 The bag list beside the vendor, mail or bank	Väsklistan bredvid handlaren, posten eller banken
+"My bags" button under the vendor	Knappen "Mina väskor" under handlaren
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

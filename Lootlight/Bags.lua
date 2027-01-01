@@ -1374,6 +1374,26 @@ end
 function ns.Redraw() if box and box:IsShown() and not InCombatLockdown() then draw() end end -- after a change in the options
 function ns.PlaceBags() if box then box.moved = nil; settle(true) end end
 function ns.ToggleBags() if box and box:IsShown() then box:Hide() else ns.ShowBags() end end
+-- A button under the vendor's window, beside its tabs: the list opens by itself only when something can go.
+local under, opened = nil, false -- opened: by itself or by this button, so it closes with the window beside it
+function ns.VendorButton()
+	if not MerchantFrame then return end
+	if not under then
+		if not ns.db.under then return end
+		under = CreateFrame("Button", nil, MerchantFrame, "UIPanelButtonTemplate")
+		under:SetSize(84, 22)
+		if MerchantFrameTab2 then under:SetPoint("LEFT", MerchantFrameTab2, "RIGHT", 8, 0) else under:SetPoint("TOPRIGHT", MerchantFrame, "BOTTOMRIGHT", -8, -2) end
+		under:SetText("My bags")
+		under:SetScript("OnClick", function()
+			if box and box:IsShown() then return box:Hide() end
+			local all, tab = collect(), "keep"
+			for _, g in ipairs({ "go", "ask", "send", "use" }) do if #all[g] > 0 then tab = g break end end
+			opened = true -- and it goes with the vendor
+			ns.ShowBags(tab)
+		end)
+	end
+	under:SetShown(ns.db.under)
+end
 
 ---------------------------------------------------------------- putting on what is clearly better
 -- Only new things that are bound to the character already: never something that could still be sold or given away,
@@ -1463,7 +1483,7 @@ wf:SetScript("OnEvent", function(_, e)
 end)
 
 ---------------------------------------------------------------- at a vendor, and in tooltips
-local pending, opened = false, false
+local pending = false
 local f = CreateFrame("Frame")
 for _, e in ipairs({ "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED", "MERCHANT_SHOW", "MERCHANT_CLOSED", "BAG_UPDATE_DELAYED", "MAIL_SHOW", "MAIL_CLOSED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "NEW_RECIPE_LEARNED", "MAIL_SEND_INFO_UPDATE", "MAIL_SEND_SUCCESS", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED" }) do pcall(f.RegisterEvent, f, e) end
 -- Said in good time that the bags fill up: at five free slots, at two, and when nothing fits any more.
@@ -1667,6 +1687,7 @@ f:SetScript("OnEvent", function(_, e, slot)
 	elseif e == "PLAYER_REGEN_DISABLED" then if box and box.secure then box:Hide() end -- it holds buttons the game locks in a fight
 	elseif e == "MERCHANT_SHOW" then
 		if ns.db and ns.Specs[ns.class] then
+			ns.VendorButton()
 			ns.VendorOpened()
 			C_Timer.After(0.3, ns.AtVendor)
 		end
