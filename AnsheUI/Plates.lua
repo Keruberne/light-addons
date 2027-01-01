@@ -39,7 +39,7 @@ local function dress(bar)
 	d.star:SetTexture(ns.PATH .. "star")
 	-- Over the part of the bar that the game has filled: how much that is need not be known.
 	local fill = bar:GetStatusBarTexture()
-	d.paint = bar:CreateTexture(nil, "ARTWORK", nil, 0)
+	d.paint = bar:CreateTexture(nil, "ARTWORK", nil, 3) -- surely above the game's own colour, which lies in the same layer
 	d.paint:SetAllPoints(fill or bar)
 	d.paint:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
 	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
@@ -165,6 +165,16 @@ local function face(unit)
 	if d.class then d.class:SetAlpha(show and ns.db.marks and 0 or 1) end -- the game's own small mark lies under the face
 	if show then call(SetPortraitTexture, d.face, unit) end
 end
+local dirty, waiting = {}, false
+local function work()
+	waiting = false
+	for unit in pairs(dirty) do dirty[unit] = nil; colour(unit) end
+end
+local function later(unit) -- many at once in a big fight: each plate at most ten times a second
+	if unit then if not units[unit] then return end dirty[unit] = true else for u in pairs(units) do dirty[u] = true end end
+	if not waiting and next(dirty) then waiting = true; C_Timer.After(0.1, work) end
+end
+
 local function add(unit)
 	local plate = call(C_NamePlate.GetNamePlateForUnit, unit)
 	local u = type(plate) == "table" and plate.UnitFrame
@@ -185,6 +195,7 @@ local function add(unit)
 	quest(unit)
 	colour(unit)
 	face(unit)
+	later(unit) -- once more in a moment: the game may not know everything about it yet
 end
 local function remove(unit)
 	strip(units[unit])
@@ -207,16 +218,6 @@ function ns.Threat(unit) -- for the bar of the target
 	cache.on = nil
 	return threat(cache, unit)
 end
-local dirty, waiting = {}, false
-local function work()
-	waiting = false
-	for unit in pairs(dirty) do dirty[unit] = nil; colour(unit) end
-end
-local function later(unit) -- many at once in a big fight: each plate at most ten times a second
-	if unit then if not units[unit] then return end dirty[unit] = true else for u in pairs(units) do dirty[u] = true end end
-	if not waiting and next(dirty) then waiting = true; C_Timer.After(0.1, work) end
-end
-
 local f = CreateFrame("Frame")
 local EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_THREAT_LIST_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_FACTION", "PLAYER_TARGET_CHANGED",
 	"UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "QUEST_LOG_UPDATE", "PLAYER_ROLES_ASSIGNED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }
