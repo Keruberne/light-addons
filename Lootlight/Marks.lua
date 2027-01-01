@@ -1,6 +1,6 @@
 -- Item levels on gear: the character window, the inspect window and the bags (the game's own and Bagnon's).
 -- In the bags also an arrow on what is better than what is worn, by the same verdict as the tooltip: not the item
--- level decides, but what the spec uses. And "BoE" on what binds when it is put on and is not bound yet. Green for the spec now, blue for the second talent set;
+-- level decides, but what the spec uses. And "BoE" on what binds when it is put on and is not bound yet. Green for the spec now, yellow when the level is still too low, blue for the second talent set;
 -- red and down for what is worse or not for the class. None: about as good, a matter of taste, or a tool.
 local _, ns = ...
 local readable = ns.readable
@@ -22,7 +22,7 @@ local function verdict(link) -- nil: not loaded yet
 	local r = false
 	if v and v.kind == "up" and not v.slight then
 		local min, level = readable((select(5, C_Item.GetItemInfo(link)))), readable(UnitLevel("player"))
-		r = (v.later or min and level and min > level) and "soon" or "up" -- a fainter green: keep it for later
+		r = (v.later or min and level and min > level) and "soon" or "up"
 	elseif v then
 		local ok2, w, _, has = pcall(ns.JudgeSecond, link)
 		if ok2 and w and not has and w.kind == "up" and not w.slight and not w.later then r = "second"
@@ -44,6 +44,7 @@ local function level(link) -- nil: not gear. Second result: its quality
 	return n or false, readable(quality)
 end
 local function clear(m) m.text:SetText(""); m.up:Hide(); if m.boe then m.boe:Hide() end end
+local TINT = { up = { 0.25, 1, 0.1 }, soon = { 1, 0.9, 0.1 }, second = { 0.35, 0.7, 1 }, down = { 1, 0.2, 0.15 } }
 local draw
 -- where: which option it goes by. judge: whether an arrow belongs there. free: the game says that it is not bound.
 function draw(button, link, where, judge, free, try)
@@ -59,9 +60,9 @@ function draw(button, link, where, judge, free, try)
 	if not m then
 		m = { text = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal"), up = button:CreateTexture(nil, "OVERLAY", nil, 7) }
 		m.text:SetPoint("BOTTOMRIGHT", -2, 2)
-		m.up:SetPoint("TOPLEFT", 1, -1)
-		m.up:SetSize(13, 14)
-		if not (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("bags-greenarrow")) then m.up:SetTexture("Interface\\Buttons\\UI-MicroStream-Green") else m.up:SetAtlas("bags-greenarrow") end
+		m.up:SetPoint("BOTTOMLEFT", -2, -1)
+		m.up:SetSize(21, 25)
+		m.up:SetTexture("Interface\\AddOns\\Lootlight\\arrow.tga") -- white with a black edge (arrow.py): the game's own was lost on a green glow
 		marks[button] = m
 	end
 	m.link, m.last, m.where, m.judge, m.free = link, link, where, judge, free
@@ -71,10 +72,9 @@ function draw(button, link, where, judge, free, try)
 	local v = false
 	if judge then v = verdict(link) end
 	m.up:SetShown(v and true or false)
-	m.up:SetDesaturated(v == "second" or v == "down")
 	m.up:SetRotation(v == "down" and math.pi or 0)
-	if v == "second" then m.up:SetVertexColor(0.35, 0.65, 1) elseif v == "down" then m.up:SetVertexColor(1, 0.25, 0.2) else m.up:SetVertexColor(1, 1, 1) end
-	m.up:SetAlpha(v == "soon" and 0.6 or 1)
+	local t = TINT[v or "up"]
+	m.up:SetVertexColor(t[1], t[2], t[3])
 	local boe = free and ns.db.boe and readable((select(14, C_Item.GetItemInfo(link)))) == 2
 	if boe and not m.boe then
 		m.boe = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
