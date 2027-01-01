@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.40.21"
+ns.VERSION = "0.40.22"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}

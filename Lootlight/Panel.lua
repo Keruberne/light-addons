@@ -105,7 +105,7 @@ local function draw()
 		end
 		if v == false then late = true
 		elseif v and (not only or v.kind == "up" or only == "roll" and (ns.db.every or v.kind ~= "down" and v.kind ~= "no")) then
-			list[#list + 1] = { link = link, v = v, key = key, greed = only == "roll" and (v.kind == "down" or v.kind == "no") } -- silence at a roll looks like a fault
+			list[#list + 1] = { link = link, v = v, key = key, greed = only == "roll" and (v.kind == "down" or v.kind == "no" or v.kind == "same") } -- silence at a roll looks like a fault
 		end
 	end
 	if example then for i, l in ipairs(example) do add(l, "test" .. i) end
@@ -293,6 +293,16 @@ function ns.HookTips()
 		local name = (loc == "INVTYPE_FINGER" or loc == "INVTYPE_TRINKET") and C_Item.GetItemInfo(v.worn)
 		return name and (" |cff9d9d9d(instead of %s)|r"):format(name) or ""
 	end
+	-- The game draws an open tooltip anew several times a second: the same thing is judged once a second at most.
+	local kept = {}
+	local function both(link)
+		local now = GetTime()
+		if kept.link == link and now - kept.at < 1 and kept.spec == ns.db.spec and kept.spec2 == ns.db.spec2 then return kept.v, kept.w, kept.name, kept.has end
+		local v, w, name, has = ns.Judge(link), nil, nil, nil
+		if v then w, name, has = ns.JudgeSecond(link) end
+		if v ~= false then kept.link, kept.at, kept.spec, kept.spec2, kept.v, kept.w, kept.name, kept.has = link, now, ns.db.spec, ns.db.spec2, v, w, name, has end
+		return v, w, name, has
+	end
 	P.AddTooltipPostCall(T.Item, function(tip, data)
 		if not (ns.db.tip or ns.db.source) or (tip ~= GameTooltip and tip ~= ItemRefTooltip) then return end
 		if tip.IsForbidden and tip:IsForbidden() then return end
@@ -307,12 +317,12 @@ function ns.HookTips()
 			link = type(own) == "string" and own or nil
 		end
 		if not ns.db.tip then return ns.SourceTip and ns.SourceTip(tip, id or link and tonumber(link:match("item:(%d+)"))) end
-		local v = link and ns.Judge(link)
+		local v, w, name, has
+		if link then v, w, name, has = both(link) end
 		if v and not isWorn(tip, data) then
 			ns.AddLine(tip, "|cffffd100" .. ns.Spec().name .. ":|r |c" .. ns.COLOR[v.kind] .. v.text .. "|r" .. whose(v, link))
 		end
 		if v then
-			local w, name, has = ns.JudgeSecond(link)
 			if w and (has or w.kind == "up") then ns.AddLine(tip, "|cffffd100" .. name .. ":|r |c" .. ns.COLOR[w.kind] .. w.text .. "|r" .. whose(w, link)) end
 		end
 		local class = link and v == nil and select(6, C_Item.GetItemInfoInstant(link))

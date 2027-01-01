@@ -162,6 +162,9 @@ print('healing maul:',v.text)
 fire('START_LOOT_ROLL',5,60000); assert not P.shown; ns.db.every=True; ns.Draw(); assert P.shown; ns.db.every=False; ns.Draw(); assert not P.shown; fire('CANCEL_LOOT_ROLL',5)
 # a shield, and he is a druid: it says so, without a sound or a line in the chat
 ns.db.every=True; snd=g.SOUNDS; fire('START_LOOT_ROLL',22,60000); t=[strip(f.say.text) for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)]; print('shield:',t); assert P.shown and t==['Greed: Not for you: a shield'] and g.SOUNDS==snd; fire('CANCEL_LOOT_ROLL',22); assert not P.shown
+# cloth that is no better, at a roll: greed, and it says that it is cloth
+GI=dict(I); GI[90]=('Old Mitts','INVTYPE_HAND',4,2,10,'48 Armor\n+4 Agility\n+1 Stamina'); GI[91]=('Snake Gloves','INVTYPE_HAND',4,1,18,'25 Armor\n+6 Agility\nEquip: Increases damage and healing done by magical spells and effects by up to 7.')
+lua,g,ns,fire=mk('DRUID',23,GI,{16:2,10:90}); ns.db.spec='both'; P=g.LootlightFrame; fire('START_LOOT_ROLL',91,60000); t=[strip(f.say.text) for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)]; print('cloth:',t); assert t==['Greed: About as good as yours, but cloth']; fire('CANCEL_LOOT_ROLL',91)
 # the same thing in the loot window and rolled for: told once, before and after the roll
 lua,g,ns,fire=mk('DRUID',14,I,{16:2}); P=g.LootlightFrame; lua.execute('CLK=100 function GetTime() return CLK end')
 rows=lambda: [f.link for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)] if P.shown else []

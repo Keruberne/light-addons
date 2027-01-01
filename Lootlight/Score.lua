@@ -78,7 +78,7 @@ local CAN = {
 	PALADIN = { armor = 3, at40 = 4, shield = true, relic = 7, weapons = set(0, 1, 4, 5, 6, 7, 8) },
 	WARRIOR = { armor = 3, at40 = 4, shield = true, dual = 20, weapons = set(0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 13, 15, 16, 18) },
 }
-local KIND = { [2] = "leather", [3] = "mail", [4] = "plate", [6] = "a shield" }
+local KIND = { [1] = "cloth", [2] = "leather", [3] = "mail", [4] = "plate", [6] = "a shield" }
 local SKILL = { [0] = "One-Handed Axes", [1] = "Two-Handed Axes", [2] = "Bows", [3] = "Guns", [4] = "One-Handed Maces", [5] = "Two-Handed Maces",
 	[6] = "Polearms", [7] = "One-Handed Swords", [8] = "Two-Handed Swords", [10] = "Staves", [13] = "Fist Weapons", [15] = "Daggers", [16] = "Thrown", [18] = "Crossbows", [19] = "Wands" }
 local ALIAS = { ["One-Handed Axes"] = "Axes", ["One-Handed Maces"] = "Maces", ["One-Handed Swords"] = "Swords" }
@@ -509,6 +509,7 @@ function ns.Judge(link)
 		v.kind, v.slight, v.text = "up", true, "Slightly better" .. tail
 	elseif v.pct >= 3 then v.kind, v.text = "up", (v.pct > 200 and "Big upgrade" or ("Upgrade +%d%%"):format(v.pct + 0.5)) .. tail
 	elseif v.pct > -3 then v.kind, v.text = "same", "About as good as yours"
+		if class == 4 and not ANY[loc] and sub and sub >= 1 and sub < can.armor and loc ~= "INVTYPE_CLOAK" then v.text = v.text .. ", but " .. KIND[sub] end
 	else v.kind, v.text = "down", ("Worse than yours (%d%%)"):format(v.pct - 0.5) end
 	if v.kind == "up" and v.pct and v.pct < 10 and not empty then
 		if tail:find("^, learn") then -- a trip to the weapon master, and a skill to build up from nothing
