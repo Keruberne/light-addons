@@ -426,7 +426,7 @@ function ns.Judge(link)
 	local mainLoc = main and select(4, info(main))
 	local dual = can.dual and level >= can.dual
 	if loc == "INVTYPE_WEAPONOFFHAND" and not dual then
-		return { kind = "no", text = can.dual and "Not yet: two weapons from level " .. can.dual or "Not for you: you can't use two weapons" }
+		return { kind = "no", later = can.dual and true or nil, text = can.dual and "Not yet: two weapons from level " .. can.dual or "Not for you: you can't use two weapons" }
 	end
 	if loc == "INVTYPE_WEAPON" and dual and spec.off and mainLoc ~= "INVTYPE_2HWEAPON" then
 		local off = wears(17)

@@ -177,7 +177,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 		ns.class = select(2, UnitClass("player"))
 		LootlightDB = LootlightDB or {}
 		ns.db = LootlightDB
-		for k, v in pairs({ rolls = true, quest = true, loot = true, tip = true, source = true, makes = true, keep = true, shop = true, beside = true, under = true, levels = true, marks = true, boe = true, bare = true, frame = true, sell = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, worse = false }) do
+		for k, v in pairs({ rolls = true, quest = true, loot = true, tip = true, source = true, makes = true, keep = true, shop = true, beside = true, under = true, levels = true, marks = true, boe = true, bare = true, frame = true, sell = true, never = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, worse = false }) do
 			if ns.db[k] == nil then ns.db[k] = v end
 		end
 		if not ns.Pad then

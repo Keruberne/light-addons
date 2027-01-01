@@ -31,7 +31,7 @@ local function verdict(link, free) -- nil: not loaded yet
 		elseif v.kind == "no" or v.kind == "down" and not (ok2 and w and (has or w.kind ~= "down" and w.kind ~= "no")) then
 			local class, sub = select(6, C_Item.GetItemInfoInstant(link))
 			class, sub = readable(class), readable(sub)
-			if not (class == 2 and (sub == 14 or sub == 20)) then r = v.kind == "no" and not free and "never" or "down" end -- skinning knives, picks, hammers and fishing poles are not for fighting
+			if not (class == 2 and (sub == 14 or sub == 20)) then r = v.kind == "no" and not v.later and not free and "never" or "down" end -- skinning knives, picks, hammers and fishing poles are not for fighting
 		end
 	end
 	if free and (r == false or r == "down") then -- the list says who

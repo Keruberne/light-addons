@@ -1,11 +1,11 @@
 import runpy
 T=runpy.run_path('keep_test.py'); mk=T['mk']; strip=T['strip']; I=dict(T['I'])
 S='INVTYPE_CLOAK'
-I.update({1:('Barkeeper Cloak',S,4,1,1,'16 Armor\n+3 Stamina'),3:('Fine Leather Cloak',S,4,1,10,'14 Armor\n+2 Stamina'),4:('Quest Cloak',S,4,1,1,'10 Armor\n+1 Stamina'),5:('Blue Cloak',S,4,1,1,'9 Armor'),6:('Odd Cloak',S,4,1,1,'9 Armor\nUse: Makes you fly.'),7:('Best Cloak',S,4,1,1,'40 Armor\n+9 Agility'),900006:I[900006]})
+I.update({1:('Barkeeper Cloak',S,4,1,1,'16 Armor\n+3 Stamina'),3:('Fine Leather Cloak',S,4,1,10,'14 Armor\n+2 Stamina'),4:('Quest Cloak',S,4,1,1,'10 Armor\n+1 Stamina'),5:('Blue Cloak',S,4,1,1,'9 Armor'),6:('Odd Cloak',S,4,1,1,'9 Armor\nUse: Makes you fly.'),7:('Best Cloak',S,4,1,1,'40 Armor\n+9 Agility'),900006:I[900006],8:('Odd Wand','INVTYPE_RANGEDRIGHT',2,19,1,'16 - 31 Shadow Damage\n+2 Intellect')})
 def go(ench=False,level=18):
     lua,g,ns,fire=mk('DRUID',level,I,{15:1},('Staves',))
     lua.execute('''function UnitClass() return "Druid","DRUID",11 end C_SkillInfo={GetSkillLineInfoByID=function(l) return l==333 and %s and {rank=1,maxRank=75} or nil end}
-    BIND={[1]=2,[3]=2,[4]=1,[5]=2,[6]=2,[7]=2} Q={[5]=3} local o=C_Item.GetItemInfo C_Item.GetItemInfo=function(l) local t={o(l)} local i=tonumber(tostring(l):match("item:(%%d+)")) if #t>0 then t[3]=Q[i] or 2 t[11]=267 t[14]=BIND[i] end return unpack(t,1,14) end
+    BIND={[1]=2,[3]=2,[4]=1,[5]=2,[6]=2,[7]=2,[8]=1} Q={[5]=3} local o=C_Item.GetItemInfo C_Item.GetItemInfo=function(l) local t={o(l)} local i=tonumber(tostring(l):match("item:(%%d+)")) if #t>0 then t[3]=Q[i] or 2 t[11]=267 t[14]=BIND[i] end return unpack(t,1,14) end
     BAGS={} SOLD={} function PUT(...) BAGS={[0]={...}} end
     C_Container={GetContainerNumSlots=function(b) return BAGS[b] and 16 or 0 end,GetContainerItemInfo=function(b,s) local e=BAGS[b][s] return e and {hyperlink=LK(e[1]),stackCount=1,isBound=e[2]} end,UseContainerItem=function(b,s) assert(MerchantFrame.s) SOLD[#SOLD+1]=BAGS[b][s][1] BAGS[b][s]=nil end}
     MerchantFrame={s=true,IsShown=function(s) return s.s end} C_Spell={GetSpellName=function(i) return "Disenchant" end}
@@ -19,6 +19,9 @@ lua.execute('PUT({3,true},{3,false},{4,true},{4,false},{5,true},{6,true},{900006
 # the same quest cloak when the second set wants it: kept
 lua.execute('PUT({4,true}) JS=NS.JudgeSecond NS.JudgeSecond=function() return {kind="up",text="Upgrade"},"Balance" end'); assert shop(lua,g,fire)==[]; lua.execute('NS.JudgeSecond=JS')
 lua.execute('PUT({3,true},{3,false})'); assert shop(lua,g,fire)==[3]; print(strip(list(g.SAY.values())[0]))
+# the red cross: bound and not for the class; not when it isn't bound, nor only later, nor blue, nor turned off
+ns.db.never=True; lua.execute('PUT({8,true},{8,false})'); assert shop(lua,g,fire)==[8]; t=strip(list(g.SAY.values())[0]); print(t); assert 'nobody can use it. The vendor' in t
+lua.execute('PUT({8,true}) NJ=NS.Judge NS.Judge=function(l) local v=NJ(l) if v then v.later=true end return v end'); assert shop(lua,g,fire)==[]; lua.execute('NS.Judge=NJ'); ns.db.never=False; assert shop(lua,g,fire)==[]; ns.db.never=True; lua.execute('Q[8]=3'); assert shop(lua,g,fire)==[]; lua.execute('Q[8]=nil')
 # seen coming off, and not even bound: the quest cloak
 lua.execute('PUT({4,false})')
 def wear(i): g.WORN[15]=i; fire('PLAYER_EQUIPMENT_CHANGED',15)

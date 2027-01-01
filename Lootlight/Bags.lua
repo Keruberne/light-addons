@@ -899,6 +899,13 @@ function ns.Replaced(link, bound)
 	local _, _, quality, _, _, _, _, _, _, _, price, class, _, bind = C_Item.GetItemInfo(link)
 	quality, price, class, bind = readable(quality), readable(price), readable(class), readable(bind)
 	if not quality or quality > 2 or (price or 0) <= 0 or class ~= 2 and class ~= 4 then return false end
+	if bound == true and ns.db.never then -- the red cross: bound and not for the class, so of no use to anybody
+		local v = ns.Judge(link)
+		if v and v.kind == "no" and not v.later then
+			local k = ns.Keep(link, 1, true)
+			return k and k.act == "go" and not k.dust and "never" or false
+		end
+	end
 	-- Bound to the player: nobody else can have it. Of what is not bound only what it saw come off.
 	local times = ns.db.off and ns.db.off[link] or 0
 	local ah = not bound and ns.Market(link)
@@ -936,7 +943,8 @@ local function sell()
 			local i = C.GetContainerItemInfo(bag, slot)
 			local link = i and readable(i.hyperlink)
 			-- Ten at most: the vendor's buyback holds twelve.
-			if link and sold < 10 and not readable(i.isLocked) and ns.Replaced(link, readable(i.isBound)) and MerchantFrame:IsShown() then
+			local why = link and sold < 10 and not readable(i.isLocked) and ns.Replaced(link, readable(i.isBound))
+			if why and MerchantFrame:IsShown() then
 				ours = true
 				C.UseContainerItem(bag, slot)
 				ours = false
@@ -944,7 +952,7 @@ local function sell()
 				count("sold", ns.Price(link) or 0)
 				sold = sold + 1
 				if ns.db.off then ns.db.off[link] = nil end
-				print("|cffffd100Lootlight:|r sold " .. link .. " for " .. ns.Coins(ns.Price(link) or 0) .. ", you wear something better. The vendor's Buyback tab has it.")
+				print("|cffffd100Lootlight:|r sold " .. link .. " for " .. ns.Coins(ns.Price(link) or 0) .. (why == "never" and ", nobody can use it." or ", you wear something better.") .. " The vendor's Buyback tab has it.")
 			end
 		end
 	end

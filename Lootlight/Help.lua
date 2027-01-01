@@ -24,6 +24,7 @@ local PAGE = {
 	{ mark = "|cffffd100Undo|r", "This button: let Lootlight judge it again" },
 	{ head = "What it does by itself" },
 	{ on = "sell", "Sells worse gear at a vendor, if you wore it or it is bound to you" },
+	{ on = "never", "Sells gear with a red X at a vendor" },
 	{ on = "junk", "Sells grey junk when you open a vendor" },
 	{ on = "repair", "Repairs your gear when a vendor can" },
 	{ on = "wear", "Puts on clear upgrades that are bound to you" },

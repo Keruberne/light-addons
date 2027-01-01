@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.40.14"
+ns.VERSION = "0.40.15"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -125,6 +125,7 @@ local function build()
 	check("under", "\"My bags\" button under the vendor", ns.VendorButton)
 	check("shop", "Show what can go when I open a vendor")
 	check("sell", "Sell my worse gear when I open a vendor")
+	check("never", "And gear that is bound and not for my class (red X)")
 	check("junk", "Sell grey junk when I open a vendor")
 	check("repair", "Repair my gear when a vendor can")
 	check("learn", "Learn from what I sell and buy back")

@@ -502,6 +502,9 @@ Eat it before you hunt: it makes you well fed	Ät den innan du jagar: den gör d
 Bound to you, and not for your class: nobody can use it	Bunden till dig och inte för din klass: ingen kan använda den
 Also for: %s	Också till: %s
 Used for: %s	Används till: %s
+sold %s for %s, nobody can use it. The vendor's Buyback tab has it.	sålde %s för %s, ingen kan använda den. Den finns under Buyback hos handlaren.
+And gear that is bound and not for my class (red X)	Och bundna saker som inte är för min klass (rött X)
+Sells gear with a red X at a vendor	Säljer saker med rött X hos en handlare
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
