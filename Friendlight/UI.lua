@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.4.13"
+ns.VERSION = "0.4.14"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -146,6 +146,20 @@ local function smooth(o)
 	if o.SetTexelSnappingBias then pcall(o.SetTexelSnappingBias, o, 0) end
 	return o
 end
+-- Smooth scaling breaks up ordinary letters (so says the game's own documentation): the letters move one by one and shimmer.
+-- Only the game's fonts for plates ("slug") are drawn sharp at every size. SetFont would lose that, so the size is set by itself.
+local function letters(o, size, edge)
+	if o.size == size and o.edge == edge then return end
+	o.size, o.edge = size, edge
+	local font = edge and SystemFont_NamePlate_Outlined or not edge and SystemFont_NamePlate
+	if font and o.SetFontObject and o.SetFontHeight then
+		o:SetFontObject(font)
+		o:SetFontHeight(size)
+	else
+		o:SetFont(STANDARD_TEXT_FONT, size, edge and "OUTLINE" or "")
+	end
+	smooth(o)
+end
 local marks, spare = {}, {} -- plate unit -> its sign; signs free to use
 local function release(unit)
 	local m = marks[unit]
@@ -179,6 +193,7 @@ local function check(unit)
 				m.icons[i]:SetTexture(SIGNS)
 			end
 			m.word = smooth(m:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"))
+			letters(m.word, 10, true)
 			m.word:SetPoint("BOTTOM", m, "TOP", 0, 1)
 		end
 		m:SetParent(plate)
@@ -275,9 +290,8 @@ local function write(f) -- f: the game's frame on the plate
 		t:SetPoint("BOTTOM", f.name, "BOTTOM", 0, 0) -- it grows upwards, away from what stands below
 		t.of, texts[unit] = f, t
 	end
-	local font = readable((f.name:GetFont())) or STANDARD_TEXT_FONT
 	for s, k in pairs({ [t.str] = 1, [t.clan] = 0.9 }) do
-		s:SetFont(font, ns.db.size * k, ns.db.edge and "OUTLINE" or "")
+		letters(s, ns.db.size * k, ns.db.edge and true or false)
 		s:SetShadowColor(0, 0, 0, ns.db.edge and 0 or 0.7) -- a soft shadow, or it is lost on light ground
 		s:SetShadowOffset(1, -1)
 	end
