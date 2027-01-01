@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Combolight
 ## Notes: Your combo points, large and in the middle: for druids in cat form and rogues.
-## Version: 0.2.1
+## Version: 0.2.2
 ## X-License: GPL-3.0-only
 ## SavedVariables: LightLang
 ## SavedVariablesPerCharacter: CombolightDB

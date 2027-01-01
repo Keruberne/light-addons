@@ -476,4 +476,6 @@ nothing	inget
 %s, %s	%s, %s
 Frame like the game's own windows	Ram som spelets egna fönster
 Reload	Ladda om
+Loads all addons again, the same as /reload. Press it after the updater has run.	Laddar alla addons igen, samma sak som /reload. Tryck här när uppdateringen är klar.
+The screen is gone for a few seconds. You stay in the game and nothing is lost.	Skärmen försvinner några sekunder. Du är kvar i spelet och inget går förlorat.
 ]==]

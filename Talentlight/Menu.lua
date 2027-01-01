@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 4
+local VERSION = 5
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -83,6 +83,13 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			again:SetPoint("BOTTOMRIGHT", -12, 9)
 			again:SetText("Reload")
 			again:SetScript("OnClick", function() if C_UI and C_UI.Reload then C_UI.Reload() else ReloadUI() end end)
+			again:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+				ns.TipText(GameTooltip, "Reload")
+				ns.AddLine(GameTooltip, "Loads all addons again, the same as /reload. Press it after the updater has run.\nThe screen is gone for a few seconds. You stay in the game and nothing is lost.", 1, 1, 1, true)
+				GameTooltip:Show()
+			end)
+			again:SetScript("OnLeave", function() GameTooltip:Hide() end)
 			-- A click anywhere else closes it. It listens only while it is open.
 			menu:SetScript("OnShow", function() pcall(menu.RegisterEvent, menu, "GLOBAL_MOUSE_DOWN") end)
 			menu:SetScript("OnHide", function() menu:UnregisterAllEvents() end)

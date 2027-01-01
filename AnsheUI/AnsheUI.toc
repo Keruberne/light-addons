@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: An'she UI
 ## Notes: Bars for you and your target, threat and quest colours on the plates of enemies, and clear signs when you are stunned or hidden.
-## Version: 0.3.8
+## Version: 0.3.9
 ## X-License: GPL-3.0-only
 ## SavedVariables: LightLang
 ## SavedVariablesPerCharacter: AnsheUIDB
