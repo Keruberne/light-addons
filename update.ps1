@@ -193,7 +193,7 @@ function Update-All {
 	Write-Host ""
 	if ($changed -eq 0) { Write-Host "You already have the newest of everything." }
 	elseif ($restart) { Write-Host "Done. If the game is running, close it and start it again: there are new files." }
-	else { Write-Host "Done. If the game is running, type /reload in the chat." }
+	else { Write-Host "Done. If the game is running: click the sun button by the minimap, then Reload. Or type /reload in the chat." }
 }
 try { Update-All }
 catch { Write-Host ""; Write-Host ("Not updated: " + $_.Exception.Message) -ForegroundColor Yellow }

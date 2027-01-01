@@ -199,4 +199,4 @@ fi
 echo
 if [ $changed -eq 0 ]; then echo "You already have the newest of everything."
 elif [ $restart = yes ]; then echo "Done. If the game is running, close it and start it again: there are new files."
-else echo "Done. If the game is running, type /reload in the chat."; fi
+else echo "Done. If the game is running: click the sun button by the minimap, then Reload. Or type /reload in the chat."; fi
