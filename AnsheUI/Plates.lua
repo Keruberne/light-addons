@@ -3,7 +3,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame
 local readable, call = ns.readable, ns.call
-local GREEN, ORANGE, RED, CALM = { 0.31, 0.77, 0.42 }, { 0.96, 0.62, 0.16 }, { 1, 0.2, 0.16 }, { 0.5, 0.17, 0.14 }
+local GREEN, ORANGE, RED, CALM, PURPLE, BLUE = { 0.31, 0.77, 0.42 }, { 0.96, 0.62, 0.16 }, { 1, 0.2, 0.16 }, { 0.5, 0.17, 0.14 }, { 0.75, 0.38, 1 }, { 0.3, 0.6, 0.95 }
 local GOLD, SILVER, PLAIN = { 1, 0.8, 0.3 }, { 0.82, 0.88, 0.96 }, { 0.66, 0.53, 0.28 }
 local FACE, INSIDE = 30, 1 -- the size of a face; the game's own style where the name is inside the bar
 local BEAR, DIRE, DEFENSIVE = 5, 8, 18
@@ -50,32 +50,56 @@ local function strip(d)
 	if d.class then d.class:SetAlpha(1) end
 end
 
+-- Is this friend a tank? By the role; without roles only what is certain: a bear has rage, and nobody in cloth is one. nil: not known.
+local CLOTH, RAGE = { PRIEST = true, MAGE = true, WARLOCK = true }, 1
+local function tanks(u)
+	local r = readable(call(UnitGroupRolesAssigned, u))
+	if r == "TANK" then return true elseif r == "HEALER" or r == "DAMAGER" then return false end
+	local ok, _, class = pcall(UnitClass, u)
+	class = ok and readable(class)
+	if class == "DRUID" then return readable(call(UnitPowerType, u)) == RAGE end
+	if class and CLOTH[class] then return false end
+end
+local function has(u, unit)
+	local s = readable(call(UnitThreatSituation, u, unit))
+	return type(s) == "number" and s >= 2
+end
+local function holder(d, unit) -- which friend it is on: most often the same as the last time
+	if d.on and has(d.on, unit) then return d.on end
+	d.on = nil
+	local raid = readable(call(IsInRaid)) == true
+	for i = 1, raid and (readable(call(GetNumGroupMembers)) or 40) or 4 do
+		local u = (raid and "raid" or "party") .. i
+		if has(u, unit) then d.on = u; return u end
+	end
+end
+
 -- Who has it: a colour and a word, or nothing when nobody fights it or the game keeps it to itself.
-local function threat(unit)
+local function threat(d, unit)
 	local s = call(UnitThreatSituation, "player", unit)
-	if readable(s) == nil then
-		if s ~= nil or not tank or alone then return end -- hidden, or nothing for us in it
-		if readable(call(UnitAffectingCombat, unit)) ~= true then return end
-		for i = 1, 4 do -- never touched by the tank, and already on a friend
-			local o = readable(call(UnitThreatSituation, "party" .. i, unit))
-			if type(o) == "number" and o >= 2 then return RED, "on a friend" end
-		end
-		return
-	end
-	if type(s) ~= "number" then return end
+	if s ~= nil and readable(s) == nil then return end -- hidden
 	if alone then
-		if s >= 2 then return GREEN, "on you" end
+		if s and s >= 2 then return GREEN, "on you" end
 		return
 	end
-	if tank then
-		if s < 2 then return RED, "on a friend" end
+	if not s and readable(call(UnitAffectingCombat, unit)) ~= true then return end
+	if tank and s and s >= 2 then
 		local lead = readable(call(UnitThreatLeadSituation, "player", unit)) -- how near the next one is
 		if s == 2 or type(lead) == "number" and lead > 0 then return ORANGE, "slipping away" end
 		return GREEN, "on you"
 	end
-	if s >= 2 then return RED, "on you" end
+	if s and s >= 2 then return RED, "on you" end
+	local u = holder(d, unit)
+	local t
+	if u then t = tanks(u) end
+	if tank then
+		if t then return BLUE, "on another tank" end
+		if s or u then return RED, "on a friend" end
+		return
+	end
+	if t == false then return PURPLE, "on a friend" end
 	if s == 1 then return ORANGE, "careful" end
-	return GREEN, ""
+	if s or u then return GREEN, "" end
 end
 local function colour(unit)
 	local d = units[unit]
@@ -84,7 +108,7 @@ local function colour(unit)
 	if ns.db.plates then
 		if d.player then c = nil -- the colours of the classes stay
 		else
-			c, word = threat(unit)
+			c, word = threat(d, unit)
 			if not c and not readable(call(UnitIsTapDenied, unit)) and (readable(call(UnitReaction, unit, "player")) or 4) <= 3 then c = CALM end -- so that red means something
 		end
 	end
@@ -127,6 +151,7 @@ local function add(unit)
 	local d = dress(bar)
 	d.class = u.ClassificationFrame
 	d.player = readable(call(UnitIsPlayer, unit)) == true
+	d.on = nil
 	units[unit] = d
 	colour(unit)
 	face(unit)
@@ -138,7 +163,11 @@ end
 
 local function role()
 	local form = readable(call(GetShapeshiftFormID))
-	tank = form == BEAR or form == DIRE or form == DEFENSIVE
+	local class = select(2, UnitClass("player"))
+	if ns.db.tank == "always" then tank = true
+	elseif ns.db.tank == "never" then tank = false
+	elseif class == "DRUID" or class == "WARRIOR" then tank = form == BEAR or form == DIRE or form == DEFENSIVE
+	else tank = readable(call(UnitGroupRolesAssigned, "player")) == "TANK" end
 	grouped = readable(call(IsInGroup)) == true
 	alone = not grouped and readable(call(UnitExists, "pet")) ~= true
 end
@@ -154,7 +183,7 @@ end
 
 local f = CreateFrame("Frame")
 local EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_THREAT_LIST_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_FACTION", "PLAYER_TARGET_CHANGED",
-	"UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }
+	"UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "PLAYER_ROLES_ASSIGNED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }
 f:SetScript("OnEvent", function(_, e, unit)
 	if e == "UNIT_THREAT_LIST_UPDATE" or e == "UNIT_THREAT_SITUATION_UPDATE" then return later(e == "UNIT_THREAT_LIST_UPDATE" and unit or nil)
 	elseif e == "NAME_PLATE_UNIT_ADDED" then return add(unit)
@@ -162,6 +191,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 	elseif e == "UNIT_PORTRAIT_UPDATE" or e == "UNIT_CLASSIFICATION_CHANGED" then if units[unit] then face(unit) end return
 	elseif e == "UNIT_FACTION" then if unit == "player" then return later() elseif units[unit] or type(unit) == "string" and unit:find("^nameplate") then remove(unit); return add(unit) end return
 	elseif e == "PLAYER_TARGET_CHANGED" then if ns.db.faces and ns.db.faceTarget then for u in pairs(units) do face(u) end end return end
+	if e == "GROUP_ROSTER_UPDATE" then for _, d in pairs(units) do d.on = nil end end
 	role()
 	later()
 end)

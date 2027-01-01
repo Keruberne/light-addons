@@ -19,6 +19,10 @@ on you	på dig
 on a friend	på en vän
 slipping away	tappar den
 careful	försiktigt
+on another tank	på en annan tank
+I am the tank: by my form	Jag är tank: efter min form
+I am the tank: always	Jag är tank: alltid
+I am the tank: never	Jag är tank: aldrig
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

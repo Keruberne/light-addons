@@ -2,10 +2,10 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.2.0"
 function AnsheUI_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\AnsheUI\\"
-local DEFAULTS = { plates = true, words = true, faces = true, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
+local DEFAULTS = { plates = true, tank = "form", words = true, faces = true, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
 local SIZE, GAP = 64, 12
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 function ns.call(fn, ...) -- what the game answers, hidden or not; nil when it refuses
@@ -159,7 +159,7 @@ local LIST = { { "plates", "Colour of the threat on the plates" }, { "words", "W
 	{ "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local function make()
 	options = CreateFrame("Frame", "AnsheUIOptions", UIParent)
-	options:SetSize(330, 84 + #LIST * 26 + 34)
+	options:SetSize(330, 84 + #LIST * 26 + 62)
 	options:SetPoint("CENTER", -300, 60)
 	options:SetFrameStrata("DIALOG")
 	options:SetClampedToScreen(true)
@@ -203,6 +203,17 @@ local function make()
 		b:SetText(str)
 		b:SetScript("OnClick", fn)
 	end
+	local NEXT, SAYS = { form = "always", always = "never", never = "form" }, { form = "I am the tank: by my form", always = "I am the tank: always", never = "I am the tank: never" }
+	local who = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
+	who:SetSize(298, 22)
+	who:SetPoint("BOTTOMLEFT", 14, 42)
+	who:SetText(SAYS[ns.db.tank] or SAYS.form)
+	who:SetScript("OnClick", function()
+		ns.db.tank = NEXT[ns.db.tank] or "form"
+		who:SetText(SAYS[ns.db.tank])
+		ns.Refresh()
+	end)
+	options.who = who
 	press("-", 26, 14, function() set(-0.1) end)
 	press("+", 26, 44, function() set(0.1) end)
 	press("Reset position", 110, 202, function() ns.Place(true) end)

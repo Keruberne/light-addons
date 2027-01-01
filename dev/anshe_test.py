@@ -44,6 +44,17 @@ g.PLAYER['nameplate5']=True; add('nameplate5'); assert sit('nameplate5',3)==(Non
 g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); g.flush(); g.THREAT['player/nameplate1']=3; g.fire('UNIT_THREAT_LIST_UPDATE','nameplate1'); g.flush(); assert see('nameplate1')==(R,'on you'); assert sit('nameplate1',1)==(O,'careful') and sit('nameplate1',0)==(G,'')
 # alone: what is on me is green; with a pet it is the pet's
 g.GROUP=False; g.fire('GROUP_ROSTER_UPDATE'); g.flush(); assert sit('nameplate1',3)==(G,'on you'); g.PET=True; g.fire('UNIT_PET','player'); g.flush(); assert see('nameplate1')==(R,'on you')
+# a cat or a healer: on the tank, on somebody else, and what is not known
+g.PET=False; g.GROUP=True; g.fire('GROUP_ROSTER_UPDATE'); g.flush(); P,B=(.75,.38,1),(.3,.6,.95)
+lua.execute('ROLE={} KLASS={} POWER={} CALLS=0 local uc=UnitClass function UnitClass(u) if KLASS[u] then return KLASS[u],KLASS[u] end return uc(u) end function UnitGroupRolesAssigned(u) return ROLE[u] or "NONE" end function UnitPowerType(u) return POWER[u] or 0 end local t=UnitThreatSituation function UnitThreatSituation(a,b) CALLS=CALLS+1 return t(a,b) end')
+g.THREAT['player/nameplate1']=0; g.KLASS['party1']='PRIEST'; g.KLASS['party2']='WARRIOR'; g.KLASS['party3']='DRUID'
+assert sit('nameplate1',3,None,'party1')==(P,'on a friend'); g.CALLS=0; g.fire('UNIT_THREAT_LIST_UPDATE','nameplate1'); g.flush(); assert g.CALLS==2
+g.THREAT['party1/nameplate1']=1; assert sit('nameplate1',3,None,'party2')==(G,''); g.ROLE['party2']='DAMAGER'; g.fire('PLAYER_ROLES_ASSIGNED'); g.flush(); assert see('nameplate1')==(P,'on a friend')
+g.THREAT['party2/nameplate1']=0; g.POWER['party3']=1; assert sit('nameplate1',3,None,'party3')==(G,''); g.POWER['party3']=3; assert sit('nameplate1',3,None,'party3')==(P,'on a friend')
+g.THREAT['player/nameplate1']=None; assert sit('nameplate1',3,None,'party3')==(C,''); g.FIGHT['nameplate1']=True; assert sit('nameplate1',3,None,'party3')==(P,'on a friend') # a healer who has done nothing yet
+# the choice: always the tank
+ns.db.tank='always'; ns.Refresh(); assert see('nameplate1')==(R,'on a friend'); g.ROLE['party3']='TANK'; ns.Refresh(); assert see('nameplate1')==(B,'on another tank'); ns.db.tank='never'; g.FORM=5; ns.Refresh(); assert see('nameplate1')==(G,'')
+ns.db.tank='form'; ns.Refresh(); assert see('nameplate1')==(B,'on another tank'); g.FORM=1; g.FIGHT['nameplate1']=False; g.THREAT['party3/nameplate1']=None; g.THREAT['player/nameplate1']=3; g.GROUP=False; g.fire('GROUP_ROSTER_UPDATE'); g.flush()
 # hidden by the game: nothing looks at it, the calm colour stays
 g.HIDE=True; g.fire('UNIT_THREAT_LIST_UPDATE','nameplate1'); g.flush(); assert see('nameplate1')==(C,''); g.HIDE=False
 # faces and marks
@@ -67,7 +78,7 @@ stun.onOnUpdate(stun,.2); g.LOC=0; g.fire('LOSS_OF_CONTROL_UPDATE','player'); as
 assert not g.LossOfControlFrame.ev['LOSS_OF_CONTROL_ADDED']
 g.STEALTH=True; g.fire('UPDATE_STEALTH'); assert hid.shown and hid.name.str=='Prowl' and 'prowl' in hid.icon.tex; g.STEALTH=False; g.fire('UPDATE_STEALTH'); assert not hid.shown
 ns.db.lost=True; g.STEALTH=True; g.fire('UPDATE_STEALTH'); g.STEALTH=False; g.fire('UPDATE_STEALTH'); assert hid.shown and hid.name.str=='Seen!'; g.flush(); assert not hid.shown
-ns.ToggleOptions(); o=g.AnsheUIOptions; o.onOnShow(o); assert stun.shown and hid.shown and g.AnsheUISigns.mouse; o.shown=False; o.onOnHide(o); assert not stun.shown and not hid.shown and not g.AnsheUISigns.mouse
+ns.ToggleOptions(); o=g.AnsheUIOptions; w=o.who; [w.onOnClick(w) for _ in range(3)]; assert ns.db.tank=='form'; w.onOnClick(w); assert ns.db.tank=='always' and w.text=='I am the tank: always'; ns.db.tank='form'; o.onOnShow(o); assert stun.shown and hid.shown and g.AnsheUISigns.mouse; o.shown=False; o.onOnHide(o); assert not stun.shown and not hid.shown and not g.AnsheUISigns.mouse
 g.LightMenu.Speak(True); assert ns.T('on a friend')=='på en vän'
 lua,g,ns=new('ROGUE'); g.STEALTH=True; g.fire('UPDATE_STEALTH'); assert [f.name.str for f in g.frames.values() if f.edge and f.shown]==['Stealth']
 print('anshe ok')
