@@ -15,7 +15,7 @@ def mk(cls,level,items,worn,skills=()):
     for i,s in enumerate(skills): g.SK[i+1]=s
     g.W['class']=cls; g.W.level=level
     ns=lua.table(); g.NS=ns
-    for f in('Menu','Score','Keep','Bags','Alts','Panel','Options'):
+    for f in('Menu','Score','Keep','Recipes','Bags','Alts','Panel','Options'):
         lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Lootlight",NS) end')(open('Lootlight/%s.lua'%f).read(),'@'+f)
     fire=lua.eval('function(e,...) for _,f in ipairs(frames) do if f.ev and f.ev[e] then f:onOnEvent(e,...) end end end'); fire('PLAYER_LOGIN'); lua.execute('W.timers={}')
     return lua,g,ns,fire

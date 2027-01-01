@@ -16,7 +16,7 @@ alt('Dorn',21,'Warlock',{197:45,333:60}); a=k(2589); assert a[0]=='send' and a[1
 alt('Semias',12,'Priest',{197:5}); a=k(2589); assert 'Also for Semias' in a[1] or 'Semias' in a[1]
 alt('Dorn',21,'Warlock',{197:90}); lua.execute('LootlightAccount.chars.Semias=nil'); assert k(2589)[0]=='ask'     # he is past it as well
 alt('Dorn',21,'Warlock',{197:None}); a=k(2589); assert a[0]=='ask' and 'Dorn (warlock) has Tailoring, but I don' in a[1]                       # noted before ranks were
-alt('Dorn',21,'Warlock',{197:60}); lua.execute('KN[129]={230,300}'); a=k(4306); assert 'can use it for Tailoring from 100 (now 60)' in a[1]
+alt('Dorn',21,'Warlock',{197:60}); lua.execute('KN[129]={230,300}'); a=k(4306); assert 'can use it for Tailoring (Bolt of Silk Cloth) from 100 (now 60)' in a[1]
 # his case: Salvia's First Aid not known, Dorn's Tailoring is: Dorn; both known: the tailor before First Aid, and nobody who is past it
 lua.execute('KN[129]={116,150}'); alt('Salvia',25,'Hunter',{129:None,165:120}); alt('Dorn',21,'Warlock',{197:45}); a=k(2589); assert a[0]=='send' and a[1].startswith('Send it: Dorn')
 alt('Salvia',25,'Hunter',{129:60}); a=k(2589); assert a[1].startswith('Send it: Dorn') and 'Also for Salvia' in a[1]

@@ -38,6 +38,9 @@ f1,f2=g.PL.nameplate1.UnitFrame,g.PL.nameplate2.UnitFrame; T=lambda: ns.Text('na
 assert T().text=='Mia Longfield' and T().c=='1/0.49/0.04' and f1.name.alpha==0 and f2.name.alpha is None and ns.Text('nameplate2') is None
 ns.ToggleOptions(); t=g.FriendlightOptions.turn; t.onOnClick(t); assert ns.db.color=='game' and T().c.startswith('0.376'); g.PVP=True; g.HOOK(f1); assert T().c=='0/1/0'; g.PVP=False
 g.FriendlightOptions.set(3); assert ns.db.size==18; ns.db.last=False; g.HOOK(f1); assert T().text=='Mia'
+# the guild that another addon writes on the plate, a moment later than we come
+lua.execute("""GU={GetText=function() return GT end,SetAlpha=function(s,a) s.a=a end} local u=PL.nameplate1.UnitFrame PL.nameplate1.GetRegions=function() end PL.nameplate1.GetChildren=function() return u end u.GetParent=function() return PL.nameplate1 end u.GetRegions=function() return u.name,GU end u.GetChildren=function() end""")
+g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert g.GU.a is None; g.GT='<Night Owls>'; g.flush(); assert g.GU.a==0; ns.db.tribe=True; ns.Names(True); assert g.GU.a==1; ns.db.tribe=False; ns.Names(True); assert g.GU.a==0; g.fire('NAME_PLATE_UNIT_REMOVED','nameplate1'); assert g.GU.a==1
 g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert T(); g.fire('NAME_PLATE_UNIT_REMOVED','nameplate1'); assert T() is None and f1.name.alpha==1; g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert T() and f1.name.alpha==0
 # not in the large cities; a fight delays it
 S='nameplateShowFriendlyPlayers'; g.MAP=1454; lua.execute('C_Map=C_Map or {} C_Map.GetBestMapForUnit=function() return MAP end'); g.fire('ZONE_CHANGED_NEW_AREA'); assert g.CV[S]=='0'

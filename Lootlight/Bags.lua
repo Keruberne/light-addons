@@ -1904,8 +1904,28 @@ local function pages(tip, link) -- what the pages of the manual are for, in full
 	ns.AddLine(tip, ("Cloth gloves: %d Intellect, %d Stamina. For mage, priest, warlock"):format(6, 5), 0.8, 0.8, 0.8, true)
 	ns.AddLine(tip, ("Leather gloves: %d spell power. For druids and shamans who heal or cast"):format(9), 0.8, 0.8, 0.8, true)
 end
-function ns.BagTip(tip, link, gear, data) -- for what is not gear, and gear a quest or another character wants
-	if not ns.db.keep or ns.listing then return end
+-- What is made of a material: { { profession, "Phoenix Bindings", how many recipes, whether it is the character's own }, ... }, the own ones first.
+function ns.Makes(id)
+	local row = ns.RecipeText and ns.RecipeText:match("\n" .. id .. "\t([^\n]+)")
+	local out = {}
+	for line, n, names in (row or ""):gmatch("(%d+):(%d+):([^;]+)") do
+		local p = ns.LineName(tonumber(line)) or tonumber(line) == 186 and "Mining"
+		if p then out[#out + 1] = { p, names, tonumber(n), p ~= "Mining" and has(p) == true } end
+	end
+	table.sort(out, function(a, b) if a[4] ~= b[4] then return a[4] end return a[1] < b[1] end)
+	return out
+end
+local function makes(tip, link)
+	local id = tonumber(link:match("item:(%d+)"))
+	if not ns.db.makes or not id or SCALES[id] then return end
+	for i, m in ipairs(ns.Makes(id)) do
+		if i > 3 then break end
+		local names, k = m[2]:gsub("|", ", ")
+		ns.AddLine(tip, ("%s: %s"):format(m[1], m[3] > k + 1 and ("%s and %d more"):format(names, m[3] - k - 1) or names), 0.72, 0.8, 0.9, true)
+	end
+end
+local function advice(tip, link, gear, data) -- for what is not gear, and gear a quest or another character wants
+	if not ns.db.keep then return end
 	-- As many as there are, so that it says the same as the list.
 	local all = not gear and C_Item.GetItemCount and tonumber(readable(C_Item.GetItemCount(link)))
 	local v = ns.Keep(link, all and all > 1 and all or 1, isBound(data))
@@ -1919,4 +1939,9 @@ function ns.BagTip(tip, link, gear, data) -- for what is not gear, and gear a qu
 	elseif v and not gear then ns.AddLine(tip, "|c" .. COLOR[v.act] .. (v.act == "go" and "Can go: " or "") .. (v.act == "keep" and v.text:gsub("%. Auction House about.*$", "") or v.text) .. "|r", 1, 1, 1, true)
 	elseif v and gear and v.act == "keep" and v.text:find("quest", 1, true) then ns.AddLine(tip, "|c" .. COLOR.keep .. v.text .. "|r", 1, 1, 1, true) end
 	if v then pages(tip, link) end
+end
+function ns.BagTip(tip, link, gear, data)
+	if ns.listing then return end
+	advice(tip, link, gear, data)
+	if not gear then makes(tip, link) end
 end

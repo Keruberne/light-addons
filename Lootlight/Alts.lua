@@ -195,6 +195,12 @@ function ns.ForOther(link, kind, sub, min, lines)
 		elseif kind == "craft" then
 			-- Who gets points from it now comes first, then who will later; who is past it needs none.
 			local id = tonumber(link:match("item:(%d+)"))
+			local function craft(line) -- "Tailoring (Phoenix Bindings)", when it is for one or two things only
+				for _, m in ipairs(ns.Makes(id)) do
+					if m[1] == ns.LineName(line) and m[3] <= 2 then return ("%s (%s)"):format(m[1], (m[2]:gsub("|", ", "))) end
+				end
+				return ns.LineName(line)
+			end
 			for _, line in ipairs(lines or {}) do
 				local n, w = nil, nil
 				if c.skills[line] then
@@ -202,7 +208,7 @@ function ns.ForOther(link, kind, sub, min, lines)
 					local r = c.ranks and c.ranks[line]
 					if not to then n, w = 1, " has " .. ns.LineName(line)
 					elseif not r then n, w = 0.5, " has " .. ns.LineName(line) .. ", but I don't know how far. Log in there once before you send it"
-					elseif r < from - 25 then n, w = 2, (" can use it for %s from %d (now %d)"):format(ns.LineName(line), from, r)
+					elseif r < from - 25 then n, w = 2, (" can use it for %s from %d (now %d)"):format(craft(line), from, r)
 					-- Everybody can learn First Aid: a tailor goes before that.
 					elseif r < to then n, w = line == 129 and 2.5 or 3, (" gets %s points from it (now %d)"):format(ns.LineName(line), r) end
 				end

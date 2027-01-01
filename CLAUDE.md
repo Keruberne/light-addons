@@ -33,6 +33,7 @@ Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 | inside.py, streets.py, stand.py, books.py | parts of Pathlight's Engine, Walk, Stand and Travel |
 | keep.py (with food.py, and ally.py: what only recipes of the Alliance ask for) | Lootlight/Keep.lua |
 | drops.py (says at its top what it needs: classic-db and pfQuest) | Lootlight/Drops.lua |
+| recipes.py (needs classic-db) | Lootlight/Recipes.lua: what each material is used for. New recipes of Forever are added by hand in MORE |
 | skins.py (needs classic-db) | the line SKINNED in Professionlight/UI.lua: who gives leather without being a beast |
 | prof.py, made.py | Professionlight/Data.lua. Its last block, `ns.DishText`, was made from food.py by hand: keep it when prof.py is run again |
 | live.py, talents.py, train.py | Talentlight |

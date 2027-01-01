@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.3.0"
+ns.VERSION = "0.3.1"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -11,7 +11,7 @@ local function ask(fn, ...) -- a question to the game that may not exist, or not
 	local ok, v = pcall(fn, ...)
 	if ok then return readable(v) end
 end
-local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, city = true, size = 15, edge = false, last = true, color = "class", mini = true, frame = true }
+local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, city = true, size = 15, edge = false, last = true, tribe = false, color = "class", mini = true, frame = true }
 local SIGNS = "Interface\\AddOns\\Friendlight\\signs"
 local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" } }
 local MOST, LONG = 400, 3600 -- people remembered; seconds until being in a group again counts as another time
@@ -180,10 +180,36 @@ local function tint(unit)
 	end
 	return 1, 1, 1
 end
+-- The game writes no guild on a plate, but other addons do: a line of its own, "<Guild>". It is made invisible, whoever wrote it.
+local tribes = setmetatable({}, { __mode = "k" }) -- plate -> that line
+local function find(f, deep)
+	for _, r in ipairs({ f:GetRegions() }) do
+		if r.GetText and r ~= f.name then
+			local ok, t = pcall(r.GetText, r)
+			t = ok and readable(t)
+			if type(t) == "string" and t:find("^%s*<.+>%s*$") then return r end
+		end
+	end
+	for _, c in ipairs(deep > 0 and { f:GetChildren() } or {}) do
+		if not (c.IsForbidden and c:IsForbidden()) then
+			local r = find(c, deep - 1)
+			if r then return r end
+		end
+	end
+end
+local function tribe(f, hide) -- f: the game's frame on the plate
+	local plate = f.GetParent and f:GetParent()
+	if not plate or not plate.GetRegions then return end
+	if hide and not tribes[plate] then
+		local ok, r = pcall(find, plate, 3)
+		tribes[plate] = ok and r or nil
+	end
+	if tribes[plate] then tribes[plate]:SetAlpha(hide and 0 or 1) end
+end
 local function erase(unit)
 	local t = texts[unit]
 	if not t then return end
-	if t.of and t.of.name then t.of.name:SetAlpha(1) end
+	if t.of and t.of.name then t.of.name:SetAlpha(1); tribe(t.of, false) end
 	t:Hide()
 	texts[unit], t.of = nil, nil
 	free[#free + 1] = t
@@ -219,6 +245,7 @@ local function write(f) -- f: the game's frame on the plate
 	t.str:SetText(str)
 	t.str:SetTextColor(tint(unit))
 	f.name:SetAlpha(0)
+	tribe(f, not ns.db.tribe)
 	t:Show()
 end
 local function color() -- all of them anew
@@ -235,7 +262,11 @@ function ns.Text(unit) return texts[unit] and texts[unit].str or nil end
 function ns.Write(unit) -- a new plate
 	erase(unit)
 	local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, unit)
-	if ok and type(plate) == "table" then write(plate.UnitFrame) end
+	if not ok or type(plate) ~= "table" then return end
+	write(plate.UnitFrame)
+	if texts[unit] and not ns.db.tribe then -- the other addon may come after us
+		C_Timer.After(0.2, function() local t = texts[unit]; if t and t.of and t.of.unit == unit then tribe(t.of, not ns.db.tribe) end end)
+	end
 end
 ns.Erase = erase
 local CITIES = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
@@ -289,7 +320,7 @@ end
 
 ---------------------------------------------------------------- the options
 local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "tip", "Say it in the tooltip, with where and when" },
-	{ "plates", "Show the sign over their head" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "last", "Last names too" }, { "edge", "Black edge round the letters" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
+	{ "plates", "Show the sign over their head" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "last", "Last names too" }, { "tribe", "Guild names too, if another addon writes them" }, { "edge", "Black edge round the letters" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local options
 local function make()
 	options = CreateFrame("Frame", "FriendlightOptions", UIParent)
@@ -319,7 +350,7 @@ local function make()
 			if o[1] == "names" then
 				if not ns.Names(on) then self:SetChecked(ns.db.names) end
 			else ns.db[o[1]] = on end
-			if o[1] == "city" then gates(true) elseif o[1] == "last" or o[1] == "edge" then color() end
+			if o[1] == "city" then gates(true) elseif o[1] == "last" or o[1] == "edge" or o[1] == "tribe" then color() end
 			if o[1] == "mini" then ns.ShareButton() elseif o[1] == "frame" then ns.WearFrames() end
 			all()
 		end)

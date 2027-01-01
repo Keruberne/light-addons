@@ -15,10 +15,10 @@ def mk(cls,level,items,worn,skills=()):
     for i,s in enumerate(skills): g.SK[i+1]=s
     g.W['class']=cls; g.W.level=level
     ns=lua.table(); g.NS=ns
-    for f in('Menu','Score','Keep','Bags','Alts','Panel','Options'):
+    for f in('Menu','Score','Keep','Recipes','Bags','Alts','Panel','Options'):
         lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Lootlight",NS) end')(open('Lootlight/%s.lua'%f).read(),'@'+f)
     fire=lua.eval('function(e,...) for _,f in ipairs(frames) do if f.ev and f.ev[e] then f:onOnEvent(e,...) end end end'); fire('PLAYER_LOGIN')
-    return lua,g,ns,fire
+    g.NS.db.makes=False; return lua,g,ns,fire
 strip=lambda t:re.sub(r'\|c........|\|r','',t or '')
 # (name, loc, class, sub, min, tip)
 I={2589:('Linen Cloth','',7,5,0,''),2318:('Light Leather','',7,6,0,''),2770:('Copper Ore','',7,7,0,''),765:('Silverleaf','',7,9,0,''),6948:('Hearthstone','',15,0,0,''),7005:('Skinning Knife','INVTYPE_WEAPON',2,14,0,'(2.2 damage per second)'),

@@ -487,6 +487,7 @@ All %d	Alla %d
 Everything for %s into one mail. Sending it stays your click.	Allt till %s i ett brev. Du skickar det själv.
 this mail is for %s, and that is for %s. Send it first.	det här brevet är till %s, och det där är till %s. Skicka det först.
 For your Leatherworking: %s. You need the patterns; the belt's is a reward of Deviate Eradication in Wailing Caverns	Till ditt Leatherworking: %s. Du behöver mönstren; bältets är en belöning för Deviate Eradication i Wailing Caverns
+What a material is used for	Vad ett material används till
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

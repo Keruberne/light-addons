@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.39.0"
+ns.VERSION = "0.40.0"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -117,6 +117,7 @@ local function build()
 	check("tip", "Line in item tooltips")
 	check("keep", "Also for other things: keep it or not, and why")
 	check("source", "Who drops it, where and how often")
+	check("makes", "What a material is used for")
 	check("recipes", "Tell me of recipes my professions can use")
 	local left, top = y, y + 8 * ROW
 	col, y = W, top -- the second column: bags, vendors, mail
