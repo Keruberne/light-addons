@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.3.2"
+ns.VERSION = "0.3.3"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -297,6 +297,7 @@ function ns.Names(on)
 	else
 		for k, v in pairs(ns.db.before or {}) do cvar(k, v) end
 		ns.db.before = nil
+		cvar("nameplateShowFriendlyPlayers", "0") -- off is off: "as before" could mean bars over everybody, left on by another addon
 	end
 	ns.db.names = on
 	color()
@@ -347,7 +348,7 @@ local function make()
 	t:SetPoint("TOPLEFT", 16, -34)
 	t:SetWidth(368)
 	t:SetJustifyH("LEFT")
-	t:SetText("The signs over their heads need name plates for other players. That is a setting of the game: the tick below turns it on, and puts it back as it was.")
+	t:SetText("The signs over their heads need name plates for other players. That is a setting of the game: the tick below turns it on and off.")
 	for i, o in ipairs(LIST) do
 		local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
 		c:SetSize(24, 24)

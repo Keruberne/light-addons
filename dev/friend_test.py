@@ -28,7 +28,7 @@ lua.execute('for _,u in ipairs{"a","f","npc"} do PL[u]=CreateFrame("Frame") end'
 M=lua.eval('(function() for i=1,40 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="check" then for j=1,40 do local m,t=debug.getupvalue(v,j) if m=="marks" then return t end end end end end)()')
 assert sorted(M.keys())==['a','f'] and strip(M['f'].word.text)=='Guild'; g.fire('NAME_PLATE_UNIT_REMOVED','a'); assert list(M.keys())==['f']
 # the game's setting: on as names, back as it was; not in a fight
-assert ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='1' and ns.Names(False) and g.CV.nameplateShowFriendlyPlayers=='0'; g.FIGHT=True; assert not ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='0'
+assert ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='1' and ns.Names(False) and g.CV.nameplateShowFriendlyPlayers=='0'; g.CV.nameplateShowFriendlyPlayers='1'; ns.Names(True); ns.Names(False); assert g.CV.nameplateShowFriendlyPlayers=='0'; g.FIGHT=True; assert not ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='0'
 g.FIGHT=False
 lua.execute("""function UnitIsFriend() return true end PVP=false function UnitSelectionColor() if PVP then return 0,1,0 end return 0,0,1 end function UnitClass() return "Druid","DRUID" end RAID_CLASS_COLORS={DRUID={r=1,g=.49,b=.04}} HOOK=nil function CompactUnitFrame_UpdateName() end function hooksecurefunc(n,f) HOOK=f end
  function GF(u,n) local f=CreateFrame("Frame") f.unit=u f.showOnlyName=true f.name=f:CreateFontString() f.name.GetText=function() return n end f.name.GetFont=function() return "F" end f.name.SetAlpha=function(s,a) s.alpha=a end return f end
