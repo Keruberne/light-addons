@@ -19,6 +19,8 @@ function ns.ForQuest(unit) -- the game itself knows whether a quest in the log a
 end
 local function smooth(t) -- or it goes up and down in whole steps as the plate grows, and looks choppy while one is running
 	if t.SetSmoothScaling then pcall(t.SetSmoothScaling, t, true) end
+	if t.SetSnapToPixelGrid then pcall(t.SetSnapToPixelGrid, t, false) end
+	if t.SetTexelSnappingBias then pcall(t.SetTexelSnappingBias, t, 0) end
 end
 local function dress(bar)
 	local d = dressed[bar]
@@ -45,7 +47,12 @@ local function dress(bar)
 	local fill = bar:GetStatusBarTexture()
 	d.paint = bar:CreateTexture(nil, "ARTWORK", nil, 3) -- surely above the game's own colour, which lies in the same layer
 	d.paint:SetAllPoints(fill or bar)
-	d.paint:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
+	-- One flat colour: a shaded picture in a bar of a few pixels shimmers as it moves. And the game's own red below is made
+	-- invisible while ours lies on it: it shone through along the edge, now and then, and the bar seemed to change its colour.
+	d.paint:SetTexture("Interface\\Buttons\\WHITE8X8")
+	d.fill = type(fill) == "table" and fill.SetAlpha and fill or nil
+	smooth(d.paint)
+	if d.fill then smooth(d.fill) end
 	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
 	smooth(d.word)
 	d.word:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -4) -- where the cast bar lies over it while something is cast: inside are the numbers
@@ -69,6 +76,7 @@ local function strip(d)
 	if not d then return end
 	d:Hide()
 	d.paint:Hide()
+	if d.fill then d.fill:SetAlpha(1) end
 	d.quest:Hide()
 	d.word:SetText("")
 	d.aim:SetText("")
@@ -159,8 +167,9 @@ local function colour(unit)
 		ring = c
 		if not c then c, word, ring = mood(unit, d.wanted) end
 	end
-	if c then d.paint:SetVertexColor(c[1], c[2], c[3]) end
+	if c then d.paint:SetVertexColor(c[1] * 0.85, c[2] * 0.85, c[3] * 0.85) end
 	d.paint:SetShown(c and true or false)
+	if d.fill then d.fill:SetAlpha(c and 0 or 1) end
 	local said = ns.db.words and word or ""
 	local part = ns.db.percent and not d.player and c and word and select(3, percent(unit)) -- may be hidden: only handed on
 	if type(part) == "number" and (readable(part) == nil or readable(part) > 0) then d.word:SetFormattedText("%s %.0f%%", ns.T(said), part) else d.word:SetText(said) end

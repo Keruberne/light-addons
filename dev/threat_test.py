@@ -14,7 +14,7 @@ def new(cls,form=None,db=None,group=False,pet=False):
       for _,k in ipairs{"CreateTexture","CreateFontString"} do local o=f[k] f[k]=function(...) local t=o(...) t.SetVertexColor=function(s,a,b,c) s.col={a,b,c} end t.SetTexture=function(s,x) s.tex=x end t.SetFormattedText=function(s,x,y) s.fmt=y end
         t.SetText=function(s,x) s.str=x end t.Show=function(s) s.on=true end t.Hide=function(s) s.on=false end t.SetShown=function(s,v) s.on=v end t.GetParent=function() return f end t.SetPoint=function(s,...) s.at={...} end t.SetColorTexture=function(s,r,gg,b) s.flat=r end return t end end end return f end
     function CreateFrame(...) local f=dec(mk(...)) f.SetCooldownFromDurationObject=function(s,d) s.clock=d end f.Clear=function(s) s.clock=nil end return f end
-    PL={} function plate(u) local bar=CreateFrame("StatusBar") bar.GetStatusBarTexture=function() return {} end local c=CreateFrame("Frame") c.SetAlpha=function(s,a) s.alpha=a end
+    PL={} function plate(u) local bar=CreateFrame("StatusBar") local fill={a=1,SetAlpha=function(s,a) s.a=a end} bar.GetStatusBarTexture=function() return fill end local c=CreateFrame("Frame") c.SetAlpha=function(s,a) s.alpha=a end
       local uf={HealthBarsContainer={healthBar=bar},ClassificationFrame=c} PL[u]={UnitFrame=uf,GetChildren=function(s) return uf,s.quest end} return PL[u] end
     C_NamePlate={GetNamePlateForUnit=function(u) if u=="target" then u=TARGET end return PL[u] end}
     C_LossOfControl={GetActiveLossOfControlDataCount=function() return LOC end,GetActiveLossOfControlData=function() return {iconTexture=SECRET,displayText=SECRET} end,GetActiveLossOfControlDuration=function() return CLOCK end}
@@ -39,14 +39,14 @@ lua,g,ns=new('DRUID',5,group=True); lua.execute('function dof(u) for _,f in ipai
 def add(u): g.plate(u); g.fire('NAME_PLATE_UNIT_ADDED',u)
 # off: not a thing is touched, not even the distance
 add('nameplate1'); assert not ns.db.on and g.dof('nameplate1') is None and g.CV==20
-ns.Switch(True); d=g.dof('nameplate1'); assert d and d.paint.on and g.CV==41
+ns.Switch(True); d=g.dof('nameplate1'); assert d and d.paint.on and d.fill.a==0 and g.CV==41   # the game's own red is hidden under ours
 def sit(s,p=None): g.THREAT['player/nameplate1']=s; g.TT['nameplate1']=p; d.word.str=None; d.word.fmt=None; g.fire('UNIT_THREAT_LIST_UPDATE','nameplate1'); g.flush(); return d.word.str,d.word.fmt
 lua.execute('local o=1'); print(sit(3)); assert sit(3)==('on you',None) and sit(None)[0]==''
 assert sit(3,110)[0] is None and sit(3,g.SECRET)[0] is None and sit(3,0)==('on you',None); ns.db.percent=False; assert sit(3,110)==('on you',None)
 # whom it looks at: not the player, nobody alone
 g.FIGHT['nameplate1']=True; g.NAME=lua.table_from({'nameplate1target':'Mia'}); g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str=='Mia'; g.TARGET='nameplate1target'; lua.execute('local u=UnitIsUnit function UnitIsUnit(a,b) if b=="player" then return a==ME end return u(a,b) end ME="nameplate1target"'); g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str==''
 g.ME=None; g.NAME['nameplate1target']=g.SECRET; g.fire('UNIT_TARGET','nameplate1'); assert lua.eval('function(x) return rawequal(x,SECRET) end')(d.aim.str); g.GROUP=False; g.fire('GROUP_ROSTER_UPDATE'); g.flush(); assert d.aim.str==''
-ns.Switch(True); assert not d.paint.on and not d.shown and g.CV==20
+ns.Switch(True); assert not d.paint.on and d.fill.a==1 and not d.shown and g.CV==20
 ns.ToggleOptions(); o=g.ThreatlightOptions; w=o.who; w.onOnClick(w); assert ns.db.tank=='always' and w.text=='I am the tank: always'
 # An'she UI steps back when this one is there
 s=open('AnsheUI/UI.lua').read(); assert 'IsAddOnLoaded, "Threatlight"' in s

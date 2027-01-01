@@ -14,7 +14,7 @@ def new(cls,form=None,db=None,group=False,pet=False):
       for _,k in ipairs{"CreateTexture","CreateFontString"} do local o=f[k] f[k]=function(...) local t=o(...) t.SetVertexColor=function(s,a,b,c) s.col={a,b,c} end t.SetTexture=function(s,x) s.tex=x end t.SetFormattedText=function(s,x,y) s.fmt=y end
         t.SetText=function(s,x) s.str=x end t.Show=function(s) s.on=true end t.Hide=function(s) s.on=false end t.SetShown=function(s,v) s.on=v end t.GetParent=function() return f end t.SetPoint=function(s,...) s.at={...} end t.SetColorTexture=function(s,r,gg,b) s.flat=r end return t end end end return f end
     function CreateFrame(...) local f=dec(mk(...)) f.SetCooldownFromDurationObject=function(s,d) s.clock=d end f.Clear=function(s) s.clock=nil end return f end
-    PL={} function plate(u) local bar=CreateFrame("StatusBar") bar.GetStatusBarTexture=function() return {} end local c=CreateFrame("Frame") c.SetAlpha=function(s,a) s.alpha=a end
+    PL={} function plate(u) local bar=CreateFrame("StatusBar") local fill={a=1,SetAlpha=function(s,a) s.a=a end} bar.GetStatusBarTexture=function() return fill end local c=CreateFrame("Frame") c.SetAlpha=function(s,a) s.alpha=a end
       local uf={HealthBarsContainer={healthBar=bar},ClassificationFrame=c} PL[u]={UnitFrame=uf,GetChildren=function(s) return uf,s.quest end} return PL[u] end
     C_NamePlate={GetNamePlateForUnit=function(u) if u=="target" then u=TARGET end return PL[u] end}
     C_LossOfControl={GetActiveLossOfControlDataCount=function() return LOC end,GetActiveLossOfControlData=function() return {iconTexture=SECRET,displayText=SECRET} end,GetActiveLossOfControlDuration=function() return CLOCK end}
@@ -39,7 +39,7 @@ lua.execute('function dof(u) for _,f in ipairs(frames) do if rawget(f,"paint") a
 def see(u):
     d=g.dof(u); 
     if not d: return None
-    return (tuple(round(x,2) for x in d.paint.col.values()) if d.paint.on else None, d.word.str or '')
+    return (tuple(round(x/0.85,2) for x in d.paint.col.values()) if d.paint.on else None, d.word.str or '')
 G,O,R,C=(.31,.77,.42),(.96,.62,.16),(1,.2,.16),(.5,.17,.14)
 def add(u): g.plate(u); g.fire('NAME_PLATE_UNIT_ADDED',u)
 # a bear in a group
