@@ -32,7 +32,7 @@ assert ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='1' and ns.Names(Fa
 g.FIGHT=False
 lua.execute('COL={} function UnitIsFriend() return true end function UnitSelectionColor() return 0,0,1 end PL.f.UnitFrame={unit="nameplate1",name={SetVertexColor=function(s,r,g,b) COL[#COL+1]=g end}} U.nameplate1=U.f PL.npc.UnitFrame={unit="nameplate2",name={SetVertexColor=function() error("an npc") end}} U.nameplate2=U.npc')
 K='nameplateUseClassColorForFriendlyPlayerUnitNames'; g.CV[K]='0'; ns.Names(True); assert g.CV[K]=='1' and len(g.COL)==0
-ns.ToggleOptions(); t=g.FriendlightOptions.turn; t.onOnClick(t); assert ns.db.color=='game' and g.CV[K]=='0' and list(g.COL.values())==[96/255]
+ns.ToggleOptions(); t=g.FriendlightOptions.turn; t.onOnClick(t); assert ns.db.color=='game' and g.CV[K]=='0' and list(g.COL.values())==[.51]
 t.onOnClick(t); assert ns.db.color=='white' and len(g.COL)==2; ns.Names(False); assert g.CV[K]=='0' and ns.db.before is None; ns.ToggleOptions()
 ns.ToggleOptions(); assert g.FriendlightOptions.shown
 for i in range(450): lua.execute('FriendlightAccount.people["X%d"]={n=1,at=%d}'%(i,i))

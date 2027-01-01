@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.1.2"
+ns.VERSION = "0.1.3"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -166,8 +166,8 @@ local function paint(f, white)
 	if readable(UnitIsPlayer(unit)) and readable(UnitIsFriend("player", unit)) then
 		if white then return f.name:SetVertexColor(1, 1, 1) end
 		local r, g, b = UnitSelectionColor(unit)
-		-- The game answers with a pure dark blue, but writes names in this lighter one. Green (ready for PvP) stays.
-		if (readable(b) or 1) > (readable(g) or 0) then r, g, b = 96 / 255, 96 / 255, 1 end
+		-- The game answers with a pure dark blue, but writes names in 96, 96, 255. On a plate the black edge round thin letters makes that look darker, so lighter still. Green (ready for PvP) stays.
+		if (readable(b) or 1) > (readable(g) or 0) then r, g, b = 0.51, 0.51, 1 end
 		f.name:SetVertexColor(r, g, b)
 	end
 end
