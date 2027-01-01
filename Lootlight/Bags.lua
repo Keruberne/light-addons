@@ -1994,11 +1994,18 @@ end
 local function makes(tip, link)
 	local id = tonumber(link:match("item:(%d+)"))
 	if not ns.db.makes or not id or SCALES[id] then return end
-	for i, m in ipairs(ns.Makes(id)) do
-		if i > 3 then break end
-		local names, k = m[2]:gsub("|", ", ")
-		ns.AddLine(tip, ("%s: %s"):format(m[1], m[3] > k + 1 and ("%s and %d more"):format(names, m[3] - k - 1) or names), 0.72, 0.8, 0.9, true)
+	-- The own professions with their recipes, the others by name alone. A single other one, or all while Shift is held: with recipes too.
+	local all, others, full = ns.Makes(id), {}, IsShiftKeyDown and readable(IsShiftKeyDown())
+	for _, m in ipairs(all) do if not m[4] then others[#others + 1] = m[1] end end
+	for _, m in ipairs(all) do
+		if m[4] or full or #others == 1 and #all == 1 then
+			local names, k = m[2]:gsub("|", ", ")
+			names = m[3] > k + 1 and ("%s and %d more"):format(names, m[3] - k - 1) or names
+			local c = m[4] and 1 or 0.75
+			ns.AddLine(tip, ("|cffffd100%s:|r %s"):format(m[1], names), c, c, c, true)
+		end
 	end
+	if not full and #others > 0 and #all > 1 then ns.AddLine(tip, (#others < #all and "Also for: %s" or "Used for: %s"):format(table.concat(others, ", ")), 0.6, 0.6, 0.6, true) end
 end
 local function advice(tip, link, gear, data) -- for what is not gear, and gear a quest or another character wants
 	if not ns.db.keep then return end

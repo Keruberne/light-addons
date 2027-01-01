@@ -500,6 +500,8 @@ No bigger than the bags you have. One more bag place in your bank costs %s. %s	I
 No bigger than the bags you have. %s	Inte större än väskorna du har. %s
 Eat it before you hunt: it makes you well fed	Ät den innan du jagar: den gör dig mätt och ger en bonus
 Bound to you, and not for your class: nobody can use it	Bunden till dig och inte för din klass: ingen kan använda den
+Also for: %s	Också till: %s
+Used for: %s	Används till: %s
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
