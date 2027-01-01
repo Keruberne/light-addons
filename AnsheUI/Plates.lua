@@ -1,3 +1,4 @@
+-- The same file in Threatlight and An'she UI. Where both are, Threatlight does it.
 -- The game's own plates of enemies, dressed: the colour of the threat, a face, and a mark for elite and rare.
 -- Copyright (C) 2026, GPL-3.0-only.
 local _, ns = ...
@@ -44,6 +45,8 @@ local function dress(bar)
 	d.paint:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
 	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
 	d.word:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -4) -- where the cast bar lies over it while something is cast: inside are the numbers
+	d.aim = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	d.aim:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -2, -4)
 	d.quest = bar:CreateTexture(nil, "OVERLAY", nil, 2)
 	d.quest:SetSize(24, 24)
 	d.quest:SetPoint("RIGHT", bar, "LEFT", -3, 0)
@@ -61,6 +64,7 @@ local function strip(d)
 	d.paint:Hide()
 	d.quest:Hide()
 	d.word:SetText("")
+	d.aim:SetText("")
 	d.part:SetText("")
 	d.value:SetText("")
 	if d.class then d.class:SetAlpha(1) end
@@ -126,6 +130,19 @@ local function mood(unit, quest)
 	return foe and CALM or NEUTRAL
 end
 function ns.Mood(unit) return mood(unit, ns.ForQuest(unit)) end
+local function percent(unit)
+	local ok, a, b, c = pcall(UnitDetailedThreatSituation or tostring, "player", unit)
+	if ok and UnitDetailedThreatSituation then return a, b, c end
+end
+-- Whom it looks at, when that is not the player. Alone there is nobody else.
+local function aim(unit)
+	local d = units[unit]
+	if not d then return end
+	local who = unit .. "target"
+	local show = ns.db.aim and not alone and not d.player and readable(call(UnitAffectingCombat, unit)) ~= false and readable(call(UnitIsUnit, who, "player")) ~= true
+	local name = show and call(UnitName, who)
+	if type(name) == "string" or show and name ~= nil and readable(name) == nil then d.aim:SetText(name) else d.aim:SetText("") end
+end
 local function colour(unit)
 	local d = units[unit]
 	if not d then return end
@@ -137,7 +154,9 @@ local function colour(unit)
 	end
 	if c then d.paint:SetVertexColor(c[1], c[2], c[3]) end
 	d.paint:SetShown(c and true or false)
-	d.word:SetText(ns.db.words and word or "")
+	local said = ns.db.words and word or ""
+	local part = ns.db.percent and not d.player and c and word and select(3, percent(unit)) -- may be hidden: only handed on
+	if type(part) == "number" and (readable(part) == nil or readable(part) > 0) then d.word:SetFormattedText("%s %.0f%%", ns.T(said), part) else d.word:SetText(said) end
 	ring = ring or PLAIN
 	local w = ring == PLAIN and WHITE or ring
 	d.word:SetTextColor(w[1], w[2], w[3])
@@ -190,7 +209,7 @@ end
 local dirty, waiting = {}, false
 local function work()
 	waiting = false
-	for unit in pairs(dirty) do dirty[unit] = nil; colour(unit) end
+	for unit in pairs(dirty) do dirty[unit] = nil; colour(unit); aim(unit) end
 end
 local function later(unit) -- many at once in a big fight: each plate at most ten times a second
 	if unit then if not units[unit] then return end dirty[unit] = true else for u in pairs(units) do dirty[u] = true end end
@@ -242,10 +261,11 @@ function ns.Threat(unit) -- for the bar of the target
 	return threat(cache, unit)
 end
 local f = CreateFrame("Frame")
-local EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "CVAR_UPDATE", "UNIT_THREAT_LIST_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_FACTION", "PLAYER_TARGET_CHANGED",
+local EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_TARGET", "CVAR_UPDATE", "UNIT_THREAT_LIST_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_FACTION", "PLAYER_TARGET_CHANGED",
 	"UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "QUEST_LOG_UPDATE", "PLAYER_ROLES_ASSIGNED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }
 f:SetScript("OnEvent", function(_, e, unit)
 	if e == "UNIT_HEALTH" or e == "UNIT_MAXHEALTH" then return health(unit)
+	elseif e == "UNIT_TARGET" then return aim(unit)
 	elseif e == "CVAR_UPDATE" then
 		if unit == "nameplateInfoDisplay" then ask(); for u in pairs(units) do health(u) end end
 		return
@@ -273,7 +293,7 @@ local function far()
 	if InCombatLockdown() then return end
 	local now = distance()
 	if not now then return end
-	if ns.db.far then
+	if ns.db.far and not (ns.Resting and ns.Resting()) then
 		if now >= 60 or ns.db.farTried then return end
 		ns.db.farTried, ns.db.farOld = true, now
 		for _, yards in ipairs({ 60, 41 }) do
@@ -290,7 +310,8 @@ local on
 function ns.StartPlates() role() end
 function ns.Plates() -- after a change in the options
 	far()
-	local want = (ns.db.plates or ns.db.faces or ns.db.quest or ns.db.health) and C_NamePlate and C_NamePlate.GetNamePlateForUnit and true or false
+	local rest = ns.Resting and ns.Resting() -- turned off as a whole, or another one of ours does it
+	local want = not rest and (ns.db.plates or ns.db.faces or ns.db.quest or ns.db.health) and C_NamePlate and C_NamePlate.GetNamePlateForUnit and true or false
 	if want ~= (on or false) then
 		on = want
 		for _, e in ipairs(EVENTS) do if want then pcall(f.RegisterEvent, f, e) else pcall(f.UnregisterEvent, f, e) end end
@@ -304,6 +325,6 @@ function ns.Plates() -- after a change in the options
 	if not want then return end
 	role()
 	ask()
-	if next(units) then for u in pairs(units) do quest(u); colour(u); health(u); face(u) end
+	if next(units) then for u in pairs(units) do quest(u); colour(u); aim(u); health(u); face(u) end
 	else for i = 1, 40 do local u = "nameplate" .. i; if readable(call(UnitExists, u)) then add(u) end end end
 end

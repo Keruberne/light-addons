@@ -1,0 +1,26 @@
+Colour of the threat on the plates	Hotets färg på fiendernas skyltar
+Faces beside the plates	Ansikten bredvid skyltarna
+Face only on my target	Ansikte bara på mitt mål
+Mark elite and rare	Märk elit och sällsynta
+on you	på dig
+on a friend	på en vän
+slipping away	tappar den
+careful	försiktigt
+on another tank	på en annan tank
+I am the tank: by my form	Jag är tank: efter min form
+I am the tank: always	Jag är tank: alltid
+I am the tank: never	Jag är tank: aldrig
+Plates from farther away	Skyltar på längre håll
+Mark enemies for my quests	Märk fiender till mina uppdrag
+enemy	fiende
+neutral	fredlig
+Health on the plates	Liv på skyltarna
+Turn on	Slå på
+Turn off	Stäng av
+Threatlight on, for this character	Threatlight på, för den här figuren
+Words below the bar	Ord under mätaren
+My threat in percent	Mitt hot i procent
+Whom the enemy looks at, in a group	Vem fienden tittar på, i grupp
+%s dresses the plates too. Turn one of them off.	%s ändrar också skyltarna. Stäng av en av dem.
+on. Press V if you see no plates over your enemies.	på. Tryck V om du inte ser skyltar över fienderna.
+off. The plates are the game's own again.	av. Skyltarna är spelets egna igen.

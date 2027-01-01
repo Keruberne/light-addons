@@ -1,6 +1,6 @@
 # Light addons: how to work on them
 
-Eight addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lootlight, Professionlight, Talentlight, Encounterlight, Combolight, An'she UI (folder AnsheUI), Friendlight. This repository is public: no names of people, characters or places from the owner's life in code, tests, comments or commits.
+Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lootlight, Professionlight, Talentlight, Encounterlight, Combolight, An'she UI (folder AnsheUI), Friendlight, Threatlight. This repository is public: no names of people, characters or places from the owner's life in code, tests, comments or commits.
 
 ## Start
 1. `bash dev/setup.sh` lays out `/home/claude/build`, where the work is done. Polestar goes to `/home/claude/src/polestar` (setup says how).
@@ -14,9 +14,10 @@ Eight addons for World of Warcraft: Forever (Horde, English client): Pathlight, 
 - Secret values: in fights (health and mana always) the game gives values that may only be passed on: `SetText`, `SetFormattedText`, `SetAlpha`, curves. No `if v`, no comparing, no joining. Use `ns.readable()` first. Names, GUIDs and spells of enemies can be secret too.
 - Characters have surnames; shared data is keyed name-realm-surname. `*DB` is per character, `*Account` is shared.
 - World x is north and y is west. `NS.F[map]` = continent, left, right, top, bottom.
-- `ns.Menu` in Menu.lua is the same file in all eight and is loaded first.
+- `ns.Menu` in Menu.lua is the same file in all nine and is loaded first.
 - `GetItemCount(id, true)` counts the bank too.
 - Plates: AnsheUI dresses the game's own (`plate.UnitFrame.HealthBarsContainer.healthBar`), it never replaces them. The threat of the player on a plate is mostly not secret; loss of control always is: hand the duration object on.
+- Plates.lua is the same file in Threatlight and AnsheUI (threat_test.py checks it); where both are, Threatlight does the plates.
 - Auras (dots, buffs) of others can't be read in a fight. The game's own container shows them: `CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")`, see `row` in AnsheUI/Bars.lua. Call `UpdateAllAuras` when the target changes.
 - Whether a hidden number is above a limit: a curve of steps (`UnitPowerPercent(unit, type, false, curve)`) gives 1 or 0, also hidden, straight into `SetAlpha`: `mana` in Combolight/UI.lua.
 - A number that may be secret can still be shown: a status bar from n-1 to n lights up by itself (Combolight). The game's own interface code: https://github.com/Gethe/wow-ui-source, branch `forever`.

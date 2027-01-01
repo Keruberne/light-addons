@@ -6,7 +6,7 @@ B=/home/claude/build; R="${REPO_DIR:-/home/claude/light-addons}"; cd "$B"
 bad=$(ls *_test.py | xargs -P 5 -I{} sh -c 'timeout 280 python3 {} >/tmp/{}.log 2>&1 || echo {}')
 [ -z "$bad" ] || { echo "FAILED: $bad"; exit 1; }
 git -C "$R" pull -q --ff-only origin main
-for n in Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI Friendlight; do
+for n in Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI Friendlight Threatlight; do
 	rm -rf "$R/$n"; cp -r "$B/$n" "$R/$n"; find "$R/$n" -name __pycache__ -prune -exec rm -rf {} +
 	grep -q "$(sed -n 's/^## Version: *//p' "$R/$n/$n.toc" | tr -d '\r')" <(grep -h "VERSION" "$R/$n"/*.lua) || { echo "$n: the version in the code differs from the .toc"; exit 1; }
 done

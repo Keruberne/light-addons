@@ -1,0 +1,109 @@
+-- Threatlight: the options, and when to begin. The work is done in Plates.lua. Copyright (C) 2026, GPL-3.0-only.
+local _, ns = ...
+local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
+local print = ns.print or print
+ns.VERSION = "0.1.0"
+function Threatlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
+ns.PATH = "Interface\\AddOns\\Threatlight\\"
+local DEFAULTS = { on = false, plates = true, tank = "form", words = true, percent = true, aim = true, health = true, marks = true, quest = true, far = true, faces = false, faceTarget = false, mini = true, frame = true }
+function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
+function ns.call(fn, ...) -- what the game answers, hidden or not; nil when it refuses
+	if not fn then return end
+	local ok, v = pcall(fn, ...)
+	if ok then return v end
+end
+local readable, call = ns.readable, ns.call
+function ns.Resting() return not ns.db.on end
+function ns.Refresh() if ns.db and ns.Plates then ns.Plates() end end
+-- Two addons on the same plates fight over them.
+local OTHERS = { "BlizzThreatPlates-Forever", "BlizzThreatPlates", "ForeverThreatPlates", "ForeverThreatPlate", "LightThreatPlates", "TidyPlates_ThreatPlates", "Plater", "Platynator" }
+local function rival()
+	for _, n in ipairs(OTHERS) do if C_AddOns and readable(call(C_AddOns.IsAddOnLoaded, n)) == true then return n end end
+end
+local options
+local function switch(quiet)
+	ns.db.on = not ns.db.on
+	ns.Refresh()
+	if options then options.sync() end
+	if ns.db.on then
+		local n = rival()
+		if n then print(("|cffe0605aThreatlight:|r %s dresses the plates too. Turn one of them off."):format(n))
+		elseif not quiet then print("|cffe0605aThreatlight:|r on. Press V if you see no plates over your enemies.") end
+	elseif not quiet then print("|cffe0605aThreatlight:|r off. The plates are the game's own again.") end
+end
+ns.Switch = switch
+
+local LIST = { { "on", "Threatlight on, for this character" }, { "plates", "Colour of the threat on the plates" }, { "words", "Words below the bar" }, { "percent", "My threat in percent" }, { "aim", "Whom the enemy looks at, in a group" }, { "health", "Health on the plates" },
+	{ "marks", "Mark elite and rare" }, { "quest", "Mark enemies for my quests" }, { "far", "Plates from farther away" }, { "faces", "Faces beside the plates" }, { "faceTarget", "Face only on my target" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
+local NEXT, SAYS = { form = "always", always = "never", never = "form" }, { form = "I am the tank: by my form", always = "I am the tank: always", never = "I am the tank: never" }
+local function make()
+	options = CreateFrame("Frame", "ThreatlightOptions", UIParent)
+	options:SetSize(340, 50 + #LIST * 26 + 62)
+	options:SetPoint("CENTER", -300, 60)
+	options:SetFrameStrata("DIALOG")
+	options:SetClampedToScreen(true)
+	options:SetMovable(true)
+	options:EnableMouse(true)
+	options:RegisterForDrag("LeftButton")
+	options:SetScript("OnDragStart", options.StartMoving)
+	options:SetScript("OnDragStop", options.StopMovingOrSizing)
+	options:Hide()
+	ns.GameFrame(options, "Threatlight", function() options:Hide() end)
+	local ticks = {}
+	for i, o in ipairs(LIST) do
+		local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
+		ticks[i] = c
+		c:SetSize(24, 24)
+		c:SetPoint("TOPLEFT", 12, -6 - i * 26 - (i > 1 and 8 or 0))
+		c:SetScript("OnClick", function(self)
+			if o[1] == "on" then return switch() end
+			ns.db[o[1]] = self:GetChecked() and true or false
+			if o[1] == "mini" then ns.ShareButton() elseif o[1] == "frame" then ns.WearFrames() end
+			ns.Refresh()
+		end)
+		c.str = c:CreateFontString(nil, "OVERLAY", i == 1 and "GameFontNormal" or "GameFontHighlight")
+		c.str:SetPoint("LEFT", c, "RIGHT", 4, 0)
+		c.str:SetText(o[2])
+	end
+	local who = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
+	who:SetSize(312, 22)
+	who:SetPoint("BOTTOMLEFT", 14, 34)
+	who:SetScript("OnClick", function()
+		ns.db.tank = NEXT[ns.db.tank] or "form"
+		who:SetText(SAYS[ns.db.tank])
+		ns.Refresh()
+	end)
+	options.who = who
+	local v = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	v:SetPoint("BOTTOMRIGHT", -14, 14)
+	v:SetText("v" .. ns.VERSION)
+	function options.sync()
+		for i, o in ipairs(LIST) do
+			ticks[i]:SetChecked(ns.db[o[1]])
+			ticks[i]:SetAlpha((i == 1 or ns.db.on or o[1] == "mini" or o[1] == "frame") and 1 or 0.5)
+		end
+		who:SetText(SAYS[ns.db.tank] or SAYS.form)
+	end
+	if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, "ThreatlightOptions") end
+end
+function ns.ToggleOptions()
+	if not ns.db then return end
+	if not options then make() end
+	options.sync()
+	options:SetShown(not options:IsShown())
+end
+
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_LOGIN")
+f:SetScript("OnEvent", function(_, e)
+	if e == "PLAYER_LOGIN" then
+		ThreatlightDB = ThreatlightDB or {}
+		ns.db = ThreatlightDB
+		for k, v in pairs(DEFAULTS) do if ns.db[k] == nil then ns.db[k] = v end end
+		ns.PlaceButton()
+		ns.StartPlates()
+		f:RegisterEvent("PLAYER_ENTERING_WORLD")
+	end
+	ns.Refresh()
+end)
+ns.Menu({ name = "Threatlight", order = 6.5, db = function() return ns.db end, { function() return ns.db.on and "Turn off" or "Turn on" end, function() switch() end }, { "Options", function() ns.ToggleOptions() end } })

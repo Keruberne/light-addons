@@ -12,7 +12,7 @@ if ($env:LIGHT_ZIP) { $url = $env:LIGHT_ZIP }
 $voiceUrl = "https://github.com/Keruberne/light-addons/archive/refs/heads/voice.zip"
 $voiceToc = "https://raw.githubusercontent.com/Keruberne/light-addons/voice/Pathlight_Voice/Pathlight_Voice.toc"
 if ($env:LIGHT_VOICE) { $voiceUrl = $env:LIGHT_VOICE; $voiceToc = $env:LIGHT_VOICETOC }
-$addons = "Pathlight", "Lootlight", "Professionlight", "Talentlight", "Encounterlight", "Combolight", "Friendlight" # An'she UI is a choice: see below
+$addons = "Pathlight", "Lootlight", "Professionlight", "Talentlight", "Encounterlight", "Combolight", "Friendlight", "Threatlight" # An'she UI is a choice: see below
 $data = Join-Path $env:LOCALAPPDATA "LightAddons"
 $conf = Join-Path $data "folder.txt"
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("light-" + [guid]::NewGuid().ToString("N"))

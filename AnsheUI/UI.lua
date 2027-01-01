@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.3.10"
+ns.VERSION = "0.3.11"
 function AnsheUI_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\AnsheUI\\"
 local DEFAULTS = { plates = true, tank = "form", bars = true, barScale = 1, far = true, quest = true, health = true, words = true, faces = false, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
@@ -129,6 +129,9 @@ local function hush()
 		if quiet then pcall(g.UnregisterEvent, g, e)
 		elseif GetCVarBool and GetCVarBool("lossOfControl") then pcall(g.RegisterUnitEvent, g, e, "player") end
 	end
+end
+function ns.Resting() -- Threatlight is there: the plates are its own
+	return C_AddOns and C_AddOns.IsAddOnLoaded and readable(call(C_AddOns.IsAddOnLoaded, "Threatlight")) == true or false
 end
 function ns.Refresh()
 	if not ns.db then return end

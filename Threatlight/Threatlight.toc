@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Threatlight
+## Notes: Who has the threat, in colour on the name plates of enemies. With health, quest enemies, elite and rare.
+## Version: 0.1.0
+## X-License: GPL-3.0-only
+## SavedVariables: LightLang
+## SavedVariablesPerCharacter: ThreatlightDB
+## AddonCompartmentFunc: Threatlight_OnCompartment
+
+Menu.lua
+Svenska.lua
+UI.lua
+Plates.lua

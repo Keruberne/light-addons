@@ -1,6 +1,6 @@
 # Light addons
 
-Eight small addons for World of Warcraft: Forever (Horde, English game client). They are light on the computer, work together, and everything can be turned off in their options.
+Nine small addons for World of Warcraft: Forever (Horde, English game client). They are light on the computer, work together, and everything can be turned off in their options.
 
 They speak English or Swedish: press the button by the minimap, then **Language**. Names of quests, enemies and items stay English, as in the game.
 
@@ -13,6 +13,7 @@ They speak English or Swedish: press the button by the minimap, then **Language*
 | **Encounterlight** | Dungeon tips for each boss, and a warning when enemies cast |
 | **Combolight** | Combo points as five lights below your character, for rogues and druids in cat form; warns a druid when mana is too low to change form |
 | **Friendlight** | Shows who is a friend, a guild member or somebody you have played with before: over their head and in the tooltip |
+| **Threatlight** | Colours on the name plates of enemies: who has the threat, which ones your quests want, elite and rare. Off until you turn it on |
 | **An'she UI** (optional) | Bars for you and your target, threat colours, faces and marks on the plates of enemies, and clear signs when you are stunned or hidden |
 
 ## Install and update on Linux
