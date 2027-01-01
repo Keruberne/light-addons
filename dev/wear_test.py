@@ -35,4 +35,18 @@ fire('BANKFRAME_OPENED'); get(2); fire('BANKFRAME_CLOSED'); g.RUN(); fire('BAG_U
 ns.db.wear=False; get(4); assert g.WORN[10]==1
 # what lay there at login is not new; refused by the game: said once
 lua,g,ns,fire=go({10:1}); g.OK=False; get(2); s=strip(g.SAY[len(g.SAY)]); print(s,len(g.EQ)); assert 'Do it yourself' in s and len(g.EQ)<=4; n=len(g.EQ); fire('BAG_UPDATE_DELAYED'); g.RUN(); assert len(g.EQ)==n
+# nothing worn there: also what binds when put on, and the game's question is answered; the slot of another is not touched
+def boe(worn,ask=True,quality=2):
+    global lua,g,ns,fire
+    lua,g,ns,fire=go(worn)
+    lua.execute("""PEND=nil HID=0 local eq=C_Item.EquipItemByName C_Item.EquipItemByName=function(l,s) PEND={l,s} ASKS=(ASKS or 0)+1 FIREB(s) end EquipPendingItem=function(s) if GRANT and PEND and PEND[2]==s then eq(PEND[1],s) end end StaticPopup_Hide=function() HID=HID+1 end
+    local gi=C_Item.GetItemInfo C_Item.GetItemInfo=function(l) local r={gi(l)} if not r[1] then return end r[3]=QUAL return unpack(r,1,14) end""")
+    g.FIREB=lambda s: fire('EQUIP_BIND_CONFIRM',s); g.GRANT=ask; g.QUAL=quality
+boe({}); get(4,False); assert g.WORN[10]==4 and g.HID==1 and 'Great Gloves' in strip(g.SAY[len(g.SAY)])
+fire('EQUIP_BIND_CONFIRM',10); assert g.WORN[10]==4 # a question of the player's own is left to him
+boe({10:1}); get(4,False); assert g.WORN[10]==1 and not g.ASKS
+boe({},quality=3); get(4,False); assert g.WORN[10] is None and not g.ASKS
+boe({}); ns.db.bare=False; get(4,False); assert not g.ASKS
+boe({}); lua.execute('Auctionator={API={v1={GetAuctionPriceByItemID=function() return 20000 end}}}'); get(4,False); assert not g.ASKS
+boe({},ask=False); get(4,False); assert g.WORN[10] is None and g.ASKS==1 and g.HID==0 # refused: asked once, the game's window stays
 print('wear ok')

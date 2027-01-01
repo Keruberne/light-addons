@@ -11,7 +11,7 @@ lua.execute('''FS={} local mc=CreateFrame function CreateFrame(k,n,...) local f=
 run(open('Lootlight/Help.lua').read(),'@Help')
 ns.ToggleHelp(); h=g.LootlightHelp; assert h.shown
 on=lambda: [f.text for f in g.FS.values() if f.text in('|cff66ff66On|r','|cff999999Off|r')]
-a=on(); print(a); assert len(a)==4; ns.ToggleHelp(); assert not h.shown
+a=on(); print(a); assert len(a)==5; ns.ToggleHelp(); assert not h.shown
 ns.db.sell=not ns.db.sell; ns.ToggleHelp(); assert h.shown and on()!=a; ns.ToggleHelp()
 g.SlashCmdList.LOOTLIGHT('help'); assert h.shown; g.SlashCmdList.LOOTLIGHT('help'); assert not h.shown
 n=len(list(g.frames.values())); ns.ToggleHelp(); assert len(list(g.frames.values()))==n # built once

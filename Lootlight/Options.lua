@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.35.1"
+ns.VERSION = "0.36.0"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -129,6 +129,7 @@ local function build()
 	check("learn", "Learn from what I sell and buy back")
 	check("room", "Warn when the bags fill up")
 	check("wear", "Put on clear upgrades that are bound to me")
+	check("bare", "And BoE gear where I wear nothing at all")
 	check("drop", "Bags full: show the cheapest thing to throw away")
 	check("auction", "Show what to sell at the Auction House")
 	check("purse", "Count what I sell and pay for repairs", ns.Redraw)

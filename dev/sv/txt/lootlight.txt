@@ -459,3 +459,5 @@ It never rolls, buys, sends or deletes anything without your click.	Den tärning
 Everything can be turned off there.	Allt går att stänga av där.
 On	På
 Off	Av
+And BoE gear where I wear nothing at all	Och BoE-utrustning där jag inte har något på mig
+Puts on BoE gear where you wear nothing. Never rare things, or worth a gold	Tar på BoE-utrustning där du inte har något på dig. Aldrig sällsynta saker, eller sådant som är värt ett guld

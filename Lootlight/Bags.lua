@@ -1399,18 +1399,27 @@ end
 ---------------------------------------------------------------- putting on what is clearly better
 -- Only new things that are bound to the character already: never something that could still be sold or given away,
 -- never what was taken off or out of the bank, nothing in place of an item with an effect of its own.
+-- One exception, with an option of its own: where nothing is worn at all, ordinary armour that binds when it is put on.
 local known, first = {}, true
 local queue, busy = {}, false
 local function away() -- a window is open through which old things come back
 	return banking or open(MerchantFrame) or open(MailFrame) or open(TradeFrame) or false
 end
-local function better(link) -- -> verdict when it is worth putting on by itself
+local DEAR = 10000 -- copper: what brings a gold or more is left to be sold
+local function bare(link, v) -- not bound yet: only on an empty place, and nothing rare or dear
+	local _, _, quality, _, _, _, _, _, _, _, _, class = C_Item.GetItemInfo(link)
+	return ns.db.bare and class == 4 and (readable(quality) or 9) <= 2 and not readable(GetInventoryItemLink("player", v.slot))
+		and not (ns.db.mine and ns.db.mine[tonumber(link:match("item:(%d+)"))]) and (ns.Market(link) or 0) < DEAR
+end
+local binding -- the place that is being filled with something that binds: the game asks first
+local function better(link, free) -- -> verdict when it is worth putting on by itself
 	local _, _, _, _, min, _, _, _, loc = C_Item.GetItemInfo(link)
 	if loc == "INVTYPE_TRINKET" or loc == "INVTYPE_RELIC" or ns.PlaysSecond() then return nil end
 	local v = ns.Judge(link)
 	if v == false then return false end
 	if not v or v.kind ~= "up" or v.slight or not v.slot or v.pct and v.pct < 10 then return nil end
 	if (tonumber(readable(min)) or 0) > (readable(UnitLevel("player")) or 1) or v.text:find(", learn ", 1, true) or v.text:find(", from level", 1, true) then return nil end
+	if free and not bare(link, v) then return nil end
 	for _, slot in ipairs(v.slot == 16 and { 16, 17 } or { v.slot }) do
 		local old = readable(GetInventoryItemLink("player", slot))
 		if old then
@@ -1425,7 +1434,7 @@ local function putOn()
 	if busy or #queue == 0 or not ns.db.wear then if not ns.db.wear then queue = {} end return end
 	if InCombatLockdown() or away() or readable(UnitIsDeadOrGhost("player")) then return end -- tried again after it
 	local e = queue[1]
-	local v = better(e.link)
+	local v = better(e.link, e.free)
 	if v == false and e.tries < 5 then
 		e.tries, busy = e.tries + 1, true
 		return C_Timer.After(0.5, function() busy = false; putOn() end)
@@ -1435,14 +1444,19 @@ local function putOn()
 	local equip = C_Item.EquipItemByName or EquipItemByName
 	if not equip then queue = {} return end
 	e.tries, busy = e.tries + 1, true
+	binding = e.free and v.slot or nil
 	pcall(equip, e.link, v.slot)
 	C_Timer.After(1, function()
-		busy = false
-		if readable(GetInventoryItemLink("player", v.slot)) == e.link then
+		busy, binding = false, nil
+		-- Bound now, its link may read a little differently: the same number will do.
+		local on = readable(GetInventoryItemLink("player", v.slot))
+		if on == e.link or e.free and on and on:match("item:(%d+)") == e.link:match("item:(%d+)") then
+			if e.free and StaticPopup_Hide then pcall(StaticPopup_Hide, "EQUIP_BIND") end
 			table.remove(queue, 1)
 			local much = v.pct and (" (+%d%%)"):format(v.pct + 0.5) or ""
 			print("|cffffd100Lootlight:|r |cff4de06aequipped|r " .. e.link .. much .. (old and " instead of " .. old or "") .. ".")
 			if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, ns.T("Equipped " .. (e.link:match("%[(.-)%]") or "it") .. much), 0.3, 0.9, 0.4) end
+		elseif e.free then table.remove(queue, 1) -- the game's own question stands there: the player answers it
 		elseif e.tries >= 4 then
 			table.remove(queue, 1)
 			print("|cffffd100Lootlight:|r " .. e.link .. " is better than yours" .. (v.pct and (" (+%d%%)"):format(v.pct + 0.5) or "") .. ", but I could not put it on. Do it yourself.")
@@ -1450,6 +1464,11 @@ local function putOn()
 		if #queue > 0 then C_Timer.After(e.tries > 0 and 1 or 0, putOn) end
 	end)
 end
+local asked = CreateFrame("Frame")
+pcall(asked.RegisterEvent, asked, "EQUIP_BIND_CONFIRM")
+asked:SetScript("OnEvent", function(_, _, slot)
+	if binding and readable(slot) == binding and EquipPendingItem then pcall(EquipPendingItem, binding) end -- only what was put on right here
+end)
 local function arrivals()
 	if not ns.db or not ns.Specs[ns.class] or not C_Container then return end
 	local C = C_Container
@@ -1464,7 +1483,8 @@ local function arrivals()
 			if link and not known[link] then
 				known[link] = true
 				local _, _, _, _, _, _, _, _, loc = C_Item.GetItemInfo(link)
-				if ns.db.wear and not first and not away() and readable(i.isBound) and loc ~= "" and #queue < 6 then queue[#queue + 1] = { link = link, tries = 0 } end
+				local bound = readable(i.isBound)
+				if ns.db.wear and not first and not away() and (bound or ns.db.bare and bound == false) and loc ~= "" and #queue < 6 then queue[#queue + 1] = { link = link, tries = 0, free = not bound } end
 			end
 		end
 	end

@@ -25,6 +25,7 @@ local PAGE = {
 	{ on = "junk", "Sells grey junk when you open a vendor" },
 	{ on = "repair", "Repairs your gear when a vendor can" },
 	{ on = "wear", "Puts on clear upgrades that are bound to you" },
+	{ on = "bare", "Puts on BoE gear where you wear nothing. Never rare things, or worth a gold" },
 	{ mark = "", "It never rolls, buys, sends or deletes anything without your click." },
 }
 local function lay() -- the words of some languages need two lines
