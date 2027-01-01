@@ -17,7 +17,7 @@ def check(e,s):
     assert i==len([x for x in k if x[0]=='%']),('number of placeholders',e,s)
 def build():
     common=pairs('common.txt')
-    for a in ('Pathlight','Lootlight','Professionlight','Talentlight','Encounterlight','Combolight'):
+    for a in ('Pathlight','Lootlight','Professionlight','Talentlight','Encounterlight','Combolight','AnsheUI'):
         L=pairs(a.lower()+'.txt'); 
         if a=='Pathlight': L+=pairs('notes.txt')
         have={e for e,_ in L}; L+=[(e,s) for e,s in common if e not in have]

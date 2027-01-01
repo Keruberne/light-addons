@@ -1,0 +1,18 @@
+Drag the signs to where you want them. They stay put when this window is closed.	Dra tecknen dit du vill ha dem. De stannar där när du stänger fönstret.
+Colour of the threat on the plates	Hotets färg på fiendernas skyltar
+Words on the plates too	Ord på skyltarna också
+Faces beside the plates	Ansikten bredvid skyltarna
+Face only on my target	Ansikte bara på mitt mål
+Mark elite and rare	Märk elit och sällsynta
+Sign when you are stunned or asleep	Tecken när du är bedövad eller sover
+Sign when you are hidden	Tecken när du är gömd
+Flash red when you are no longer hidden	Blinka rött när du inte är gömd längre
+Stunned	Bedövad
+No control	Ingen kontroll
+Prowl	Smyger
+Stealth	Smyger
+Seen!	Upptäckt!
+on you	på dig
+on a friend	på en vän
+slipping away	tappar den
+careful	försiktigt

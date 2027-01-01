@@ -1,6 +1,6 @@
 # Light addons: how to work on them
 
-Six addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lootlight, Professionlight, Talentlight, Encounterlight, Combolight. This repository is public: no names of people, characters or places from the owner's life in code, tests, comments or commits.
+Seven addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lootlight, Professionlight, Talentlight, Encounterlight, Combolight, An'she UI (folder AnsheUI). This repository is public: no names of people, characters or places from the owner's life in code, tests, comments or commits.
 
 ## Start
 1. `bash dev/setup.sh` lays out `/home/claude/build`, where the work is done. Polestar goes to `/home/claude/src/polestar` (setup says how).
@@ -14,8 +14,9 @@ Six addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lo
 - Secret values: in fights (health and mana always) the game gives values that may only be passed on: `SetText`, `SetFormattedText`, `SetAlpha`, curves. No `if v`, no comparing, no joining. Use `ns.readable()` first. Names, GUIDs and spells of enemies can be secret too.
 - Characters have surnames; shared data is keyed name-realm-surname. `*DB` is per character, `*Account` is shared.
 - World x is north and y is west. `NS.F[map]` = continent, left, right, top, bottom.
-- `ns.Menu` in Menu.lua is the same file in all six and is loaded first.
+- `ns.Menu` in Menu.lua is the same file in all seven and is loaded first.
 - `GetItemCount(id, true)` counts the bank too.
+- Plates: AnsheUI dresses the game's own (`plate.UnitFrame.HealthBarsContainer.healthBar`), it never replaces them. The threat of the player on a plate is mostly not secret; loss of control always is: hand the duration object on.
 - A number that may be secret can still be shown: a status bar from n-1 to n lights up by itself (Combolight). The game's own interface code: https://github.com/Gethe/wow-ui-source, branch `forever`.
 
 ## What builds what
@@ -30,6 +31,7 @@ Six addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lo
 | prof.py, made.py | Professionlight/Data.lua. Its last block, `ns.DishText`, was made from food.py by hand: keep it when prof.py is run again |
 | live.py, talents.py, train.py | Talentlight |
 | tank.py, with Encounterlight/source/*.txt | Encounterlight/Data.lua |
+| ansheart.py | the pictures in AnsheUI |
 | sv/build.py, from sv/txt/*.txt | Svenska.lua in every addon |
 | nav.py | Polestar's walking router, offline |
 

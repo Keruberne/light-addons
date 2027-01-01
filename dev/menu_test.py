@@ -52,6 +52,6 @@ shot('DRUID','Tauren',16,'class/druid/aquatic-form',done,'/tmp/menu_druid.png')
 print('menu ok')
 # the button's picture is there, in whichever addon makes it
 import re,os
-for a in 'Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight'.split():
+for a in 'Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI'.split():
     assert re.search(r'AddOns\\\\" \.\. addon \.\. "\\\\sun\.tga',open('/home/claude/build/%s/Menu.lua'%a).read()) and open('/home/claude/build/%s/sun.tga'%a,'rb').read()[12:17]==bytes([64,0,64,0,32])
 print('picture ok')

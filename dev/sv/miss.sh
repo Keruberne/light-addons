@@ -4,7 +4,7 @@ rm -rf /tmp/svb /tmp/miss.txt; cp -r /home/claude/build /tmp/svb; cd /tmp/svb; r
 sed -i 's#/home/claude/build#/tmp/svb#g' *.py sv/*.py
 cat >> /tmp/miss.lua <<'L'
 L
-for a in Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight; do cat >> $a/Menu.lua <<'L'
+for a in Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI; do cat >> $a/Menu.lua <<'L'
 do
 	local T, on = ns.T, {}
 	M.miss = function(s) if not on[s] then on[s] = true; local f = io.open("/tmp/miss.txt", "a"); f:write(ADDONNAME .. "\t" .. s .. "\n"); f:close() end end
