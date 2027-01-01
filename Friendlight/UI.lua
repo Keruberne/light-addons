@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.4.2"
+ns.VERSION = "0.4.3"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -50,20 +50,76 @@ local function note() -- who is in the group now; not in a raid, where nobody kn
 	here = with
 	if added then tidy(people) end
 end
+-- The game keeps a list of its own, "Recent Allies" in the friends window, also from before this addon was there. Of its kinds of
+-- meetings these are a group (Enum.RolodexType): party, kill, dungeon, delve, arena, battleground. Not raids, trades or whispers.
+local GROUP = { [1] = true, [11] = true, [12] = true, [15] = true, [16] = true, [17] = true }
+local function latest(d, at, where) -- -> when and where, if the game knows of a later time than that
+	local l = type(d) == "table" and type(d.interactionData) == "table" and d.interactionData.interactions
+	local found = false
+	for _, e in ipairs(type(l) == "table" and l or {}) do
+		local t, kind = readable(e.timestamp), readable(e.type)
+		if type(t) == "number" and (kind == nil or GROUP[kind]) and t > (at or 0) + (found and 0 or LONG) then
+			local c = type(e.contextData) == "table" and readable(e.contextData.locationName)
+			at, where, found = t, c and c ~= "" and c or readable(e.description) or nil, true
+		end
+	end
+	return at, where, found
+end
+-- What it knows is taken over into our notes whenever it has been loaded.
+function ns.Learn()
+	local A = C_RecentAllies
+	if not (FriendlightAccount and ask(A and A.IsRecentAllyDataReady)) then return end
+	local ok, l = pcall(A.GetRecentAllies)
+	if not ok or type(l) ~= "table" then return end
+	local people = FriendlightAccount.people
+	for _, d in ipairs(l) do
+		local id = type(d) == "table" and type(d.characterData) == "table" and readable(d.characterData.guid)
+		if id then
+			local p = people[id]
+			local at, where, found = latest(d, p and p.at, p and p.where)
+			if found then people[id] = { n = p and p.n or 1, at = at, where = where, game = true }
+			elseif p and not p.game and type(d.interactionData) == "table" then p.game = true end
+		end
+	end
+	tidy(people)
+	return true
+end
+-- The game loads its list only when asked. Whether an addon may ask is not certain: the first time is when the options are opened,
+-- after that at each login if it went well, and never again if the game refused it.
+function ns.AskGame(click)
+	local A, acc = C_RecentAllies, FriendlightAccount
+	if not (A and A.TryRequestRecentAlliesData) or not acc or acc.ask == "no" or not (click or acc.ask == "yes") then return end
+	if InCombatLockdown and InCombatLockdown() or ask(A.IsSystemEnabled) == false then return end
+	ns.asked = true
+	pcall(A.TryRequestRecentAlliesData)
+end
+do
+	local f = CreateFrame("Frame")
+	for _, e in ipairs({ "RECENT_ALLIES_DATA_READY", "RECENT_ALLIES_CACHE_UPDATE", "ADDON_ACTION_FORBIDDEN", "ADDON_ACTION_BLOCKED" }) do pcall(f.RegisterEvent, f, e) end
+	local due = false
+	f:SetScript("OnEvent", function(_, e, who, what)
+		if not FriendlightAccount or not ns.db then return end
+		if e:find("^ADDON") then
+			if who == "Friendlight" and ns.asked and (not what or tostring(what):find("Recent") or tostring(what):find("UNKNOWN")) then FriendlightAccount.ask = "no"; ns.asked = nil end
+		elseif not due then -- it comes in bursts
+			due = true
+			C_Timer.After(1, function()
+				due = false
+				if not ns.Learn() then return end
+				if ns.asked and FriendlightAccount.ask ~= "no" then FriendlightAccount.ask = "yes" end
+				ns.Refresh()
+				if ns.Count then ns.Count() end
+			end)
+		end
+	end)
+end
 -- The last time together, by our own notes or by the game's list, whichever is newer. -> when, where, how often
 local function together(id)
 	local p = FriendlightAccount.people[id]
 	local at, where, n = p and p.at, p and p.where, p and p.n
 	local A = C_RecentAllies
 	local ok, d = pcall(A and A.GetRecentAllyByGUID or tostring, id)
-	local l = ok and type(d) == "table" and type(d.interactionData) == "table" and d.interactionData.interactions
-	for _, e in ipairs(type(l) == "table" and l or {}) do
-		local t = readable(e.timestamp)
-		if type(t) == "number" and t > (at or 0) + LONG then
-			local c = type(e.contextData) == "table" and readable(e.contextData.locationName)
-			at, where = t, c and c ~= "" and c or readable(e.description) or nil
-		end
-	end
+	if ok then at, where = latest(d, at, where) end
 	return at, where, n
 end
 local function ago(at)
@@ -386,11 +442,12 @@ local function make()
 	local v = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	v:SetPoint("BOTTOMRIGHT", -14, 16)
 	v:SetText("v" .. ns.VERSION)
-	options:SetScript("OnShow", function()
-		local n = 0
-		for _ in pairs(FriendlightAccount.people) do n = n + 1 end
-		count:SetText(("People remembered from your groups: %d"):format(n))
-	end)
+	function ns.Count()
+		local n, game = 0, 0
+		for _, p in pairs(FriendlightAccount.people) do n, game = n + 1, game + (p.game and 1 or 0) end
+		count:SetText(("People remembered from your groups: %d, of them %d by the game"):format(n, game))
+	end
+	options:SetScript("OnShow", function() ns.Count(); ns.AskGame(true) end)
 	if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, "FriendlightOptions") end
 end
 function ns.ToggleOptions()
@@ -477,6 +534,8 @@ f:SetScript("OnEvent", function(_, e, unit)
 			print("|cff86c4ffFriendlight:|r point at players to see whether you know them. For signs over their heads, turn on name plates in its options.")
 		end
 		note()
+		ns.Learn()
+		C_Timer.After(8, function() ns.AskGame() end)
 	elseif e == "NAME_PLATE_UNIT_ADDED" then release(unit); ns.Write(unit); check(unit)
 	elseif e == "NAME_PLATE_UNIT_REMOVED" then release(unit); ns.Erase(unit)
 	elseif e == "GROUP_ROSTER_UPDATE" or e == "PLAYER_ENTERING_WORLD" or e == "ZONE_CHANGED_NEW_AREA" then
