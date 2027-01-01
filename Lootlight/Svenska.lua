@@ -516,6 +516,7 @@ Fill it, and bring it to Dokimi at the Crossroads for Merchant's Favor. Or sell 
 About as good as yours, but cloth	Ungefär lika bra som din, men tyg
 About as good as yours, but leather	Ungefär lika bra som din, men läder
 About as good as yours, but mail	Ungefär lika bra som din, men ringbrynja
+Bear form	Björn
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

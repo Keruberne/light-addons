@@ -90,7 +90,7 @@ local function draw()
 	local list, late = {}, false
 	local function add(link, key, only)
 		local v = ns.Judge(link)
-		if v and v.kind ~= "up" then -- good for the second talent set?
+		if v and v.kind ~= "up" and (ns.Spec() or {}).key ~= "both" then -- good for the second talent set?
 			local w, name, has = ns.JudgeSecond(link)
 			if w and w.kind == "up" and not has then
 				if only ~= "roll" then v = { kind = "up", slight = true, text = "For " .. name .. ": " .. w.text }

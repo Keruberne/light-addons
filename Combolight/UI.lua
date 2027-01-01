@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.3.10"
+ns.VERSION = "0.3.11"
 function Combolight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 local class = select(2, UnitClass("player"))
 if class ~= "ROGUE" and class ~= "DRUID" then return end -- nothing to count: no frame, no event

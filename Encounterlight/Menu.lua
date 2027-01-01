@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 13
+local VERSION = 14
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -127,11 +127,11 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		most(2, rest)
 		if name then most(3, top, name) end
 		local fps = GetFramerate and GetFramerate() or 0
-		-- In the background the game holds itself back to a number of its own (30): that is no drop, nor is the way there and back. So
+		-- In the background the game holds itself back to a number of its own (30, seen as 32): that is no drop, nor is the way there and back. So
 		-- whatever is found waits for three seconds, and is forgotten when the player turns out to have left the game.
 		local t, cvar = GetTime(), C_CVar and C_CVar.GetCVar
 		local back = cvar and cvar("useMaxFPSBk") == "1" and tonumber(cvar("maxFPSBk") or "")
-		if back and math.abs(fps - back) <= 1.5 then watch.away, watch.pend, watch.lowest, watch.top = t, {}, watch.low, {}; for k, v in pairs(watch.most) do watch.top[k] = v end end
+		if back and math.abs(fps - back) <= 4 then watch.away, watch.pend, watch.lowest, watch.top = t, {}, watch.low, {}; for k, v in pairs(watch.most) do watch.top[k] = v end end
 		if not quiet and fps > 0 and not (watch.away and t < watch.away + 3) then
 			if fps < (watch.lowest or 9999) - 0.5 then watch.lowest = fps; watch.pend[#watch.pend + 1] = { t = t, low = fps, at = spot() } end
 			if watch.mean and fps < watch.mean * 0.5 then drop(("%.0f FPS"):format(fps), v) end

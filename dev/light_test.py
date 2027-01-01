@@ -48,7 +48,7 @@ def fps(n,sec=1):
     for _ in range(int(sec*2)): g.CLOCK+=.5; tk(w)
 fps(144,5); assert 'Questie' in w.tail[2][1].text and w.tail[1][3].text=='3.0%'; fps(100); fps(144,4); print(w.tail[3][3].text,w.tail[4][1].text); assert w.tail[3][3].text=='lowest 100' and 'Silverpine 59.5, 77.4' in w.tail[4][1].text and len(list(w.drops.values()))==0
 g.CV={'useMaxFPSBk':'1','maxFPSBk':'30'}; lua.execute('C_CVar=C_CVar or {} C_CVar.GetCVar=function(k) return CV[k] end'); g.CV=lua.table_from({'useMaxFPSBk':'1','maxFPSBk':'30'})
-fps(70,.5); fps(45,.5); fps(30,20); fps(60,.5); fps(144,8); assert w.tail[3][3].text=='lowest 100' and len(list(w.drops.values()))==0   # tabbed out and back
+fps(70,.5); fps(45,.5); fps(32.4,20); fps(144,8); fps(70,.5); fps(45,.5); fps(30,20); fps(60,.5); fps(144,8); assert w.tail[3][3].text=='lowest 100' and len(list(w.drops.values()))==0   # tabbed out and back
 fps(50); fps(144,5); g.CLOCK+=10; w.onOnUpdate(w,.3); fps(144,5); D=[[d[1],d[2]] for d in w.drops.values()]; print(D); assert w.tail[3][3].text=='lowest 50' and D[0][0].startswith('stood still 0.30') and D[1][0]=='50 FPS'
 w.onOnEnter(w); w.onOnLeave(w)
 ''',globals()); assert w.lines[1][3].text=='0.1%' and w.sum[2].text=='0.5%' and len(list(w.lines.values()))==len(ALL)

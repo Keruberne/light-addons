@@ -543,6 +543,17 @@ function ns.JudgeSecond(link)
 		as = nil
 		if ok and w and w.kind == "up" then return w, "Cat form" end
 	end
+	-- Chosen as both: what makes one of the two better is kept for an evening as just that one (a ring for the tank).
+	if (not v or v.kind ~= "up" and not has) and not as and ns.class == "DRUID" and (ns.Spec() or {}).key == "both" then
+		for _, s in ipairs(ns.Specs.DRUID) do
+			if s.key == "bear" or s.key == "feral" then
+				as, twice = s, true -- twice: the other form isn't asked again
+				local ok, w = pcall(ns.Judge, link)
+				as, twice = nil, nil
+				if ok and w and w.kind == "up" then return w, s.key == "bear" and "Bear form" or "Cat form" end
+			end
+		end
+	end
 	return v, name, has
 end
 function seconds(link)

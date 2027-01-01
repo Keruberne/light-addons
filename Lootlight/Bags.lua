@@ -1997,7 +1997,7 @@ f:SetScript("OnEvent", function(_, e, slot)
 		opened = false
 	elseif box and box:IsShown() and not pending then
 		pending = true
-		C_Timer.After(0.2, function() pending = false; draw() end)
+		C_Timer.After(MerchantFrame and MerchantFrame:IsShown() and 0.7 or 0.2, function() pending = false; draw() end) -- while things are sold one after the other, not after each
 	end
 end)
 -- Whether the tooltip says that the thing is bound to the character.
