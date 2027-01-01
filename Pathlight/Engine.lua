@@ -1578,22 +1578,81 @@ local function waits(db, i, rows)
 		if g.k == "A" and walkers[ns.steps][g.q] and ns.Near(g, 1200) and not onQuest(g.q) and not completed(g.q) then return a.step end
 	end
 end
--- What a quest shown here needs, and lies in the bank: said while one can still fetch it.
+-- What a quest asks for and lies in the bank. -> its name, or nil
+function ns.InBank(q)
+	local fn = (C_Item and C_Item.GetItemCount) or GetItemCount
+	for _, o in ipairs(fn and QL.GetQuestObjectives and QL.GetQuestObjectives(q) or {}) do
+		local text = readable(o.type) == "item" and readable(o.text)
+		local name = type(text) == "string" and (text:match("^%d+/%d+ (.+)$") or text:match("^(.-):? *%d+/%d+$"))
+		if name then
+			-- By name the game only knows what it has seen since the login: so the number is kept.
+			local ids = ns.db.itemIds or {}
+			ns.db.itemIds = ids
+			if not ids[name] and C_Item and C_Item.GetItemInfoInstant then ids[name] = tonumber(readable((C_Item.GetItemInfoInstant(name)))) end
+			local what = ids[name] or name
+			if (tonumber(readable(fn(what, true))) or 0) > (tonumber(readable(fn(what))) or 0) then return name end
+		end
+	end
+end
+-- Said in the tip of the quest while one can still fetch it.
 function ns.Banked(rows, hints)
-	local fn, had = (C_Item and C_Item.GetItemCount) or GetItemCount, {}
-	for _, r in ipairs(fn and rows or {}) do
+	local had = {}
+	for _, r in ipairs(rows) do
 		local g = r.goal
 		if r.state == "open" and g and (g.k == "T" or g.k == "C") and g.q and not had[g.q] then
 			had[g.q] = true
-			for _, o in ipairs(QL.GetQuestObjectives and QL.GetQuestObjectives(g.q) or {}) do
-				local text = readable(o.type) == "item" and readable(o.text)
-				local name = type(text) == "string" and (text:match("^%d+/%d+ (.+)$") or text:match("^(.-):? *%d+/%d+$"))
-				if name and (tonumber(readable(fn(name, true))) or 0) > (tonumber(readable(fn(name))) or 0) then
-					hints[#hints + 1] = ("|cffff9040%s is in your bank.|r You need it for this quest."):format(name)
+			local name = ns.InBank(g.q)
+			if name then hints[#hints + 1] = ("|cffff9040%s is in your bank.|r You need it for this quest."):format(name) end
+		end
+	end
+end
+-- The quests of the log that the path comes to next: what is shown now and the next fifteen stops. By number and by title.
+local soon, soonAt, soonPos = nil, nil, nil
+function ns.Soon(fresh)
+	if soon and not fresh and soonPos == ns.db.pos and GetTime() - soonAt < 10 then return soon end
+	soon, soonAt, soonPos = { list = {} }, GetTime(), ns.db.pos
+	local function add(g)
+		if (g.k == "T" or g.k == "C") and g.q and not soon[g.q] and onQuest(g.q) then
+			soon[g.q] = true
+			soon.list[#soon.list + 1] = g.q
+			local e = QL.GetTitleForQuestID and readable(QL.GetTitleForQuestID(g.q))
+			if type(e) == "string" then soon[e] = true end
+		end
+	end
+	for _, r in ipairs(ns.cur and ns.rows or {}) do if r.goal then add(r.goal) end end
+	local n, places = 0, {}
+	for i = ns.db.pos or 1, #(ns.steps or {}) do
+		local step = ns.steps[i]
+		if not ns.db.skip[i] and applies(step) then
+			local open = false
+			for _, g in ipairs(step) do
+				if g.q and not readable(QL.IsQuestFlaggedCompleted(g.q)) then
+					open = true
+					add(g)
+					local w = ns.Points(g)
+					if w and w[1] and w.c then places[#places + 1] = w end
 				end
+			end
+			if open then n = n + 1 end
+			if n >= 15 then break end
+		end
+	end
+	-- Finished ones of other sections, or passed already, that are handed in where the path comes by.
+	local function passing(step)
+		for _, g in ipairs(step) do
+			local w = g.k == "T" and g.q and not soon[g.q] and ready(g.q) and ns.Points(g)
+			for _, p in ipairs(w and w[1] and places or {}) do
+				if p.c == w.c and (p[1] - w[1]) ^ 2 + (p[2] - w[2]) ^ 2 < 1000 ^ 2 then add(g); break end
 			end
 		end
 	end
+	for _, step in ipairs(foreign()) do passing(step) end
+	for i = 1, (ns.db.pos or 1) - 1 do if applies(ns.steps[i]) then passing(ns.steps[i]) end end
+	return soon
+end
+function PathlightSoon(q) -- for Lootlight: does the path come to this quest soon? nil: not known
+	if not (ns.db and ns.steps and ns.cur) then return nil end
+	return ns.Soon()[q] or false
 end
 
 function ns.Refresh()

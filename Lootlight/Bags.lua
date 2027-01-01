@@ -64,7 +64,7 @@ end
 
 -- A quest in the log that this item belongs to, by what the game says: its item to use, or its name in what is to do.
 local function inLog(id, name)
-	local Q, near = C_QuestLog, nil
+	local Q, near, nearId = C_QuestLog, nil, nil
 	name = name:lower()
 	local words = {} -- the words that count: "Letter to Jin'Zil" is "Darsok's letter to Jin'Zil" in the quest
 	for w in name:gmatch("[^%s%-]+") do if #w >= 4 then words[#words + 1] = w end end
@@ -74,7 +74,7 @@ local function inLog(id, name)
 			local title = readable(e.title)
 			local fine, link = pcall(GetQuestLogSpecialItemInfo or tostring, i)
 			link = fine and readable(link)
-			if type(link) == "string" and link:find("item:" .. id .. ":", 1, true) then return title end
+			if type(link) == "string" and link:find("item:" .. id .. ":", 1, true) then return title, readable(e.questID) end
 			local got, list = pcall(Q.GetQuestObjectives, e.questID)
 			local read, story, todo = pcall(GetQuestLogQuestText or tostring, i)
 			local short = {}
@@ -84,13 +84,13 @@ local function inLog(id, name)
 			for _, o in ipairs(got and type(list) == "table" and list or {}) do add(o.text) end
 			local all = table.concat(short, "\n")
 			story = read and readable(story)
-			if all:find(name, 1, true) or type(story) == "string" and story:lower():find(name, 1, true) then return title end
+			if all:find(name, 1, true) or type(story) == "string" and story:lower():find(name, 1, true) then return title, readable(e.questID) end
 			local n = 0
 			for _, w in ipairs(words) do if all:find(w, 1, true) then n = n + 1 end end
-			if not near and n >= 2 and n == #words then near = title end
+			if not near and n >= 2 and n == #words then near, nearId = title, readable(e.questID) end
 		end
 	end
-	return near
+	return near, nearId
 end
 
 ---------------------------------------------------------------- the professions
@@ -598,8 +598,8 @@ function judge(link, count, bound, opens)
 	end
 	local w = wanted(id, level)
 	if w.starts then return say(w.starts.min > level and "keep" or "use", ("Starts the quest %s%s"):format(w.starts.title, w.starts.min > level and ", from level " .. w.starts.min or ": right-click it")) end
-	if w.now and w.now.n == 0 then local r = say("keep", "Use it for your quest " .. w.now.e.title); r.quest = w.now.e.title; return r end
-	if w.now then local r = say("keep", ("Your quest %s wants %s"):format(w.now.e.title, w.now.n > 1 and w.now.n .. " of them" or "it")); r.quest = w.now.e.title; return r end
+	if w.now and w.now.n == 0 then local r = say("keep", "Use it for your quest " .. w.now.e.title); r.quest, r.q = w.now.e.title, w.now.e.q; return r end
+	if w.now then local r = say("keep", ("Your quest %s wants %s"):format(w.now.e.title, w.now.n > 1 and w.now.n .. " of them" or "it")); r.quest, r.q = w.now.e.title, w.now.e.q; return r end
 	local gear = class == 2 or class == 4
 	if w.soon and not (gear and bound) then
 		local e, n = w.soon.e, w.soon.n
@@ -607,8 +607,8 @@ function judge(link, count, bound, opens)
 	end
 	if w.again and not gear and class ~= 7 then return say("keep", ("For the quest %s, which you can do again and again"):format(w.again.e.title)) end
 	if class == 12 then
-		local title = inLog(id, name)
-		if title then local r = say("keep", "For your quest " .. title); r.quest = title; return r end
+		local title, q = inLog(id, name)
+		if title then local r = say("keep", "For your quest " .. title); r.quest, r.q = title, q; return r end
 		if w.over and w.open then return say("ask", ("The quest %s is done, but %s wants it too, and you have not done that"):format(w.over.e.title, w.open.e.title)) end
 		if w.over then return say("go", ("Its quest is done: %s. Most likely safe to delete"):format(w.over.e.title)) end
 		if w.other then return say("ask", ("For the quest %s, which you don't have"):format(w.other.e.title)) end
@@ -854,7 +854,7 @@ local function collect()
 	for _, e in ipairs(at) do
 		local v = ns.Keep(e.link, e.n, e.bound, e.opens, e.spare)
 		if v then
-			if e.bank and v.quest and v.act == "keep" then v.act, v.text = "use", ("Take it with you: your quest %s needs it"):format(v.quest) end
+			if e.bank and v.quest and v.act == "keep" and ns.Planned(v.q, v.quest) then v.act, v.text = "use", ("Take it with you: your quest %s needs it"):format(v.quest) end
 			e.stay = v.bank -- its place is in the bank: dragged there by hand
 			e.text, e.dust, e.to, e.ah, e.worth, e.mine = v.text, v.dust, v.to, v.ah, v.worth, v.mine
 			e.price = (ns.Price(e.link) or 0) * e.n
@@ -1258,6 +1258,15 @@ local function fetch(e)
 		end
 	end
 end
+-- Does the player come to this quest soon? Pathlight knows; without it every quest counts, but not those of dungeons and raids.
+function ns.Planned(id, title)
+	local soon
+	if PathlightSoon then soon = PathlightSoon(id or title) end
+	if soon ~= nil then return soon end
+	local ok, tag = pcall(id and C_QuestLog and C_QuestLog.GetQuestTagInfo or tostring, id)
+	tag = ok and type(tag) == "table" and readable(tag.tagID)
+	return tag ~= 81 and tag ~= 62
+end
 -- What a quest in the log asks for and lies in the bank is named when the bank closes: once for each, until the next login.
 local told = {}
 local function forgotten()
@@ -1265,7 +1274,7 @@ local function forgotten()
 	if not (ns.db and ns.db.bank and count) then return end
 	for i = 1, Q and Q.GetInfo and Q.GetQuestObjectives and Q.GetNumQuestLogEntries and tonumber(readable((Q.GetNumQuestLogEntries()))) or 0 do
 		local e = Q.GetInfo(i)
-		if type(e) == "table" and not readable(e.isHeader) and readable(e.questID) then
+		if type(e) == "table" and not readable(e.isHeader) and readable(e.questID) and ns.Planned(readable(e.questID)) then
 			for _, o in ipairs(Q.GetQuestObjectives(e.questID) or {}) do
 				local text = readable(o.type) == "item" and readable(o.text)
 				local name = type(text) == "string" and (text:match("^%d+/%d+ (.+)$") or text:match("^(.-):? *%d+/%d+$"))

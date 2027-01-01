@@ -253,6 +253,7 @@ end
 function ns.SkipPath()
 	if ns.db.wish then ns.db.wish = nil; return true end
 	if ns.homing then ns.away = ns.away or {}; ns.away[ns.homing.key], ns.homing = true, nil; return true end
+	if ns.fetching then ns.away = ns.away or {}; ns.away[ns.fetching.key], ns.fetching = true, nil; return true end
 	if ns.errand then ns.errand, ns.sold = nil, GetTime(); return true end
 	if ns.book then ns.noBook = ns.noBook or {}; ns.noBook[ns.bookNow], ns.book = true, nil; return true end
 	if not ns.picking then return false end
@@ -316,6 +317,29 @@ local function homing(x, y, c)
 		say = ("Your Hearthstone is set to %s. Talk to %s to make %s your home again. Or press Skip."):format(bind, who, inn.text) }
 	ns.Alert(("Your Hearthstone is still set to %s."):format(bind))
 	return leg
+end
+
+-- In a town with a bank, and something for a quest that comes soon lies in it: there first.
+local BANKS = { -- continent, x, y, who
+	{ 1, 1627, -4376, "Karus" }, { 1, -1258, 20, "Torn" }, { 0, 1596, 240, "William Montague" }, { 1, -915, -3727, "Fuzruckle" }, { 1, -7206, -3830, "Gimblethorn" },
+	{ 1, 6783, -4680, "Izzy Coppergrab" }, { 0, -14424, 528, "Viznik Goldgrubber" } }
+local function fetch(x, y, c)
+	if not ns.db.bank or not ns.steps then return nil end
+	if InCombatLockdown and InCombatLockdown() then return ns.fetching end
+	local at
+	for _, b in ipairs(BANKS) do if b[1] == c and far(x, y, b[2], b[3]) < (ns.fetching and 500 or 400) then at = b; break end end
+	if not at then return nil end
+	for _, q in ipairs(ns.Soon().list) do
+		local key = "bank" .. q
+		local item = not (ns.away and ns.away[key]) and ns.InBank(q)
+		if item then
+			if ns.fetching and ns.fetching.key == key then return ns.fetching end
+			local title = (C_QuestLog.GetTitleForQuestID and readable(C_QuestLog.GetTitleForQuestID(q))) or "your quest"
+			ns.Alert(("%s is in the bank. Fetch it before you go: %s."):format(item, title))
+			return { c = c, at[2], at[3], key = key, npc = at[4], text = ("Bank: %s\n|cff999999fetch %s|r"):format(at[4], item),
+				say = ("First to the bank: fetch %s for %s. Or press Skip."):format(item, title) }
+		end
+	end
 end
 
 local WIDE = 800 -- yards, with full bags
@@ -1213,10 +1237,10 @@ end
 -- `now` is the present choice: it is kept unless another is clearly quicker, so the arrow does not waver.
 function plan(x, y, c, target, now)
 	ns.picking = nil
-	if UnitOnTaxi and readable(UnitOnTaxi("player")) then ns.homeward, ns.errand, ns.homing, ns.book = nil, nil, nil, nil; return nil end
+	if UnitOnTaxi and readable(UnitOnTaxi("player")) then ns.homeward, ns.errand, ns.homing, ns.book, ns.fetching = nil, nil, nil, nil, nil; return nil end
 	local who = c == target.c and target[1] and ns.Escort(ns.cur)
 	if who and far(x, y, target[1], target[2]) < 1500 then -- no shop, no book, nothing: he doesn't wait
-		ns.homeward, ns.errand, ns.homing, ns.book = nil, nil, nil, nil
+		ns.homeward, ns.errand, ns.homing, ns.book, ns.fetching = nil, nil, nil, nil, nil
 		return nil, ("Stay close to %s. Shops and other quests can wait."):format(who)
 	end
 	if ns.db.paths then
@@ -1251,6 +1275,11 @@ function plan(x, y, c, target, now)
 	if ns.homing then
 		ns.homeward = nil
 		return ns.homing, ns.homing.say
+	end
+	ns.fetching = fetch(x, y, c)
+	if ns.fetching then
+		ns.homeward = nil
+		return ns.fetching, ns.fetching.say
 	end
 	ns.errand = errand(x, y, c, target)
 	if ns.errand then

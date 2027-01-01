@@ -30,4 +30,6 @@ C_Item.GetItemCount=function(i,b) if i=="Clarice's Pendant" then return b and 1 
 n0=len(g.SAY); fire('BANKFRAME_OPENED'); g.RUN(); print(lists()); assert lists()['use'][0]==('6145',1,True) and B.shown; b=g.BTN('Take out'); print(strip(b.e.text)); assert b
 fire('BANKFRAME_CLOSED'); fire('BANKFRAME_CLOSED'); g.RUN(); s=[strip(x) for x in list(g.SAY.values())[n0:]]; print(s); assert sum('still in the bank' in x for x in s)==1
 fire('BANKFRAME_OPENED'); fire('BANKFRAME_CLOSED'); g.RUN(); assert sum('still in the bank' in strip(x) for x in list(g.SAY.values())[n0:])==1
+# a quest Pathlight does not come to soon: neither said nor put under Use now
+lua.execute("function PathlightSoon(q) return false end"); fire('BANKFRAME_OPENED'); g.RUN(); l=lists(); print(l); assert not l['use'] and ('6145',1,True) in l['keep']; fire('BANKFRAME_CLOSED')
 print('bank ok')

@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.28.7"
+ns.VERSION = "0.29.0"
 local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
 local W = COL + GAP * 2
 local panel, host, x, y -- host: the page that is being filled
@@ -157,6 +157,7 @@ local function build()
 	check("sailTime", "When the zeppelin comes (learned on your rides)", nil, ns.Refresh)
 	part("Before a long way")
 	check("sell", "Stop at a shop close by before a long way", "When bags fill with junk or gear needs repair.", ns.Refresh)
+	check("bank", "Fetch what my next quests need from the bank", "When you are in a town with a bank.", ns.Refresh)
 	check("hearth", "Suggest the Hearthstone when it saves a long way")
 	check("setHome", "Remind me to make the route's inns my home", nil, ns.Refresh)
 	check("rested", "Remind me when my sleeping bag's bonus runs out", "5 minutes before, if you carry the bag.")
