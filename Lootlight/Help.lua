@@ -8,6 +8,7 @@ local PAGE = {
 	{ arrow = "up", "Better for you, and you can use it now" },
 	{ arrow = "soon", "Better for you, but your level is too low: keep it" },
 	{ arrow = "second", "Better for your second talent set" },
+	{ arrow = "alt", "Better for another of your characters: send it" },
 	{ arrow = "down", "Worse than yours, or not for your class" },
 	{ mark = "|cff999999-|r", "No arrow: about as good, or read it yourself. Tools never get one" },
 	{ mark = "|cff1eff0022|r", "Item level. Higher is not always better: trust the arrow" },

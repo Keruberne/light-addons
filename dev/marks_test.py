@@ -46,6 +46,10 @@ def boe(bound,bind=2,i=910003): g.BIND=bind; x=g.bitem(lua.eval('LK')(i),False);
 x=boe(False); assert x.e.shown and x.e.text=='BoE'; assert boe(True).e is None and boe(None).e is None and boe(False,1).e is None and boe(False,2,900001).e is None
 g.BIND=2; x.info.isBound=True; x.Update(x); assert not x.e.shown; x.info.isBound=False; x.Update(x); assert x.e.shown; ns.db.boe=False; ns.Marks(); assert not x.e.shown and x.t.text=='23'; ns.db.boe=True; ns.Marks(); assert x.e.shown
 x.info.hyperlink=None; x.Update(x); assert not x.e.shown
+# for another character: purple, only while it can be sent
+lua.execute('KEEP0=NS.Keep NS.Keep=function(l,...) if l:find("910003") then return {act="send",text="For X"} end return KEEP0(l,...) end'); ns.NewVerdicts()
+x=boe(False); assert x.u.shown and x.u.red==0.85 and x.u.rot==0; x=boe(True); assert x.u.shown and x.u.rot>3 and x.u.red==1
+lua.execute('NS.Keep=KEEP0'); ns.NewVerdicts()
 # a secret or a fault never reaches the game's code
 b.info=None; b.Update(b); n=g.MADE
 lua.execute('B1=bitem(LK(910001)) local t=os.clock() for i=1,20000 do B1:Update() end MS=(os.clock()-t)/20000*1000'); print('ms a button: %.4f'%g.MS); assert g.MADE==n+1

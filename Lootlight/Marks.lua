@@ -1,20 +1,22 @@
 -- Item levels on gear: the character window, the inspect window and the bags (the game's own and Bagnon's).
 -- In the bags also an arrow on what is better than what is worn, by the same verdict as the tooltip: not the item
--- level decides, but what the spec uses. And "BoE" on what binds when it is put on and is not bound yet. Green for the spec now, yellow when the level is still too low, blue for the second talent set;
+-- level decides, but what the spec uses. And "BoE" on what binds when it is put on and is not bound yet. Green for the spec now, yellow when the level is still too low, blue for the second talent set,
+-- purple for another character, where it can still be sent;
 -- red and down for what is worse or not for the class. None: about as good, a matter of taste, or a tool.
 local _, ns = ...
 local readable = ns.readable
 local NONE = { [""] = true, INVTYPE_NON_EQUIP = true, INVTYPE_NON_EQUIP_IGNORE = true, INVTYPE_BAG = true, INVTYPE_QUIVER = true, INVTYPE_AMMO = true, INVTYPE_BODY = true, INVTYPE_TABARD = true }
 local marks = setmetatable({}, { __mode = "k" }) -- button -> its number, its arrow and how to draw it again; nothing is written on the game's buttons
-local verdicts = {} -- link -> "up", "second", "soon", "down" or false, until the gear changes
+local verdicts = {} -- link -> "up", "second", "soon", "alt", "down" or false, until the gear changes
 
 local function other() -- Simple Item Levels writes the same numbers in the same windows: then it is left to do it
 	local on = C_AddOns and C_AddOns.IsAddOnLoaded
 	local ok, _, done = pcall(on or error, "SimpleItemLevel")
 	return ok and readable(done) == true
 end
-local function verdict(link) -- nil: not loaded yet
-	local had = verdicts[link]
+local function verdict(link, free) -- nil: not loaded yet
+	local key = free and link .. "+" or link
+	local had = verdicts[key]
 	if had ~= nil then return had end
 	local ok, v = pcall(ns.Judge, link)
 	if not ok then return false end
@@ -32,7 +34,12 @@ local function verdict(link) -- nil: not loaded yet
 			if not (class == 2 and (sub == 14 or sub == 20)) then r = "down" end -- skinning knives, picks, hammers and fishing poles are not for fighting
 		end
 	end
-	verdicts[link] = r
+	if free and (r == false or r == "down") then -- the list says who
+		local ok3, k = pcall(ns.Keep, link, 1, false)
+		if ok3 and k == false then return nil end
+		if ok3 and k and k.act == "send" then r = "alt" end
+	end
+	verdicts[key] = r
 	return r
 end
 local function level(link) -- nil: not gear. Second result: its quality
@@ -44,7 +51,7 @@ local function level(link) -- nil: not gear. Second result: its quality
 	return n or false, readable(quality)
 end
 local function clear(m) m.text:SetText(""); m.up:Hide(); if m.boe then m.boe:Hide() end end
-local TINT = { up = { 0.25, 1, 0.1 }, soon = { 1, 0.9, 0.1 }, second = { 0.35, 0.7, 1 }, down = { 1, 0.2, 0.15 } }
+local TINT = { up = { 0.25, 1, 0.1 }, soon = { 1, 0.9, 0.1 }, second = { 0.35, 0.7, 1 }, alt = { 0.85, 0.45, 1 }, down = { 1, 0.2, 0.15 } }
 ns.TINT = TINT -- the help shows them too
 local draw
 -- where: which option it goes by. judge: whether an arrow belongs there. free: the game says that it is not bound.
@@ -71,7 +78,7 @@ function draw(button, link, where, judge, free, try)
 	local c = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality or 1]
 	if c then m.text:SetTextColor(c.r, c.g, c.b) else m.text:SetTextColor(1, 1, 1) end
 	local v = false
-	if judge then v = verdict(link) end
+	if judge then v = verdict(link, free) end
 	m.up:SetShown(v and true or false)
 	m.up:SetRotation(v == "down" and math.pi or 0)
 	local t = TINT[v or "up"]

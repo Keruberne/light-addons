@@ -469,6 +469,7 @@ Page %d of %d for The Lost Pages, from level %d: Gurda Ragescar in Splintertree 
 You lack %s	Du saknar %s
 You have them all: right-click them	Du har alla: högerklicka på dem
 . One is enough	. Det räcker med en
+Better for another of your characters: send it	Bättre för en annan av dina figurer: skicka den
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

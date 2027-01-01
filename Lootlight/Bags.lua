@@ -1266,7 +1266,7 @@ local function build()
 	ns.MoneyLine()
 	press(box, "Help", 50, function() ns.ToggleHelp() end):SetPoint("TOPRIGHT", -12, -24)
 	for i, g in ipairs(GROUPS) do
-		tabs[g[1]] = press(box, g[2], 84, function() shown, page = g[1], 1; draw() end)
+		tabs[g[1]] = press(box, g[2], 84, function() shown, page, box.picked = g[1], 1, true; draw() end)
 		tabs[g[1]]:SetPoint("TOPLEFT", 9 + (i - 1) * 85, -47)
 		local line = tabs[g[1]]:CreateTexture(nil, "OVERLAY") -- under the one that is open
 		line:SetPoint("BOTTOMLEFT", 6, -4)
@@ -1342,6 +1342,9 @@ function draw()
 	settle()
 	ns.MoneyLine()
 	local all, late = collect()
+	if shown == "go" and not box.picked and not late and #all.go == 0 then -- all sold: on to what is left to decide, never an empty list
+		for _, g in ipairs({ "go", "ask", "send", "use", "keep" }) do if #all[g] > 0 then shown, page = g, 1 break end end
+	end
 	for _, g in ipairs(GROUPS) do
 		local b, n = tabs[g[1]], #all[g[1]]
 		b:SetText(("|c%s%s (%d)|r"):format(COLOR[g[1]], g[2], n))
@@ -1378,7 +1381,7 @@ function ns.ShowBags(group)
 	if not (ns.db and ns.Specs[ns.class]) then return end
 	if InCombatLockdown() then print("|cffffd100Lootlight:|r your bags, after the fight."); return end
 	if not box then build() end
-	shown, page, tries = group or "go", 1, 0
+	shown, page, tries, box.picked = group or "go", 1, 0, nil
 	if not box:IsShown() or not box.host then box.moved = nil; settle(true) end
 	box:Show()
 	draw()
