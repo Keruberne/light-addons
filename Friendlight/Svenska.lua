@@ -32,7 +32,7 @@ But not in the large cities	Men inte i de stora städerna
 Last names too	Efternamn också
 Black edge round the letters	Svart kant runt bokstäverna
 Size of the names: %d	Namnens storlek: %d
-Guild names too, if another addon writes them	Guildnamn också, om ett annat tillägg skriver dem
+Guild names below	Guildnamn under
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

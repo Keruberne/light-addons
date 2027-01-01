@@ -40,6 +40,7 @@ Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 | tank.py, with Encounterlight/source/*.txt | Encounterlight/Data.lua |
 | arrow.py | Lootlight/arrow.tga |
 | button.py | Pathlight/button.tga: the frame and signs of the button for people and items |
+| icons.py (uses button.py and friend.py) | icon.tga of every addon, for the game's addon list |
 | friend.py (uses button.py) | Friendlight/signs.tga |
 | ansheart.py | the pictures in AnsheUI |
 | sv/build.py, from sv/txt/*.txt | Svenska.lua in every addon |
