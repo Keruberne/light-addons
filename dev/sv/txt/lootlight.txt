@@ -503,3 +503,8 @@ sold %s for %s, nobody can use it. The vendor's Buyback tab has it.	sålde %s f�
 And gear that is bound and not for my class (red X)	Och bundna saker som inte är för min klass (rött X)
 Sells gear with a red X at a vendor	Säljer saker med rött X hos en handlare
 Bear and cat	Björn och katt
+Right-click it to read what it wants	Högerklicka på den för att läsa vad den vill ha
+Full: bring it to Dokimi, outside the west gate of the Crossroads, for Merchant's Favor	Full: ta den till Dokimi, utanför västra porten i Crossroads. Du får Merchant's Favor
+You can fill it: %s. Then to Dokimi at the Crossroads	Du kan fylla den: %s. Sedan till Dokimi i Crossroads
+Fill it with %s, and bring it to Dokimi at the Crossroads for Merchant's Favor. Or sell it at the Auction House	Fyll den med %s och ta den till Dokimi i Crossroads. Du får Merchant's Favor. Eller sälj den på Auction House
+Fill it, and bring it to Dokimi at the Crossroads for Merchant's Favor. Or sell it at the Auction House	Fyll den och ta den till Dokimi i Crossroads. Du får Merchant's Favor. Eller sälj den på Auction House

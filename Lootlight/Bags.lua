@@ -274,6 +274,29 @@ end
 local TOOLS = {} -- skinning knife, mining pick, hammers, rods, fishing poles, flint, Hearthstone, totems...
 for id in ("6948,7005,2901,5956,6256,6365,6366,6367,12225,19022,19970,6219,10498,4471,4470,6218,6339,11130,11145,16207,5175,5176,5177,5178,5060,9149"):gmatch("%d+") do TOOLS[tonumber(id)] = true end
 local asked = {} -- food whose text the game had not fetched: how often it was looked at
+-- Waylaid Crates: a crate is read, filled with one of the bundles on its label, and brought to the camp outside the Crossroads for
+-- Merchant's Favor. Its own text says what goes in; what one has of it is counted, the bank too.
+ns.DOKIMI = { name = "Dokimi", map = 1413, x = 50.1, y = 29.32, npc = true }
+function ns.Sealed(id) return id and id >= 248765 and id <= 248779 end
+function ns.Crate(id, link)
+	if not id or id < 248549 or id > 248779 or readable(UnitFactionGroup("player")) ~= "Horde" then return end
+	if id == 248549 then return "use", "Right-click it to read what it wants" end
+	if ns.Sealed(id) then return "use", "Full: bring it to Dokimi, outside the west gate of the Crossroads, for Merchant's Favor" end
+	if id < 248682 or id > 248713 or id == 248700 or id == 248701 then return end
+	local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
+	local list, count = {}, C_Item.GetItemCount or GetItemCount
+	for _, l in ipairs(ok and type(data) == "table" and data.lines or {}) do
+		local t = readable(l.leftText)
+		for line in (type(t) == "string" and t or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", ""):gmatch("[^\n]+") do
+			local n, name = line:match("^%- (%d+) (.+)$")
+			if n then
+				if (tonumber(readable(count(name, true))) or 0) >= tonumber(n) then return "use", ("You can fill it: %s %s. Then to Dokimi at the Crossroads"):format(n, name) end
+				list[#list + 1] = n .. " " .. name
+			end
+		end
+	end
+	return "ask", #list > 0 and ("Fill it with %s, and bring it to Dokimi at the Crossroads for Merchant's Favor. Or sell it at the Auction House"):format(table.concat(list, " or ")) or "Fill it, and bring it to Dokimi at the Crossroads for Merchant's Favor. Or sell it at the Auction House"
+end
 local KNOWN = { [211527] = { "keep", "Your own bed: a minute in it and you earn more experience. Never sell it" },
 	[281040] = { "go", "What was left of Traditions of the Bluff: only for show. Burn it for fun, or delete it" } }
 ---------------------------------------------------------------- Mangletooth's blessings for Blood Shards
@@ -557,6 +580,8 @@ function judge(link, count, bound, opens)
 		for i, b in ipairs(l) do names[i], spec = b.short, who end
 		return say("keep", "Mangletooth, in the cage in Camp Taurajo, gives blessings for them, 4 each" .. (spec and (". For %s: %s"):format(spec, table.concat(names, ", ")) or ""))
 	end
+	local act, what = ns.Crate(id, link)
+	if act then return say(act, what) end
 	local q = ns.Books and ns.Books[id]
 	if q and not readable(C_QuestLog.IsQuestFlaggedCompleted(q)) then
 		local who, city = ns.Librarian()
@@ -1330,7 +1355,9 @@ end
 -- The button at the end of a line: into the mail at a mailbox, away with it at a vendor.
 local function handy(r, e)
 	local what, fn = nil, nil
-	if e and not e.bank and shown == "use" and PathlightTo and ns.Books and ns.Books[tonumber(e.link:match("item:(%d+)"))] then
+	if e and not e.bank and shown == "use" and PathlightTo and ns.Sealed(tonumber(e.link:match("item:(%d+)"))) then
+		what, fn = "Show way", function() PathlightTo(ns.DOKIMI) end
+	elseif e and not e.bank and shown == "use" and PathlightTo and ns.Books and ns.Books[tonumber(e.link:match("item:(%d+)"))] then
 		what, fn = "Show way", function() PathlightTo((select(3, ns.Librarian()))) end
 	elseif e and e.free and not useful(e) then
 		if e.bank then if shown ~= "keep" and not e.stay then what, fn = "Take out", fetch end
