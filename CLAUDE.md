@@ -17,6 +17,7 @@ Seven addons for World of Warcraft: Forever (Horde, English client): Pathlight, 
 - `ns.Menu` in Menu.lua is the same file in all seven and is loaded first.
 - `GetItemCount(id, true)` counts the bank too.
 - Plates: AnsheUI dresses the game's own (`plate.UnitFrame.HealthBarsContainer.healthBar`), it never replaces them. The threat of the player on a plate is mostly not secret; loss of control always is: hand the duration object on.
+- Auras (dots, buffs) of others can't be read in a fight. The game's own container shows them: `CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")`, see `row` in AnsheUI/Bars.lua. Call `UpdateAllAuras` when the target changes.
 - A number that may be secret can still be shown: a status bar from n-1 to n lights up by itself (Combolight). The game's own interface code: https://github.com/Gethe/wow-ui-source, branch `forever`.
 
 ## What builds what
