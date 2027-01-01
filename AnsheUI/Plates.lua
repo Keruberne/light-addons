@@ -5,7 +5,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame
 local readable, call = ns.readable, ns.call
 local GREEN, ORANGE, RED, CALM, PURPLE, BLUE = { 0.31, 0.77, 0.42 }, { 0.96, 0.62, 0.16 }, { 1, 0.2, 0.16 }, { 0.5, 0.17, 0.14 }, { 0.75, 0.38, 1 }, { 0.3, 0.6, 0.95 }
 local GOLD, SILVER, PLAIN = { 1, 0.8, 0.3 }, { 0.82, 0.88, 0.96 }, { 0.66, 0.53, 0.28 }
-local FACE, NEAR, AWAY = 30, 5, 32 -- the size of a face; its distance from the bar, and where the quest sign of another addon lies between
+local FACE, NEAR = 30, 5 -- the size of a face, and its distance from the bar
 local BEAR, DIRE, DEFENSIVE = 5, 8, 18
 local dressed = setmetatable({}, { __mode = "k" }) -- by the game's health bar, as the game uses those again and again
 local units = {} -- what is on the screen
@@ -38,7 +38,7 @@ local function dress(bar)
 	d.paint:SetAllPoints(fill or bar)
 	d.paint:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
 	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
-	d.word:SetPoint("TOP", bar, "BOTTOM", 0, -3) -- where the cast bar lies over it while something is cast: inside are the numbers
+	d.word:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -4) -- where the cast bar lies over it while something is cast: inside are the numbers
 	dressed[bar] = d
 	return d
 end
@@ -140,18 +140,13 @@ local function face(unit)
 	if d.class then d.class:SetAlpha(show and ns.db.marks and 0 or 1) end -- the game's own small mark lies under the face
 	if show then call(SetPortraitTexture, d.face, unit) end
 end
--- Another addon (Questie) may put its quest sign on the left of the plate, a moment later: then the face makes room for it.
+-- Another addon (Questie) may put its quest sign on the left of the plate, a moment later, just where the face is: it goes below the face.
+-- Only its one point is set anew, the same that addon sets itself: so it is right again wherever that addon uses it next.
 local function room(unit)
 	local d = units[unit]
-	if not d or not d.plate then return end
-	local away = false
+	if not d or not d.plate or not ns.db.faces or not d:IsShown() then return end
 	for _, c in ipairs({ d.plate:GetChildren() }) do
-		if c ~= d.plate.UnitFrame and not (c.IsForbidden and c:IsForbidden()) and type(c.Icon) == "table" and c:IsShown() then away = true end
-	end
-	if away ~= (d.away or false) then
-		d.away = away
-		d:ClearAllPoints()
-		d:SetPoint("RIGHT", d.bar, "LEFT", away and -AWAY or -NEAR, 0)
+		if c ~= d.plate.UnitFrame and not (c.IsForbidden and c:IsForbidden()) and type(c.Icon) == "table" and c:IsShown() then c:SetPoint("LEFT", d, "BOTTOM", -(c:GetWidth() or 16) / 2, -6) end
 	end
 end
 local function add(unit)
@@ -163,13 +158,13 @@ local function add(unit)
 	strip(dressed[bar])
 	if readable(call(UnitCanAttack, "player", unit)) ~= true then return end
 	local d = dress(bar)
-	d.class, d.plate, d.bar = u.ClassificationFrame, plate, bar
+	d.class, d.plate = u.ClassificationFrame, plate
 	d.player = readable(call(UnitIsPlayer, unit)) == true
 	d.on = nil
 	units[unit] = d
 	colour(unit)
 	face(unit)
-	if ns.db.faces then room(unit); C_Timer.After(0.3, function() room(unit) end) end
+	if ns.db.faces then C_Timer.After(0.3, function() room(unit) end) end
 end
 local function remove(unit)
 	strip(units[unit])

@@ -70,8 +70,8 @@ d=g.dof('nameplate1'); assert d.shown and d.face.portrait=='nameplate1' and not 
 for k,crown,star in(('elite',1,0),('worldboss',1,0),('rareelite',1,1),('rare',0,1),('normal',0,0),('trivial',0,0)): g.KIND['nameplate1']=k; g.fire('UNIT_CLASSIFICATION_CHANGED','nameplate1'); assert (bool(d.crown.on),bool(d.star.on))==(bool(crown),bool(star)),k
 ns.db.faceTarget=True; g.TARGET='nameplate2'; ns.Refresh(); assert not d.shown and g.dof('nameplate2').shown and d['class'].alpha==1 and g.dof('nameplate2')['class'].alpha==0
 g.HIDE=True; g.TARGET='nameplate1'; g.fire('PLAYER_TARGET_CHANGED'); assert d.shown and not g.dof('nameplate2').shown; g.HIDE=False; ns.db.faceTarget=False; ns.Refresh(); assert g.dof('nameplate2').shown
-# Questie's sign: the face makes room, and comes back
-p=g.PL['nameplate2']; x=g.dof('nameplate2'); lua.execute('QF=CreateFrame("Frame") QF.Icon={} PL.nameplate2.quest=QF'); g.fire('UNIT_FACTION','nameplate2'); assert x.away; g.QF.shown=False; g.fire('UNIT_FACTION','nameplate2'); assert not x.away
+# Questie's sign: it goes below the face, by the same point that Questie sets
+lua.execute('QF=CreateFrame("Frame") QF.Icon={} QF.GetWidth=function() return 16 end QF.SetPoint=function(s,...) s.at={...} end PL.nameplate2.quest=QF'); g.fire('UNIT_FACTION','nameplate2'); g.flush(); q=list(g.QF.at.values()); assert q[0]=='LEFT' and q[2:]==['BOTTOM',-8,-6]
 # gone, and everything of ours with it
 g.fire('NAME_PLATE_UNIT_REMOVED','nameplate2'); x=g.dof('nameplate2'); assert not x.shown and not x.paint.on and x['class'].alpha==1
 # turned off: no event, no colour; and on again with what is there
