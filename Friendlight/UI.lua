@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.4.5"
+ns.VERSION = "0.4.6"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -11,7 +11,7 @@ local function ask(fn, ...) -- a question to the game that may not exist, or not
 	local ok, v = pcall(fn, ...)
 	if ok then return readable(v) end
 end
-local DEFAULTS = { friend = true, guild = true, met = true, plates = true, role = true, marks = false, word = true, tip = true, names = false, city = true, size = 20, edge = true, last = true, clan = true, color = "class", mini = true, frame = true }
+local DEFAULTS = { friend = true, guild = true, met = true, plates = true, role = true, marks = false, word = true, tip = true, kin = true, names = false, city = true, size = 20, edge = true, last = true, clan = true, color = "class", mini = true, frame = true }
 local SIGNS = "Interface\\AddOns\\Friendlight\\signs"
 local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" } }
 local MOST, LONG = 400, 3600 -- people remembered; seconds until being in a group again counts as another time
@@ -335,6 +335,18 @@ function ns.Names(on)
 end
 
 ---------------------------------------------------------------- in the tooltip
+-- In Forever everybody has a last name, and some share it by chance.
+local function family(unit)
+	local ok, first, last = pcall(UnitName, unit)
+	first, last = ok and readable(first), ok and readable(last)
+	if type(last) == "string" and last ~= "" then return last end
+	return type(first) == "string" and first:match("^%S+ (.+)$") or nil
+end
+local function kin(unit)
+	if not ns.db.kin or readable(UnitIsPlayer(unit)) ~= true or readable(UnitIsUnit(unit, "player")) ~= false then return end
+	local name = family("player")
+	return name and family(unit) == name and name or nil
+end
 local function tooltip()
 	local P, T = TooltipDataProcessor, Enum and Enum.TooltipDataType
 	if not (P and P.AddTooltipPostCall and T and T.Unit) then return end
@@ -353,11 +365,13 @@ local function tooltip()
 			end
 			ns.AddLine(tip, ("%s|c%s%s%s|r"):format(icon, color, name, more))
 		end
+		local name = kin(unit)
+		if name then ns.AddLine(tip, ("Another %s, like you"):format(name), 1, 0.82, 0.5) end
 	end)
 end
 
 ---------------------------------------------------------------- the options
-local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "tip", "Say it in the tooltip, with where and when" },
+local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "tip", "Say it in the tooltip, with where and when" }, { "kin", "Say in the tooltip who shares my last name" },
 	{ "plates", "Show the sign over their head" }, { "role", "Tank and healer of my group" }, { "marks", "In dungeons: a small button that marks them" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "last", "Last names too" }, { "clan", "Guild names below" }, { "edge", "Black edge round the letters" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local options
 local function make()

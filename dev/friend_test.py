@@ -16,6 +16,9 @@ def know(u): r=ns.Know(u); r=r if isinstance(r,tuple) else (r,); return list(r[0
 def tip(u): g.LINES=lua.table(); g.TU=u; g.TIP(g.GameTooltip); return [strip(x) for x in g.LINES.values()]
 lua.execute('U.player={id="ME",me=true} U.a={id="A"} U.b={id="B",g=true} U.c={id="BN"} U.npc={id="C",p=false}'); g.FR['A']=True
 assert know('a')==['friend'] and know('b')==['guild'] and know('c')==['friend'] and know('npc')==[] and know('player')==[] and tip('npc')==[]
+# the same last name by chance
+lua.execute('''NM={player={"Ann","Longfield"},a={"Bo","Longfield"},b={"Cy","Short"},c={"Di Longfield"},npc={"Ed","Longfield"}} function UnitName(u) if NM[u] then return NM[u][1],NM[u][2] end end''')
+print(tip('a'),tip('c')); assert tip('a')==['Friend','Another Longfield, like you']==tip('c') and tip('b')==['Guild'] and tip('npc')==[] and tip('player')==[]; ns.db.kin=False; assert tip('a')==['Friend']; ns.db.kin=True
 # a group: noted once however often the game tells it, with the dungeon; an hour later it is another time
 lua.execute('U.party1={id="D"} U.d=U.party1'); g.fire('GROUP_ROSTER_UPDATE'); g.T+=600; g.INST='Wailing Caverns'; g.fire('PLAYER_ENTERING_WORLD'); print(tip('d')); assert tip('d')==['Played together: Wailing Caverns, today']
 g.T+=7200; g.fire('GROUP_ROSTER_UPDATE'); assert tip('d')==['Played together: The Barrens, today'] or 1; assert g.FriendlightAccount.people['D'].n==1; g.INST='Wailing Caverns'; g.fire('GROUP_ROSTER_UPDATE'); lua.execute('U.party1=nil'); g.fire('GROUP_LEFT'); g.fire('GROUP_ROSTER_UPDATE'); lua.execute('U.party1=U.d')

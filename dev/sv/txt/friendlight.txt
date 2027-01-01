@@ -37,3 +37,5 @@ In dungeons: a small button that marks them	I dungeons: en liten knapp som märk
 Mark tank and healer	Märk tank och helare
 A blue square over the tank, a green triangle over the healer. Everybody in the group sees them.	En blå fyrkant över tanken, en grön triangel över helaren. Alla i gruppen ser dem.
 Right click: not in this dungeon	Högerklick: inte i den här dungeon
+Another %s, like you	En till %s, precis som du
+Say in the tooltip who shares my last name	Säg i rutan vem som har samma efternamn som jag
