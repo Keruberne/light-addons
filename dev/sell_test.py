@@ -47,4 +47,9 @@ fire('PLAYER_REGEN_DISABLED'); g.FIGHT=True; assert not B.shown; ns.ShowBags(); 
 # whom it knows
 ns.ShowBags('send'); print(strip(B.sum.text)); assert 'none of your other characters' in B.sum.text
 print(strip(ns.Keep(g.LK(900006),200,False).text)); assert 'Log in with it once' in ns.Keep(g.LK(900006),200,False).text
+# a bear is a cat as well: a ring that is worse for the one and better for the other stays
+F='INVTYPE_FINGER'; J=dict(I); J.update({21:('Agile Ring',F,4,0,1,'+3 Agility\n+1 Stamina'),22:('Hardy Ring',F,4,0,1,'+1 Strength\n+3 Stamina'),23:('Odd Loop',F,4,0,1,'+3 Strength\n+5 Intellect'),24:('Dull Loop',F,4,0,1,'+1 Strength')})
+lua,g,ns,fire=mk('DRUID',23,J,{11:21,12:22},('Staves',)); ns.db.spec='bear'; lua.execute('local o=C_Item.GetItemInfo C_Item.GetItemInfo=function(l) local t={o(l)} if #t>0 then t[3]=2 t[11]=267 t[14]=1 end return unpack(t,1,14) end')
+k=ns.Keep(g.LK(23),1,True); print(k.act,k.text); assert ns.Judge(g.LK(23)).kind=='down' and k.act=='keep' and 'Cat form' in k.text and not ns.Replaced(g.LK(23),True) and ns.Replaced(g.LK(24),True)
+ns.db.spec2='none'; assert ns.Replaced(g.LK(23),True)
 print('sell ok')

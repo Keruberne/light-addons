@@ -530,7 +530,19 @@ end
 
 -- The same for the second talent set. -> verdict, its name, whether the item belongs to its gear already;
 -- nil without a second set.
+local seconds
 function ns.JudgeSecond(link)
+	local v, name, has = seconds(link)
+	-- A bear is a cat as well, with the same talents, and hunts alone as one: what makes the cat better is no rubbish.
+	if (not v or v.kind ~= "up" and not has) and not as and ns.class == "DRUID" and ns.db.spec2 ~= "none" and (ns.Spec() or {}).key == "bear" then
+		as = ns.Specs.DRUID[1]
+		local ok, w = pcall(ns.Judge, link)
+		as = nil
+		if ok and w and w.kind == "up" then return w, "Cat form" end
+	end
+	return v, name, has
+end
+function seconds(link)
 	local s, set = ns.Second()
 	if not s then return nil end
 	local id = type(link) == "string" and link:match("item:(%d+)")
