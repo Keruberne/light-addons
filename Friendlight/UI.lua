@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.3.5"
+ns.VERSION = "0.3.6"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -11,7 +11,7 @@ local function ask(fn, ...) -- a question to the game that may not exist, or not
 	local ok, v = pcall(fn, ...)
 	if ok then return readable(v) end
 end
-local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, city = true, size = 15, edge = false, last = true, clan = true, color = "class", mini = true, frame = true }
+local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, city = true, size = 20, edge = false, last = true, clan = true, color = "class", mini = true, frame = true }
 local SIGNS = "Interface\\AddOns\\Friendlight\\signs"
 local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" } }
 local MOST, LONG = 400, 3600 -- people remembered; seconds until being in a group again counts as another time
@@ -407,6 +407,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 		color()
 		gates(true)
 		for _, n in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "GROUP_ROSTER_UPDATE", "GROUP_LEFT", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "PLAYER_REGEN_ENABLED", "FRIENDLIST_UPDATE", "BN_FRIEND_INFO_CHANGED", "PLAYER_GUILD_UPDATE", "RECENT_ALLIES_CACHE_UPDATE" }) do pcall(f.RegisterEvent, f, n) end
+		if not ns.db.size20 then ns.db.size20 = true; if ns.db.size == 15 then ns.db.size = 20 end end -- 15 was the start until 0.3.5
 		if not ns.db.hello then
 			ns.db.hello = true
 			print("|cff86c4ffFriendlight:|r point at players to see whether you know them. For signs over their heads, turn on name plates in its options.")
