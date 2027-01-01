@@ -264,7 +264,7 @@ function ns.SkipPath()
 	if ns.homing then ns.away = ns.away or {}; ns.away[ns.homing.key], ns.homing = true, nil; return true end
 	if ns.fetching then ns.away = ns.away or {}; ns.away[ns.fetching.key], ns.fetching = true, nil; return true end
 	if ns.errand then ns.errand, ns.sold = nil, GetTime(); return true end
-	if ns.book then ns.noBook = ns.noBook or {}; ns.noBook[ns.bookNow], ns.book = true, nil; return true end
+	if ns.book then ns.noBook = ns.noBook or {}; ns.noBook[ns.bookNow], ns.goneBook, ns.book = true, ns.bookAt, nil; return true end
 	if not ns.picking then return false end
 	passed[ns.picking], ns.picking = true, nil
 	return true
@@ -1071,7 +1071,7 @@ function ns.GladeHome(c, target, cost)
 	return 60 + BOARD + s + way(1, n[2], n[3], target[1], target[2], ns.db.taxi) < cost * 1.25
 end
 
--- BOOKS: item, quest, map, place, from which level it is wise, side, title, where. Made by source/books.py.
+-- BOOKS: item, quest, map, place, from which level it is wise, side, title, where, and in a cave its mouth and the place itself. Made by source/books.py.
 ns.BookText = [==[
 203755	79092	1429	65.4,70.1	8	A	Archmage Theocritus' Research Journal	in the Tower of Azora, on a table upstairs
 203754	79091	1455	76.2,10.7	1	A	Archmage Antonidas: The Unabridged Autobiography	on the table in the Hall of Explorers
@@ -1085,7 +1085,7 @@ ns.BookText = [==[
 209844	78127	1421	63.5,63.1	18		The Dalaran Digest	on a bookshelf in the town hall of Ambermill, among mages
 209847	78145	1413	56.3,8.8	17		Arcanic Systems Manual	in the control room up on the oil rig
 208800	79097	1413	62.7,36.3	10		Baxtan: On Destructive Magics	in Gazlowe's house in Ratchet
-209846	78143	1413	46.0,36.5	18		Secrets of the Dreamers	in the cave of the Wailing Caverns, outside the dungeon itself
+209846	78143	1413	46.0,36.5	18		Secrets of the Dreamers	scrolls at the far end of the cave, not in the dungeon	63,-620,-2375
 209843	78124	1439	59.6,22.2	17		Nar'thalas Almanac	on the stairs down into the Ruins of Mathystra
 209851	78149	1442	74.4,85.7	18		Fury of the Land	in a tent at Grimtotem Post
 207972	79094	1454	38.6,78.4	1	H	The Lessons of Ta'zo	on the tablet in the Valley of Spirits
@@ -1111,38 +1111,67 @@ ns.BookText = [==[
 ]==]
 -- A library book beside the way that the character has not found yet.
 local books, stood
-local function book(x, y, c, target)
-	if not ns.db.books or not ns.BookText then return nil end
-	if InCombatLockdown and InCombatLockdown() then return ns.book end
+local function shelf()
 	if not books then
 		books = {}
 		local side = readable(UnitFactionGroup and UnitFactionGroup("player")) == "Alliance" and "A" or "H"
 		for line in ns.BookText:gmatch("[^\n]+") do
-			local item, q, map, px, py, min, who, title, where = line:match("^(%d+)\t(%d+)\t(%d+)\t([%d.]+),([%d.]+)\t(%d+)\t(%a?)\t([^\t]+)\t(.+)$")
+			local item, q, map, px, py, min, who, title, where, cave = line:match("^(%d+)\t(%d+)\t(%d+)\t([%d.]+),([%d.]+)\t(%d+)\t(%a?)\t([^\t]+)\t([^\t]+)\t?(.*)$")
+			local mouth, ix, iy = (cave or ""):match("(%d+),(%-?%d+),(%-?%d+)")
 			local F = item and ns.F[tonumber(map)]
 			if F and (who == "" or who == side) then
 				books[#books + 1] = { c = F[1], map = tonumber(map), F[4] + (F[5] - F[4]) * py / 100, F[2] + (F[3] - F[2]) * px / 100,
-					item = tonumber(item), q = tonumber(q), min = tonumber(min), title = title, where = where }
+					item = tonumber(item), q = tonumber(q), min = tonumber(min), title = title, where = where,
+					px = tonumber(px), py = tonumber(py), mouth = tonumber(mouth), ix = tonumber(ix), iy = tonumber(iy) }
 			end
 		end
 	end
+	return books
+end
+local function missing(b) -- neither handed in nor in the bags or the bank
+	if ns.completed(b.q) then return false end
+	local fn = C_Item and C_Item.GetItemCount or GetItemCount
+	return (fn and tonumber(readable(fn(b.item, true))) or 0) == 0
+end
+function ns.BooksOn(map) -- for the map: those still to find there
+	local t = {}
+	for _, b in ipairs(ns.db.books and ns.db.bookPins and ns.BookText and shelf() or {}) do
+		if b.map == map and (ns.level or 1) >= b.min and missing(b) then t[#t + 1] = b end
+	end
+	return t
+end
+function ns.BookTo(b) -- asked for on the map
+	if ns.noBook then ns.noBook[b.item] = nil end
+	stood = nil
+	return PathlightTo({ name = b.title, map = b.map, x = b.px, y = b.py })
+end
+function ns.BookBack() -- Back: one that was skipped, or given up, is led to again
+	local b = ns.goneBook
+	if not (b and ns.db.books and ns.noBook and ns.noBook[b.item] and missing(b)) then return false end
+	ns.noBook[b.item], ns.goneBook, stood = nil, nil, nil
+	ns.toldBook = {}
+	return true
+end
+local function book(x, y, c, target)
+	if not ns.db.books or not ns.BookText then return nil end
+	if InCombatLockdown and InCombatLockdown() then return ns.book end
+	local books, within = shelf(), IsIndoors and readable(IsIndoors()) and true or false
 	local rest = c == target.c and target[1] and far(x, y, target[1], target[2])
 	local best, bestD
 	for _, b in ipairs(books) do
 		if b.c == c and (ns.level or 1) >= b.min and not (ns.noBook and ns.noBook[b.item]) then
 			local d, now = far(x, y, b[1], b[2]), ns.book and ns.bookNow == b.item
-			local go = d < (now and 260 or 180)
-			if not go and rest and d < 450 then go = d + far(b[1], b[2], target[1], target[2]) - rest < (now and 300 or 200) end
-			if go and (not best or d < bestD) and not ns.completed(b.q) then
-				local fn = C_Item and C_Item.GetItemCount or GetItemCount
-				if (fn and tonumber(readable(fn(b.item, true))) or 0) == 0 then best, bestD = b, d end
-			end
+			if b.mouth and within then d = math.min(d, far(x, y, b.ix, b.iy)) end
+			local go = d < (b.mouth and within and (now and 500 or 350) or now and 260 or 180) -- a cave can lead far away from both ends
+			if not go and rest and d < 450 and not b.mouth then go = d + far(b[1], b[2], target[1], target[2]) - rest < (now and 300 or 200) end
+			if go and (not best or d < bestD) and missing(b) then best, bestD = b, d end
 		end
 	end
 	if not best then stood = nil; return nil end
+	if best.mouth then bestD = within and far(x, y, best.ix, best.iy) or 99 end
 	if bestD < 12 then -- long at the spot and still without it
 		stood = stood or GetTime()
-		if GetTime() - stood > 60 then ns.noBook = ns.noBook or {}; ns.noBook[best.item], stood = true, nil; return nil end
+		if GetTime() - stood > 60 then ns.noBook = ns.noBook or {}; ns.noBook[best.item], ns.goneBook, stood = true, best, nil; return nil end
 	else stood = nil end
 	if ns.book and ns.bookNow == best.item then return ns.book end
 	ns.bookNow = best.item
@@ -1151,7 +1180,8 @@ local function book(x, y, c, target)
 		ns.toldBook[best.item] = true
 		ns.Alert(("Library book close by: %s, %s."):format(best.title, best.where))
 	end
-	return { c = c, map = best.map, best[1], best[2], key = "book" .. best.item, up = false,
+	ns.bookAt = best
+	return { c = c, map = best.map, best.ix or best[1], best.iy or best[2], mouth = best.mouth, title = best.title, low = best.mouth and "in the cave" or nil, key = "book" .. best.item, up = false,
 		text = ("%s\n|cff999999library book|r"):format(best.title),
 		say = ("Library book close by: %s, %s. Or press Skip."):format(best.title, best.where) }
 end
@@ -1302,10 +1332,23 @@ local function nearest(x, y, c, want)
 	end
 	return id, at, off
 end
+-- What the arrow wants in this cave: nothing, when it stands outside (on the hill above, perhaps).
+local NONE = {}
+local function wanted(c, target, leg)
+	if leg then return leg.mouth and leg.mouth == inCave and leg or NONE end
+	if not target or target.c ~= c then return NONE end
+	if target.outside then
+		for _, door in pairs(ns.Doors or NONE) do
+			for n = 1, #target, 2 do if far(target[n], target[n + 1], door[3], door[4]) < 5 then return target end end
+		end
+		return NONE
+	end
+	return target
+end
 local function tunnel(x, y, c, target, leg, now)
 	if not (ns.db.tunnels and ns.Caves and IsIndoors and readable(IsIndoors())) then inCave, atPoint = nil, nil; return nil end
 	local t, at, off
-	local want = not leg and target and target.c == c and target or leg and leg.mouth == inCave and leg or {}
+	local want = wanted(c, target, leg)
 	if inCave then
 		t = cave(inCave)
 		at, off = beside(t, x, y, atPoint)
@@ -1321,10 +1364,11 @@ local function tunnel(x, y, c, target, leg, now)
 		t = inCave and cave(inCave)
 	end
 	if not inCave then atPoint = nil; return nil end
+	if now and now.cave and now.within == inCave and far(x, y, now[1], now[2]) < 8 then at = now.n end -- at the bend it led to: on from there
 	atPoint = at
 	-- Is it in here? The place of it with the shortest way.
 	local to, way
-	want = not leg and target and target.c == c and target or leg and leg.mouth == inCave and leg or {}
+	want = wanted(c, target, leg)
 	local door = ns.Doors and ns.Doors[inCave] -- to a dungeon: what is wanted lies behind its portal, at the end of the cave
 	for i = 1, #want, 2 do
 		local wx, wy = want[i], want[i + 1]
@@ -1349,9 +1393,14 @@ local function tunnel(x, y, c, target, leg, now)
 		if i > k then rest = rest + far(t[way[i]][1], t[way[i]][2], t[way[i - 1]][1], t[way[i - 1]][2]) end
 	end
 	local key = "cave" .. inCave .. ":" .. way[k] .. (out and "o" or "i")
-	if now and now.key == key then now.under = leg; return now end
+	if now and now.cave and now.within == inCave and now.goes == to then
+		-- Keeps to the bend it chose while one comes closer to it, and doesn't turn back because another place is a step nearer.
+		local d = far(x, y, now[1], now[2])
+		now.close = math.min(now.close or d, d)
+		if now.key == key or now.rest < rest and d >= 8 and d < now.close + 8 then now.under = leg; return now end
+	end
 	local m = ns.Mouths[inCave]
-	return { c = c, map = target and target.map, aim[1], aim[2], key = key, up = false, cave = true, hill = not out or nil, line = line, from = 1, step = 1, rest = rest,
+	return { c = c, map = target and target.map, aim[1], aim[2], key = key, up = false, cave = true, hill = not out or nil, within = inCave, goes = to, n = way[k], line = line, from = 1, step = 1, rest = rest,
 		out = out and { m[2], m[3] } or nil, under = leg, text = not out and leg and leg.text or "Way out of the cave\n|cff999999follow the arrow from bend to bend|r" }
 end
 local plan
@@ -1371,7 +1420,7 @@ function ns.Leg(x, y, c, target, now)
 		local m = ns.Mouths[leg.mouth]
 		local key = "down" .. leg.mouth
 		if now and now.key == key then now.under = leg; return now, say end
-		return { c = c, map = leg.map, m[2], m[3], key = key, up = false, cave = true, under = leg, rest = 0, text = ("%s\n|cff999999%s: go in here|r"):format(leg.npc, leg.low) }, say
+		return { c = c, map = leg.map, m[2], m[3], key = key, up = false, cave = true, under = leg, rest = 0, text = ("%s\n|cff999999%s: go in here|r"):format(leg.npc or leg.title, leg.low) }, say
 	end
 	local inside = target and target[1] and tunnel(x, y, c, target, leg, now)
 	if inside then return inside, say end

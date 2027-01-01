@@ -107,12 +107,36 @@ local function dress(i, goal)
 	f.tex:SetTexture(sign or "Interface\\AddOns\\Pathlight\\dot")
 end
 
+-- A library book still to be found. Pointing at it says where it lies, a click leads there.
+local books = {}
+local function makeBook(i)
+	local f = CreateFrame("Frame")
+	f:SetParent(host)
+	f:SetFrameLevel(host:GetFrameLevel() + 6)
+	f:SetSize(18, 18)
+	f:EnableMouse(true)
+	local t = f:CreateTexture(nil, "OVERLAY")
+	t:SetAllPoints()
+	t:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+	f:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(self.book.title)
+		ns.AddLine(GameTooltip, "Library book: " .. self.book.where, 1, 1, 1, true)
+		ns.AddLine(GameTooltip, "Click: the arrow leads there", 0.5, 0.83, 1)
+		GameTooltip:Show()
+	end)
+	f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	f:SetScript("OnMouseUp", function(self) ns.BookTo(self.book) end)
+	books[i] = f
+	return f
+end
+
 -- Puts pin i at a world place on the shown map; false when that map does not show it.
 local function place(i, canvas, b, c, wx, wy, scale, cave)
 	if b[1] ~= c then return false end
 	local x, y = (wy - b[2]) / (b[3] - b[2]), (wx - b[4]) / (b[5] - b[4])
 	if x < 0 or x > 1 or y < 0 or y > 1 then return false end
-	local f = cave == "first" and (first or makeFirst()) or cave == "dot" and (dots[i] or makeDot(i)) or cave == "way" and (ways[i] or makeWay(i)) or cave == true and (caves[i] or makeCave(i)) or not cave and (pins[i] or makePin(i))
+	local f = cave == "book" and (books[i] or makeBook(i)) or cave == "first" and (first or makeFirst()) or cave == "dot" and (dots[i] or makeDot(i)) or cave == "way" and (ways[i] or makeWay(i)) or cave == true and (caves[i] or makeCave(i)) or not cave and (pins[i] or makePin(i))
 	f:SetScale(scale)
 	f:ClearAllPoints()
 	-- The big pin's tip, not its middle, marks the place.
@@ -127,8 +151,12 @@ local function draw(canvas, map, scale)
 	for i = 1, #caves do caves[i]:Hide() end
 	for i = 1, #ways do ways[i]:Hide() end
 	for i = 1, #dots do dots[i]:Hide() end
+	for i = 1, #books do books[i]:Hide() end
 	if first then first:Hide() end
 	local b = map and ns.MapBounds(map, false)
+	if b and ns.db.map and ns.Shown() then
+		for i, k in ipairs(ns.BooksOn(map)) do if place(i, canvas, b, k.c, k[1], k[2], scale, "book") then books[i].book = k end end
+	end
 	if not b or #goals == 0 or not ns.db.map then return end
 	local ok, x, y, _, c = pcall(UnitPosition, "player")
 	x, y, c = ok and readable(x), ok and readable(y), ok and readable(c)

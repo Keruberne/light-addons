@@ -15,7 +15,7 @@ function MAPTICK(n) for _,f in ipairs(frames) do if f.par==CV and f.onOnUpdate t
 test.MOCK+=MAP
 def TOG(): ns.db.map=not ns.db.map; ns.Refresh()
 def pins(): return [(p.big,round(p.x,2),round(p.y,2),p.sc,p.label) for p in g.STATE().values()]
-lua,g,W,ns=start('WARLOCK','Orc',21); ns.db.paths=False
+lua,g,W,ns=start('WARLOCK','Orc',21); ns.db.paths=False; ns.db.bookPins=False; ns.Refresh()
 row=next(x for x in ns.rows.values() if x.state=='open'); print('step place',row.goal.mapf,row.goal.pts)
 g.MAPTICK(); print(pins()); p=[p for p in pins() if p[0]][0]
 want=[float(v) for v in row.goal.pts.split(';')[0].split(',')]; assert abs(p[1]-want[0])<.15 and abs(p[2]-want[1])<.15
@@ -64,3 +64,11 @@ W.on[79974]=True; W.prog[79974]='all'; g.BAG[2459]=3; ns.Open('miscellaneous/coz
 g.F(); print(ns.leg and ns.leg.text); g.MAPTICK(3); f=g.FIRST(); print('gate',f,'dots',g.DOTS()); assert f and 'Orgrimmar' in f[2] and g.DOTS()>5
 ns.OpenMap(); assert g.OPENED==1454
 print('way out ok')
+
+# library books still missing: a small book on the map, a click leads there, and one that is handed in goes away
+lua,g,W,ns=start('DRUID','Tauren',24); lua.execute('WorldMapFrame.open=1413 function BK() local o={} for _,f in ipairs(frames) do if f.shown and f.book and f.at then o[#o+1]=f end end return o end'); W.c,W.x,W.y=1,-440,-2590
+lua.execute('TIP="" GameTooltip=setmetatable({SetText=function(s,t) TIP=TIP..t end,AddLine=function(s,t) TIP=TIP.."/"..t end},{__index=function() return function() end end})')
+ns.Refresh(); g.MAPTICK(3); b=list(g.BK().values()); print([(x.book.title,round(x.at[3]*x.sc/10.02,1),round(-x.at[4]*x.sc/6.68,1)) for x in b]); assert len(b)==3
+x=next(x for x in b if x.book.item==209846); x.onOnEnter(x); print(g.TIP); assert 'far end of the cave' in g.TIP; x.onOnMouseUp(x); assert ns.db.wish.name=='Secrets of the Dreamers'; W.done[78143]=True; ns.Refresh(); g.MAPTICK(3); assert len(g.BK())==2
+ns.db.bookPins=False; ns.Refresh(); g.MAPTICK(3); assert len(g.BK())==0
+print('books on the map ok')

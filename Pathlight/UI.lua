@@ -288,7 +288,7 @@ local function tick(_, dt)
 			ns.homeward, ns.picking = nil, nil
 			travel = "You died. Follow the arrow back to your corpse." .. ns.Flagged()
 		else now, travel = ns.Leg(x, y, c, target, leg) end
-		if now ~= leg then leg, px, lastX, bearing = now, nil, nil, nil end
+		if now ~= leg then leg, px, lastX, bearing = now, nil, nil, now and leg and now.cave and leg.cave and bearing or nil end -- in a cave it turns, it doesn't jump
 		if leg and leg.npc and leg.up == nil then -- a flight master: exactly where, and how high
 			local ok, ex, ey, ez, up = pcall(ns.StandAt, leg.npc, leg.c, leg[1], leg[2])
 			if not ok then ex, up = nil, nil end
@@ -413,7 +413,7 @@ local function tick(_, dt)
 	local want = atan2(py - y, px - x)
 	local off = bearing and (want - bearing + PI) % (2 * PI) - PI or 0
 	if bearing and (off > 0.005 or off < -0.005) then
-		local step = dt * 10
+		local step = dt * (leg and leg.cave and 5 or 10)
 		bearing = bearing + off * (step < 1 and step or 1)
 		lastX = nil -- not settled yet
 	else
@@ -517,6 +517,7 @@ local function aim(rows)
 					local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(w.map)
 					w.doors = r.goal.mouths and #r.goal.mouths > 0 and (#w == 2 or r.goal.deep or r.goal.mapf:sub(1, 1) == "w") and r.goal.mouths or nil
 					w.deep = r.goal.deep
+					w.outside = not (r.goal.mouths and #r.goal.mouths > 0)
 					goalNpc = r.goal.npc
 					ns.nearKind = r.goal.k
 					local does = r.goal.k == "A" and "Take quest" or r.goal.k == "T" and "Hand in quest"
@@ -590,6 +591,8 @@ local function listLog()
 	end
 end
 
+-- People who are hard to find: where they stand.
+ns.Where = { ["Falla Sagewind"] = "She stands on top of the mountain above the Wailing Caverns, not in the cave. The path up starts south-west of the Crossroads, at 50.2, 34.3." }
 local VERB = { A = "|cffffd100Take:|r ", T = "|cff5fe05fHand in:|r ", H = "Set your Hearthstone: ", W = "Go to: " }
 local function row(r, rows)
 	local goal = r.goal
@@ -702,6 +705,8 @@ function ns.DrawText()
 		for _, r in ipairs(order) do
 			local line = row(r, ns.rows)
 			if not said[line] then said[line] = true; out[#out + 1] = line end
+			local where = r.state == "open" and db.tips and (r.goal.k == "T" or r.goal.k == "A") and r.goal.who and ns.Where[r.goal.who]
+			if where then out[#out + 1] = "   |cffbbbbbb" .. where .. "|r" end
 			local good = r.state == "open" and r.goal.k == "A" and ns.Worth(r.goal.q)
 			if good then out[#out + 1] = "   |cff4de06a" .. good .. "|r" end
 		end
@@ -967,7 +972,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ bookPins = true, low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0

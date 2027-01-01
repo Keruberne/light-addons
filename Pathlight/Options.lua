@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.31.9"
+ns.VERSION = "0.32.0"
 local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
 local W = COL + GAP * 2
 local panel, host, x, y -- host: the page that is being filled
@@ -133,6 +133,7 @@ local function build()
 	check("first", "Finish nearby quests before going back to town", "Then you hand them all in at once.", ns.Refresh)
 	check("roam", "Hunt spread-out animals on the way to other work")
 	check("books", "Library books close to my path", "Any class can hand them in. Rewards after 10, 20, 25 and 35 books.", ns.Refresh)
+	check("bookPins", "Library books I miss on the map", "Click one: the arrow leads there.", ns.Refresh)
 	check("gain", "Say when a quest or its chain has an upgrade for me", "Needs Lootlight, which judges the gear.", ns.Refresh)
 	stepper("low", "Take quests up to this far below me", 0, 9, 1,
 		function(v) return v == 1 and "1 level" or v .. " levels" end, ns.Rescan)

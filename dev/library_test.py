@@ -21,7 +21,7 @@ W.done[79097]=None; assert go(62.5,37.4,'again'); ns.Skip(); assert go(62.5,37.4
 # too dangerous still: not mentioned
 W.level=12; ns.level=12; assert go(46.0,36.8,'cave at 12') is None; W.level=20; ns.level=20; assert go(46.0,36.8,'cave at 20')=='book209846'
 # somebody took it: given up after a minute there
-b=ns.book; lua.execute('T9=GetTime() GetTime=function() return T9 end'); go(46.0,36.5,'at the spot'); lua.execute('T9=T9+61'); assert go(46.0,36.5,'nothing here') is None; ns.noBook=None
+b=ns.book; lua.execute('T9=GetTime() GetTime=function() return T9 end'); go(46.0,36.5,'above the cave'); lua.execute('T9=T9+61'); assert go(46.0,36.5,'still above it')=='book209846'; go(62.7,36.3,'at the spot'); lua.execute('T9=T9+61'); assert go(62.7,36.3,'nothing here') is None; ns.noBook=None
 ns.db.books=False; assert go(46.0,36.8,'turned off') is None; ns.db.books=True
 # every place lies on a known map
 rows=[l.split('\t') for l in ns.BookText.strip().split('\n')]; assert len(rows)==35 and all(lua.eval('NS.F[%s]~=nil'%r[2]) for r in rows),[r for r in rows if not lua.eval('NS.F[%s]~=nil'%r[2])]

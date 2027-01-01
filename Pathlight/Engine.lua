@@ -1791,6 +1791,7 @@ function ns.Reached() if ns.cur then ns.db.skip[ns.cur] = true; ns.Refresh() end
 
 function ns.Back()
 	local db = ns.db
+	if ns.BookBack() then return ns.Refresh() end
 	if ns.handin then passed[ns.handin] = true; return ns.Refresh() end
 	if ns.hunt then passed[ns.hunt] = true; return ns.Refresh() end
 	if ns.cur and ns.cur > db.pos then ns.hold = db.pos; return ns.Refresh() end -- the hunt it goes on beside

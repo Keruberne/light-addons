@@ -518,6 +518,12 @@ through the cave	genom grottan
 Lead me through caves and out again	Visa vägen genom grottor och ut igen
 %s (in the crypt)	%s (i kryptan)
 in the crypt: go in here	i kryptan: gå in här
+Library books I miss on the map	Biblioteksböcker jag saknar på kartan
+Click one: the arrow leads there.	Klicka på en: pilen visar vägen dit.
+Library book:	Biblioteksbok:
+Click: the arrow leads there	Klicka: pilen visar vägen dit
+She stands on top of the mountain above the Wailing Caverns, not in the cave. The path up starts south-west of the Crossroads, at 50.2, 34.3.	Hon står högst upp på berget ovanför Wailing Caverns, inte i grottan. Stigen upp börjar sydväst om Crossroads, vid 50.2, 34.3.
+scrolls at the far end of the cave, not in the dungeon	rullar längst in i grottan, inte i dungeonen
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

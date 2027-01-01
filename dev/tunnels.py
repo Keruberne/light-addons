@@ -33,10 +33,14 @@ def back(c,q,m): # from a place inside out to the mouth, turned round
             d=sum(math.dist(a,b) for a,b in zip(P,P[1:]))
             if d<1200 and (not best or d<best[0]): best=(d,P[::-1])
     return best and best[1]
+MORE={63:[(-620,-2375,28)]} # a library book at the far end
 ways=collections.defaultdict(list); lost=[]; t0=time.time()
 for m,q in DOOR.items():
     P=back(MO[m-1][0],(q[0],q[1],[q[2]]),MO[m-1])
     assert P; ways[m].append(P)
+for m,l in MORE.items():
+    for q in l:
+        P=back(MO[m-1][0],(q[0],q[1],[q[2]]),MO[m-1]); assert P,q; ways[m].append(P)
 for key,m in sorted(CV['places'].items()):
     mp,raw=key.split('|'); q=tuple(map(float,raw.split(',')[:2]))
     if mp[0]=='w': c=int(mp[1:].split(':')[0]); x,y=q

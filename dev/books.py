@@ -12,7 +12,7 @@ B='''203755|79092|1429|65.4,70.1|8|A|Archmage Theocritus' Research Journal|in th
 209844|78127|1421|63.5,63.1|18||The Dalaran Digest|on a bookshelf in the town hall of Ambermill, among mages
 209847|78145|1413|56.3,8.8|17||Arcanic Systems Manual|in the control room up on the oil rig
 208800|79097|1413|62.7,36.3|10||Baxtan: On Destructive Magics|in Gazlowe's house in Ratchet
-209846|78143|1413|46.0,36.5|18||Secrets of the Dreamers|in the cave of the Wailing Caverns, outside the dungeon itself
+209846|78143|1413|46.0,36.5|18||Secrets of the Dreamers|scrolls at the far end of the cave, not in the dungeon
 209843|78124|1439|59.6,22.2|17||Nar'thalas Almanac|on the stairs down into the Ruins of Mathystra
 209851|78149|1442|74.4,85.7|18||Fury of the Land|in a tent at Grimtotem Post
 207972|79094|1454|38.6,78.4|1|H|The Lessons of Ta'zo|on the tablet in the Valley of Spirits
@@ -38,9 +38,11 @@ B='''203755|79092|1429|65.4,70.1|8|A|Archmage Theocritus' Research Journal|in th
 228136|84399|1452|60.7,37.7|50||Ka-Boom!|on the shelf behind the alchemist in Everlook'''
 rows=[r.split('|') for r in B.split('\n')]; rows=[r for r in rows if r[5]!='X']
 assert all(len(r)==8 for r in rows) and len({r[0] for r in rows})==len(rows)
+IN={'209846':'63,-620,-2375'} # in a cave: its mouth, and the place itself in the world (52.83, 54.70 on the map of Kalimdor)
+rows=[r+([IN[r[0]]] if r[0] in IN else []) for r in rows]
 import re
 P='/home/claude/build/Pathlight/Travel.lua'; t=open(P,encoding='utf8').read()
-block='-- BOOKS: item, quest, map, place, from which level it is wise, side, title, where. Made by source/books.py.\nns.BookText = [==[\n'+'\n'.join('\t'.join(r) for r in rows)+'\n]==]\n'
+block='-- BOOKS: item, quest, map, place, from which level it is wise, side, title, where, and in a cave its mouth and the place itself. Made by source/books.py.\nns.BookText = [==[\n'+'\n'.join('\t'.join(r) for r in rows)+'\n]==]\n'
 if '-- BOOKS:' in t: t=re.sub(r'-- BOOKS:.*?\n\]==\]\n',lambda m: block,t,flags=re.S)
 else:
     a='-- A library book beside the way that'; assert t.count(a)==1; t=t.replace(a,block+a)
