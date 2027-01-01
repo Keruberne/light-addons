@@ -1,6 +1,6 @@
 -- Item levels on gear: the character window, the inspect window and the bags (the game's own and Bagnon's).
 -- In the bags also an arrow on what is better than what is worn, by the same verdict as the tooltip: not the item
--- level decides, but what the spec uses. Green for the spec now, blue for the second talent set.
+-- level decides, but what the spec uses. And "BoE" on what binds when it is put on and is not bound yet. Green for the spec now, blue for the second talent set.
 local _, ns = ...
 local readable = ns.readable
 local NONE = { [""] = true, INVTYPE_NON_EQUIP = true, INVTYPE_NON_EQUIP_IGNORE = true, INVTYPE_BAG = true, INVTYPE_QUIVER = true, INVTYPE_AMMO = true, INVTYPE_BODY = true, INVTYPE_TABARD = true }
@@ -37,17 +37,17 @@ local function level(link) -- nil: not gear. Second result: its quality
 	n = ok and tonumber(readable(n)) or tonumber(readable(plain))
 	return n or false, readable(quality)
 end
-local function clear(m) m.text:SetText(""); m.up:Hide() end
+local function clear(m) m.text:SetText(""); m.up:Hide(); if m.boe then m.boe:Hide() end end
 local draw
--- where: which option it goes by. judge: whether an arrow belongs there.
-function draw(button, link, where, judge, try)
+-- where: which option it goes by. judge: whether an arrow belongs there. free: the game says that it is not bound.
+function draw(button, link, where, judge, free, try)
 	local m = marks[button]
 	link = readable(link)
 	local on = ns.db and ns.db[where] and type(link) == "string" and not other()
 	local n, quality
 	if on then n, quality = level(link) end
 	if n == nil then
-		if m then clear(m); m.link, m.last, m.where, m.judge = nil, link, where, judge end
+		if m then clear(m); m.link, m.last, m.where, m.judge, m.free = nil, link, where, judge, free end
 		return
 	end
 	if not m then
@@ -58,7 +58,7 @@ function draw(button, link, where, judge, try)
 		if not (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("bags-greenarrow")) then m.up:SetTexture("Interface\\Buttons\\UI-MicroStream-Green") else m.up:SetAtlas("bags-greenarrow") end
 		marks[button] = m
 	end
-	m.link, m.last, m.where, m.judge = link, link, where, judge
+	m.link, m.last, m.where, m.judge, m.free = link, link, where, judge, free
 	m.text:SetText(n and n > 1 and n or "")
 	local c = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality or 1]
 	if c then m.text:SetTextColor(c.r, c.g, c.b) else m.text:SetTextColor(1, 1, 1) end
@@ -68,11 +68,19 @@ function draw(button, link, where, judge, try)
 	m.up:SetDesaturated(v == "second" or v == "soon")
 	if v == "second" then m.up:SetVertexColor(0.35, 0.65, 1) else m.up:SetVertexColor(1, 1, 1) end
 	m.up:SetAlpha(v == "soon" and 0.6 or 1)
+	local boe = free and ns.db.boe and readable((select(14, C_Item.GetItemInfo(link)))) == 2
+	if boe and not m.boe then
+		m.boe = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+		m.boe:SetPoint("TOPRIGHT", -1, -2)
+		m.boe:SetTextColor(0.5, 0.83, 1)
+		m.boe:SetText("BoE")
+	end
+	if m.boe then m.boe:SetShown(boe and true or false) end
 	if (v == nil or n == false) and (try or 0) < 4 then -- the game is still fetching it
-		C_Timer.After(0.5, function() if m.link == link then draw(button, link, where, judge, (try or 0) + 1) end end)
+		C_Timer.After(0.5, function() if m.link == link then draw(button, link, where, judge, free, (try or 0) + 1) end end)
 	end
 end
-local function all() for b, m in pairs(marks) do if m.last then draw(b, m.last, m.where, m.judge) end end end
+local function all() for b, m in pairs(marks) do if m.last then draw(b, m.last, m.where, m.judge, m.free) end end end
 
 -- After a change in the options: what was never drawn on comes with the next look into the window.
 local hooks = {}
@@ -98,7 +106,7 @@ end
 local function bag(frame)
 	for _, b in frame:EnumerateValidItems() do
 		local i = C_Container.GetContainerItemInfo(b:GetBagID(), b:GetID())
-		draw(b, i and i.hyperlink, "marks", true)
+		draw(b, i and i.hyperlink, "marks", true, i and readable(i.isBound) == false)
 	end
 end
 local function look() -- some of these windows are loaded only when they are opened
@@ -117,7 +125,7 @@ local function look() -- some of these windows are loaded only when they are ope
 			local away = true -- another character's, or a bank looked at from afar: no arrow there
 			local ok, cached = pcall(b.IsCached, b)
 			if ok then away = cached and true or false end
-			draw(b, b.info and b.info.hyperlink, "marks", not away)
+			draw(b, b.info and b.info.hyperlink, "marks", not away, b.info and readable(b.info.isBound) == false)
 		end)
 	end
 end

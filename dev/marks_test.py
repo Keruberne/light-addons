@@ -9,7 +9,7 @@ C_Item.GetDetailedItemLevelInfo=function(l) return 20+tonumber(l:match("item:(%d
 C_AddOns={IsAddOnLoaded=function(n) return n==OTHER,n==OTHER end}
 function region() local r={shown=false,text=""} return setmetatable(r,{__index=function(s,k) if k=="SetText" then return function(_,t) r.text=tostring(t) end elseif k=="SetShown" then return function(_,v) r.shown=v end elseif k=="Hide" then return function() r.shown=false end elseif k=="SetVertexColor" then return function(_,a) r.red=a end elseif k=="SetAlpha" then return function(_,a) r.alpha=a end end return function() end end}) end
 MADE=0
-function button(id) local b={id=id} b.GetID=function() return b.id end b.CreateFontString=function() MADE=MADE+1 b.t=region() return b.t end b.CreateTexture=function() b.u=region() return b.u end return b end
+function button(id) local b={id=id} b.GetID=function() return b.id end b.CreateFontString=function() MADE=MADE+1 local r=region() if b.t then b.e=r else b.t=r end return r end b.CreateTexture=function() b.u=region() return b.u end return b end
 function hooksecurefunc(t,f,h) if type(t)=="string" then h=f f=t t=_G end local o=t[f] t[f]=function(...) o(...) h(...) end end
 function PaperDollItemSlotButton_Update() end LEGS=button(7) AMMO=button(0) CharacterLegsSlot=LEGS
 Bagnon={Item={Update=function() end}} BIN={}
@@ -38,6 +38,12 @@ lua.execute('InspectFrame={unit="target"} function InspectPaperDollItemSlotButto
 # off and on; and out of the way of the other addon
 ns.db.marks=False; ns.Marks(); assert not b.u.shown and b.t.text=='' and g.LEGS.t.text=='20'; ns.db.marks=True; ns.Marks(); assert b.u.shown
 g.OTHER='SimpleItemLevel'; ns.Marks(); assert not b.u.shown and g.LEGS.t.text==''; g.OTHER=None; ns.Marks(); assert b.u.shown
+# BoE: only on what binds when put on, and is not bound
+lua.execute('BIND=2 local gi=C_Item.GetItemInfo C_Item.GetItemInfo=function(l) local r={gi(l)} if not r[1] then return end r[14]=BIND return unpack(r,1,14) end')
+def boe(bound,bind=2,i=910003): g.BIND=bind; x=g.bitem(lua.eval('LK')(i),False); x.info.isBound=bound; x.Update(x); return x
+x=boe(False); assert x.e.shown and x.e.text=='BoE'; assert boe(True).e is None and boe(None).e is None and boe(False,1).e is None and boe(False,2,900001).e is None
+g.BIND=2; x.info.isBound=True; x.Update(x); assert not x.e.shown; x.info.isBound=False; x.Update(x); assert x.e.shown; ns.db.boe=False; ns.Marks(); assert not x.e.shown and x.t.text=='23'; ns.db.boe=True; ns.Marks(); assert x.e.shown
+x.info.hyperlink=None; x.Update(x); assert not x.e.shown
 # a secret or a fault never reaches the game's code
 b.info=None; b.Update(b); n=g.MADE
 lua.execute('B1=bitem(LK(910001)) local t=os.clock() for i=1,20000 do B1:Update() end MS=(os.clock()-t)/20000*1000'); print('ms a button: %.4f'%g.MS); assert g.MADE==n+1
