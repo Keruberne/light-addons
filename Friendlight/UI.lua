@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.1.1"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -11,7 +11,7 @@ local function ask(fn, ...) -- a question to the game that may not exist, or not
 	local ok, v = pcall(fn, ...)
 	if ok then return readable(v) end
 end
-local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, mini = true, frame = true }
+local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, color = "class", mini = true, frame = true }
 local SIGNS = "Interface\\AddOns\\Friendlight\\signs"
 local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" } }
 local MOST, LONG = 400, 3600 -- people remembered; seconds until being in a group again counts as another time
@@ -155,6 +155,26 @@ local function cvar(name, value)
 	if value then return pcall(set, name, value) end
 	return ask(get, name)
 end
+-- Their names are white on a plate. In the colour of the class the game does it itself; in the one they had without plates we do.
+local CLASS = "nameplateUseClassColorForFriendlyPlayerUnitNames"
+local COLORS = { class = "Names: colour of the class", game = "Names: blue, as without plates", white = "Names: white" }
+local hooked = false
+local function paint(f, white)
+	if not (ns.db.names and (ns.db.color == "game" or white)) or type(f) ~= "table" or f.IsForbidden and f:IsForbidden() then return end
+	local unit = f.unit
+	if type(unit) ~= "string" or not unit:find("^nameplate") or not f.name then return end
+	if readable(UnitIsPlayer(unit)) and readable(UnitIsFriend("player", unit)) then
+		if white then f.name:SetVertexColor(1, 1, 1) else f.name:SetVertexColor(UnitSelectionColor(unit)) end
+	end
+end
+local function color()
+	if not ns.db.names or InCombatLockdown and InCombatLockdown() then return end
+	ns.db.before = ns.db.before or {}
+	ns.db.before[CLASS] = ns.db.before[CLASS] or cvar(CLASS)
+	cvar(CLASS, ns.db.color == "class" and "1" or "0")
+	if ns.db.color == "game" and not hooked and hooksecurefunc and CompactUnitFrame_UpdateName then hooked = pcall(hooksecurefunc, "CompactUnitFrame_UpdateName", function(f) paint(f) end) end
+	for _, plate in ipairs(C_NamePlate and C_NamePlate.GetNamePlates and C_NamePlate.GetNamePlates() or {}) do paint(plate.UnitFrame, ns.db.color == "white") end
+end
 function ns.Names(on)
 	if InCombatLockdown and InCombatLockdown() then print("|cff86c4ffFriendlight:|r not during a fight."); return false end
 	if on then
@@ -165,6 +185,7 @@ function ns.Names(on)
 		ns.db.before = nil
 	end
 	ns.db.names = on
+	if on then color() end
 	return true
 end
 
@@ -196,7 +217,7 @@ local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a g
 local options
 local function make()
 	options = CreateFrame("Frame", "FriendlightOptions", UIParent)
-	options:SetSize(400, 104 + #LIST * 26 + 40)
+	options:SetSize(400, 104 + #LIST * 26 + 68)
 	options:SetPoint("CENTER", 0, 100)
 	options:SetFrameStrata("DIALOG")
 	options:SetClampedToScreen(true)
@@ -229,6 +250,17 @@ local function make()
 		s:SetPoint("LEFT", c, "RIGHT", 4, 0)
 		s:SetText(o[2])
 	end
+	local turn = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
+	turn:SetSize(260, 20)
+	turn:SetPoint("TOPLEFT", 16, -62 - (#LIST + 1) * 26 - 4)
+	turn:SetText(COLORS[ns.db.color])
+	turn:SetScript("OnClick", function(self)
+		if InCombatLockdown and InCombatLockdown() then return print("|cff86c4ffFriendlight:|r not during a fight.") end
+		ns.db.color = ns.db.color == "class" and "game" or ns.db.color == "game" and "white" or "class"
+		self:SetText(COLORS[ns.db.color])
+		color()
+	end)
+	options.turn = turn
 	local count = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	count:SetPoint("BOTTOMLEFT", 16, 16)
 	local v = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -264,6 +296,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 		FriendlightAccount.people = FriendlightAccount.people or {}
 		ns.PlaceButton()
 		tooltip()
+		color()
 		for _, n in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "GROUP_ROSTER_UPDATE", "GROUP_LEFT", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "FRIENDLIST_UPDATE", "BN_FRIEND_INFO_CHANGED", "PLAYER_GUILD_UPDATE", "RECENT_ALLIES_CACHE_UPDATE" }) do pcall(f.RegisterEvent, f, n) end
 		if not ns.db.hello then
 			ns.db.hello = true
