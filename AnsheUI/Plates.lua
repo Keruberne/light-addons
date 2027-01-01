@@ -48,6 +48,10 @@ local function dress(bar)
 	d.quest:SetSize(24, 24)
 	d.quest:SetPoint("RIGHT", bar, "LEFT", -3, 0)
 	d.quest:SetTexture(ns.QUEST)
+	d.part = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	d.part:SetPoint("RIGHT", bar, "RIGHT", -4, 0)
+	d.value = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	d.value:SetPoint("RIGHT", d.part, "LEFT", -6, 0)
 	dressed[bar] = d
 	return d
 end
@@ -57,6 +61,8 @@ local function strip(d)
 	d.paint:Hide()
 	d.quest:Hide()
 	d.word:SetText("")
+	d.part:SetText("")
+	d.value:SetText("")
 	if d.class then d.class:SetAlpha(1) end
 end
 
@@ -143,6 +149,21 @@ local function quest(unit)
 	d.wanted = not d.player and ns.ForQuest(unit)
 	d.quest:SetShown(d.wanted)
 end
+-- The game can write the health itself (its own setting for plates): then it is not written twice.
+local theirs
+local function ask()
+	local I, get = Enum and Enum.NamePlateInfoDisplay, C_CVar and C_CVar.GetCVarBitfield
+	theirs = I and (readable(call(get, "nameplateInfoDisplay", I.CurrentHealthPercent)) == true or readable(call(get, "nameplateInfoDisplay", I.CurrentHealthValue)) == true) or false
+end
+local function health(unit) -- the numbers are hidden: they are only handed on
+	local d = units[unit]
+	if not d then return end
+	local show = ns.db.health and not theirs
+	local part = show and call(UnitHealthPercent, unit, true, CurveConstants and CurveConstants.ScaleTo100)
+	local now = show and call(UnitHealth, unit)
+	if type(part) == "number" then d.part:SetFormattedText("%.0f%%", part) else d.part:SetText("") end
+	if type(now) == "number" then d.value:SetText(now) else d.value:SetText("") end
+end
 local function face(unit)
 	local d = units[unit]
 	if not d then return end
@@ -194,6 +215,7 @@ local function add(unit)
 	units[unit] = d
 	quest(unit)
 	colour(unit)
+	health(unit)
 	face(unit)
 	later(unit) -- once more in a moment: the game may not know everything about it yet
 end
@@ -219,10 +241,14 @@ function ns.Threat(unit) -- for the bar of the target
 	return threat(cache, unit)
 end
 local f = CreateFrame("Frame")
-local EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_THREAT_LIST_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_FACTION", "PLAYER_TARGET_CHANGED",
+local EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "CVAR_UPDATE", "UNIT_THREAT_LIST_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_FACTION", "PLAYER_TARGET_CHANGED",
 	"UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "QUEST_LOG_UPDATE", "PLAYER_ROLES_ASSIGNED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }
 f:SetScript("OnEvent", function(_, e, unit)
-	if e == "UNIT_THREAT_LIST_UPDATE" or e == "UNIT_THREAT_SITUATION_UPDATE" then return later(e == "UNIT_THREAT_LIST_UPDATE" and unit or nil)
+	if e == "UNIT_HEALTH" or e == "UNIT_MAXHEALTH" then return health(unit)
+	elseif e == "CVAR_UPDATE" then
+		if unit == "nameplateInfoDisplay" then ask(); for u in pairs(units) do health(u) end end
+		return
+	elseif e == "UNIT_THREAT_LIST_UPDATE" or e == "UNIT_THREAT_SITUATION_UPDATE" then return later(e == "UNIT_THREAT_LIST_UPDATE" and unit or nil)
 	elseif e == "NAME_PLATE_UNIT_ADDED" then return add(unit)
 	elseif e == "NAME_PLATE_UNIT_REMOVED" then return remove(unit)
 	elseif e == "UNIT_PORTRAIT_UPDATE" or e == "UNIT_CLASSIFICATION_CHANGED" then if units[unit] then face(unit) end return
@@ -263,7 +289,7 @@ local on
 function ns.StartPlates() role() end
 function ns.Plates() -- after a change in the options
 	far()
-	local want = (ns.db.plates or ns.db.faces or ns.db.quest) and C_NamePlate and C_NamePlate.GetNamePlateForUnit and true or false
+	local want = (ns.db.plates or ns.db.faces or ns.db.quest or ns.db.health) and C_NamePlate and C_NamePlate.GetNamePlateForUnit and true or false
 	if want ~= (on or false) then
 		on = want
 		for _, e in ipairs(EVENTS) do if want then pcall(f.RegisterEvent, f, e) else pcall(f.UnregisterEvent, f, e) end end
@@ -276,6 +302,7 @@ function ns.Plates() -- after a change in the options
 	end
 	if not want then return end
 	role()
-	if next(units) then for u in pairs(units) do quest(u); colour(u); face(u) end
+	ask()
+	if next(units) then for u in pairs(units) do quest(u); colour(u); health(u); face(u) end
 	else for i = 1, 40 do local u = "nameplate" .. i; if readable(call(UnitExists, u)) then add(u) end end end
 end

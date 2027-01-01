@@ -75,11 +75,14 @@ ns.db.faceTarget=True; g.TARGET='nameplate2'; ns.Refresh(); assert not d.shown a
 g.HIDE=True; g.TARGET='nameplate1'; g.fire('PLAYER_TARGET_CHANGED'); assert d.shown and not g.dof('nameplate2').shown; g.HIDE=False; ns.db.faceTarget=False; ns.Refresh(); assert g.dof('nameplate2').shown
 # a sign for what a quest asks for, until it is done
 lua.execute('QU={nameplate1=true} C_QuestLog={UnitIsRelatedToActiveQuest=function(u) return QU[u] or false end}'); g.fire('QUEST_LOG_UPDATE'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert see('nameplate1')==((1,.82,.08),'enemy') or see('nameplate1')[1]=='on you',see('nameplate1'); g.REACT['nameplate1']=4; sv=g.THREAT['player/nameplate1']; g.THREAT['player/nameplate1']=None; ns.Refresh(); assert see('nameplate1')==((1,.82,.08),'neutral'); g.REACT['nameplate1']=2; ns.Refresh(); assert see('nameplate1')==((1,.82,.08),'enemy') and round(d.ring.col[1],2)==.95; g.THREAT['player/nameplate1']=sv; ns.Refresh(); assert d.quest.on and not g.dof('nameplate2').quest.on; ns.db.quest=False; ns.Refresh(); assert not d.quest.on; ns.db.quest=True; ns.Refresh(); assert d.quest.on; lua.execute('QU={}'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert not d.quest.on
+# the health, hidden or not; not when the game writes it
+H=lua.eval('function(d) return rawequal(d.value.str,SECRET) and rawequal(d.part.fmt,SECRET) end'); d.part.fmt=None; d.value.str=None; g.fire('UNIT_HEALTH','nameplate1'); assert H(d); d.part.fmt=None
+lua.execute('Enum=Enum or {} Enum.NamePlateInfoDisplay={CurrentHealthPercent=1,CurrentHealthValue=2} BIT=true C_CVar.GetCVarBitfield=function(n,i) return BIT end'); g.fire('CVAR_UPDATE','nameplateInfoDisplay'); assert d.value.str=='' and d.part.str=='' and not d.part.fmt; g.BIT=False; g.fire('CVAR_UPDATE','nameplateInfoDisplay'); assert H(d)
 # gone, and everything of ours with it
 g.fire('NAME_PLATE_UNIT_REMOVED','nameplate2'); x=g.dof('nameplate2'); assert not x.shown and not x.paint.on and x['class'].alpha==1
 # turned off: no event, no colour; and on again with what is there
-ns.db.plates=False; ns.db.faces=False; ns.db.quest=False; ns.Refresh(); assert not d.shown and not d.paint.on; n=len(g.LooksAt); add('nameplate7'); assert g.dof('nameplate7') is None and len(g.LooksAt)==n
-ns.db.plates=True; ns.db.faces=True; ns.db.quest=True; ns.Refresh(); assert d.shown and g.dof('nameplate7').shown
+ns.db.plates=False; ns.db.faces=False; ns.db.quest=False; ns.db.health=False; ns.Refresh(); assert not d.shown and not d.paint.on; n=len(g.LooksAt); add('nameplate7'); assert g.dof('nameplate7') is None and len(g.LooksAt)==n
+ns.db.plates=True; ns.db.faces=True; ns.db.quest=True; ns.db.health=True; ns.Refresh(); assert d.shown and g.dof('nameplate7').shown
 ns.db.words=False; ns.Refresh(); assert see('nameplate1')[1]==''; ns.db.words=True
 # time
 lua.execute('''local t=os.clock() for i=1,20000 do fire("UNIT_THREAT_LIST_UPDATE","nameplate1") end A=(os.clock()-t)/20000*1e6 t=os.clock() for i=1,5000 do fire("UNIT_THREAT_LIST_UPDATE","nameplate1") flush() end B=(os.clock()-t)/5000*1e6''')

@@ -2,10 +2,10 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.3.5"
+ns.VERSION = "0.3.6"
 function AnsheUI_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\AnsheUI\\"
-local DEFAULTS = { plates = true, tank = "form", bars = true, barScale = 1, far = true, quest = true, words = true, faces = true, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
+local DEFAULTS = { plates = true, tank = "form", bars = true, barScale = 1, far = true, quest = true, health = true, words = true, faces = true, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
 local SIZE, GAP = 64, 12
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 function ns.call(fn, ...) -- what the game answers, hidden or not; nil when it refuses
@@ -156,7 +156,7 @@ home:SetScript("OnDragStop", function(self)
 end)
 
 ---------------------------------------------------------------- the options
-local LIST = { { "bars", "Bars for me and my target" }, { "plates", "Colour of the threat on the plates" }, { "words", "Words on the plates too" }, { "far", "Plates from farther away" }, { "faces", "Faces beside the plates" }, { "faceTarget", "Face only on my target" },
+local LIST = { { "bars", "Bars for me and my target" }, { "plates", "Colour of the threat on the plates" }, { "words", "Words on the plates too" }, { "health", "Health on the plates" }, { "far", "Plates from farther away" }, { "faces", "Faces beside the plates" }, { "faceTarget", "Face only on my target" },
 	{ "marks", "Mark elite and rare" }, { "quest", "Mark enemies for my quests" }, { "stun", "Sign when you are stunned or asleep" }, { "stealth", "Sign when you are hidden" }, { "lost", "Flash red when you are no longer hidden" },
 	{ "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local function make()
