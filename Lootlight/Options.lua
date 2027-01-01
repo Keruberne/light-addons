@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.33.1"
+ns.VERSION = "0.33.2"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -143,7 +143,7 @@ local function build()
 	check("chat", "Say it in the chat too")
 	check("sound", "Sound when it is an upgrade")
 	check("levels", "Item level on worn gear, also when I inspect", function() ns.Marks() end)
-	check("marks", "Item level and upgrade arrow in my bags", function() ns.Marks() end)
+	check("marks", "Item level, and arrows for better or worse, in bags", function() ns.Marks() end)
 	check("boe", "And BoE on gear that isn't bound yet", function() ns.Marks() end)
 	check("mini", "Menu button by the minimap", function() ns.ShareButton() end)
 	check("frame", "Frame like the game's own windows", function() ns.WearFrames() end)

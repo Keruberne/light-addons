@@ -7,7 +7,7 @@ lua.execute('''local mc=CreateFrame function CreateFrame(k,n,p,...) local f=mc(k
  return f end
 C_Item.GetDetailedItemLevelInfo=function(l) return 20+tonumber(l:match("item:(%d+)"))%10 end ITEM_QUALITY_COLORS={[1]={r=1,g=1,b=1},[2]={r=0,g=1,b=0}}
 C_AddOns={IsAddOnLoaded=function(n) return n==OTHER,n==OTHER end}
-function region() local r={shown=false,text=""} return setmetatable(r,{__index=function(s,k) if k=="SetText" then return function(_,t) r.text=tostring(t) end elseif k=="SetShown" then return function(_,v) r.shown=v end elseif k=="Hide" then return function() r.shown=false end elseif k=="SetVertexColor" then return function(_,a) r.red=a end elseif k=="SetAlpha" then return function(_,a) r.alpha=a end end return function() end end}) end
+function region() local r={shown=false,text=""} return setmetatable(r,{__index=function(s,k) if k=="SetText" then return function(_,t) r.text=tostring(t) end elseif k=="SetShown" then return function(_,v) r.shown=v end elseif k=="Hide" then return function() r.shown=false end elseif k=="SetRotation" then return function(_,a) r.rot=a end elseif k=="SetVertexColor" then return function(_,a) r.red=a end elseif k=="SetAlpha" then return function(_,a) r.alpha=a end end return function() end end}) end
 MADE=0
 function button(id) local b={id=id} b.GetID=function() return b.id end b.CreateFontString=function() MADE=MADE+1 local r=region() if b.t then b.e=r else b.t=r end return r end b.CreateTexture=function() b.u=region() return b.u end return b end
 function hooksecurefunc(t,f,h) if type(t)=="string" then h=f f=t t=_G end local o=t[f] t[f]=function(...) o(...) h(...) end end
@@ -23,12 +23,13 @@ g.PaperDollItemSlotButton_Update(g.AMMO); assert g.AMMO.t is None
 def put(i,away=False): b=g.bitem(lua.eval('LK')(i),away); b.Update(b); return b
 b=put(910001); print('better:',b.t.text,b.u.shown,b.u.alpha); assert b.t.text=='21' and b.u.shown and b.u.alpha==1 and b.u.red==1
 l=put(910002); assert l.u.shown and l.u.alpha==0.6 # a level too early
-p=put(910003); assert p.t.text=='23' and not p.u.shown # not for a druid
+p=put(910003); assert p.t.text=='23' and p.u.shown and abs(p.u.rot-3.14)<.01 and p.u.red==1 and b.u.rot==0 # not for a druid: red, down
+assert not put(7005).u.shown # a skinning knife is a tool
 assert put(900001).t is None and put(910004).t is None and not put(910001,True).u.shown and put(910001,True).t.text=='21'
 # the button gets another item, then nothing
 b.info.hyperlink=lua.eval('LK')(900001); b.Update(b); assert b.t.text=='' and not b.u.shown; b.info.hyperlink=None; b.Update(b); b.info.hyperlink=lua.eval('LK')(910001); b.Update(b); assert b.u.shown
 # put on: the arrow goes by itself
-g.WORN[7]=910001; fire('PLAYER_EQUIPMENT_CHANGED',7); g.RUN(); assert not b.u.shown; g.WORN[7]=900010; fire('PLAYER_EQUIPMENT_CHANGED',7); g.RUN(); assert b.u.shown
+g.WORN[7]=910001; w=put(900010); fire('PLAYER_EQUIPMENT_CHANGED',7); g.RUN(); assert not b.u.shown and w.u.shown and w.u.rot>3; g.WORN[7]=900010; fire('PLAYER_EQUIPMENT_CHANGED',7); g.RUN(); assert b.u.shown
 # still loading: drawn when it is there
 g.ITEMS[910001].late=True; fire('PLAYER_EQUIPMENT_CHANGED',7); g.RUN(); assert not b.u.shown; g.ITEMS[910001].late=None; g.RUN(); g.RUN(); assert b.u.shown
 # the game's bags

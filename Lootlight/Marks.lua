@@ -1,11 +1,12 @@
 -- Item levels on gear: the character window, the inspect window and the bags (the game's own and Bagnon's).
 -- In the bags also an arrow on what is better than what is worn, by the same verdict as the tooltip: not the item
--- level decides, but what the spec uses. And "BoE" on what binds when it is put on and is not bound yet. Green for the spec now, blue for the second talent set.
+-- level decides, but what the spec uses. And "BoE" on what binds when it is put on and is not bound yet. Green for the spec now, blue for the second talent set;
+-- red and down for what is worse or not for the class. None: about as good, a matter of taste, or a tool.
 local _, ns = ...
 local readable = ns.readable
 local NONE = { [""] = true, INVTYPE_NON_EQUIP = true, INVTYPE_NON_EQUIP_IGNORE = true, INVTYPE_BAG = true, INVTYPE_QUIVER = true, INVTYPE_AMMO = true, INVTYPE_BODY = true, INVTYPE_TABARD = true }
 local marks = setmetatable({}, { __mode = "k" }) -- button -> its number, its arrow and how to draw it again; nothing is written on the game's buttons
-local verdicts = {} -- link -> "up", "second", "soon" or false, until the gear changes
+local verdicts = {} -- link -> "up", "second", "soon", "down" or false, until the gear changes
 
 local function other() -- Simple Item Levels writes the same numbers in the same windows: then it is left to do it
 	local on = C_AddOns and C_AddOns.IsAddOnLoaded
@@ -22,9 +23,14 @@ local function verdict(link) -- nil: not loaded yet
 	if v and v.kind == "up" and not v.slight and not v.later then
 		local min, level = readable((select(5, C_Item.GetItemInfo(link)))), readable(UnitLevel("player"))
 		r = min and level and min > level and "soon" or "up"
-	elseif v and v.kind ~= "no" then
+	elseif v then
 		local ok2, w, _, has = pcall(ns.JudgeSecond, link)
-		if ok2 and w and not has and w.kind == "up" and not w.slight and not w.later then r = "second" end
+		if ok2 and w and not has and w.kind == "up" and not w.slight and not w.later then r = "second"
+		elseif v.kind == "no" or v.kind == "down" and not (ok2 and w and (has or w.kind ~= "down" and w.kind ~= "no")) then
+			local class, sub = select(6, C_Item.GetItemInfoInstant(link))
+			class, sub = readable(class), readable(sub)
+			if not (class == 2 and (sub == 14 or sub == 20)) then r = "down" end -- skinning knives, picks, hammers and fishing poles are not for fighting
+		end
 	end
 	verdicts[link] = r
 	return r
@@ -65,8 +71,9 @@ function draw(button, link, where, judge, free, try)
 	local v = false
 	if judge then v = verdict(link) end
 	m.up:SetShown(v and true or false)
-	m.up:SetDesaturated(v == "second" or v == "soon")
-	if v == "second" then m.up:SetVertexColor(0.35, 0.65, 1) else m.up:SetVertexColor(1, 1, 1) end
+	m.up:SetDesaturated(v == "second" or v == "soon" or v == "down")
+	m.up:SetRotation(v == "down" and math.pi or 0)
+	if v == "second" then m.up:SetVertexColor(0.35, 0.65, 1) elseif v == "down" then m.up:SetVertexColor(1, 0.25, 0.2) else m.up:SetVertexColor(1, 1, 1) end
 	m.up:SetAlpha(v == "soon" and 0.6 or 1)
 	local boe = free and ns.db.boe and readable((select(14, C_Item.GetItemInfo(link)))) == 2
 	if boe and not m.boe then

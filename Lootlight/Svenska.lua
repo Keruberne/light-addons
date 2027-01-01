@@ -433,7 +433,7 @@ The bag list beside the vendor, mail or bank	Väsklistan bredvid handlaren, post
 "My bags" button under the vendor	Knappen "Mina väskor" under handlaren
 Today:	Idag:
 Item level on worn gear, also when I inspect	Föremålsnivå på rustning, även när jag inspekterar
-Item level and upgrade arrow in my bags	Föremålsnivå och uppgraderingspil i väskorna
+Item level, and arrows for better or worse, in bags	Föremålsnivå, och pilar för bättre eller sämre, i väskorna
 And BoE on gear that isn't bound yet	Och BoE på utrustning som inte är bunden än
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
