@@ -17,6 +17,9 @@ ns.QUEST = "Interface\\GossipFrame\\AvailableQuestIcon"
 function ns.ForQuest(unit) -- the game itself knows whether a quest in the log asks for it
 	return ns.db.quest and C_QuestLog and readable(call(C_QuestLog.UnitIsRelatedToActiveQuest, unit)) == true or false
 end
+local function smooth(t) -- or it goes up and down in whole steps as the plate grows, and looks choppy while one is running
+	if t.SetSmoothScaling then pcall(t.SetSmoothScaling, t, true) end
+end
 local function dress(bar)
 	local d = dressed[bar]
 	if d then return d end
@@ -44,16 +47,20 @@ local function dress(bar)
 	d.paint:SetAllPoints(fill or bar)
 	d.paint:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
 	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	smooth(d.word)
 	d.word:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -4) -- where the cast bar lies over it while something is cast: inside are the numbers
 	d.aim = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	smooth(d.aim)
 	d.aim:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -2, -4)
 	d.quest = bar:CreateTexture(nil, "OVERLAY", nil, 2)
 	d.quest:SetSize(24, 24)
 	d.quest:SetPoint("RIGHT", bar, "LEFT", -3, 0)
 	d.quest:SetTexture(ns.QUEST)
 	d.part = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	smooth(d.part)
 	d.part:SetPoint("RIGHT", bar, "RIGHT", -4, 0)
 	d.value = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
+	smooth(d.value)
 	d.value:SetPoint("RIGHT", d.part, "LEFT", -6, 0)
 	dressed[bar] = d
 	return d

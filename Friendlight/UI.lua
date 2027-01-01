@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.4.6"
+ns.VERSION = "0.4.7"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -138,6 +138,14 @@ end
 ns.Know = know
 
 ---------------------------------------------------------------- over their heads
+-- A plate grows and shrinks with the distance. Without this a text goes up and down in whole steps and a picture jumps from
+-- pixel to pixel, and it looks choppy while one is running. The game sets it for its own names.
+local function smooth(o)
+	if o.SetSmoothScaling then pcall(o.SetSmoothScaling, o, true) end
+	if o.SetSnapToPixelGrid then pcall(o.SetSnapToPixelGrid, o, false) end
+	if o.SetTexelSnappingBias then pcall(o.SetTexelSnappingBias, o, 0) end
+	return o
+end
 local marks, spare = {}, {} -- plate unit -> its sign; signs free to use
 local function release(unit)
 	local m = marks[unit]
@@ -166,11 +174,11 @@ local function check(unit)
 			m:SetSize(20, 20)
 			m.icons = {}
 			for i = 1, 4 do
-				m.icons[i] = m:CreateTexture(nil, "OVERLAY")
+				m.icons[i] = smooth(m:CreateTexture(nil, "OVERLAY"))
 				m.icons[i]:SetSize(20, 20)
 				m.icons[i]:SetTexture(SIGNS)
 			end
-			m.word = m:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+			m.word = smooth(m:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"))
 			m.word:SetPoint("BOTTOM", m, "TOP", 0, 1)
 		end
 		m:SetParent(plate)
@@ -257,9 +265,9 @@ local function write(f) -- f: the game's frame on the plate
 		if not t then
 			t = CreateFrame("Frame")
 			t:SetSize(1, 1)
-			t.str = t:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			t.str = smooth(t:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
 			t.str:SetPoint("BOTTOM")
-			t.clan = t:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			t.clan = smooth(t:CreateFontString(nil, "OVERLAY", "GameFontNormal"))
 			t.clan:SetPoint("TOP", t.str, "BOTTOM", 0, -1)
 		end
 		t:SetParent(f)
