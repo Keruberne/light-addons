@@ -507,6 +507,11 @@ Bank: %s	Bank: %s
 fetch %s	hämta %s
 Fetch what my next quests need from the bank	Hämta det mina nästa uppdrag behöver i banken
 When you are in a town with a bank.	När du är i en stad med bank.
+%s is in your bag. Click the button to start the quest.	%s ligger i din väska. Klicka på knappen för att börja uppdraget.
+%s is in your bag. Right-click it there to start the quest.	%s ligger i din väska. Högerklicka på den där för att börja uppdraget.
+Starts a quest	Börjar ett uppdrag
+Click: start the quest	Klicka: börja uppdraget
+Right click: not now	Högerklicka: inte nu
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

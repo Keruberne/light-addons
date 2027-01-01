@@ -72,9 +72,42 @@ local function logItem(q)
 	return type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
 end
 
+-- Things in the bags that start a quest: quest -> { item, name }.
+local starters, put = {}, {} -- put: a right click on the button: not now
+local function look() -- -> whether it is different from before
+	local C, new, same = C_Container, {}, true
+	for bag = 0, C and C.GetContainerItemQuestInfo and C.GetContainerNumSlots and 4 or -1 do
+		for slot = 1, tonumber(readable(C.GetContainerNumSlots(bag))) or 0 do
+			local i = C.GetContainerItemQuestInfo(bag, slot)
+			local q = type(i) == "table" and readable(i.questID)
+			if q and q > 0 and readable(i.isActive) ~= true then
+				local link = readable(C.GetContainerItemLink(bag, slot))
+				local id = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+				if id then new[q] = { id, link:match("%[(.-)%]") or "?" } end
+			end
+		end
+	end
+	for q in pairs(new) do if not starters[q] then same = false end end
+	for q in pairs(starters) do if not new[q] then same = false end end
+	starters = new
+	return not same
+end
+-- -> item, name; of this quest, or of any worth doing when none is named
+function ns.Starter(q)
+	local function open(q) return not ns.onQuest(q) and not ns.completed(q) end
+	if q then
+		local s = starters[q]
+		if s and open(q) then return s[1], s[2] end
+		return
+	end
+	for n, s in pairs(starters) do if open(n) and not put[n] and not ns.grey(n) then return s[1], s[2], n end end
+end
+
 local function pick()
 	if not (ns.db.item and ns.Shown() and rows) then return nil end
 	if ns.homeward then return 6948 end -- the Hearthstone, while the window suggests it (Travel.lua)
+	local new = ns.Starter()
+	if new then return new end
 	local short = {} -- quests with something still to gather or buy: not yet time to use their item
 	for _, r in ipairs(rows) do if r.goal.k == "C" and r.state == "open" then short[r.goal.q] = true end end
 	for _, r in ipairs(rows) do
@@ -120,12 +153,15 @@ local function update()
 	if item ~= current then
 		current = item
 		local who = type(item) == "string" and item:sub(5) or nil
+		b:SetAttribute("type2", nil)
 		b:SetAttribute("type", who and "macro" or item and "item" or nil)
 		b:SetAttribute("item", item and not who and "item:" .. item or nil)
 		-- "!1": the star, and a second click does not take it off again. Nobody found: nobody marked.
 		local off = who and item:sub(1, 4) == "off:"
 		b:SetAttribute("macrotext", off and "/tm [exists] 0" or who and ("/cleartarget\n/targetexact %s"):format(who) .. (ns.db.star and "\n/tm [exists,noharm,nodead] !1" or "") or nil)
-		name:SetText(off and "Take the star off" or who or "")
+		local start = not who and item and item == ns.Starter()
+		if start then b:SetAttribute("type2", "none") end
+		name:SetText(off and "Take the star off" or who or start and "Starts a quest" or "")
 		cd:SetShown(not who)
 		if off then
 			badge:Hide()
@@ -149,7 +185,9 @@ local function update()
 	cooldown()
 end
 
-b:HookScript("PostClick", function()
+b:HookScript("PostClick", function(_, click)
+	local new, _, q = ns.Starter()
+	if click == "RightButton" and q and current == new then put[q] = true; return update() end -- until the next login
 	local who = type(current) == "string" and current:sub(5)
 	if who and current:sub(1, 4) == "npc:" then starred = ns.db.star and who or nil end
 	if who and current:sub(1, 4) == "npc:" and ns.db and not (ns.Face and ns.Face(who)) and meet(icon, who) then badge:Show() end
@@ -242,6 +280,7 @@ b:SetScript("OnEnter", function(self)
 	if type(current) == "number" and GameTooltip and GameTooltip.SetItemByID then
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetItemByID(current)
+		if current == ns.Starter() then ns.AddLine(GameTooltip, "Click: start the quest\nRight click: not now", 1, 0.82, 0) end
 		GameTooltip:Show()
 	end
 end)
@@ -262,12 +301,14 @@ f:SetScript("OnEvent", function(_, e)
 		if type(current) == "string" and badge:IsShown() then face(icon, current:sub(5)) end
 		if shownNames and star:IsShown() then face(aimed, shownNames[1]) end
 	elseif e == "BAG_UPDATE_COOLDOWN" then cooldown()
-	elseif e == "BAG_UPDATE_DELAYED" then update()
+	elseif e == "BAG_UPDATE_DELAYED" then
+		if look() and not fighting() then ns.Refresh() end
+		update()
 	elseif e == "PLAYER_REGEN_DISABLED" then
 		-- A drag cut short by a fight: let go while it is still allowed.
 		if b.moving then b.moving = nil; b:StopMovingOrSizing() end
 	else
-		if waiting then ns.PlaceItem(); update() end
+		if waiting then ns.PlaceItem(); ns.Refresh(); update() end
 		if late then seek() end
 	end
 end)

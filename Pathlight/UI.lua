@@ -510,6 +510,7 @@ local function aim(rows)
 	if rows and ns.db.arrow and not dead and not wish then
 		for _, r in ipairs(rows) do
 			if r.state == "open" and not r.along and not r.wait then
+				if r.goal.k == "A" and ns.Starter(r.goal.q) then break end -- it is in the bag: nowhere to go
 				local w = ns.Points(r.goal)
 				if w and w[1] then
 					target, prey = w, (r.goal.k == "O" or r.goal.k == "C" and not r.goal.who) and r.goal or nil
@@ -681,6 +682,11 @@ function ns.DrawText()
 			local g
 			for _, r in ipairs(ns.rows) do if r.state == "open" and not r.along and not r.wait then g = r.goal; break end end
 			if g and g.gather then out[#out + 1] = "|cffff9040" .. ns.elsewhere .. "|r" else ns.elsewhere = nil end
+		end
+		for _, r in ipairs(ns.rows) do
+			local _, name = nil, nil
+			if r.state == "open" and r.goal.k == "A" then _, name = ns.Starter(r.goal.q) end
+			if name then out[#out + 1] = "|cffff9040" .. (ns.db.item and "%s is in your bag. Click the button to start the quest." or "%s is in your bag. Right-click it there to start the quest."):format(name) .. "|r" end
 		end
 		if danger then out[#out + 1] = "|cffff5040" .. danger .. "|r" end
 		-- First what to do now, the arrow's own line on top; then what is done; what comes later last.

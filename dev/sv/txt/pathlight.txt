@@ -504,3 +504,8 @@ Bank: %s	Bank: %s
 fetch %s	hämta %s
 Fetch what my next quests need from the bank	Hämta det mina nästa uppdrag behöver i banken
 When you are in a town with a bank.	När du är i en stad med bank.
+%s is in your bag. Click the button to start the quest.	%s ligger i din väska. Klicka på knappen för att börja uppdraget.
+%s is in your bag. Right-click it there to start the quest.	%s ligger i din väska. Högerklicka på den där för att börja uppdraget.
+Starts a quest	Börjar ett uppdrag
+Click: start the quest	Klicka: börja uppdraget
+Right click: not now	Högerklicka: inte nu
