@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.26.4"
+ns.VERSION = "0.27.0"
 local COL, GAP, ROW = 340, 20, 23 -- column width, space round the columns, row height
 local W = COL * 2 + GAP * 3
 local panel, x, y
@@ -134,6 +134,7 @@ local function build()
 	check("paths", "Pick up new flight paths I pass close by")
 	check("streets", "Lead me along the streets out of a city", nil, ns.Refresh)
 	check("passes", "Lead me to the pass when I walk to another zone", nil, ns.Refresh)
+	check("hills", "Lead me round hills to a quest", nil, ns.Refresh)
 	check("sell", "Stop at a shop close by before a long way", "When bags fill with junk or gear needs repair.", ns.Refresh)
 	check("books", "Library books close to my path", "Any class can hand them in. Rewards after 10, 20, 25 and 35 books.", ns.Refresh)
 	check("rested", "Remind me when my sleeping bag's bonus runs out", "5 minutes before, if you carry the bag.")

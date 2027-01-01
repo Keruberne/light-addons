@@ -258,6 +258,11 @@ function ns.WrongDock(to)
 	look()
 end
 
+function ns.Amid(x, y) -- among what is hunted, or close to it: no more ways to follow
+	local hunt = prey and ns.Hunt(prey)
+	for i = 1, hunt and #hunt or 0, 2 do if (hunt[i] - x) ^ 2 + (hunt[i + 1] - y) ^ 2 < 14400 then return true end end
+	return false
+end
 local beacon -- where the marker stands now
 local HIGHER = " |cff7fd4ff(higher up)|r" -- upstairs, on a tower or a platform
 local function tick(_, dt)
@@ -291,7 +296,7 @@ local function tick(_, dt)
 			if ex then leg[1], leg[2], leg.z = ex, ey, ez end
 			if up then leg.text = leg.text:gsub("\n", HIGHER .. "\n", 1) end
 		end
-		dest:SetText(leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
+		dest:SetText(leg and leg.hill and goalText:gsub("\n.*", "") .. "\n|cff999999round the mountain|r" or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
 		if (ns.leg and ns.leg.via) ~= (leg and leg.via) or ns.leg ~= leg and (leg and leg.line or ns.leg and ns.leg.line) then ns.MapStale() end
 		local other = (ns.leg and ns.leg.road) ~= (leg and leg.road)
 		ns.leg = leg
@@ -525,6 +530,7 @@ local function aim(rows)
 			end
 		end
 	end
+	ns.Goal = not dead and target or nil
 	if target ~= shownTarget then
 		shownTarget, px, leg, ns.leg, ns.near, among = target, nil, nil, nil, nil, nil
 		if ns.travel then ns.travel, ns.homeward = nil, nil; ns.DrawText() end
@@ -903,7 +909,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ low = 2, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0

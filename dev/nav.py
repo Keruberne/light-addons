@@ -1,7 +1,7 @@
 """Runs Polestar's walking router (GPL-3.0-or-later) offline."""
 import lupa.lua51 as L, zlib, os, re, time
 A='/home/claude/src/polestar/addon/'
-def engine():
+def engine(slope=None): # slope: what a steep step costs, instead of 50 times as much; guarded places 2.6 times instead of 20
     lua=L.LuaRuntime(encoding=None,unpack_returned_tuples=True)
     g=lua.globals()
     lua.execute(b'''NS={} WANT={} C_EncodingUtil={} Enum={CompressionMethod={Zlib=1,Deflate=0,Gzip=2}}
@@ -16,7 +16,10 @@ def engine():
     g[b'PYB']=lambda s,*a: base64.b64decode(s)
     lua.execute(b'function C_EncodingUtil.DecompressString(s) return PYD(s) end function C_EncodingUtil.DecodeBase64(s) return PYB(s) end')
     run=lua.eval(b'function(s,n,a) local f,e=loadstring(s,n) assert(f,e) f(a,NS) end')
-    def load(p,a=b'Polestar_Nav'): run(open(A+p,'rb').read(),b'@'+p.encode(),a)
+    def load(p,a=b'Polestar_Nav'):
+        t=open(A+p,'rb').read()
+        if slope and p.endswith('LocalAStar.lua'): assert t.count(b'slopeMult = 50.0'); t=t.replace(b'slopeMult = 50.0',b'slopeMult = %.1f'%slope); assert t.count(b'w = w * 20.0')==1; t=t.replace(b'w = w * 20.0',b'w = w * 2.6'); assert t.count(b'+ 100 * stepLen')==1; t=t.replace(b'+ 100 * stepLen',b'+ 1.6 * stepLen')
+        run(t,b'@'+p.encode(),a)
     def part(n):
         n=n.decode()
         for f in re.findall(r'^(Nav\S+\.lua)',open(A+n+'/'+n+'.toc').read(),re.M): load(n+'/'+f,n.encode())

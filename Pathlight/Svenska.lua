@@ -486,6 +486,7 @@ Way to %s	Vägen till %s
 round the mountain	runt berget
 %s is out with another player, and the next stop is far away. Wait here a few minutes, or press Skip again to go on.	%s är ute med en annan spelare, och nästa stopp är långt bort. Vänta här några minuter, eller tryck på Hoppa igen för att gå vidare.
 (out with another player: wait a little, or Skip to go on)	(ute med en annan spelare: vänta lite, eller tryck på Hoppa för att gå vidare)
+Lead me round hills to a quest	Visa mig runt berg till ett uppdrag
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

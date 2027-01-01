@@ -798,8 +798,168 @@ local function outpost(x, y, goal, now)
 		end
 	end
 end
+-- To a quest place behind a hill. Ground.lua says where one can walk, in cells of 32 yards. From the goal the way is
+-- worked out backwards to the player, a little each frame, once for each goal. Then the arrow points straight at the
+-- farthest place on that way that can be walked to in a straight line: at the goal itself as soon as that is possible.
+local CELL = 32
+local blocks = {} -- continent -> where each block begins in the text
+local function cellAt(c, i, j)
+	local t = blocks[c]
+	if not t then
+		t = {}
+		blocks[c] = t
+		for a, b, at in (ns.Ground and ns.Ground[c] or ""):gmatch("\n(%-?%d+),(%-?%d+)\t()") do t[a * 1000 + b] = at end
+	end
+	local at = t[floor(i / 16) * 1000 + floor(j / 16)]
+	return at and ns.Ground[c]:byte(at + (i % 16) * 16 + j % 16) - 35 or 0
+end
+-- How free the way is from a cell to one beside it: 0 none, 1 free, 2 slow.
+local function step(c, i, j, di, dj)
+	if dj < 0 or dj == 0 and di < 0 then i, j, di, dj = i + di, j + dj, -di, -dj end
+	local v = cellAt(c, i, j)
+	if dj == 0 then return v % 3 elseif di == 0 then return floor(v / 3) % 3 elseif di > 0 then return floor(v / 9) % 3 end
+	return floor(v / 27) % 3
+end
+local function cell(v) return floor(v / CELL + 0.5) end
+-- What a straight walk costs, in tenths of a cell; nil where something is in the way.
+local function straight(c, x, y, u, v)
+	local d = far(x, y, u, v)
+	local n = math.ceil(d / 12)
+	local i, j, cost = cell(x), cell(y), 0
+	for k = 1, n do
+		local a, b = cell(x + (u - x) * k / n), cell(y + (v - y) * k / n)
+		if a ~= i or b ~= j then
+			local s = step(c, i, j, a - i, b - j)
+			if s == 0 then return nil end
+			cost = cost + (a ~= i and b ~= j and 14 or 10) * (s == 2 and 2.5 or 1)
+			i, j = a, b
+		end
+	end
+	return cost
+end
+ns.Straight = straight
+local KEY = 8192
+local field -- the one that is worked on, or ready: goal, cost and next cell of each cell
+local function flood(f)
+	local c, queue, cost, next, done = f.c, {}, f.cost, f.next, 0
+	local last = 0
+	local function push(k, d, from)
+		if d <= 2400 and d < (cost[k] or 1e9) then
+			cost[k], next[k] = d, from
+			local q = queue[d]
+			if q then q[#q + 1] = k else queue[d] = { k } end
+			if d > last then last = d end
+		end
+	end
+	for n = 1, #f.goal, 2 do
+		local i, j = cell(f.goal[n]), cell(f.goal[n + 1])
+		if far(f.goal[n], f.goal[n + 1], f.x, f.y) < f.near * 1.6 + 200 then
+			local hit = false
+			for r = 0, 2 do -- a place in a hut or under a tree may have no way of its own
+				for a = -r, r do for b = -r, r do
+					if math.max(math.abs(a), math.abs(b)) == r then
+						local open = false
+						for e = -1, 1 do for g = -1, 1 do if (e ~= 0 or g ~= 0) and step(c, i + a, j + b, e, g) > 0 then open = true end end end
+						if open then hit = true; push((i + a + 4096) * KEY + j + b + 4096, r * 14, -n) end
+					end
+				end end
+				if hit then break end
+			end
+		end
+	end
+	local px, py, room = f.x, f.y, f.near * 2.2 + 700
+	local d, stop = 0, nil
+	while d <= last and not (stop and d > stop) do
+		local q = queue[d]
+		local m = 1
+		while q and q[m] do
+			local k = q[m]
+			m = m + 1
+			if cost[k] == d and not f.set[k] then
+				f.set[k] = true
+				local i, j = floor(k / KEY) - 4096, k % KEY - 4096
+				if k == f.me then stop = d + 120 end -- and a little further, for somebody who strays
+				local gx, gy = f.goal[f.at], f.goal[f.at + 1]
+				if far(i * CELL, j * CELL, px, py) + far(i * CELL, j * CELL, gx, gy) <= room then
+					for a = -1, 1 do for b = -1, 1 do
+						if a ~= 0 or b ~= 0 then
+							local s = step(c, i, j, a, b)
+							if s > 0 then push((i + a + 4096) * KEY + j + b + 4096, d + (a ~= 0 and b ~= 0 and 14 or 10) * (s == 2 and 2.5 or 1), k) end
+						end
+					end end
+				end
+				done = done + 1
+				if done % 250 == 0 and coroutine.running() then coroutine.yield() end
+			end
+		end
+		queue[d] = nil
+		d = d + 1
+	end
+	f.ready = true
+end
+local digger
+local function dig(f)
+	field = f
+	digger = digger or CreateFrame("Frame", "PathlightDigger")
+	local co = coroutine.create(flood)
+	digger:SetScript("OnUpdate", function(self)
+		local ok = coroutine.resume(co, f)
+		if not ok then f.ready, f.cost = true, {} end
+		if f.ready or field ~= f then self:SetScript("OnUpdate", nil) end
+	end)
+end
+local function hill(x, y, goal, now)
+	if not ns.db.hills or not goal or goal ~= ns.Goal or goal.ship or not ns.Ground or not ns.Ground[goal.c] then return nil end
+	local near, at = nil, nil
+	for i = 1, #goal, 2 do
+		local d = far(x, y, goal[i], goal[i + 1])
+		if not near or d < near then near, at = d, i end
+	end
+	if not near or near < 60 or near > 2000 or ns.Amid(x, y) then return nil end
+	local c, t = goal.c, GetTime()
+	local s = straight(c, x, y, goal[at], goal[at + 1])
+	if s and s <= near / CELL * 15 + 15 then return nil end -- nothing in between
+	local me = (cell(x) + 4096) * KEY + cell(y) + 4096
+	local f = field
+	if not f or f.goal ~= goal then
+		dig({ goal = goal, c = c, x = x, y = y, near = near, at = at, me = me, cost = {}, next = {}, set = {}, born = t })
+		return nil
+	end
+	if not f.ready then return now and now.hill and now.field == f and now or nil end
+	-- From the cell here, or the best one beside it.
+	local k, best = nil, nil
+	for a = -1, 1 do for b = -1, 1 do
+		local q = me + a * KEY + b
+		local d = f.set[q] and f.cost[q] + ((a ~= 0 or b ~= 0) and (step(c, cell(x), cell(y), a, b) > 0 and 12 or 60) or 0)
+		if d and (not best or d < best) then k, best = q, d end
+	end end
+	if not k then
+		if t - f.born > 6 then field = nil end -- off the known way: once more from here
+		return nil
+	end
+	if now and now.field == f and now.hill and far(x, y, now[1], now[2]) > 45 then
+		local s = straight(c, x, y, now[1], now[2])
+		if s and s <= best + 30 then now.rest = now.left; return now end
+	end
+	local p, long = {}, 0
+	while k and k > 0 and #p < 400 do p[#p + 1] = { (floor(k / KEY) - 4096) * CELL, (k % KEY - 4096) * CELL, f.cost[k] }; k = f.next[k] end
+	local to = -(k or -at) -- which of the goal's places it ends at
+	p[#p + 1] = { goal[to], goal[to + 1], 0 }
+	local aim, miss = 1, 0
+	for n = 2, #p do
+		local s = straight(c, x, y, p[n][1], p[n][2])
+		if s and s <= (best - p[n][3]) * 1.12 + 12 then aim, miss = n, 0 else miss = miss + 1 end
+		if miss > 12 then break end
+	end
+	if aim == #p then return nil end
+	if far(x, y, p[aim][1], p[aim][2]) < 24 and aim < #p then aim = aim + 1 end
+	local left = 0
+	for n = aim, #p - 1 do left = left + far(p[n][1], p[n][2], p[n + 1][1], p[n + 1][2]) end
+	left = left * 0.95 -- the corners of the cells
+	return { c = c, map = goal.map, p[aim][1], p[aim][2], key = "hill" .. p[aim][1] .. "," .. p[aim][2], up = false, hill = true, field = f, line = p, from = aim, step = 1, rest = left, left = left, text = "" }
+end
 local function approach(x, y, leg, now, target)
-	if not (leg and leg.pass and leg.over) then return outpost(x, y, leg or target, now) end
+	if not (leg and leg.pass and leg.over) then return outpost(x, y, leg or target, now) or not leg and hill(x, y, target, now) or nil end
 	if leg.sneak or leg.jump or leg.key:sub(-1) ~= "a" then return nil end
 	local all = waysTo(leg)
 	if not all then return nil end

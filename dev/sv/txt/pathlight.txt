@@ -483,3 +483,4 @@ Way to %s	Vägen till %s
 round the mountain	runt berget
 %s is out with another player, and the next stop is far away. Wait here a few minutes, or press Skip again to go on.	%s är ute med en annan spelare, och nästa stopp är långt bort. Vänta här några minuter, eller tryck på Hoppa igen för att gå vidare.
 (out with another player: wait a little, or Skip to go on)	(ute med en annan spelare: vänta lite, eller tryck på Hoppa för att gå vidare)
+Lead me round hills to a quest	Visa mig runt berg till ett uppdrag
