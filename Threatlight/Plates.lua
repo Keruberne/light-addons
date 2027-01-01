@@ -74,8 +74,14 @@ local function dress(bar)
 	-- Elite and rare: a word past the level and an edge round the bar. On the plate itself, so that it is there without the face as well.
 	d.rank = bar:CreateFontString(nil, "OVERLAY", FONT, 2)
 	smooth(d.rank)
+	-- A frame of our own, whole: the game's is round and brown, and looked out from behind ours at the corners and below.
+	d.ground = bar:CreateTexture(nil, "BACKGROUND", nil, 2)
+	d.ground:SetAllPoints(bar)
+	d.ground:SetTexture("Interface\\Buttons\\WHITE8X8")
+	d.ground:SetVertexColor(0.06, 0.05, 0.05, 0.85)
+	d.ground:Hide()
 	d.edge = {}
-	for i, at in ipairs({ { "TOPLEFT", -3, 3, "TOPRIGHT", 3, 1 }, { "BOTTOMLEFT", -3, -3, "BOTTOMRIGHT", 3, -1 }, { "TOPLEFT", -3, 3, "BOTTOMLEFT", -1, -3 }, { "TOPRIGHT", 3, 3, "BOTTOMRIGHT", 1, -3 } }) do
+	for i, at in ipairs({ { "TOPLEFT", -2, 2, "TOPRIGHT", 2, 0 }, { "BOTTOMLEFT", -2, -2, "BOTTOMRIGHT", 2, 0 }, { "TOPLEFT", -2, 2, "BOTTOMLEFT", 0, -2 }, { "TOPRIGHT", 2, 2, "BOTTOMRIGHT", 0, -2 } }) do
 		local t = bar:CreateTexture(nil, "OVERLAY", nil, 1)
 		t:SetPoint(i == 2 and "BOTTOMLEFT" or i == 4 and "TOPRIGHT" or "TOPLEFT", bar, at[1], at[2], at[3])
 		t:SetPoint(i == 2 and "TOPRIGHT" or i == 4 and "BOTTOMLEFT" or "BOTTOMRIGHT", bar, at[4], at[5], at[6])
@@ -107,6 +113,8 @@ local function strip(d)
 	d.aim:SetText("")
 	d.rank:SetText("")
 	for _, t in ipairs(d.edge) do t:Hide() end
+	d.ground:Hide()
+	for _, t in ipairs(d.theirs or {}) do t:SetAlpha(1) end
 	d.part:SetText("")
 	d.value:SetText("")
 	if d.class then d.class:SetAlpha(1) end
@@ -230,18 +238,29 @@ local function health(unit) -- the numbers are hidden: they are only handed on
 	if type(part) == "number" then d.part:SetFormattedText("%.0f%%", part) else d.part:SetText("") end
 	if type(now) == "number" then d.value:SetText(now) else d.value:SetText("") end
 end
+local function aimed(unit) -- whether it is the player's target
+	local same = readable(call(UnitIsUnit, unit, "target"))
+	if same == nil then -- hidden in some places: then by the plate itself
+		local get = C_NamePlate.GetNamePlateForUnit
+		same = call(get, "target") ~= nil and call(get, "target") == call(get, unit)
+	end
+	return same and true or false
+end
+local DARK = { 0.05, 0.04, 0.04 }
+local function frame(unit) -- white round the target, gold and silver for elite and rare, dark for the others
+	local d = units[unit]
+	if not d then return end
+	local own = ns.db.plates and true or false
+	local c = aimed(unit) and WHITE or d.metal or DARK
+	for _, t in ipairs(d.edge) do t:SetVertexColor(c[1], c[2], c[3]); t:SetShown(own) end
+	d.ground:SetShown(own)
+	for _, t in ipairs(d.theirs) do t:SetAlpha(own and 0 or 1) end
+end
 local function face(unit)
 	local d = units[unit]
 	if not d then return end
 	local show = ns.db.faces
-	if show and ns.db.faceTarget then
-		local same = call(UnitIsUnit, unit, "target")
-		if readable(same) == nil then -- hidden in some places: then by the plate itself
-			local get = C_NamePlate.GetNamePlateForUnit
-			same = call(get, "target") ~= nil and call(get, "target") == call(get, unit)
-		end
-		show = same
-	end
+	if show and ns.db.faceTarget then show = aimed(unit) end
 	d:SetShown(show and true or false)
 	local kind = ns.db.marks and readable(call(UnitClassification, unit)) or "normal"
 	local elite, rare = kind == "elite" or kind == "rareelite" or kind == "worldboss", kind == "rare" or kind == "rareelite"
@@ -252,7 +271,8 @@ local function face(unit)
 	d.star:SetShown(rare)
 	d.rank:SetText(show and "" or ns.T(kind == "worldboss" and "BOSS" or elite and rare and "RARE ELITE" or elite and "ELITE" or rare and "RARE" or ""))
 	d.rank:SetTextColor(m[1], m[2], m[3])
-	for _, t in ipairs(d.edge) do t:SetVertexColor(m[1], m[2], m[3]); t:SetShown(elite or rare) end
+	d.metal = (elite or rare) and m or nil
+	frame(unit)
 	if d.class then d.class:SetAlpha(ns.db.marks and (show or elite or rare) and 0 or 1) end -- the game's own small mark: ours is there
 	if show then call(SetPortraitTexture, d.face, unit) end
 end
@@ -279,6 +299,10 @@ local function add(unit)
 	if readable(call(UnitCanAttack, "player", unit)) ~= true then return end
 	local d = dress(bar)
 	d.class = u.ClassificationFrame
+	d.theirs = {}
+	for _, t in ipairs({ bar.bgTexture or false, bar.selectedBorder or false, u.PlayerLevelDiffFrame and u.PlayerLevelDiffFrame.selectedBorder or false }) do
+		if type(t) == "table" and t.SetAlpha then d.theirs[#d.theirs + 1] = t end
+	end
 	-- On the right, past the level: the left is taken by the game's raid marks and the quest signs and numbers of other addons.
 	local level = u.PlayerLevelDiffFrame
 	d:ClearAllPoints()
@@ -332,7 +356,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 	elseif e == "NAME_PLATE_UNIT_REMOVED" then return remove(unit)
 	elseif e == "UNIT_PORTRAIT_UPDATE" or e == "UNIT_CLASSIFICATION_CHANGED" then if units[unit] then face(unit) end return
 	elseif e == "UNIT_FACTION" then if unit == "player" then return later() elseif units[unit] or type(unit) == "string" and unit:find("^nameplate") then remove(unit); return add(unit) end return
-	elseif e == "PLAYER_TARGET_CHANGED" then if ns.db.faces and ns.db.faceTarget then for u in pairs(units) do face(u) end end return end
+	elseif e == "PLAYER_TARGET_CHANGED" then for u in pairs(units) do if ns.db.faces and ns.db.faceTarget then face(u) else frame(u) end end return end
 	if e == "QUEST_LOG_UPDATE" then -- it comes many at a time
 		if not f.quests then
 			f.quests = true

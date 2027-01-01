@@ -51,6 +51,14 @@ g.ITSELF=True; g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str==''; g.ITSEL
 g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); lua.execute('ROLE="TANK" function UnitGroupRolesAssigned(u) return u=="party1" and ROLE or "DAMAGER" end'); g.THREAT['party1/nameplate1']=3
 sit(None); assert d.aim.str=='' ; g.ROLE='HEALER'; x=sit(None); assert d.aim.str=='Mia' and x[0]=='on a friend'
 g.THREAT['party1/nameplate1']=None; g.FORM=5; g.fire('UPDATE_SHAPESHIFT_FORM'); sit(3)
+# the whole frame is ours: nothing of the game's looks out from behind; off, everything of its own is back
+lua.execute('''function T_() return {alpha=1,SetAlpha=function(s,a) s.alpha=a end} end plate("nameplate4") local u=PL.nameplate4.UnitFrame local b=u.HealthBarsContainer.healthBar BG,SB,LB=T_(),T_(),T_() b.bgTexture,b.selectedBorder=BG,SB
+ local l=CreateFrame("Frame") l.IsShown=function() return true end l.selectedBorder=LB u.PlayerLevelDiffFrame=l KIND.nameplate4="elite"''')
+old=g.TARGET; g.TARGET=None; g.fire('NAME_PLATE_UNIT_ADDED','nameplate4'); e=g.dof('nameplate4'); hue=lambda: tuple(e.edge[1].col.values())
+assert (g.BG.alpha,g.SB.alpha,g.LB.alpha)==(0,0,0) and e.ground.on and all(t.on for t in e.edge.values()) and hue()==(1,.8,.3)
+g.TARGET='nameplate4'; g.fire('PLAYER_TARGET_CHANGED'); assert hue()==(1,1,1); g.TARGET=None; g.fire('PLAYER_TARGET_CHANGED'); assert hue()==(1,.8,.3)
+g.fire('NAME_PLATE_UNIT_REMOVED','nameplate4'); assert (g.BG.alpha,g.SB.alpha,g.LB.alpha)==(1,1,1) and not e.ground.on and not e.edge[1].on
+g.KIND['nameplate4']=None; g.fire('NAME_PLATE_UNIT_ADDED','nameplate4'); assert e.edge[1].on and hue()[0]<.1; g.fire('NAME_PLATE_UNIT_REMOVED','nameplate4'); g.TARGET=old; print('frame ours')
 # a cast: our words make room for the name of the spell, and come back
 lua.execute("""function castplate(u) plate(u) CB={on=false,h={},IsShown=function(s) return s.on end,HookScript=function(s,k,f) s.h[k]=f end} PL[u].UnitFrame.CastBarsContainer={castBar=CB} end
  local o=type(0)""")
