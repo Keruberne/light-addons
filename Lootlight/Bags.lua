@@ -1634,6 +1634,13 @@ end
 -- never what was taken off or out of the bank, nothing in place of an item with an effect of its own.
 -- One exception, with an option of its own: where nothing is worn at all, ordinary armour that binds when it is put on.
 local known, first = {}, true
+-- Which thing it is: its number and its "of the ...". The whole link changes with the player's level.
+local function which(link)
+	local id, rest = link:match("item:(%d+)([%-:%d]*)")
+	local f, i = nil, 1
+	for v in (rest or ""):gmatch(":([%-%d]*)") do i = i + 1; if i == 7 then f = v end end
+	return (id or link) .. ((f or "") ~= "" and f ~= "0" and ":" .. f or "")
+end
 local queue, busy = {}, false
 local function away() -- a window is open through which old things come back
 	return banking or open(MerchantFrame) or open(MailFrame) or open(TradeFrame) or false
@@ -1705,28 +1712,33 @@ end)
 local function arrivals()
 	if not ns.db or not ns.Specs[ns.class] or not C_Container then return end
 	local C = C_Container
+	-- What was there before a reload or the last logout is remembered: what came just then is new all the same.
+	local had = first and type(ns.db.had) == "table" and ns.db.had or nil
 	for slot = 1, 18 do
 		local l = readable(GetInventoryItemLink("player", slot))
-		if l then known[l] = true end
+		if l then known[which(l)] = true end
 	end
 	for bag = 0, 4 do
 		for slot = 1, C.GetContainerNumSlots and tonumber(readable(C.GetContainerNumSlots(bag))) or 0 do
 			local i = C.GetContainerItemInfo(bag, slot)
 			local link = i and readable(i.hyperlink)
-			if link and not known[link] then
-				known[link] = true
+			if link and not known[which(link)] then
+				known[which(link)] = true
 				local _, _, _, _, _, _, _, _, loc = C_Item.GetItemInfo(link)
 				local bound = readable(i.isBound)
-				if ns.db.wear and not first and not away() and (bound or ns.db.bare and bound == false) and loc ~= "" and #queue < 6 then queue[#queue + 1] = { link = link, tries = 0, free = not bound } end
+				if ns.db.wear and (not first or had and not had[which(link)]) and not away() and (bound or ns.db.bare and bound == false) and loc ~= "" and #queue < 6 then queue[#queue + 1] = { link = link, tries = 0, free = not bound } end
 			end
 		end
 	end
+	ns.db.had = known
 	putOn()
 end
 local wf, coming = CreateFrame("Frame"), false
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "PLAYER_REGEN_ENABLED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ALIVE", "PLAYER_UNGHOST", "MERCHANT_CLOSED", "MAIL_CLOSED" }) do pcall(wf.RegisterEvent, wf, e) end
 local starting = false
+pcall(wf.RegisterEvent, wf, "PLAYER_LOGOUT")
 wf:SetScript("OnEvent", function(_, e)
+	if e == "PLAYER_LOGOUT" then for _, q in ipairs(queue) do known[which(q.link)] = nil end return end -- not put on yet: then after it
 	if e == "PLAYER_ENTERING_WORLD" then -- what is there at login is not new; the bags fill a moment late
 		if first and not starting then starting = true; C_Timer.After(6, function() arrivals(); first = false end) end
 		return

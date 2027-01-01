@@ -49,4 +49,19 @@ boe({},quality=3); get(4,False); assert g.WORN[10] is None and not g.ASKS
 boe({}); ns.db.bare=False; get(4,False); assert not g.ASKS
 boe({}); lua.execute('Auctionator={API={v1={GetAuctionPriceByItemID=function() return 20000 end}}}'); get(4,False); assert not g.ASKS
 boe({},ask=False); get(4,False); assert g.WORN[10] is None and g.ASKS==1 and g.HID==0 # refused: asked once, the game's window stays
+# a reload just before or just after something better came: still put on; what lay there before the reload is not
+def start(had,bag):
+    global lua,g,ns,fire
+    real=go.__globals__['mk']
+    def mk2(*a):
+        t=real(*a); lu,G,N,fi=t
+        if had is not None: N.db.had=lu.table_from({k:True for k in had})
+        def fi2(e,*x):
+            if e=='PLAYER_ENTERING_WORLD': G.BAGS[0][3]=lu.table(bag,True)
+            return fi(e,*x)
+        return lu,G,N,fi2
+    go.__globals__['mk']=mk2; lua,g,ns,fire=go({10:1}); go.__globals__['mk']=real
+start(['1'],2); assert g.WORN[10]==2; print('after a reload: on')
+start(['1','2'],2); assert g.WORN[10]==1
+start(None,2); assert g.WORN[10]==1 # the first time with this version nothing is known
 print('wear ok')
