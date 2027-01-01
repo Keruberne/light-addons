@@ -594,7 +594,10 @@ local function row(r, rows)
 		text = goal.text .. ((shown or not text or text == "") and "" or " |cff999999(" .. text .. ")|r")
 	elseif not text or text == "" or (goal.k ~= "O" and goal.k ~= "C") then text = (VERB[goal.k] or "") .. goal.text end
 	if goal.who then text = text .. " |cff999999(" .. goal.who .. ")|r" end
-	if goal.k == "A" and goal.hands and r.state == "open" then text = text .. " |cffff8040(starts at once: accept it yourself)|r" end
+	local away = ns.db.away
+	if goal.k == "A" and goal.hands and r.state == "open" then
+		text = text .. (away and away.wait and away.id == ns.db.id and away.step == ns.cur and " |cffff8040(out with another player: wait a little, or Skip to go on)|r" or " |cffff8040(starts at once: accept it yourself)|r")
+	end
 	if goal.group and goal.q and r.state ~= "done" then text = text .. " |cffff8040(group)|r" end
 	if goal.k == "T" and r.state == "info" then text = text .. " |cff888888(grey, only if you are here)|r" end
 	if goal.k == "A" and goal.num then text = text .. " |cff999999[" .. goal.num .. "]|r" end

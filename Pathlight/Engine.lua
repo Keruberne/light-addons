@@ -1525,6 +1525,21 @@ local function again(db)
 		end
 	end
 end
+-- He is still out and all that is left is far off: nobody flies away for five minutes. -> the step to wait at
+local function waits(db, i, rows)
+	local a = db.away
+	if not a or a.wait or a.id ~= db.id or not i or i == a.step or not db.skip[a.step] then return end
+	local far = false
+	for _, r in ipairs(rows) do
+		if r.state == "open" and not r.wait and ns.Points(r.goal) then
+			if ns.Near(r.goal, 1200) then return end
+			far = true
+		end
+	end
+	for _, g in ipairs(far and ns.steps[a.step] or {}) do
+		if g.k == "A" and walkers[ns.steps][g.q] and ns.Near(g, 1200) and not onQuest(g.q) and not completed(g.q) then return a.step end
+	end
+end
 function ns.Refresh()
 	local db = ns.db
 	if not ns.steps then return end
@@ -1573,6 +1588,11 @@ function ns.Refresh()
 			if step and step.class then hints[#hints + 1] = ("At level %d: %s. The route comes back to it."):format(n, step.title); break end
 		end
 	end
+	local stay = waits(db, i, rows)
+	if stay then
+		db.away.wait, db.skip[stay] = true, nil
+		i, rows, hints, from = ns.Find(stay)
+	end
 	if i then db.pos = from end
 	if not i then ns.hunt, ns.handin = nil, nil end
 	-- Several things to buy: the nearest seller first.
@@ -1608,10 +1628,14 @@ function ns.Skip()
 	for _, v in ipairs(ns.rows) do if v.state == "open" and not v.extra and not v.along then r = v break end end
 	local who = r and r.goal.k == "A" and not onQuest(r.goal.q) and walkers[ns.steps][r.goal.q]
 	ns.db.skip[ns.cur] = true
-	if who and ns.Near(r.goal, 60) then -- out with another player: he will be back, and so shall we
+	local a = ns.db.away
+	if a and a.wait and a.id == ns.db.id and a.step == ns.cur then ns.db.away = nil -- no more waiting: on with it
+	elseif who and ns.Near(r.goal, 60) then -- out with another player: he will be back, and so shall we
 		ns.db.away = { id = ns.db.id, step = ns.cur, at = time() + 300 }
 		C_Timer.After(301, function() ns.Refresh() end)
-		ns.Say(("%s is out with another player. The arrow comes back here in five minutes, if you are still near."):format(r.goal.who))
+		ns.Refresh()
+		return ns.Say((ns.db.away and ns.db.away.wait and "%s is out with another player, and the next stop is far away. Wait here a few minutes, or press Skip again to go on."
+			or "%s is out with another player. The arrow comes back here in five minutes, if you are still near."):format(r.goal.who))
 	end
 	ns.Refresh()
 end

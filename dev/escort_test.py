@@ -22,7 +22,17 @@ W.level=22; ns.level=22; ns.db.paths=False; ns.db.sell=False; lua.execute('NOW=1
 def az(px,py): F=lua.eval('NS.F[1440]'); W.c=1; W.x,W.y=F[4]+(F[5]-F[4])*py/100,F[2]+(F[3]-F[2])*px/100
 ns.db.taxi=lua.eval('setmetatable({},{__index=function() return true end})')
 az(11.98,34.6); ns.db.pos=j; ns.db.skip=lua.table(); upd(); assert ns.cur==j,(ns.cur,j); print([ (r.goal.k,r.goal.text,r.state) for r in ns.rows.values()])
-ns.errand=None; ns.Skip(); print('after Skip',ns.cur,ns.db.away and ns.db.away.at); assert ns.cur!=j and ns.db.away
-g.NOW=1200; ns.Refresh(); assert ns.cur!=j; g.NOW=1301; ns.Refresh(); assert ns.cur==j and not ns.db.away
-ns.errand=None; ns.Skip(); az(60,60); g.NOW=1700; ns.Refresh(); assert ns.cur!=j and not ns.db.away # far away by now: left alone
+def upd2(): ns.errand=None; ns.Refresh()
+# everything left is far off: no flight for five minutes, the arrow stays; Skip again goes on
+ns.errand=None; ns.Skip(); print('after Skip',ns.cur,ns.db.away and ns.db.away.wait); assert ns.cur==j and ns.db.away.wait and not ns.db.skip[j]
+ns.ShowTip=None; g.NOW=1100; upd2(); assert ns.cur==j
+ns.errand=None; ns.Skip(); assert ns.cur!=j and not ns.db.away; k=ns.cur; g.NOW=1900; upd2(); assert ns.cur==k
+# he comes back before that: the button waits anew
+ns.db.skip=lua.table(); ns.db.pos=j; g.NOW=2000; upd2(); ns.Skip(); assert ns.db.away.wait; g.NOW=2301; upd2(); assert ns.cur==j and not ns.db.away
+# something to do near by: there first, and then back
+near=ns.Near; ns.Skip(); assert ns.db.away.wait; ns.db.away=None; lua.execute('REAL=NS.Near function NS.Near(g,w) return true end')
+ns.errand=None; ns.Skip(); assert ns.cur!=j and not ns.db.away.wait and ns.db.skip[j]; g.NOW=2500; upd2(); assert ns.cur!=j
+g.NOW=2602; upd2(); assert ns.cur==j and not ns.db.away
+ns.errand=None; ns.Skip(); assert ns.cur!=j; lua.execute('NS.Near=REAL'); upd2(); assert ns.cur==j and ns.db.away.wait # that is done: waiting here
+ns.db.away=None; lua.execute('NS.Near=function() return true end'); ns.errand=None; ns.Skip(); lua.execute('NS.Near=REAL'); az(60,60); upd2(); assert ns.cur!=j; g.NOW=3600; upd2(); assert ns.cur!=j and not ns.db.away # far away by now: left alone
 print('escort ok')
