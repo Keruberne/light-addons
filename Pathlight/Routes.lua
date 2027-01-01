@@ -9358,7 +9358,7 @@ A	959	18	14				w1:1413	-928.5,-3770			Trouble at the Docks|Crane Operator Biggle
 A	1491	18	13	865			w1:1413	-929,-3697			Smart Drinks|Mebok Mizzyrix			n
 A	1487	21	15				w1:1413	-802,-2039.5			Deviate Eradication|Ebru			n	*10
 S					Wailing Caverns	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Glowing Shard to start The Glowing Shard	
+N		6981									If it drops, use Glowing Shard to start The Glowing Shard	
 O	1486	1					1413	46.6,35.7			Get Deviate Hide x20 (Deviate Coiler)				*63
 O	959	1					1413	46.6,35.7			Get 99-Year-Old Port (Mad Magglish)				*63
 O	962	1					w1:1413	-792.5,-2089;-790,-2090;-732,-2129.5;-733.5,-2059.5;-717,-2105.5;-772.5,-2008;-711.5,-2058.5;-711.5,-2200.5;-672.5,-2006;-664.5,-2180.5;-674.5,-2202.5;-705.5,-2249;-651,-1998;-637.5,-2190.5;-725,-2271.5;-684.5,-2251;-599,-2130.5;-597,-2129.5;-599.5,-2044.5;-611.5,-2189.5;-597,-2028.5;-698,-2291.5;-570,-2058.5;-583.5,-2190.5;-671,-2302;-597,-2241;-564.5,-2206.5;-577,-2250;-695.5,-2347.5;-698,-2352.5;-651.5,-2350.5;-651,-2352.5;-597,-2312;-542.5,-2247;-542.5,-2251;-617,-2342.5;-570,-2312;-566.5,-2327;-590,-2383			Get Serpentbloom x10 (Serpentbloom)			g	*63
@@ -9367,8 +9367,8 @@ O	1487	1					1413	46.6,35.7			Kill Deviate Ravager x7				*63
 O	1487	2					1413	46.6,35.7			Kill Deviate Viper x7				*63
 O	1487	3					1413	46.6,35.7			Kill Deviate Shambler x7				*63
 O	1487	4					1413	46.6,35.7			Kill Deviate Dreadfang x7				*63
-O	6981	1					1413	46.6,35.7			Talk to Sputtervalve				*63
 S					Hand in: The Barrens	
+O	6981	1					w1:1413	-902,-3759			Talk to Sputtervalve			
 T	1486						w1:1413	-797,-2037.5			Deviate Hides|Nalpak			n	*10
 T	959						w1:1413	-928.5,-3770			Trouble at the Docks|Crane Operator Bigglefuzz			n
 T	1491						w1:1413	-929,-3697			Smart Drinks|Mebok Mizzyrix			n
@@ -9427,8 +9427,8 @@ A	95216	22	15	451			w0:1458	1417.5,429			The New Plague|Theodore Griffs			n
 S					Pick up: Tirisfal Glades	
 A	92422	22	15	99156			w0:1420	2024,85			The Wrath of Rath'mael|Deathguard Kristof			n
 S					Ruins of Lordaeron	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Abominable Head to start Unending Torment	
-N											If it drops, use Crest of Lordaeron to start Crest of Lordaeron	
+N		97288									If it drops, use Abominable Head to start Unending Torment	
+N		95204									If it drops, use Crest of Lordaeron to start Crest of Lordaeron	
 O	97291	1					1420	63.2,67.5			Get Toxic Skullcap			
 O	97291	2					1420	63.2,67.5			Get Blisterweed			
 O	97291	3					1420	63.2,67.5			Get Essence of Agony			
@@ -9510,10 +9510,10 @@ S					Pick up: Ashenvale
 A	6563	22	17				w1:1440	3355,1033.5			The Essence of Aku'Mai|Je'neu Sancrea			n
 A	6921	27	21				w1:1440	3355,1033.5			Amongst the Ruins|Je'neu Sancrea			n
 S					Blackfathom Deeps	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Damp Note to start Allegiance to the Old Gods	
+N		6564									If it drops, use Damp Note to start Allegiance to the Old Gods	
 A	78917	25	25				1440	14.5,14.2			The Heart of the Void			
 A	6561	27	18				1440	14.5,14.2			Blackfathom Villainy|Argent Guard Thaelrid			n
-N											If it drops, use Strange Water Globe to start Baron Aquanis	
+N		6922									If it drops, use Strange Water Globe to start Baron Aquanis	
 O	6563	1					w1:1440	4168,916.5;4154.5,940.5;4181.5,930;4190,924.5;4201.5,910.5;4178,946.5;4165,956;4219.5,902;4217.5,920;4249,883;4244.5,905;4186,749.5;4259.5,892;4183,739.5;4265,908;4270.5,815.5;4280.5,845.5;4234.5,747;4278,914.5;4198,719.5;4290.5,889.5;4274,953;4236.5,728;4305,870;4283,980;4306.5,939.5;4293,978.5;4308.5,954.5;4321.5,923;4327,912;4343,857.5;4348.5,881;4127.1,863.8			Get Sapphire of Aku'Mai x20 (Sapphire of Aku'Mai)			g
 O	6561	1					1440	14.5,14.2			Get Head of Kelris (Twilight Lord Kelris)			
 O	6921	1					1440	14.5,14.2			Get Fathom Core (Fathom Stone)			
@@ -9538,7 +9538,7 @@ A	95663	31	24				w0:1417	-988.5,-3550			Dragonmaw Rumors|Zaruk			n
 S					Pick up: Orgrimmar	
 A	95697	31	24				w1:1454	1775,-4483			Changing Tastes|Borstan			n
 S					Excavation Site: Wetlands	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Titan Relic to start Elder Knowledge	
+N		95664									If it drops, use Titan Relic to start Elder Knowledge	
 O	95664	1					1437	50.7,61.1			Get Titan Relic			
 O	95697	1					1437	50.7,61.1			Get Thicket Raptor Meat x4			
 S					Hand in: Wetlands	
@@ -9590,7 +9590,7 @@ A	2904	30	20				1426	22,38.7			A Fine Mess|Kernobee			n	*27
 A	2951	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
 A	4601	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
 A	4602	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
-N											If it drops, use Grime-Encrusted Ring to start Grime-Encrusted Ring	
+N		2945									If it drops, use Grime-Encrusted Ring to start Grime-Encrusted Ring	
 O	2904	1					1426	22,38.7			Finish A Fine Mess				*27
 O	2951	1					1426	22,38.7			Get Grime-Encrusted Object (Caverndeep Burrower)				*27
 O	2951	2					1426	22,38.7			Talk to 				*27
@@ -9628,10 +9628,10 @@ A	2843	35	20	2842			w0:1434	-14465,459.5			Gnomer-gooooone!|Scooty			n
 S					Pick up: Orgrimmar	
 A	2950	35	28	2949			w1:1454	2036,-4746.5			Nogg's Ring Redo|Nogg			n
 S					Gnomeregan	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-O	2843	1					1426	22,38.7			Talk to Scooty				*27
 O	2950	1					1426	22,38.7			Get Silver Bar (Tattered Chest)				*27
 O	2950	2					1426	22,38.7			Get Moss Agate (Tink Sprocketwhistle)				*27
 S					Hand in: Stranglethorn Vale	
+O	2843	1					w0:1434	-14465,459.5			Talk to Scooty			
 T	2843						w0:1434	-14465,459.5			Gnomer-gooooone!|Scooty			n
 S					Hand in: Orgrimmar	
 T	2950						w1:1454	2036,-4746.5			Nogg's Ring Redo|Nogg			n]==] }
@@ -9832,7 +9832,7 @@ A	3341	42	37				w0:1458	1664.5,163			Bring the End|Andrew Brownell			n
 S					Pick up: Shen'dralas	
 A	93604	45	35	93601			w1:2652	-2326,534			Agamaggan's Blood|Kog'thug the Brave			n
 S					Razorfen Downs	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Small Scroll to start An Unholy Alliance	
+N		6522									If it drops, use Small Scroll to start An Unholy Alliance	
 A	3523	37	32				1413	49,93.9			Scourge of the Downs|Belnistrasz			n
 O	6626	1					1413	49,93.9			Kill Razorfen Battleguard x8			
 O	6626	2					1413	49,93.9			Kill Razorfen Thornweaver x8			
@@ -9954,7 +9954,7 @@ A	94975	42	38	94768			w0:2548	-7693,-3515			A Token of Vengeance|Da'grosh			n
 A	94972	44	39		94672,94680,94727,94744,94745,94748,94768,95278,95417,95418,95420,95424,95425,95427,95428,95431,95432,95601,95602		w0:2548	-7888,-4778			Tome of Twilight|Tran'gul			n
 A	94968	45	40	95278			w0:2548	-7942,-4772			Eye of Mugg|Krom'rosh			n
 S					Krol'dok Stronghold	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Krol'dok Moulding to start Krol'dok Moulding	
+N		94973									If it drops, use Krol'dok Moulding to start Krol'dok Moulding	
 O	94975	1					2548	37.5,38.2			Get Cultist Ear x15			
 O	94972	1					2548	37.5,38.2			Get Tome of Twilight			
 O	94968	1					2548	37.5,38.2			Get Eye of Mugg			
@@ -10272,7 +10272,7 @@ S					Pick up: Swamp of Sorrows
 A	1445	50	38	1444			w0:1435	-10458.5,-3322.5			The Temple of Atal'Hakkar|Fel'zerul			n
 A	8425	52	50	8424			w0:1435	-10632,-3009.5	WARRIOR		Voodoo Feathers|Fallen Hero of the Horde			n
 S					Sunken Temple	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Essence of Eranikus to start The Essence of Eranikus	
+N		3373									If it drops, use Essence of Eranikus to start The Essence of Eranikus	
 A	8733	60	60	8555			1435	69.9,53.5			Eranikus, Tyrant of the Dream|Malfurion Stormrage			n
 O	1445	1					1435	69.9,53.5			Get Fetish of Hakkar x20 (Cursed Atal'ai)			
 O	4146	1					1435	69.9,53.5			Get Atal'ai Haze x5 (Deep Lurker)			
@@ -10643,7 +10643,7 @@ A	92069	58					w1:1447	3900.5,-5427			Claws That Rend, Tusks that Gore|Ogtinc			
 A	92065	60	47	86814			w1:1447	4661,-5421			Blackmaw Reclamation|Gatekeeper Rageroar			n
 A	97327	60	55				w1:1447	4027,-5407			Blackmaw Pouches|Ekkal			n
 S					Blackmaw Hold	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Feathered Charm Necklace to start A Lost Memento	
+N		92070									If it drops, use Feathered Charm Necklace to start A Lost Memento	
 O	92066	1					1447	35,23.5			Get Totem of Ursoc			
 O	92066	2					1447	35,23.5			Get Totem of Ursol			
 O	92070	1					1447	35,23.5			Get Feathered Charm Necklace			
@@ -10727,7 +10727,7 @@ A	4742	60	57				1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	*3
 A	4867	60	55				1428	32.9,25.3			Urok Doomhowl|Warosh			n	*31
 A	5047	60	55				1428	32.9,25.3			Finkle Einhorn, At Your Service!|Pip Quickwit			n	*31
 A	5160	60	57				1428	32.9,25.3			The Matron Protectorate|Awbee			n	*31
-N											If it drops, use Blackhand's Command to start Blackhand's Command	
+N		7761									If it drops, use Blackhand's Command to start Blackhand's Command	
 O	4788	1					1428	32.9,25.3			Get Fifth Mosh'aru Tablet (Fifth Mosh'aru Tablet)				*31
 O	4788	2					1428	32.9,25.3			Get Sixth Mosh'aru Tablet (Sixth Mosh'aru Tablet)				*31
 O	4724	1					1428	32.9,25.3			Kill Halycon				*31
@@ -11069,7 +11069,7 @@ T	8991						w0:1427	-7535.5,-1211;-7535,-1210	PRIEST,MAGE	Orc,Scourge,Troll	The 
 S					Pick up: Eastern Plaguelands	
 A	5213	60	55	5212			w0:1423	2260,-5339			The Active Agent|Betina Bigglezink			n
 S					Stratholme	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N											If it drops, use Head of Balnazzar to start The Truth Comes Crashing Down	
+N		5262									If it drops, use Head of Balnazzar to start The Truth Comes Crashing Down	
 O	5213	1					1423	26.6,10.6			Get Scourge Data (Scourge Data)			
 S					Hand in: Eastern Plaguelands	
 T	5213						w0:1423	2260,-5339			The Active Agent|Betina Bigglezink			n
@@ -11175,16 +11175,16 @@ A	5525	60	57				1444	59.2,45.1			Free Knot!|Knot Thimblejack			n
 A	5528	60	57				1444	59.2,45.1			The Gordok Taste Test|Stomper Kreeg			n
 A	7461	60	56				1444	59.2,45.1			The Madness Within|Shen'dralar Ancient			n
 A	7463	60	60				1444	59.2,45.1	MAGE	Orc,Scourge,Troll	Arcane Refreshment|Lorekeeper Lydros			n
-N									ROGUE	Orc,Scourge,Troll,Skyborne	If it drops, use Garona: A Study on Stealth and Treachery to start Garona: A Study on Stealth and Treachery	
-N									WARRIOR		If it drops, use Codex of Defense to start Codex of Defense	
-N									MAGE	Orc,Scourge,Troll	If it drops, use The Arcanist's Cookbook to start The Arcanist's Cookbook	
-N									PALADIN	Scourge	If it drops, use The Light and How to Swing It to start The Light and How To Swing It	
-N									WARLOCK	Orc,Scourge,Troll	If it drops, use Harnessing Shadows to start Harnessing Shadows	
-N									HUNTER	Orc,Tauren,Troll,Skyborne	If it drops, use The Greatest Race of Hunters to start The Greatest Race of Hunters	
-N									PRIEST	Scourge,Troll	If it drops, use Holy Bologna: What the Light Won't Tell You to start Holy Bologna: What the Light Won't Tell You	
-N									SHAMAN	Orc,Tauren,Troll,Skyborne	If it drops, use Frost Shock and You to start Frost Shock and You	
-N									DRUID	Tauren,Skyborne	If it drops, use The Emerald Dream to start The Emerald Dream...	
-N									WARRIOR,PALADIN		If it drops, use Nostro's Compendium of Dragon Slaying to start Foror's Compendium	
+N		7498							ROGUE	Orc,Scourge,Troll,Skyborne	If it drops, use Garona: A Study on Stealth and Treachery to start Garona: A Study on Stealth and Treachery	
+N		7499							WARRIOR		If it drops, use Codex of Defense to start Codex of Defense	
+N		7500							MAGE	Orc,Scourge,Troll	If it drops, use The Arcanist's Cookbook to start The Arcanist's Cookbook	
+N		7501							PALADIN	Scourge	If it drops, use The Light and How to Swing It to start The Light and How To Swing It	
+N		7502							WARLOCK	Orc,Scourge,Troll	If it drops, use Harnessing Shadows to start Harnessing Shadows	
+N		7503							HUNTER	Orc,Tauren,Troll,Skyborne	If it drops, use The Greatest Race of Hunters to start The Greatest Race of Hunters	
+N		7504							PRIEST	Scourge,Troll	If it drops, use Holy Bologna: What the Light Won't Tell You to start Holy Bologna: What the Light Won't Tell You	
+N		7505							SHAMAN	Orc,Tauren,Troll,Skyborne	If it drops, use Frost Shock and You to start Frost Shock and You	
+N		7506							DRUID	Tauren,Skyborne	If it drops, use The Emerald Dream to start The Emerald Dream...	
+N		7507							WARRIOR,PALADIN		If it drops, use Nostro's Compendium of Dragon Slaying to start Foror's Compendium	
 A	7703	60	56				1444	59.2,45.1			Unfinished Gordok Business|Captain Kromcrush			n
 A	84555	60	60				1444	59.2,45.1			Nostro's Compendium			
 O	7489	1					1444	59.2,45.1			Get Lethtendris's Web (Lethtendris)			
@@ -11233,7 +11233,7 @@ T	7481						w1:1444	-4405.5,271			Elven Legends|Sage Korolusk			n
 S					Hand in: Moonglade	
 T	5526						w1:1450	7797.5,-2574.5			Shards of the Felvine|Rabine Saturna			n
 S					Dire Maul	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-N									WARRIOR,PALADIN		If it drops, use A Dull and Flat Elven Blade to start The Forging of Quel'Serrar	
+N		7508							WARRIOR,PALADIN		If it drops, use A Dull and Flat Elven Blade to start The Forging of Quel'Serrar	
 A	7877	60	56	7461			1444	59.2,45.1			The Treasure of the Shen'dralar|Shen'dralar Ancient			n
 A	8949	60	58	8948			1444	59.2,45.1			Falrin's Vendetta|Falrin Treeshaper			n
 O	8949	1					1444	59.2,45.1			Get Ogre Warbeads x25 (Stomper Kreeg)			

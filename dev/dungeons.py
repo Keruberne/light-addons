@@ -122,12 +122,17 @@ def build(QL,keep):
                 a,p=accept(q)
                 if p: out.append((a,p))
                 elif st[q] and st[q][0]['kind']=='item':   # a random drop never holds the step up
-                    ins.append('\t'.join(['N','','','','','','','','',*masks(q),'If it drops, use %s to start %s'%(name('item',st[q][0]['id']) or 'the item',Q[q]['title']),'']))
+                    ins.append('\t'.join(['N','',str(q),'','','','','','',*masks(q),'If it drops, use %s to start %s'%(name('item',st[q][0]['id']) or 'the item',Q[q]['title']),'']))
                 else: ins.append(a)
             lines+=bygroup(out,'Pick up',e['map'])
             # inside: everything points at the entrance
             put=lambda ln:ln if ln[0]=='N' else '\t'.join([*ln.split('\t')[:7],*at,*ln.split('\t')[9:]])
-            body=[put(x) for x in ins]+[x for q in W for x in objs(q,at)]
+            # but whom to talk to may stand outside, in the open world: that comes after the dungeon, before the hand-ins there
+            away={(q,o['n']):spot('npc',o.get('target')) for q in W for o in ob[q] if o['kind']=='talk' and spot('npc',o.get('target'))}
+            body=[put(x) for x in ins]+[x for q in W for x in objs(q,at) if (q,int(x.split('\t')[2])) not in away]
+            for q in W:
+                for x in objs(q):
+                    if (q,int(x.split('\t')[2])) in away: tin.append((x,away[q,int(x.split('\t')[2])]))
             for q in W:
                 t,p=turnin(q)
                 if p: tin.append((t,p))

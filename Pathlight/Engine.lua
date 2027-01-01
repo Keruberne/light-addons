@@ -309,6 +309,7 @@ local function state(goal, step, taking, giving)
 		taking["work" .. q] = true
 		return "open", o
 	end
+	if k == "N" and goal.num and goal.text:find("^If it drops") and (completed(goal.num) or onQuest(goal.num)) then return nil end -- it did
 	local path = k == "N" and goal.text:match("^Learn the flight path: (.+)$")
 	if path then
 		for id, t in pairs(ns.Taxi) do
@@ -679,6 +680,33 @@ local function comeBack(i, rows)
 		end
 	end
 end
+-- After a dungeon its hand-ins lie in several zones, in no order of their own: first what can be handed in right here.
+local function round(i, rows)
+	if not ns.isDungeon or ns.hold == i or not ns.steps[i].title:find("^Hand in") then return nil end
+	local ok, x, y, _, c = pcall(UnitPosition, "player")
+	x, y, c = ok and readable(x), ok and readable(y), ok and readable(c)
+	if not (x and y and c) then return nil end
+	local function nearest(l)
+		local d
+		for _, r in ipairs(l) do
+			local n = r.state == "open" and (r.goal.k ~= "T" or ready(r.goal.q)) and ns.Points(r.goal) and yards(r.goal, c, x, y)
+			if n and (not d or n < d) then d = n end
+		end
+		return d or 1e6
+	end
+	local best, list, d = nil, nil, nearest(rows)
+	if d < 700 then return nil end
+	d = 700
+	for j = i + 1, #ns.steps do
+		local step = ns.steps[j]
+		if step.title:find("^Hand in") and not ns.db.skip[j] and applies(step) then
+			local _, next = look(step)
+			local n = nearest(next)
+			if n < d then best, list, d = j, next, n end
+		end
+	end
+	return best, list
+end
 local function before(i, rows)
 	local was = ahead
 	ahead = nil
@@ -1034,6 +1062,7 @@ function ns.Find(from)
 					local at, list = stay(i, rows)
 					if at then ahead = distant(rows) and at or nil else at, list = before(i, rows) end
 					if not at then at, list = here(i, rows) end
+					if not at then at, list = round(i, rows) end
 					local back = not at and comeBack(i, rows)
 					if back then hints[#hints + 1] = back end
 					if ahead then
