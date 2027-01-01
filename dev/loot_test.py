@@ -154,12 +154,14 @@ g.LN[136]=None; g.LN[54]=None; assert 'learn' not in ns.Judge(g.LK(2)).text
 H=['+11 Healing Spells','Equip: Increases healing done by spells and effects by up to 11.','Equip: Increases healing done by up to 11 and damage done by up to 4 for all magical spells and effects.','Equip: Increases healing done by magical spells and effects by up to 11.','Equip: +11 Healing.']
 for n,l in enumerate(H): I[40+n]=('Birchwood Maul of Healing','INVTYPE_2HWEAPON',2,5,14,'(11.0 damage per second)\n'+l)
 I[50]=('Proc Maul','INVTYPE_2HWEAPON',2,5,14,'(10.0 damage per second)\nChance on hit: Zaps the enemy.')
-lua,g,ns,fire=mk('DRUID',14,I,{16:2}); P=g.LootlightFrame
+lua,g,ns,fire=mk('DRUID',14,I,{16:2}); P=g.LootlightFrame; ns.db.every=False
 for n in range(len(H)):
     v=ns.Judge(g.LK(40+n)); assert v.kind=='down',(H[n],v.kind,v.text); fire('START_LOOT_ROLL',40+n,60000); assert not P.shown
     fire('CANCEL_LOOT_ROLL',40+n)
 print('healing maul:',v.text)
-fire('START_LOOT_ROLL',5,60000); assert not P.shown; ns.db.worse=True; ns.Draw(); assert P.shown; ns.db.worse=False; ns.Draw(); assert not P.shown; fire('CANCEL_LOOT_ROLL',5)
+fire('START_LOOT_ROLL',5,60000); assert not P.shown; ns.db.every=True; ns.Draw(); assert P.shown; ns.db.every=False; ns.Draw(); assert not P.shown; fire('CANCEL_LOOT_ROLL',5)
+# a shield, and he is a druid: it says so, without a sound or a line in the chat
+ns.db.every=True; snd=g.SOUNDS; fire('START_LOOT_ROLL',22,60000); t=[strip(f.say.text) for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)]; print('shield:',t); assert P.shown and t==['Greed: Not for you: a shield'] and g.SOUNDS==snd; fire('CANCEL_LOOT_ROLL',22); assert not P.shown
 fire('START_LOOT_ROLL',50,60000); assert P.shown; print('proc maul:',ns.Judge(g.LK(50)).text); fire('CANCEL_LOOT_ROLL',50)
 lua,g,ns,fire=mk('DRUID',14,I,{16:1}); fire('START_LOOT_ROLL',2,60000); assert g.LootlightFrame.shown
 ns.db.spec='resto'; print('for a healer:',[ns.Judge(g.LK(40+n)).text for n in range(5)])
@@ -190,7 +192,7 @@ OI=dict(I); OI[80]=('Stonewood Hammer','INVTYPE_2HWEAPON',2,5,10,'(9.5 damage pe
 OI[81]=('Veildust Medicine Bag','INVTYPE_HOLDABLE',4,0,1,'Held In Off-hand\n+1 Intellect\n+1 Spirit\nUse: Restores 50 mana every 3 sec for 15 sec. (30 Min Cooldown)\nClasses: Druid')
 OI[82]=('Plain Staff','INVTYPE_2HWEAPON',2,10,10,'(9.0 damage per second)\n+4 Intellect'); OI[83]=('Fine Orb','INVTYPE_HOLDABLE',4,0,1,'Held In Off-hand\n+6 Intellect\n+4 Spirit')
 lua,g,ns,fire=mk('DRUID',16,OI,{16:80}); ns.db.spec='feral'; v=ns.Judge(g.LK(81)); print('medicine bag:',v.kind,v.text); assert v.kind=='down'
-fire('START_LOOT_ROLL',81,60000); assert not g.LootlightFrame.shown
+fire('START_LOOT_ROLL',81,60000); assert g.LootlightFrame.shown; fire('CANCEL_LOOT_ROLL',81); assert not g.LootlightFrame.shown
 ns.db.spec='resto'; v=ns.Judge(g.LK(81)); print('for a healer:',v.kind,v.text)
 lua,g,ns,fire=mk('MAGE',16,OI,{16:82}); v=ns.Judge(g.LK(83)); print('orb for a mage:',v.kind,v.text); assert v.kind=='maybe'
 # relics

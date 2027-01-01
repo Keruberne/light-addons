@@ -263,7 +263,8 @@ Materials others can use	Material andra kan använda
 Sell if over %s	Sälj om över %s
 Send them	Skicka dem
 Show the list when loot is rolled for	Visa listan när gruppen slår om saker
-Also for loot that is worse or not for me	Även för saker som är sämre eller inte för mig
+At a roll, also say when it is not for me	Vid tärningskast: säg också när det inte är för mig
+Greed:	Greed:
 Help me choose quest rewards	Hjälp mig välja belöning för uppdrag
 Show upgrades I find in a loot window	Visa bättre saker som jag hittar
 Line in item tooltips	Rad i sakernas rutor

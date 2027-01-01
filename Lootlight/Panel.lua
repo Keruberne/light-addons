@@ -102,7 +102,9 @@ local function draw()
 			return
 		end
 		if v == false then late = true
-		elseif v and (not only or v.kind == "up" or only == "roll" and (ns.db.worse or v.kind ~= "down" and v.kind ~= "no")) then list[#list + 1] = { link = link, v = v, key = key } end
+		elseif v and (not only or v.kind == "up" or only == "roll" and (ns.db.every or v.kind ~= "down" and v.kind ~= "no")) then
+			list[#list + 1] = { link = link, v = v, key = key, greed = only == "roll" and (v.kind == "down" or v.kind == "no") } -- silence at a roll looks like a fault
+		end
 	end
 	if example then for i, l in ipairs(example) do add(l, "test" .. i) end
 	elseif quest then
@@ -132,9 +134,9 @@ local function draw()
 		r.link = e.link
 		r.icon:SetTexture(C_Item.GetItemIconByID(tonumber(e.link:match("item:(%d+)"))))
 		r.name:SetText(e.link)
-		r.say:SetText("|c" .. ns.COLOR[e.v.kind] .. e.v.text .. "|r")
+		r.say:SetText((e.greed and "|cffffd100Greed:|r " or "") .. "|c" .. ns.COLOR[e.v.kind] .. e.v.text .. "|r")
 		r:Show()
-		tell(e)
+		if not e.greed then tell(e) end
 		if e.v.kind == "up" and not e.v.slight and not rang[e.key] and not example and not quest then
 			rang[e.key] = true
 			if ns.db.sound then PlaySound(SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959) end
@@ -177,7 +179,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 		ns.class = select(2, UnitClass("player"))
 		LootlightDB = LootlightDB or {}
 		ns.db = LootlightDB
-		for k, v in pairs({ rolls = true, quest = true, loot = true, tip = true, source = true, makes = true, keep = true, shop = true, beside = true, under = true, levels = true, marks = true, boe = true, bare = true, frame = true, sell = true, never = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, worse = false }) do
+		for k, v in pairs({ rolls = true, quest = true, loot = true, tip = true, source = true, makes = true, keep = true, shop = true, beside = true, under = true, levels = true, marks = true, boe = true, bare = true, frame = true, sell = true, never = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, every = true }) do
 			if ns.db[k] == nil then ns.db[k] = v end
 		end
 		if not ns.Pad then
