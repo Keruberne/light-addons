@@ -182,7 +182,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 		end
 		if not ns.Pad then
 			SLASH_LOOTLIGHT1 = "/lootlight"
-			SlashCmdList.LOOTLIGHT = function() ns.ToggleOptions() end
+			SlashCmdList.LOOTLIGHT = function(s) if tostring(s):lower():find("help") then ns.ToggleHelp() else ns.ToggleOptions() end end
 		end
 		ns.PlaceButton()
 		if not ns.Specs[ns.class] then

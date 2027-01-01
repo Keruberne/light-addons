@@ -1226,7 +1226,7 @@ local function build()
 	ns.GameFrame(box, "My bags", function() box:Hide() end)
 	-- What vendors paid and repairs took: today beside the title, the rest when pointing at it.
 	local purse = CreateFrame("Frame", nil, box)
-	purse:SetSize(W - 28, 18)
+	purse:SetSize(W - 84, 18)
 	purse:SetPoint("TOPLEFT", 14, -25)
 	purse:EnableMouse(true)
 	purse.text = purse:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -1253,6 +1253,7 @@ local function build()
 		purse.text:SetText(d and "|cffffd100Today:|r   " .. ns.Purse(d) or "|cffffd100Sold and repaired|r")
 	end
 	ns.MoneyLine()
+	press(box, "Help", 50, function() ns.ToggleHelp() end):SetPoint("TOPRIGHT", -12, -24)
 	for i, g in ipairs(GROUPS) do
 		tabs[g[1]] = press(box, g[2], 84, function() shown, page = g[1], 1; draw() end)
 		tabs[g[1]]:SetPoint("TOPLEFT", 9 + (i - 1) * 85, -47)

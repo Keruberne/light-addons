@@ -45,6 +45,7 @@ local function level(link) -- nil: not gear. Second result: its quality
 end
 local function clear(m) m.text:SetText(""); m.up:Hide(); if m.boe then m.boe:Hide() end end
 local TINT = { up = { 0.25, 1, 0.1 }, soon = { 1, 0.9, 0.1 }, second = { 0.35, 0.7, 1 }, down = { 1, 0.2, 0.15 } }
+ns.TINT = TINT -- the help shows them too
 local draw
 -- where: which option it goes by. judge: whether an arrow belongs there. free: the game says that it is not bound.
 function draw(button, link, where, judge, free, try)

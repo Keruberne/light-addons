@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.34.0"
+ns.VERSION = "0.35.0"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -151,6 +151,7 @@ local function build()
 	y = math.min(y, right)
 	y = y - 10
 	button("Check my bags", 130, 16, function() panel:Hide(); ns.ShowBags() end)
+	button("Help", 110, 152, function() panel:Hide(); ns.ToggleHelp() end)
 	y = y - ROW - 4
 	button("Show an example", 130, 16, ns.Test)
 	button("Reset position", 110, 152, function() ns.Place(true) end)
@@ -171,4 +172,4 @@ end
 -- The game's own addon list by the minimap.
 function Lootlight_OnCompartment() if ns.db then ns.ToggleOptions() end end
 ns.Menu({ name = "Lootlight", order = 3, db = function() return ns.db end,
-	{ "My bags", function() ns.ToggleBags() end }, { "Options", function() ns.ToggleOptions() end } })
+	{ "My bags", function() ns.ToggleBags() end }, { "Options", function() ns.ToggleOptions() end }, { "Help", function() ns.ToggleHelp() end } })

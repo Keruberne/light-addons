@@ -435,6 +435,33 @@ Today:	Idag:
 Item level on worn gear, also when I inspect	Föremålsnivå på rustning, även när jag inspekterar
 Item level, and arrows for better or worse, in bags	Föremålsnivå, och pilar för bättre eller sämre, i väskorna
 And BoE on gear that isn't bound yet	Och BoE på utrustning som inte är bunden än
+Help	Hjälp
+Lootlight help	Hjälp till Lootlight
+Arrows on gear in your bags	Pilar på utrustning i väskorna
+Better for you, and you can use it now	Bättre för dig, och du kan använda den nu
+Better for you, but your level is too low: keep it	Bättre för dig, men din nivå är för låg: spara den
+Better for your second talent set	Bättre för din andra talanguppsättning
+Worse than yours, or not for your class	Sämre än din, eller inte för din klass
+No arrow: about as good, or read it yourself. Tools never get one	Ingen pil: ungefär lika bra, eller läs själv. Verktyg får aldrig någon
+Item level. Higher is not always better: trust the arrow	Föremålsnivå. Högre är inte alltid bättre: lita på pilen
+Not bound to you yet: you can still sell it or send it	Inte bunden till dig än: du kan sälja eller skicka den
+The lists in My bags	Listorna i Mina väskor
+You don't need it: sell it	Du behöver den inte: sälj den
+One of your other characters can use it	En av dina andra figurer kan använda den
+Put it on, learn it, open it or eat it	Ta på den, lär dig den, öppna den eller ät den
+Lootlight can't tell: you decide	Lootlight vet inte: du bestämmer
+You need it, and the line says why	Du behöver den, och raden säger varför
+This button: always sell it at a vendor	Den här knappen: sälj den alltid hos en handlare
+This button: let Lootlight judge it again	Den här knappen: låt Lootlight bedöma den igen
+What it does by itself	Det här gör den själv
+Sells worse gear at a vendor, if you wore it or it is bound to you	Säljer sämre utrustning hos en handlare, om du har burit den eller den är bunden till dig
+Sells grey junk when you open a vendor	Säljer grått skräp när du öppnar en handlare
+Repairs your gear when a vendor can	Lagar din utrustning när en handlare kan det
+Puts on clear upgrades that are bound to you	Tar på tydliga uppgraderingar som är bundna till dig
+It never rolls, buys, sends or deletes anything without your click.	Den tärningsslår, köper, skickar eller raderar aldrig något utan att du klickar.
+Everything can be turned off there.	Allt går att stänga av där.
+On	På
+Off	Av
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

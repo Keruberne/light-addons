@@ -1,5 +1,5 @@
-Lootlight 0.34.0 - is this loot good for my spec? (WoW Forever, all classes, English game client)
-Options: /lootlight, or the Options button on the list. The spec is taken from your talents; the button there sets it by hand.
+Lootlight 0.35.0 - is this loot good for my spec? (WoW Forever, all classes, English game client)
+Help: the Help button in the menu, in "My bags" and in the options, or /lootlight help. Options: /lootlight, or the Options button on the list. The spec is taken from your talents; the button there sets it by hand.
 "Check my bags" there lists what can go, what to use, what is unclear and what to keep, with the reason.
 What your other characters could use is listed under "Send", with a button that puts it into a mail at a mailbox (you press Send yourself); log in once with each, so that they are known.
 At a vendor it sells green, white and grey gear that is worse than what you wear, if you have
