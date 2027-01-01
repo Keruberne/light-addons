@@ -460,6 +460,8 @@ out=bag(out)
 a='A\t884\t24\t10\t'; assert out.count(a)==2; out=out.replace(a,'A\t884\t24\t23\t') # Owatanka is 24 and the note says to leave him alone below 23
 a='Supervisor Lugwizzle carries the key.'; assert a in out; out=out.replace(a,'Supervisor Lugwizzle carries the key. He is high up on the drilling rig in the middle of the camp: take the ramp.')
 a="Steer Va'xug Firefure's Eye of Kilrogg out of the ravine to the main road within four minutes; if the channel breaks, ask Va'xug Firefure again."; assert a in out; out=out.replace(a,"Lead the Eye of Kilrogg out of the ravine to the main road, within four minutes: the arrow points to the road. Hand in the quest to the Eye itself. Did it go wrong? Ask Va'xug Firefure again.")
+from grow import grow
+out,_=grow(out)
 import hunts
 open(OUT+'Routes.lua','w',encoding='utf8').write(out+hunts.hunts(out))
 print(len(ids),os.path.getsize(OUT+'Routes.lua'),'unresolved',len(unres),list(unres)[:10])

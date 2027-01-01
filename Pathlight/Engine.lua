@@ -1462,9 +1462,30 @@ function ns.Open(id)
 	end
 end
 
+-- 0.26.4 put stops between others in one section (grow.py): what is kept by number moves along, once. Who is still at
+-- Zoram'gar is led to them; who has gone on is not called back.
+local GREW = { id = "horde/05-stonetalon-mountains", quest = 216, title = "Fly to Orgrimmar" }
+function ns.Grown()
+	local db = ns.db
+	if db.grown then return end
+	db.grown = true
+	if db.id ~= GREW.id or db.pos == 1 and not next(db.skip) then return end
+	local first, last
+	for i, step in ipairs(ns.steps) do
+		for _, g in ipairs(step) do if g.k == "A" and g.q == GREW.quest then first = first or i end end
+		if first and not last and step.title == GREW.title then last = i end
+	end
+	if not last then return end
+	local n, skip, giver = last - first, {}, ns.steps[first][1]
+	for k, v in pairs(db.skip) do skip[type(k) == "number" and k >= first and k + n or k] = v end
+	db.skip = skip
+	if db.pos >= first then db.pos = ns.Near(giver, 2500) and first or db.pos + n end
+	db.later, db.away = nil, nil
+end
 function ns.Load()
 	ns.isClass, ns.isDungeon = G[ns.db.id].cat == "Class" or G[ns.db.id].cat == "Special", G[ns.db.id].cat == "Dungeon"
 	ns.steps = ns.Parse(ns.db.id)
+	ns.Grown()
 	ns.Refresh()
 end
 

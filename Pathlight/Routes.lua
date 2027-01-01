@@ -1046,7 +1046,7 @@ O	873	1					1413e	65.49,47.18;65.5,47.2;63.6,53.9;64.27,50.54			Get Heart of Ish
 S		c873			The Tidus Stair	
 T	873						1413	65.8,43.81			Isha Awak|Mahren Skyseer			n
 N							1413	65.8,43.81			The next guide flies to Zoram'gar Outpost from Ratchet's flight master.			]==] }
-G["horde/05-stonetalon-mountains"] = { t = "Ashenvale & Silverpine Forest", a = 22, b = 24, cat = "Leveling", n = "horde/06-hillsbrad-foothills", q = ",479,516,1512,1513,2458,2478,6324,6382,6383,6442,6503,6541,6641,92421,95883,95884,95885,95981,98251,98252,", s = [==[
+G["horde/05-stonetalon-mountains"] = { t = "Ashenvale & Silverpine Forest", a = 22, b = 24, cat = "Leveling", n = "horde/06-hillsbrad-foothills", q = ",216,479,516,1512,1513,2458,2478,6324,6382,6383,6442,6462,6482,6503,6541,6641,92421,95883,95884,95885,95981,98251,98252,", s = [==[
 S			ROGUE		Taskmaster Fizzule	On the way north from Seereth's camp, the Venture Co. tower is north of the Sludge Fen, east of the road. Fizzule attacks anyone who comes near without the signal: two flares from Flare Gun, then a /salute.
 N							1413e	55.4,5.6			Use Flare Gun			
 N							1413e	55.4,5.6			/salute at Fizzule			
@@ -1076,7 +1076,7 @@ A	98252	23	18	98251			1440	40.37,61.43			A Void Path|Va'xug Firefure	x		n
 S					A Void Path	Lead the Eye of Kilrogg out of the ravine to the main road, within four minutes: the arrow points to the road. Hand in the quest to the Eye itself. Did it go wrong? Ask Va'xug Firefure again.
 O	98252						1440e	38.2,58.1			Finish A Void Path			
 T	98252						1440e	38.2,58.1			A Void Path|Eye of Kilrogg			n
-S					Zoram'gar Outpost	Head west along the main road across Ashenvale, past Astranaar (Alliance: keep to the road), to the coast. Zoram'gar Outpost is on the Zoram Strand in the north-west: Marukai and Muglash stand around it, the Warsong Runner beside the flight master. Its other quests, Thistlefur's among them, are for the next visit, at 26.
+S					Zoram'gar Outpost	Head west along the main road across Ashenvale, past Astranaar (Alliance: keep to the road), to the coast. Zoram'gar Outpost is on the Zoram Strand in the north-west: Marukai and Muglash stand around it, the Warsong Runner beside the flight master.
 N							1440	12.14,33.8			Learn the flight path: Zoram'gar Outpost			
 A	6442	19	14				1440	11.65,34.95			Naga at the Zoram Strand|Marukai			n
 A	6641	23	20				1440	11.98,34.6			Vorsha the Lasher|Muglash	x		n
@@ -1088,7 +1088,23 @@ O	6442	1					1440e	8.93,29.1;8.9,29.5;14.5,20.2;6.4,11.7;9.7,25.3;12.8,28.8;5.6,
 S					Zoram'gar Outpost	Back to the outpost.
 T	6641						1440	12.12,34.23			Vorsha the Lasher|Warsong Runner			n
 T	6442						1440	11.65,34.95			Naga at the Zoram Strand|Marukai			n
-S					Fly to Orgrimmar	Fly direct to Orgrimmar from the Zoram'gar Outpost flight master.
+S					Zoram'gar Outpost	Two more quests here, both for the furbolgs at Thistlefur Village, east of the outpost.
+A	216	24	21				1440	11.83,34.48			Between a Rock and a Thistlefur|Karang Amakkar			n
+A	6462	24	19				1440	11.63,34.9			Troll Charm|Mitsuwa			n
+S					Thistlefur Village	East of Zoram'gar, the Thistlefur furbolgs fill the village and the hills around their hold. Careful: A Shaman at 15% health or lower runs off to find help, which can pull extra furbolgs.
+O	216	1					1440e	31.74,38;39.5,37.2;32.1,38.9;36.7,36.1;37.7,34.2;36,32.5;33.4,37.1			Kill Thistlefur Avenger x12			h
+O	216	2					1440e	32.1,38.93;33.9,38.9;38,35;35.7,32.3;31,43.4;31.6,39.6;35.9,36.9			Kill Thistlefur Shaman x12			h
+S					Thistlefur Hold	Inside the hold, Troll Chests lie along the tunnels.
+O	6462	1					w1:1440	3359.5,-599.5;3406.5,-589;3407.5,-589.5;3399.5,-606.5;3395.5,-629;3434,-635.5;3432.5,-636;3349,-633;3350,-635.5;3412,-650.5;3411,-652.5;3480,-618;3481.5,-617.5;3380,-656.5;3380.5,-658.5;3458.5,-661.5;3457,-664;3357.5,-681.5;3359,-684;3314,-676;3338.5,-693;3336.5,-693.5;3347.5,-706;3300.5,-703;3300,-704.5;3361.5,-727.5;3385.3,-572.1			Get Troll Charm x8 (Troll Chest)			g	38
+S					Ruul Snowhoof	Ruul Snowhoof is held deep inside Thistlefur Hold: free him and protect him all the way out, then he runs home to Night Run. Careful: Two scripted ambushes occur, each made up of three Thistlefurs (a Shaman, a Pathfinder and an Avenger, Ursa or Den Watcher): the first when you come back to the tunnel's fork inside the cave, the second just beyond the gate where Dal Bloodclaw roams.
+A	6482	24	19				1440	41.43,34.49			Freedom to Ruul|Ruul Snowhoof	x		n
+O	6482						1440	41.43,34.49			Finish Freedom to Ruul			
+S					Zoram'gar Outpost	Back to the outpost.
+T	216						1440	11.83,34.48			Between a Rock and a Thistlefur|Karang Amakkar			n
+T	6462						1440	11.63,34.9			Troll Charm|Mitsuwa			n
+S		c6482			Splintertree Post	Yama Snowhoof stands in Splintertree Post: fly there, and fly on to Orgrimmar from there.
+T	6482						1440	74.03,60.91			Freedom to Ruul|Yama Snowhoof			n
+S					Fly to Orgrimmar	Fly to Orgrimmar from the flight master.
 N							1440e	12.2,33.8			Go to Zoram'gar Outpost flight master			
 N							1440e	12.2,33.8			Fly to Orgrimmar			
 S			WARRIOR,HUNTER,ROGUE,PRIEST,SHAMAN,MAGE,WARLOCK		Orgrimmar	

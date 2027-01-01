@@ -23,6 +23,7 @@ def az(px,py): F=lua.eval('NS.F[1440]'); W.c=1; W.x,W.y=F[4]+(F[5]-F[4])*py/100,
 ns.db.taxi=lua.eval('setmetatable({},{__index=function() return true end})')
 az(11.98,34.6); ns.db.pos=j; ns.db.skip=lua.table(); upd(); assert ns.cur==j,(ns.cur,j); print([ (r.goal.k,r.goal.text,r.state) for r in ns.rows.values()])
 def upd2(): ns.errand=None; ns.Refresh()
+for q in(216,6462,6482): W.done[q]=True
 # everything left is far off: no flight for five minutes, the arrow stays; Skip again goes on
 ns.errand=None; ns.Skip(); print('after Skip',ns.cur,ns.db.away and ns.db.away.wait); assert ns.cur==j and ns.db.away.wait and not ns.db.skip[j]
 ns.ShowTip=None; g.NOW=1100; upd2(); assert ns.cur==j

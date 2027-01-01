@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.21.3"
+ns.VERSION = "0.21.4"
 local DEFAULTS = { beside = true, only = true, frame = true, go = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
 local W, PAD, TOP = 460, 14, 52 -- TOP: the title bar and the row of buttons
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
@@ -1010,6 +1010,15 @@ end)
 
 ---------------------------------------------------------------- tooltips: what a beast's skin gives, and which beasts give a leather
 local NOSKIN = { Spider = true, Scorpid = true, Crab = true } -- beasts without a skin
+-- Hydras, dragonkin, worgen and others that give leather without being called beasts (made by skins.py).
+local SKINNED = " 193 205 206 335 441 507 533 534 740 741 742 743 744 745 746 819 898 920 1042 1043 1044 1045 1046 1047 1048 1049 1050 1069 1134 1135 1137 1271 1388 1547 1548 1549 1749 1769 1770 1779 1782 1892 1893 1896 1924 1972 2248 2249 2250 2251 2447 2452 2529 2725 2726 3398 3529 3531 3533 3721 3774 3789 3791 3792 3815 3851 3853 3854 3855 3857 3859 3886 3914 3927 4016 4017 4066 4279 4323 4324 4328 4329 4331 4334 4339 4374 4678 4681 4685 4829 5276 5277 5278 5280 5283 5292 5293 5295 5296 5297 5299 5312 5314 5317 5319 5320 5346 5709 5718 5719 5720 5721 5722 5912 5993 6010 6109 6129 6130 6131 6140 6170 6347 6348 6349 6582 7040 7041 7042 7043 7044 7045 7046 7047 7048 7049 7125 7126 7333 7334 7435 7436 7437 7457 7458 7459 7460 7462 7997 8120 8196 8197 8198 8204 8280 8319 8437 8438 8479 8497 8596 8597 8598 8662 8675 8718 8921 8922 8964 8976 9042 9096 9568 10083 10162 10184 10196 10197 10202 10264 10296 10321 10339 10356 10363 10366 10371 10372 10442 10447 10659 10660 10661 10662 10663 10664 10667 10678 10740 10814 10929 11496 11981 11983 12017 12129 12207 12422 12435 12460 12461 12463 12464 12465 12467 12468 12474 12475 12476 12477 12478 12479 12496 12497 12498 12899 12940 13020 13976 14020 14022 14023 14024 14025 14272 14388 14398 14445 14473 14474 14475 14601 14750 14887 14888 14889 14890 14986 15185 15192 15316 15319 15320 15323 15325 15327 15336 15338 15378 15379 15380 15412 15718 "
+local function leather(data) -- the game itself says so on the body
+	local lines = type(data) == "table" and data.lines
+	for i = 2, math.min(8, type(lines) == "table" and #lines or 0) do
+		local t = readable(lines[i].leftText)
+		if t and t == (UNIT_SKINNABLE_LEATHER or "Skinnable") then return true end
+	end
+end
 local wanted = {} -- what the tooltip at hand names and a plan wants
 local function want(id) if ns.lacks[id] then wanted[#wanted + 1] = ns.lacks[id] end return "" end
 local function why(tip) -- on lines of their own: how many, and what for
@@ -1046,14 +1055,19 @@ function ns.SkinWords(level, skill)
 	local need = ns.SkinNeed(level)
 	return "|cffe0a060Skinning:|r " .. table.concat(out, ", "):gsub(", about ", ", ") .. " in 10 skins" .. (#rare > 0 and "|cff999999. Rarely " .. table.concat(rare, " or ") .. "|r" or ""), need > skill and need or nil
 end
-local function onBeast(tip)
+local function onBeast(tip, data)
 	wanted = {}
 	if not (ns.db and ns.db.skins) or tip ~= GameTooltip or not UnitExists("mouseover") then return end
 	local skill = ns.Skill(393)
 	if not skill then return end
 	local kind, level = readable(UnitCreatureType("mouseover")), readable(UnitLevel("mouseover"))
 	local family = UnitCreatureFamily and readable(UnitCreatureFamily("mouseover"))
-	if kind ~= "Beast" or type(level) ~= "number" or level < 1 or NOSKIN[family or ""] then return end
+	if type(level) ~= "number" or level < 1 then return end
+	if (kind ~= "Beast" or NOSKIN[family or ""]) and not leather(data) then
+		local guid = readable(UnitGUID("mouseover"))
+		local id = type(guid) == "string" and guid:match("^%a+%-%d+%-%d+%-%d+%-%d+%-(%d+)")
+		if not id or not SKINNED:find(" " .. id .. " ", 1, true) then return end
+	end
 	if UnitPlayerControlled and readable(UnitPlayerControlled("mouseover")) then return end -- somebody's pet
 	local words, need = ns.SkinWords(level, skill)
 	ns.AddLine(tip, words, 1, 1, 1, true)
@@ -1135,7 +1149,7 @@ end
 do
 	local P, T = TooltipDataProcessor, Enum and Enum.TooltipDataType
 	if P and P.AddTooltipPostCall and T then
-		if T.Unit then P.AddTooltipPostCall(T.Unit, function(tip) pcall(onBeast, tip) end) end
+		if T.Unit then P.AddTooltipPostCall(T.Unit, function(tip, data) pcall(onBeast, tip, data) end) end
 		if T.Item then P.AddTooltipPostCall(T.Item, function(tip, data) pcall(onLeather, tip, data); pcall(onGear, tip, data) end) end
 		if T.Object then P.AddTooltipPostCall(T.Object, function(tip, data) pcall(onNode, tip, data) end) end
 	end

@@ -13,6 +13,10 @@ assert h('Beast',14,None)=='Skinning: about 9 Light Leather in 10 skins. Rarely 
 assert '6 Light Leather, 5 Medium Leather in 10 skins. Rarely Medium Hide or Light Hide' in h('Beast',22,None) and '7 Light Leather, 2 Medium Leather' in h('Beast',20,None) and 'Rugged' in h('Beast',62,None) and 'Scraps' in h('Beast',5,'Wolf')
 print(strip(g.ITEM(783))); assert 'level 11 to 25, best 11 to 20' in strip(g.ITEM(783)) and not g.ITEM(4289)
 b=next(f for f in g.frames.values() if lua.eval('function(f) return rawget(f,"sale")~=nil end')(f) and f.name=='Skinning'); print(list(b.more.values())); assert any('Medium Hide: from 16' in x for x in b.more.values())
+# a hydra is no beast for the game: by its number, or when the body says Skinnable
+lua.execute('function UnitGUID() return GID end function BODY(t,...) MO={...} LINES={} for _,f in ipairs(POST[2]) do f(GameTooltip,{lines={{leftText="X"},{leftText="Corpse"},{leftText=t}}}) end return table.concat(LINES," / ") end')
+assert not h('Not specified',22,None); g.GID='Creature-0-1-1-1-12940-00001'; assert 'Medium Leather' in h('Not specified',22,None); g.GID='Creature-0-1-1-1-2940-00001'; assert not h('Not specified',22,None)
+assert 'Medium Leather' in strip(g.BODY('Skinnable','Not specified',22,None)) and not g.BODY('Other','Humanoid',22,None); g.GID=None
 ns.db.skins=False; assert not h('Beast',14,None)
 mk(lvl=20,sk={165:(71,150)}); assert not h('Beast',14,None) # no skinner
 # ore and herbs, a miner and herbalist; gear for an enchanter
