@@ -103,9 +103,12 @@ local function draw()
 			if r == false then late = true elseif r then list[#list + 1] = { link = link, v = r, key = key } end
 			return
 		end
+		-- In a group Need is for the own kind of armour; a druid leaves cloth to those who have nothing else.
+		local light = only == "roll" and v and v.kind == "up" and ns.db.own and ns.Lighter(link)
+		if light then v = { kind = "maybe", text = v.text .. ", but " .. light .. ": others first" } end
 		if v == false then late = true
 		elseif v and (not only or v.kind == "up" or only == "roll" and (ns.db.every or v.kind ~= "down" and v.kind ~= "no")) then
-			list[#list + 1] = { link = link, v = v, key = key, greed = only == "roll" and (v.kind == "down" or v.kind == "no" or v.kind == "same") } -- silence at a roll looks like a fault
+			list[#list + 1] = { link = link, v = v, key = key, greed = only == "roll" and (v.kind == "down" or v.kind == "no" or v.kind == "same" or light and true) or nil } -- silence at a roll looks like a fault
 		end
 	end
 	if example then for i, l in ipairs(example) do add(l, "test" .. i) end
@@ -181,7 +184,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 		ns.class = select(2, UnitClass("player"))
 		LootlightDB = LootlightDB or {}
 		ns.db = LootlightDB
-		for k, v in pairs({ rolls = true, quest = true, loot = true, tip = true, source = true, makes = true, keep = true, shop = true, beside = true, under = true, levels = true, marks = true, boe = true, bare = true, frame = true, sell = true, never = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, every = true }) do
+		for k, v in pairs({ rolls = true, quest = true, loot = true, tip = true, source = true, makes = true, keep = true, shop = true, beside = true, under = true, levels = true, marks = true, boe = true, bare = true, frame = true, sell = true, never = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, every = true, own = true }) do
 			if ns.db[k] == nil then ns.db[k] = v end
 		end
 		if not ns.Pad then

@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.40.26"
+ns.VERSION = "0.40.27"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -112,6 +112,7 @@ local function build()
 	y = y - ROW - 8
 	check("rolls", "Show the list when loot is rolled for")
 	check("every", "At a roll, also say when it is not for me", ns.Draw)
+	check("own", "At a roll, Need only for my own kind of armor", ns.Draw)
 	check("quest", "Help me choose quest rewards")
 	check("loot", "Show upgrades I find in a loot window")
 	check("tip", "Line in item tooltips")

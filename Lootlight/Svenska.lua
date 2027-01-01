@@ -517,6 +517,10 @@ About as good as yours, but cloth	Ungefär lika bra som din, men tyg
 About as good as yours, but leather	Ungefär lika bra som din, men läder
 About as good as yours, but mail	Ungefär lika bra som din, men ringbrynja
 Bear form	Björn
+At a roll, Need only for my own kind of armor	Vid tärningskast: Need bara för min egen sorts rustning
+%s, but cloth: others first	%s, men tyg: andra först
+%s, but leather: others first	%s, men läder: andra först
+%s, but mail: others first	%s, men ringbrynja: andra först
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

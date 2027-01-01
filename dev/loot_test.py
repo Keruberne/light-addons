@@ -165,6 +165,14 @@ ns.db.every=True; snd=g.SOUNDS; fire('START_LOOT_ROLL',22,60000); t=[strip(f.say
 # cloth that is no better, at a roll: greed, and it says that it is cloth
 GI=dict(I); GI[90]=('Old Mitts','INVTYPE_HAND',4,2,10,'48 Armor\n+4 Agility\n+1 Stamina'); GI[91]=('Snake Gloves','INVTYPE_HAND',4,1,18,'25 Armor\n+6 Agility\nEquip: Increases damage and healing done by magical spells and effects by up to 7.')
 lua,g,ns,fire=mk('DRUID',23,GI,{16:2,10:90}); ns.db.spec='both'; P=g.LootlightFrame; fire('START_LOOT_ROLL',91,60000); t=[strip(f.say.text) for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)]; print('cloth:',t); assert t==['Greed: About as good as yours, but cloth']; fire('CANCEL_LOOT_ROLL',91)
+# better, but cloth: greed in a group, without a sound; the own kind, rings and cloaks as ever; switched off: as before
+GI[92]=('Silk Gloves','INVTYPE_HAND',4,1,18,'30 Armor\n+16 Agility\n+9 Strength'); GI[93]=('Fine Leather','INVTYPE_HAND',4,2,18,'60 Armor\n+16 Agility\n+9 Strength'); GI[94]=('Cloak','INVTYPE_CLOAK',4,1,18,'20 Armor\n+9 Agility')
+lua,g,ns,fire=mk('DRUID',23,GI,{16:2,10:90}); ns.db.spec='both'; P=g.LootlightFrame
+def rolled(i):
+    fire('START_LOOT_ROLL',i,60000); t=[strip(f.say.text) for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)]; fire('CANCEL_LOOT_ROLL',i); return t[0]
+n=g.SOUNDS; t=rolled(92); print('better cloth:',t); assert t.startswith('Greed: ') and t.endswith('but cloth: others first') and g.SOUNDS==n and ns.Judge(g.LK(92)).kind=='up'
+assert rolled(93).startswith(('Upgrade','Big upgrade')) and g.SOUNDS==n+1 and rolled(94).startswith('Upgrade')
+ns.db.own=False; assert not rolled(92).startswith('Greed')
 # the same thing in the loot window and rolled for: told once, before and after the roll
 lua,g,ns,fire=mk('DRUID',14,I,{16:2}); P=g.LootlightFrame; lua.execute('CLK=100 function GetTime() return CLK end')
 rows=lambda: [f.link for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)] if P.shown else []

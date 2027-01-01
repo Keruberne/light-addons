@@ -595,6 +595,15 @@ function ns.PlaysSecond()
 	return s and role and ROLE[s.key] == role or false
 end
 
+-- Armour lighter than the class's own ("cloth" for a druid), or nil. Cloaks are cloth for everybody.
+function ns.Lighter(link)
+	local _, _, _, loc, _, class, sub = info(link)
+	local can = CAN[ns.class]
+	if class ~= 4 or not can or not loc or ANY[loc] or not sub or sub < 1 or sub > 4 then return nil end
+	local own = can.at40 and (readable(UnitLevel("player")) or 1) >= 40 and can.at40 or can.armor
+	return sub < own and KIND[sub] or nil
+end
+
 -- What a vendor pays, in copper; nil while the item is not loaded.
 -- For other addons (Pathlight asks it about quest rewards): the same verdict the tooltip gives.
 Lootlight = Lootlight or {}
