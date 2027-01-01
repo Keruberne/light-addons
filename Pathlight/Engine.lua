@@ -51,6 +51,7 @@ local chains = setmetatable({}, { __mode = "k" })
 -- Reads one section into tables. Only the open section is ever held.
 -- Quests with someone to walk along: gone from their place while another player has them.
 local STAYS = { [28] = true, [1719] = true, [6022] = true } -- the giver of these does not walk
+local LED = { [98252] = "Eye of Kilrogg" } -- the giver of these stays behind, and sends somebody else along
 local walkers = setmetatable({}, { __mode = "k" }) -- section -> quest -> who walks along
 local function escorts(steps)
 	local walk, who = {}, {}
@@ -61,7 +62,7 @@ local function escorts(steps)
 	for _, step in ipairs(steps) do
 		for _, g in ipairs(step) do
 			if g.k == "A" and g.hands and g.who and walk[g.q] and not STAYS[g.q] then
-				who[g.q] = g.who
+				who[g.q] = LED[g.q] or g.who
 				step.said = step.said or step.note -- what Pathlight Voice reads
 				step.note = (step.note and step.note ~= "" and step.note .. " " or "") .. ("Is %s gone? Then another player is on this quest: do something else close by, and look again in a few minutes."):format(g.who)
 				break

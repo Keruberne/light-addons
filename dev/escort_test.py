@@ -12,4 +12,6 @@ def look(h,x,y): ns.db.pos=j; at(x,y); upd(); lua.execute('for i=1,200 do Pathli
 on(898,1); look('on the way',63.2,42.6); assert not ns.errand and not ns.book and 'Stay close to Gilthares Firebough' in ns.travel
 W.on[1069]=True; W.lines[1069]=1; W.prog[1069]='all'; look('in Ratchet',62.4,38.6); assert not ns.errand and not ns.book and ns.cur==j; W.on[1069]=None
 W.prog[898]='all'; look('he is safe',62.4,38.6); assert 'Stay close' not in (ns.travel or '') and ns.errand
+# Va'xug stays behind: it is the Eye that is led
+ns.Open('horde/05-stonetalon-mountains'); j=next(i for i,s in ns.steps.items() if s.title=='A Void Path'); on(98252,1); assert ns.Escort(j)=='Eye of Kilrogg' and ns.steps[j].note.startswith('Lead the Eye of Kilrogg out')
 print('escort ok')

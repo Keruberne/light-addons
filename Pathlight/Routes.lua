@@ -1073,7 +1073,7 @@ O	98251	1					1440e	39.95,63.48;54.9,53.5;40.1,63.3;38.4,67.1;37.9,61.1;42.3,59.
 O	98251	2					1440e	37.88,62.21;38.6,62.5;40.7,66.7;42.2,61.9;41.5,70.3;50.1,52.1;39.7,41.3			Kill Ashenvale Bear x6			r
 T	98251						1440	40.37,61.43			Never Coming Back|Va'xug Firefure			n
 A	98252	23	18	98251			1440	40.37,61.43			A Void Path|Va'xug Firefure	x		n
-S					A Void Path	Steer Va'xug Firefure's Eye of Kilrogg out of the ravine to the main road within four minutes; if the channel breaks, ask Va'xug Firefure again.
+S					A Void Path	Lead the Eye of Kilrogg out of the ravine to the main road, within four minutes: the arrow points to the road. Hand in the quest to the Eye itself. Did it go wrong? Ask Va'xug Firefure again.
 O	98252						1440e	38.2,58.1			Finish A Void Path			
 T	98252						1440e	38.2,58.1			A Void Path|Eye of Kilrogg			n
 S					Zoram'gar Outpost	Head west along the main road across Ashenvale, past Astranaar (Alliance: keep to the road), to the coast. Zoram'gar Outpost is on the Zoram Strand in the north-west: Marukai and Muglash stand around it, the Warsong Runner beside the flight master. Its other quests, Thistlefur's among them, are for the next visit, at 26.
