@@ -1229,7 +1229,7 @@ local function build()
 	purse:SetSize(W - 28, 18)
 	purse:SetPoint("TOPLEFT", 14, -25)
 	purse:EnableMouse(true)
-	purse.text = purse:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+	purse.text = purse:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	purse.text:SetPoint("LEFT")
 	purse:SetScript("OnEnter", function(self)
 		local m = ns.db.money
@@ -1250,7 +1250,7 @@ local function build()
 	function ns.MoneyLine()
 		local d = ns.db.money and ns.db.money.days[today()]
 		purse:SetShown(ns.db.purse and ns.db.money ~= nil)
-		purse.text:SetText(d and "Today: " .. ns.Purse(d) or "Sold and repaired")
+		purse.text:SetText(d and "|cffffd100Today:|r   " .. ns.Purse(d) or "|cffffd100Sold and repaired|r")
 	end
 	ns.MoneyLine()
 	for i, g in ipairs(GROUPS) do

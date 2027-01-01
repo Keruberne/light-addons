@@ -570,7 +570,7 @@ function ns.Price(link)
 	return name and (tonumber(readable(price)) or 0) or nil
 end
 function ns.Purse(m) -- "sold 1g 20s, repairs 35s"
-	return "sold " .. (m.sold > 0 and ns.Coins(m.sold) or "nothing") .. ", repairs " .. (m.repair > 0 and ns.Coins(m.repair) or "nothing")
+	return (m.sold > 0 and "|cff66ff66sold " .. ns.Coins(m.sold) or "|cffb0b0b0sold nothing") .. "|r   " .. (m.repair > 0 and "|cffff9955repairs " .. ns.Coins(m.repair) or "|cffb0b0b0repairs nothing") .. "|r"
 end
 function ns.Coins(n)
 	local g, s, c = math.floor(n / 10000), math.floor(n / 100) % 100, n % 100
