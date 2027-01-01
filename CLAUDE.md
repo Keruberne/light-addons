@@ -34,6 +34,7 @@ Seven addons for World of Warcraft: Forever (Horde, English client): Pathlight, 
 | prof.py, made.py | Professionlight/Data.lua. Its last block, `ns.DishText`, was made from food.py by hand: keep it when prof.py is run again |
 | live.py, talents.py, train.py | Talentlight |
 | tank.py, with Encounterlight/source/*.txt | Encounterlight/Data.lua |
+| arrow.py | Lootlight/arrow.tga |
 | ansheart.py | the pictures in AnsheUI |
 | sv/build.py, from sv/txt/*.txt | Svenska.lua in every addon |
 | nav.py | Polestar's walking router, offline |
