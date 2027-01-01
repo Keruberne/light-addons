@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 6
+local VERSION = 7
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -17,6 +17,37 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 	function M.plain() local off = false; each(function(db) if db.frame == false then off = true end end); return off end
 	local function kept(key) local v; each(function(db) if v == nil then v = db[key] end end) return v end
 	function M.Set(key, value) each(function(db) db[key] = value end); M.Place() end
+
+	-- What all of ours cost, as the game itself measures it. Only looked at while the menu is open.
+	local function share(names) -- percent of the time of a frame, over the last 60 frames
+		local P, now = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric and Enum.AddOnProfilerMetric.RecentAverageTime
+		if not (P and now and P.GetAddOnMetric and P.IsEnabled and P.IsEnabled()) then return end
+		local ours = 0
+		for _, name in ipairs(names) do ours = ours + (P.GetAddOnMetric(name, now) or 0) end
+		local all = P.GetApplicationMetric(now) - P.GetOverallMetric(now) + ours -- counted as in the game's own list
+		return all > 0 and ours / all * 100 or 0
+	end
+	local function percent(v) return v >= 10 and ("%.0f%%"):format(v) or v >= 0.1 and ("%.1f%%"):format(v) or v >= 0.01 and ("%.2f%%"):format(v) or "0%" end
+	local function megs(names)
+		local kb = 0
+		for _, name in ipairs(names) do kb = kb + (GetAddOnMemoryUsage and GetAddOnMemoryUsage(name) or 0) end
+		return ("%.1f"):format(kb / 1024)
+	end
+	local function ours()
+		local names = {}
+		for _, e in ipairs(M.list) do if e.addon and e.db() then names[#names + 1] = e.addon end end
+		return names
+	end
+	local function cost()
+		local names = ours()
+		local v = share(names)
+		menu.cost:SetText(v and ("All of ours: %s CPU, %s MB"):format(percent(v), megs(names)) or "")
+	end
+	local counted
+	local function remember() -- asking for the memory is slow: when the menu is opened, at most every 15 seconds
+		local t = GetTime()
+		if UpdateAddOnMemoryUsage and (not counted or t > counted + 15) then counted = t; UpdateAddOnMemoryUsage() end
+	end
 
 	local function fill()
 		local n = 0
@@ -52,7 +83,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			end
 		end
 		menu.lang:SetText(M.sv and "Svenska" or "English")
-		menu:SetHeight(82 + n * ROW)
+		menu:SetHeight(102 + n * ROW)
 	end
 	function M.Toggle()
 		if not menu then
@@ -83,6 +114,29 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 				GameTooltip:Show()
 			end)
 			again:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			local c = CreateFrame("Button", nil, menu)
+			c:SetSize(W - 28, 18)
+			c:SetPoint("BOTTOMLEFT", 14, 38)
+			menu.cost = c:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+			menu.cost:SetPoint("LEFT")
+			c:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+				ns.TipText(GameTooltip, "What our addons cost")
+				for _, e in ipairs(M.list) do
+					if e.addon and e.db() then
+						local one = { e.addon }
+						ns.AddTwo(GameTooltip, e.name, percent(share(one) or 0) .. "   " .. megs(one) .. " MB", 1, 1, 1, 1, 0.82, 0)
+					end
+				end
+				ns.AddLine(GameTooltip, "How much of the processor's work for each picture on the screen they take, over the last second or so. Below 1% you can't notice it. The memory does not slow the game.", 1, 1, 1, true)
+				GameTooltip:Show()
+			end)
+			c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			local wait = 0
+			menu:SetScript("OnUpdate", function(_, t) -- runs only while the menu is open
+				wait = wait + t
+				if wait >= 1 then wait = 0; cost() end
+			end)
 			-- A click anywhere else closes it. It listens only while it is open.
 			menu:SetScript("OnShow", function() pcall(menu.RegisterEvent, menu, "GLOBAL_MOUSE_DOWN") end)
 			menu:SetScript("OnHide", function() menu:UnregisterAllEvents() end)
@@ -90,6 +144,8 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		end
 		if menu:IsShown() then return menu:Hide() end
 		fill()
+		remember()
+		cost()
 		ns.WearFrames()
 		menu:ClearAllPoints()
 		menu:SetPoint("TOPRIGHT", button, "BOTTOMLEFT", 6, 6)
@@ -341,6 +397,7 @@ function ns.GameFrame(f, title, close, on) -- on: who says whether, when it is n
 end
 function ns.WearFrames() for _, p in ipairs(panels) do wear(p) end end
 function ns.Menu(e)
+	e.addon = addon -- the name of its folder
 	M.list[#M.list + 1] = e
 	table.sort(M.list, function(a, b) return a.order < b.order end)
 end

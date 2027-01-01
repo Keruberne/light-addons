@@ -87,4 +87,7 @@ Frame like the game's own windows	Ram som spelets egna fönster
 Reload	Ladda om
 Loads all addons again, the same as /reload. Press it after the updater has run.	Laddar alla addons igen, samma sak som /reload. Tryck här när uppdateringen är klar.
 The screen is gone for a few seconds. You stay in the game and nothing is lost.	Skärmen försvinner några sekunder. Du är kvar i spelet och inget går förlorat.
+All of ours: %s CPU, %s MB	Alla våra: %s CPU, %s MB
+What our addons cost	Vad våra tillägg kostar
+How much of the processor's work for each picture on the screen they take, over the last second or so. Below 1% you can't notice it. The memory does not slow the game.	Hur stor del av processorns arbete för varje bild på skärmen de tar, under ungefär den senaste sekunden. Under 1% märks det inte. Minnet gör inte spelet långsammare.
 ]==]

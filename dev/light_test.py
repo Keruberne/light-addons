@@ -32,6 +32,15 @@ click('Talentlight','Plan'); assert g.TalentlightWindow.shown; click('Encounterl
 b.onOnClick(b); lua.execute('RELOADED=0 function ReloadUI() RELOADED=RELOADED+1 end C_UI=nil for _,f in ipairs(frames) do if rawget(f,"par")==LightMenuFrame and f.text=="Reload" then AGAIN=f end end'); g.AGAIN.onOnClick(g.AGAIN); assert g.RELOADED==1
 g.AGAIN.onOnEnter(g.AGAIN); g.AGAIN.onOnLeave(g.AGAIN)
 lua.execute('C_UI={Reload=function() RELOADED=RELOADED+10 end}'); g.AGAIN.onOnClick(g.AGAIN); assert g.RELOADED==11; b.onOnClick(b)
+# what all of ours cost
+lua.execute("""SAVE={C_AddOnProfiler,Enum and Enum.AddOnProfilerMetric,GetAddOnMemoryUsage,UpdateAddOnMemoryUsage} ASKED=0
+Enum=Enum or {} Enum.AddOnProfilerMetric={RecentAverageTime=1} C_AddOnProfiler={IsEnabled=function() return ON end,GetAddOnMetric=function(n) assert(NSS[n],n) return 0.01 end,GetOverallMetric=function() return 0.5 end,GetApplicationMetric=function() return 10 end}
+GetAddOnMemoryUsage=function(n) return 1024 end UpdateAddOnMemoryUsage=function() ASKED=ASKED+1 end ON=true""")
+if g.LightMenuFrame.shown: b.onOnClick(b)
+b.onOnClick(b); print(m.cost.text); assert m.cost.text==f'All of ours: 0.5% CPU, {len(ALL)}.0 MB' and g.ASKED==1
+lua.execute('LightMenu.Speak(true)'); print(m.cost.text); assert m.cost.text.startswith('Alla våra: 0.5% CPU'); lua.execute('LightMenu.Speak(false) for _,f in ipairs(frames) do if rawget(f,"par")==LightMenuFrame and f.onOnEnter and f.text~="Reload" then f.onOnEnter(f) f.onOnLeave(f) end end')
+lua.execute('ON=false'); m.onOnUpdate(m,0.5); assert m.cost.text; m.onOnUpdate(m,0.6); assert m.cost.text==''; b.onOnClick(b); b.onOnClick(b); assert g.ASKED==1; b.onOnClick(b)
+lua.execute('C_AddOnProfiler=nil'); b.onOnClick(b); assert m.cost.text==''; b.onOnClick(b)
 # a click elsewhere closes it, one on it does not
 b.onOnClick(b); m.onOnShow(m); m.over=True; g.fire('GLOBAL_MOUSE_DOWN'); assert m.shown; m.over=False; g.fire('GLOBAL_MOUSE_DOWN'); assert not m.shown
 # moving it is kept by all of them, and hiding it from any
