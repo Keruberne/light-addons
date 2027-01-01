@@ -19,6 +19,7 @@ lua.execute('LootlightAccount={chars={'+S+'}}'); v=ns.Keep(g.LK(1),5,False,False
 lua.execute('LootlightAccount={chars={'+S+D+'}}'); v=ns.Keep(g.LK(1),5,False,False); print(v.act,strip(v.text)); assert v.act=='send' and 'Dorn' in v.text
 K=ch('Karlow','Mage','MAGE',10,'any')
 lua.execute('LootlightAccount={chars={'+S+D+K+'}}'); v=ns.Keep(g.LK(1),5,False,False); print(strip(v.text)); assert 'Karlow (mage) or Dorn (warlock) can use it' in v.text and 'Salvia' not in v.text
+go('DRUID',23,{2:'keep'}); go('DRUID',50,{2:'go'})
 go('HUNTER',20,{1:'go',2:'keep',3:'go',4:'keep',5:'go',8:'keep',9:'go'})
 go('MAGE',18,{2:'go',9:'go',8:'go',5:'keep',3:'keep',6:'keep',1:'keep'}); go('WARRIOR',18,{1:'go',5:'go',9:'keep',2:'keep'}); go('SHAMAN',18)
 print('boost ok')

@@ -611,8 +611,9 @@ function judge(link, count, bound, opens)
 			if asked[id] <= 8 then return false end
 			return say("keep", "To use")
 		end
-		if min > 0 and min < level - 20 then return say("go", "Weak for your level: " .. vendor(price)) end
 		local good, raises, lowers = ns.Boost(link)
+		-- A healing potion far below the level is weak; an elixir that helps this very spec is used here before anybody else gets it.
+		if min > 0 and min < level - (good and 40 or 20) then return say("go", "Weak for your level: " .. vendor(price)) end
 		if good == false then
 			local two = ns.Second()
 			if two and ns.Boost(link, two) then return say("keep", "To use as " .. two.name) end
@@ -1379,7 +1380,6 @@ function draw()
 		b.line:SetShown(g[1] == shown)
 	end
 	local list = all[shown]
-	if not (box.secure and InCombatLockdown()) then box:SetHeight(TOP + math.max(3, math.min(PER, #list)) * ROW + FOOT) end -- as high as it has to be
 	page = math.max(1, math.min(page, math.ceil(#list / PER)))
 	for i = 1, PER do
 		local e, r = list[(page - 1) * PER + i], rows[i]
@@ -1401,6 +1401,10 @@ function draw()
 	local kept = 0
 	for _, e in ipairs(all.keep) do kept = kept + (e.worth or 0) end
 	box.sum:SetText(shown == "keep" and kept > 0 and "The materials here: about " .. rough(kept) .. " at the Auction House" or shown == "send" and ns.OthersText() or #list == 0 and "Nothing here." or shown == "go" and (some > 0 and "The rest" or "All of it") .. " at a vendor: " .. (sum > 0 and ns.Coins(sum) or "nothing") .. (some > 0 and (". Auction House: about %s for %d"):format(rough(ah), some) or "") or "")
+	if not (box.secure and InCombatLockdown()) then -- as high as it has to be, for the lines and for the words below them
+		local words = tonumber(readable(box.sum:GetStringHeight())) or 12
+		box:SetHeight(TOP + math.max(3, math.min(PER, #list)) * ROW + math.max(FOOT, words + 20))
+	end
 	box.back:SetShown(page > 1)
 	box.on:SetShown(page * PER < #list)
 	if late and tries < 10 then tries = tries + 1; C_Timer.After(0.3, draw) end

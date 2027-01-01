@@ -19,4 +19,5 @@ ns.VendorButton(); lua.execute('for _,f in ipairs(frames) do if f.text=="My bags
 g.MerchantFrame.shown=True; u.onOnClick(u); assert b.shown and same(b.at[2],g.MerchantFrame); u.onOnClick(u); assert not b.shown
 assert g.opened is None
 ns.db.under=False; ns.VendorButton(); assert not u.shown
+g.MerchantFrame.shown=True; ns.ShowBags('keep'); h=b.h; lua.execute('LootlightBags.sum=setmetatable({GetStringHeight=function() return 60 end},{__index=function() return function() end end})'); ns.Redraw(); print('height',h,b.h); assert b.h==h-32+80 # long words below the lines make it higher
 print('window ok')
