@@ -61,8 +61,8 @@ function draw(button, link, where, judge, free, try)
 	if not m then
 		m = { text = button:CreateFontString(nil, "OVERLAY", "NumberFontNormal"), up = button:CreateTexture(nil, "OVERLAY", nil, 7) }
 		m.text:SetPoint("BOTTOMRIGHT", -2, 2)
-		m.up:SetPoint("BOTTOMLEFT", -2, -1)
-		m.up:SetSize(21, 25)
+		m.up:SetPoint("BOTTOMLEFT", 0, 1)
+		m.up:SetSize(16, 19)
 		m.up:SetTexture("Interface\\AddOns\\Lootlight\\arrow.tga") -- white with a black edge (arrow.py): the game's own was lost on a green glow
 		marks[button] = m
 	end
