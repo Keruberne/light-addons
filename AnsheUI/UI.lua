@@ -2,10 +2,10 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.2.0"
+ns.VERSION = "0.3.0"
 function AnsheUI_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\AnsheUI\\"
-local DEFAULTS = { plates = true, tank = "form", words = true, faces = true, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
+local DEFAULTS = { plates = true, tank = "form", bars = true, barScale = 1, far = true, words = true, faces = true, faceTarget = false, marks = true, stun = true, stealth = true, lost = false, mini = true, frame = true, scale = 1 }
 local SIZE, GAP = 64, 12
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 function ns.call(fn, ...) -- what the game answers, hidden or not; nil when it refuses
@@ -57,6 +57,7 @@ left:SetPoint("CENTER")
 
 local options, clock
 local function placing() return options and options:IsShown() end
+ns.Placing = placing
 local function arrange() -- one place for both: side by side only when both are there
 	hidden:ClearAllPoints()
 	stun:ClearAllPoints()
@@ -135,6 +136,7 @@ function ns.Refresh()
 	stunned()
 	sneaking()
 	if ns.Plates then ns.Plates() end
+	if ns.Bars then ns.Bars() end
 end
 function ns.Place(reset)
 	if reset then ns.db.at = nil end
@@ -154,12 +156,12 @@ home:SetScript("OnDragStop", function(self)
 end)
 
 ---------------------------------------------------------------- the options
-local LIST = { { "plates", "Colour of the threat on the plates" }, { "words", "Words on the plates too" }, { "faces", "Faces beside the plates" }, { "faceTarget", "Face only on my target" },
+local LIST = { { "bars", "Bars for me and my target" }, { "plates", "Colour of the threat on the plates" }, { "words", "Words on the plates too" }, { "far", "Plates from farther away" }, { "faces", "Faces beside the plates" }, { "faceTarget", "Face only on my target" },
 	{ "marks", "Mark elite and rare" }, { "stun", "Sign when you are stunned or asleep" }, { "stealth", "Sign when you are hidden" }, { "lost", "Flash red when you are no longer hidden" },
 	{ "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local function make()
 	options = CreateFrame("Frame", "AnsheUIOptions", UIParent)
-	options:SetSize(330, 84 + #LIST * 26 + 62)
+	options:SetSize(330, 84 + #LIST * 26 + 86)
 	options:SetPoint("CENTER", -300, 60)
 	options:SetFrameStrata("DIALOG")
 	options:SetClampedToScreen(true)
@@ -174,7 +176,7 @@ local function make()
 	t:SetPoint("TOPLEFT", 16, -34)
 	t:SetWidth(298)
 	t:SetJustifyH("LEFT")
-	t:SetText("Drag the signs to where you want them. They stay put when this window is closed.")
+	t:SetText("Drag the bars and signs to where you want them. They stay put when this window is closed.")
 	for i, o in ipairs(LIST) do
 		local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
 		c:SetSize(24, 24)
@@ -187,26 +189,38 @@ local function make()
 		end)
 		local s = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 		s:SetPoint("LEFT", c, "RIGHT", 4, 0)
-		s:SetText(o[2])
+		local function label()
+			local m = o[1] == "far" and ns.Distance and ns.Distance()
+			if m then s:SetFormattedText("Plates from farther away (now %d m)", m) else s:SetText(o[2]) end
+		end
+		label()
+		if o[1] == "far" then c:HookScript("OnClick", label) end
 	end
 	local size = options:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	size:SetPoint("BOTTOMLEFT", 78, 18)
+	local wide = options:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	wide:SetPoint("BOTTOMLEFT", 78, 44)
 	local function set(d)
 		ns.db.scale = math.max(0.5, math.min(3, math.floor((ns.db.scale + d) * 10 + 0.5) / 10))
-		size:SetText(("Size %d%%"):format(ns.db.scale * 100 + 0.5))
+		size:SetText(("Signs %d%%"):format(ns.db.scale * 100 + 0.5))
 		ns.Place()
 	end
-	local function press(str, w, x, fn)
+	local function grow(d)
+		ns.db.barScale = math.max(0.5, math.min(2, math.floor((ns.db.barScale + d) * 20 + 0.5) / 20))
+		wide:SetText(("Bars %d%%"):format(ns.db.barScale * 100 + 0.5))
+		if ns.PlaceBars then ns.PlaceBars() end
+	end
+	local function press(str, w, x, fn, y)
 		local b = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
 		b:SetSize(w, 20)
-		b:SetPoint("BOTTOMLEFT", x, 14)
+		b:SetPoint("BOTTOMLEFT", x, y or 14)
 		b:SetText(str)
 		b:SetScript("OnClick", fn)
 	end
 	local NEXT, SAYS = { form = "always", always = "never", never = "form" }, { form = "I am the tank: by my form", always = "I am the tank: always", never = "I am the tank: never" }
 	local who = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
 	who:SetSize(298, 22)
-	who:SetPoint("BOTTOMLEFT", 14, 42)
+	who:SetPoint("BOTTOMLEFT", 14, 66)
 	who:SetText(SAYS[ns.db.tank] or SAYS.form)
 	who:SetScript("OnClick", function()
 		ns.db.tank = NEXT[ns.db.tank] or "form"
@@ -217,7 +231,11 @@ local function make()
 	press("-", 26, 14, function() set(-0.1) end)
 	press("+", 26, 44, function() set(0.1) end)
 	press("Reset position", 110, 202, function() ns.Place(true) end)
+	press("-", 26, 14, function() grow(-0.05) end, 40)
+	press("+", 26, 44, function() grow(0.05) end, 40)
+	press("Reset position", 110, 202, function() if ns.PlaceBars then ns.PlaceBars(true) end end, 40)
 	set(0)
+	grow(0)
 	local function swap() home:EnableMouse(options:IsShown()); was = false; ns.Refresh() end
 	options:SetScript("OnShow", swap)
 	options:SetScript("OnHide", swap)

@@ -1,4 +1,4 @@
-Drag the signs to where you want them. They stay put when this window is closed.	Dra tecknen dit du vill ha dem. De stannar där när du stänger fönstret.
+Drag the bars and signs to where you want them. They stay put when this window is closed.	Dra mätarna och tecknen dit du vill ha dem. De stannar där när du stänger fönstret.
 Colour of the threat on the plates	Hotets färg på fiendernas skyltar
 Words on the plates too	Ord på skyltarna också
 Faces beside the plates	Ansikten bredvid skyltarna
@@ -20,3 +20,10 @@ on another tank	på en annan tank
 I am the tank: by my form	Jag är tank: efter min form
 I am the tank: always	Jag är tank: alltid
 I am the tank: never	Jag är tank: aldrig
+Bars for me and my target	Mätare för mig och mitt mål
+You	Du
+Your target	Ditt mål
+Signs %d%%	Tecken %d%%
+Bars %d%%	Mätare %d%%
+Plates from farther away	Skyltar på längre håll
+Plates from farther away (now %d m)	Skyltar på längre håll (nu %d m)

@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: An'she UI
-## Notes: Threat colours and faces on the plates of enemies, and clear signs when you are stunned or hidden.
-## Version: 0.2.0
+## Notes: Bars for you and your target, threat colours and faces on the plates of enemies, and clear signs when you are stunned or hidden.
+## Version: 0.3.0
 ## X-License: GPL-3.0-only
 ## SavedVariables: LightLang
 ## SavedVariablesPerCharacter: AnsheUIDB
@@ -10,3 +10,4 @@ Menu.lua
 Svenska.lua
 UI.lua
 Plates.lua
+Bars.lua

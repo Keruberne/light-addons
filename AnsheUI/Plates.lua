@@ -5,7 +5,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame
 local readable, call = ns.readable, ns.call
 local GREEN, ORANGE, RED, CALM, PURPLE, BLUE = { 0.31, 0.77, 0.42 }, { 0.96, 0.62, 0.16 }, { 1, 0.2, 0.16 }, { 0.5, 0.17, 0.14 }, { 0.75, 0.38, 1 }, { 0.3, 0.6, 0.95 }
 local GOLD, SILVER, PLAIN = { 1, 0.8, 0.3 }, { 0.82, 0.88, 0.96 }, { 0.66, 0.53, 0.28 }
-local FACE, INSIDE = 30, 1 -- the size of a face; the game's own style where the name is inside the bar
+local FACE, NEAR, AWAY = 30, 5, 32 -- the size of a face; its distance from the bar, and where the quest sign of another addon lies between
 local BEAR, DIRE, DEFENSIVE = 5, 8, 18
 local dressed = setmetatable({}, { __mode = "k" }) -- by the game's health bar, as the game uses those again and again
 local units = {} -- what is on the screen
@@ -16,7 +16,7 @@ local function dress(bar)
 	if d then return d end
 	d = CreateFrame("Frame", nil, bar)
 	d:SetSize(FACE, FACE)
-	d:SetPoint("RIGHT", bar, "LEFT", -5, 0)
+	d:SetPoint("RIGHT", bar, "LEFT", -NEAR, 0)
 	d:SetFrameLevel(bar:GetFrameLevel() or 1) -- below the raid mark, which lies here too
 	local function piece(layer, grow, picture)
 		local t = d:CreateTexture(nil, layer)
@@ -38,7 +38,7 @@ local function dress(bar)
 	d.paint:SetAllPoints(fill or bar)
 	d.paint:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
 	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
-	d.word:SetPoint("LEFT", bar, "LEFT", 4, 0)
+	d.word:SetPoint("TOP", bar, "BOTTOM", 0, -3) -- where the cast bar lies over it while something is cast: inside are the numbers
 	dressed[bar] = d
 	return d
 end
@@ -77,7 +77,7 @@ end
 -- Who has it: a colour and a word, or nothing when nobody fights it or the game keeps it to itself.
 local function threat(d, unit)
 	local s = call(UnitThreatSituation, "player", unit)
-	if s ~= nil and readable(s) == nil then return end -- hidden
+	if type(s) ~= "nil" and readable(s) == nil then return end -- hidden
 	if alone then
 		if s and s >= 2 then return GREEN, "on you" end
 		return
@@ -114,7 +114,7 @@ local function colour(unit)
 	end
 	if c then d.paint:SetVertexColor(c[1], c[2], c[3]) end
 	d.paint:SetShown(c and true or false)
-	d.word:SetText(ns.db.words and word and not (NamePlateSetupOptions and NamePlateSetupOptions.unitNameAnchorStyle == INSIDE) and word or "")
+	d.word:SetText(ns.db.words and word or "")
 	local r = c and c ~= CALM and c or PLAIN
 	d.ring:SetVertexColor(r[1], r[2], r[3])
 end
@@ -140,6 +140,20 @@ local function face(unit)
 	if d.class then d.class:SetAlpha(show and ns.db.marks and 0 or 1) end -- the game's own small mark lies under the face
 	if show then call(SetPortraitTexture, d.face, unit) end
 end
+-- Another addon (Questie) may put its quest sign on the left of the plate, a moment later: then the face makes room for it.
+local function room(unit)
+	local d = units[unit]
+	if not d or not d.plate then return end
+	local away = false
+	for _, c in ipairs({ d.plate:GetChildren() }) do
+		if c ~= d.plate.UnitFrame and not (c.IsForbidden and c:IsForbidden()) and type(c.Icon) == "table" and c:IsShown() then away = true end
+	end
+	if away ~= (d.away or false) then
+		d.away = away
+		d:ClearAllPoints()
+		d:SetPoint("RIGHT", d.bar, "LEFT", away and -AWAY or -NEAR, 0)
+	end
+end
 local function add(unit)
 	local plate = call(C_NamePlate.GetNamePlateForUnit, unit)
 	local u = type(plate) == "table" and plate.UnitFrame
@@ -149,12 +163,13 @@ local function add(unit)
 	strip(dressed[bar])
 	if readable(call(UnitCanAttack, "player", unit)) ~= true then return end
 	local d = dress(bar)
-	d.class = u.ClassificationFrame
+	d.class, d.plate, d.bar = u.ClassificationFrame, plate, bar
 	d.player = readable(call(UnitIsPlayer, unit)) == true
 	d.on = nil
 	units[unit] = d
 	colour(unit)
 	face(unit)
+	if ns.db.faces then room(unit); C_Timer.After(0.3, function() room(unit) end) end
 end
 local function remove(unit)
 	strip(units[unit])
@@ -170,6 +185,12 @@ local function role()
 	else tank = readable(call(UnitGroupRolesAssigned, "player")) == "TANK" end
 	grouped = readable(call(IsInGroup)) == true
 	alone = not grouped and readable(call(UnitExists, "pet")) ~= true
+end
+local cache = {}
+function ns.Threat(unit) -- for the bar of the target
+	role()
+	cache.on = nil
+	return threat(cache, unit)
 end
 local dirty, waiting = {}, false
 local function work()
@@ -195,9 +216,30 @@ f:SetScript("OnEvent", function(_, e, unit)
 	role()
 	later()
 end)
+-- From how far plates are seen is the game's own setting. Where it takes a higher number, it gets one; the old one is kept for when this is turned off.
+local DIST = "nameplateMaxDistance"
+local function distance() return C_CVar and tonumber(readable(call(C_CVar.GetCVar, DIST))) end
+local function far()
+	if InCombatLockdown() then return end
+	local now = distance()
+	if not now then return end
+	if ns.db.far then
+		if now >= 60 or ns.db.farTried then return end
+		ns.db.farTried, ns.db.farOld = true, now
+		for _, yards in ipairs({ 60, 41 }) do
+			if yards > now then call(C_CVar.SetCVar, DIST, yards) end
+			if (distance() or 0) > now then return end
+		end
+	elseif ns.db.farTried then
+		if ns.db.farOld then call(C_CVar.SetCVar, DIST, ns.db.farOld) end
+		ns.db.farTried, ns.db.farOld = nil, nil
+	end
+end
+function ns.Distance() local d = distance(); return d and math.floor(d * 0.9144 + 0.5) end -- in metres
 local on
 function ns.StartPlates() role() end
 function ns.Plates() -- after a change in the options
+	far()
 	local want = (ns.db.plates or ns.db.faces) and C_NamePlate and C_NamePlate.GetNamePlateForUnit and true or false
 	if want ~= (on or false) then
 		on = want

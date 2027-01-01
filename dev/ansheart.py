@@ -27,3 +27,5 @@ d=ImageDraw.Draw(im); head=P((11,46),(9.5,36),(9.5,24),(11,15),(14,7),(23,17),(2
 for s in(1,-1):
     e=P(*[(29+s*(x-29),y) for x,y in((15,28),(20,26.5),(24.5,29),(26,32.5),(21,33),(17,31))]); d.polygon(e,fill=(255,226,122,255)); d.ellipse([v*k for v in(29-s*8-1,26.6,29-s*8+1,33)],fill=(5,6,14,255))
 save(im,'prowl',64)
+# the bars: lighter above, a soft edge below, tinted by the addon
+im=Image.new('RGBA',(64*S,64*S)); px=Image.new('L',(1,64*S)); px.putdata([int(255*(1-.12*(y/(64*S))-(.30*max(0,(y/(64*S)-.5)*2)**1.5))*(1 if y>3*S else .92)) for y in range(64*S)]); px=px.resize((64*S,64*S)); save(Image.merge('RGBA',(px,px,px,Image.new('L',(64*S,64*S),255))),'bar',64)

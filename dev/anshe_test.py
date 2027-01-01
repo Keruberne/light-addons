@@ -15,12 +15,20 @@ def new(cls,form=None,db=None,group=False,pet=False):
         t.SetText=function(s,x) s.str=x end t.Show=function(s) s.on=true end t.Hide=function(s) s.on=false end t.SetShown=function(s,v) s.on=v end t.SetColorTexture=function(s,r,gg,b) s.flat=r end return t end end end return f end
     function CreateFrame(...) local f=dec(mk(...)) f.SetCooldownFromDurationObject=function(s,d) s.clock=d end f.Clear=function(s) s.clock=nil end return f end
     PL={} function plate(u) local bar=CreateFrame("StatusBar") bar.GetStatusBarTexture=function() return {} end local c=CreateFrame("Frame") c.SetAlpha=function(s,a) s.alpha=a end
-      local uf={HealthBarsContainer={healthBar=bar},ClassificationFrame=c} PL[u]={UnitFrame=uf} return PL[u] end
+      local uf={HealthBarsContainer={healthBar=bar},ClassificationFrame=c} PL[u]={UnitFrame=uf,GetChildren=function(s) return uf,s.quest end} return PL[u] end
     C_NamePlate={GetNamePlateForUnit=function(u) if u=="target" then u=TARGET end return PL[u] end}
     C_LossOfControl={GetActiveLossOfControlDataCount=function() return LOC end,GetActiveLossOfControlData=function() return {iconTexture=SECRET,displayText=SECRET} end,GetActiveLossOfControlDuration=function() return CLOCK end}
     CLOCK={GetRemainingDuration=function() return SECRET end}
     LossOfControlFrame=CreateFrame("Frame") LossOfControlFrame:RegisterEvent("LOSS_OF_CONTROL_ADDED")''')
-    for f in('Menu','Svenska','UI','Plates'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("AnsheUI",NS) end')(open('AnsheUI/%s.lua'%f,encoding='utf8').read(),f)
+    lua.execute('''COMBAT=false CV=20 CAP=41 WATCH=nil function InCombatLockdown() return COMBAT end function RegisterUnitWatch(f) WATCH=f end function UnregisterUnitWatch(f) WATCH=nil end
+    C_CVar={GetCVar=function() return tostring(CV) end,SetCVar=function(n,v) assert(n=="nameplateMaxDistance" and not COMBAT) if v<=CAP then CV=v end end}
+    UIParent.GetHeight=function() return 1080 end UIParent.GetWidth=function() return 1920 end
+    HP=SECRET function UnitHealth() return HP end function UnitHealthMax() return HP end function UnitHealthPercent(u,p,c) return c and c.col and {GetRGB=function() return SECRET,SECRET,SECRET end} or SECRET end
+    KINDP=3 UP=100 function UnitPower(u,k) return k==0 and 55 or UP end function UnitPowerMax(u,k) return u=="target" and 0 or 100 end function UnitPowerType(u) return u=="target" and 0 or KINDP end function UnitName(u) return NAME and NAME[u] or u end function UnitLevel(u) return u=="target" and -1 or 22 end
+    C_CurveUtil={CreateColorCurve=function() return {col=true,AddPoint=function() end} end} function CreateColor() return {} end CurveConstants={ScaleTo100={}} RMARK=nil function GetRaidTargetIndex() return RMARK end
+    AUR={} C_UnitAuras={GetUnitAuras=function(u,f) return AUR[f] or {} end,GetAuraDuration=function() return CLOCK end} CAST=nil function UnitCastingInfo() return CAST end function UnitCastingDuration() return CLOCK end function UnitChannelInfo() end function UnitChannelDuration() end
+    PlayerFrame=CreateFrame("Button") PlayerFrame.SetAlpha=function(s,a) s.alpha=a end PlayerFrame.GetChildren=function() end TargetFrame=CreateFrame("Button") TargetFrame.SetParent=function(s,p) s.par=p end''')
+    for f in('Menu','Svenska','UI','Plates','Bars'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("AnsheUI",NS) end')(open('AnsheUI/%s.lua'%f,encoding='utf8').read(),f)
     if db: g.AnsheUIDB=lua.table_from(db)
     g.fire('PLAYER_LOGIN'); g.flush(); return lua,g,g.NS
 lua,g,ns=new('DRUID',5,group=True)
@@ -62,6 +70,8 @@ d=g.dof('nameplate1'); assert d.shown and d.face.portrait=='nameplate1' and not 
 for k,crown,star in(('elite',1,0),('worldboss',1,0),('rareelite',1,1),('rare',0,1),('normal',0,0),('trivial',0,0)): g.KIND['nameplate1']=k; g.fire('UNIT_CLASSIFICATION_CHANGED','nameplate1'); assert (bool(d.crown.on),bool(d.star.on))==(bool(crown),bool(star)),k
 ns.db.faceTarget=True; g.TARGET='nameplate2'; ns.Refresh(); assert not d.shown and g.dof('nameplate2').shown and d['class'].alpha==1 and g.dof('nameplate2')['class'].alpha==0
 g.HIDE=True; g.TARGET='nameplate1'; g.fire('PLAYER_TARGET_CHANGED'); assert d.shown and not g.dof('nameplate2').shown; g.HIDE=False; ns.db.faceTarget=False; ns.Refresh(); assert g.dof('nameplate2').shown
+# Questie's sign: the face makes room, and comes back
+p=g.PL['nameplate2']; x=g.dof('nameplate2'); lua.execute('QF=CreateFrame("Frame") QF.Icon={} PL.nameplate2.quest=QF'); g.fire('UNIT_FACTION','nameplate2'); assert x.away; g.QF.shown=False; g.fire('UNIT_FACTION','nameplate2'); assert not x.away
 # gone, and everything of ours with it
 g.fire('NAME_PLATE_UNIT_REMOVED','nameplate2'); x=g.dof('nameplate2'); assert not x.shown and not x.paint.on and x['class'].alpha==1
 # turned off: no event, no colour; and on again with what is there
@@ -81,4 +91,22 @@ ns.db.lost=True; g.STEALTH=True; g.fire('UPDATE_STEALTH'); g.STEALTH=False; g.fi
 ns.ToggleOptions(); o=g.AnsheUIOptions; w=o.who; [w.onOnClick(w) for _ in range(3)]; assert ns.db.tank=='form'; w.onOnClick(w); assert ns.db.tank=='always' and w.text=='I am the tank: always'; ns.db.tank='form'; o.onOnShow(o); assert stun.shown and hid.shown and g.AnsheUISigns.mouse; o.shown=False; o.onOnHide(o); assert not stun.shown and not hid.shown and not g.AnsheUISigns.mouse
 g.LightMenu.Speak(True); assert ns.T('on a friend')=='på en vän'
 lua,g,ns=new('ROGUE'); g.STEALTH=True; g.fire('UPDATE_STEALTH'); assert [f.name.str for f in g.frames.values() if f.edge and f.shown]==['Stealth']
+# the bars
+lua,g,ns=new('DRUID',1); ex=lua.eval('function(u) PL[u]=PL[u] or {} end'); me,it=g.AnsheUIPlayer,g.AnsheUITarget; isS=lua.eval('function(v) return rawequal(v,SECRET) end'); same=lua.eval('function(a,b) return rawequal(a,b) end')
+assert me.shown and g.PlayerFrame.alpha==0 and not g.PlayerFrame.mouse and g.TargetFrame.par is not None and not same(g.TargetFrame.par,g.UIParent) and same(g.WATCH,it)
+assert isS(me.value.str) and me.mana.shown and isS(me.part.fmt) and not it.cast.shown; g.KINDP=0; g.fire('UNIT_DISPLAYPOWER','player'); assert not me.mana.shown
+g.NAME=lua.table_from({'target':g.SECRET,'targettarget':'Friend'}); ex('target'); ex('targettarget'); g.KIND['target']='rareelite'; g.CAST=g.SECRET; g.RMARK=g.SECRET
+lua.execute('AUR["HARMFUL|PLAYER"]={{icon=SECRET,auraInstanceID=5},{icon=1,auraInstanceID=6}} AUR["HELPFUL"]={{icon=SECRET,auraInstanceID=7}}')
+g.fire('PLAYER_TARGET_CHANGED'); assert it.cast.shown and isS(it.cast.name.str) and it.crown.on and it.star.on and it.bad.n==2 and it.good.n==1 and it.bad.shown and it.face.portrait=='target'
+r=it.bad; r.onOnUpdate(r,1); assert isS(r.icons[1].left.fmt); g.CAST=None; g.fire('UNIT_SPELLCAST_STOP','target'); assert not it.cast.shown
+lua.execute('AUR={}'); g.fire('UNIT_AURA','target'); g.fire('UNIT_AURA','target'); g.flush(); assert r.n==0 and not r.shown and not it.good.shown
+g.THREAT['player/target']=3; g.fire('UNIT_THREAT_LIST_UPDATE','target'); assert it.word.str=='on you' # alone
+# in a fight nothing of the game's is moved: it waits until after it
+g.COMBAT=True; ns.db.bars=False; ns.Refresh(); assert me.shown and g.PlayerFrame.alpha==0; g.COMBAT=False; g.fire('PLAYER_REGEN_ENABLED'); assert not me.shown and g.PlayerFrame.alpha==1 and g.PlayerFrame.mouse and same(g.TargetFrame.par,g.UIParent) and not g.WATCH
+ns.db.bars=True; ns.Refresh(); assert me.shown
+# handles while the options are open, and none in a fight
+ns.ToggleOptions(); o=g.AnsheUIOptions; o.onOnShow(o); H=[f for f in g.frames.values() if f.onOnDragStop and not same(f,o) and not same(f,g.AnsheUISigns)]; assert len(H)==2 and all(h.shown for h in H); g.COMBAT=True; g.fire('PLAYER_REGEN_DISABLED'); assert not any(h.shown for h in H); g.COMBAT=False
+# the distance of the plates
+assert g.CV==41 and ns.db.farOld==20 and ns.Distance()==37; ns.db.far=False; ns.Refresh(); assert g.CV==20; g.CAP=20; ns.db.far=True; ns.Refresh(); assert g.CV==20 and ns.Distance()==18
+lua.execute('local t=os.clock() for i=1,5000 do fire("UNIT_HEALTH","player") end A=(os.clock()-t)/5000*1e6'); print('health %.1f us'%g.A)
 print('anshe ok')
