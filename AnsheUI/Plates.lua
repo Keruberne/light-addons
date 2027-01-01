@@ -11,6 +11,10 @@ local dressed = setmetatable({}, { __mode = "k" }) -- by the game's health bar, 
 local units = {} -- what is on the screen
 local tank, grouped, alone = false, false, true
 
+ns.QUEST = "Interface\\GossipFrame\\AvailableQuestIcon"
+function ns.ForQuest(unit) -- the game itself knows whether a quest in the log asks for it
+	return ns.db.quest and C_QuestLog and readable(call(C_QuestLog.UnitIsRelatedToActiveQuest, unit)) == true or false
+end
 local function dress(bar)
 	local d = dressed[bar]
 	if d then return d end
@@ -39,6 +43,10 @@ local function dress(bar)
 	d.paint:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
 	d.word = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
 	d.word:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -4) -- where the cast bar lies over it while something is cast: inside are the numbers
+	d.quest = bar:CreateTexture(nil, "OVERLAY", nil, 2)
+	d.quest:SetSize(18, 18)
+	d.quest:SetPoint("RIGHT", bar, "LEFT", -3, 0)
+	d.quest:SetTexture(ns.QUEST)
 	dressed[bar] = d
 	return d
 end
@@ -46,6 +54,7 @@ local function strip(d)
 	if not d then return end
 	d:Hide()
 	d.paint:Hide()
+	d.quest:Hide()
 	d.word:SetText("")
 	if d.class then d.class:SetAlpha(1) end
 end
@@ -157,6 +166,7 @@ local function add(unit)
 	d.player = readable(call(UnitIsPlayer, unit)) == true
 	d.on = nil
 	units[unit] = d
+	d.quest:SetShown(ns.ForQuest(unit))
 	colour(unit)
 	face(unit)
 end
@@ -193,7 +203,7 @@ end
 
 local f = CreateFrame("Frame")
 local EVENTS = { "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_THREAT_LIST_UPDATE", "UNIT_PORTRAIT_UPDATE", "UNIT_CLASSIFICATION_CHANGED", "UNIT_FACTION", "PLAYER_TARGET_CHANGED",
-	"UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "PLAYER_ROLES_ASSIGNED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }
+	"UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "QUEST_LOG_UPDATE", "PLAYER_ROLES_ASSIGNED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }
 f:SetScript("OnEvent", function(_, e, unit)
 	if e == "UNIT_THREAT_LIST_UPDATE" or e == "UNIT_THREAT_SITUATION_UPDATE" then return later(e == "UNIT_THREAT_LIST_UPDATE" and unit or nil)
 	elseif e == "NAME_PLATE_UNIT_ADDED" then return add(unit)
@@ -201,6 +211,13 @@ f:SetScript("OnEvent", function(_, e, unit)
 	elseif e == "UNIT_PORTRAIT_UPDATE" or e == "UNIT_CLASSIFICATION_CHANGED" then if units[unit] then face(unit) end return
 	elseif e == "UNIT_FACTION" then if unit == "player" then return later() elseif units[unit] or type(unit) == "string" and unit:find("^nameplate") then remove(unit); return add(unit) end return
 	elseif e == "PLAYER_TARGET_CHANGED" then if ns.db.faces and ns.db.faceTarget then for u in pairs(units) do face(u) end end return end
+	if e == "QUEST_LOG_UPDATE" then -- it comes many at a time
+		if not f.quests then
+			f.quests = true
+			C_Timer.After(0.5, function() f.quests = nil; for u, d in pairs(units) do d.quest:SetShown(ns.ForQuest(u)) end end)
+		end
+		return
+	end
 	if e == "GROUP_ROSTER_UPDATE" then for _, d in pairs(units) do d.on = nil end end
 	role()
 	later()
@@ -229,7 +246,7 @@ local on
 function ns.StartPlates() role() end
 function ns.Plates() -- after a change in the options
 	far()
-	local want = (ns.db.plates or ns.db.faces) and C_NamePlate and C_NamePlate.GetNamePlateForUnit and true or false
+	local want = (ns.db.plates or ns.db.faces or ns.db.quest) and C_NamePlate and C_NamePlate.GetNamePlateForUnit and true or false
 	if want ~= (on or false) then
 		on = want
 		for _, e in ipairs(EVENTS) do if want then pcall(f.RegisterEvent, f, e) else pcall(f.UnregisterEvent, f, e) end end
@@ -242,6 +259,6 @@ function ns.Plates() -- after a change in the options
 	end
 	if not want then return end
 	role()
-	if next(units) then for u in pairs(units) do colour(u); face(u) end
+	if next(units) then for u, d in pairs(units) do colour(u); face(u); d.quest:SetShown(ns.ForQuest(u)) end
 	else for i = 1, 40 do local u = "nameplate" .. i; if readable(call(UnitExists, u)) then add(u) end end end
 end

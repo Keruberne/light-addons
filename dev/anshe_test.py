@@ -73,11 +73,13 @@ d=g.dof('nameplate1'); assert d.shown and d.face.portrait=='nameplate1' and not 
 for k,crown,star in(('elite',1,0),('worldboss',1,0),('rareelite',1,1),('rare',0,1),('normal',0,0),('trivial',0,0)): g.KIND['nameplate1']=k; g.fire('UNIT_CLASSIFICATION_CHANGED','nameplate1'); assert (bool(d.crown.on),bool(d.star.on))==(bool(crown),bool(star)),k
 ns.db.faceTarget=True; g.TARGET='nameplate2'; ns.Refresh(); assert not d.shown and g.dof('nameplate2').shown and d['class'].alpha==1 and g.dof('nameplate2')['class'].alpha==0
 g.HIDE=True; g.TARGET='nameplate1'; g.fire('PLAYER_TARGET_CHANGED'); assert d.shown and not g.dof('nameplate2').shown; g.HIDE=False; ns.db.faceTarget=False; ns.Refresh(); assert g.dof('nameplate2').shown
+# a sign for what a quest asks for, until it is done
+lua.execute('QU={nameplate1=true} C_QuestLog={UnitIsRelatedToActiveQuest=function(u) return QU[u] or false end}'); g.fire('QUEST_LOG_UPDATE'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert d.quest.on and not g.dof('nameplate2').quest.on; ns.db.quest=False; ns.Refresh(); assert not d.quest.on; ns.db.quest=True; ns.Refresh(); assert d.quest.on; lua.execute('QU={}'); g.fire('QUEST_LOG_UPDATE'); g.flush(); assert not d.quest.on
 # gone, and everything of ours with it
 g.fire('NAME_PLATE_UNIT_REMOVED','nameplate2'); x=g.dof('nameplate2'); assert not x.shown and not x.paint.on and x['class'].alpha==1
 # turned off: no event, no colour; and on again with what is there
-ns.db.plates=False; ns.db.faces=False; ns.Refresh(); assert not d.shown and not d.paint.on; n=len(g.LooksAt); add('nameplate7'); assert g.dof('nameplate7') is None and len(g.LooksAt)==n
-ns.db.plates=True; ns.db.faces=True; ns.Refresh(); assert d.shown and g.dof('nameplate7').shown
+ns.db.plates=False; ns.db.faces=False; ns.db.quest=False; ns.Refresh(); assert not d.shown and not d.paint.on; n=len(g.LooksAt); add('nameplate7'); assert g.dof('nameplate7') is None and len(g.LooksAt)==n
+ns.db.plates=True; ns.db.faces=True; ns.db.quest=True; ns.Refresh(); assert d.shown and g.dof('nameplate7').shown
 ns.db.words=False; ns.Refresh(); assert see('nameplate1')[1]==''; ns.db.words=True
 # time
 lua.execute('''local t=os.clock() for i=1,20000 do fire("UNIT_THREAT_LIST_UPDATE","nameplate1") end A=(os.clock()-t)/20000*1e6 t=os.clock() for i=1,5000 do fire("UNIT_THREAT_LIST_UPDATE","nameplate1") flush() end B=(os.clock()-t)/5000*1e6''')
@@ -100,6 +102,7 @@ g.NAME=lua.table_from({'target':g.SECRET,'targettarget':'Friend'}); ex('target')
 g.fire('PLAYER_TARGET_CHANGED'); assert it.cast.shown and isS(it.cast.name.str) and it.crown.on and it.star.on and it.bad.filter=='HARMFUL|PLAYER' and it.good.filter=='HELPFUL' and it.bad.unit=='target' and it.bad.looked>0 and it.amount.str=='' and it.face.portrait=='target'
 g.REACT['target']=8; g.fire('PLAYER_TARGET_CHANGED'); assert it.bad.filter=='HARMFUL' and it.good.filter=='HELPFUL|PLAYER'; g.REACT['target']=None; g.fire('PLAYER_TARGET_CHANGED'); g.CAST=None; g.fire('UNIT_SPELLCAST_STOP','target'); assert not it.cast.shown
 g.THREAT['player/target']=3; g.fire('UNIT_THREAT_LIST_UPDATE','target'); assert it.word.str=='on you' # alone
+lua.execute('C_QuestLog={UnitIsRelatedToActiveQuest=function(u) return true end}'); g.fire('QUEST_LOG_UPDATE'); assert it.quest.on and not me.quest.on
 # in a fight nothing of the game's is moved: it waits until after it
 g.COMBAT=True; ns.db.bars=False; ns.Refresh(); assert me.shown and g.PlayerFrame.alpha==0; g.COMBAT=False; g.fire('PLAYER_REGEN_ENABLED'); assert not me.shown and g.PlayerFrame.alpha==1 and g.PlayerFrame.mouse and same(g.TargetFrame.par,g.UIParent) and not g.WATCH
 ns.db.bars=True; ns.Refresh(); assert me.shown

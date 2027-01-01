@@ -113,6 +113,11 @@ local function build(unit, flip)
 	f.mark:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
 	if flip then f.crown:SetTexCoord(1, 0, 0, 1) end -- its spikes on the outer side
 	f.crown:Hide(); f.star:Hide(); f.mark:Hide()
+	f.quest = face:CreateTexture(nil, "OVERLAY", nil, 2)
+	f.quest:SetSize(26, 26)
+	f.quest:SetPoint("CENTER", face, flip and "BOTTOMRIGHT" or "BOTTOMLEFT", flip and -8 or 8, 10)
+	f.quest:SetTexture(ns.QUEST)
+	f.quest:Hide()
 
 	local space = FACE + 10
 	f.name = text(f, "GameFontHighlight", 14)
@@ -257,6 +262,7 @@ local function who(f)
 		f.crown:SetShown(elite)
 		f.crown:SetVertexColor(m[1], m[2], m[3])
 		f.star:SetShown(rare)
+		f.quest:SetShown(ns.ForQuest(u))
 	end
 	local index = call(GetRaidTargetIndex, u)
 	f.mark:SetShown(there(index) and pcall(f.mark.SetSpriteSheetCell, f.mark, index, 4, 4) or false)
@@ -387,7 +393,7 @@ local f = CreateFrame("Frame")
 local BOTH = { "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_FREQUENT", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_PORTRAIT_UPDATE", "UNIT_NAME_UPDATE", "UNIT_LEVEL", "UNIT_FACTION", "UNIT_CLASSIFICATION_CHANGED" }
 local HIS = { "UNIT_TARGET", "UNIT_THREAT_LIST_UPDATE", "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_DELAYED",
 	"UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP", "UNIT_SPELLCAST_CHANNEL_UPDATE" }
-local PLAIN = { "PLAYER_TARGET_CHANGED", "PLAYER_ENTERING_WORLD", "PORTRAITS_UPDATED", "RAID_TARGET_UPDATE", "UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "PLAYER_LEVEL_UP" }
+local PLAIN = { "PLAYER_TARGET_CHANGED", "PLAYER_ENTERING_WORLD", "PORTRAITS_UPDATED", "RAID_TARGET_UPDATE", "QUEST_LOG_UPDATE", "UPDATE_SHAPESHIFT_FORM", "GROUP_ROSTER_UPDATE", "PLAYER_LEVEL_UP" }
 local DO = { UNIT_HEALTH = health, UNIT_MAXHEALTH = health, UNIT_POWER_FREQUENT = power, UNIT_MAXPOWER = powerKind, UNIT_DISPLAYPOWER = powerKind, UNIT_PORTRAIT_UPDATE = portrait, UNIT_NAME_UPDATE = who, UNIT_LEVEL = who,
 	UNIT_CLASSIFICATION_CHANGED = who, UNIT_TARGET = looks, UNIT_THREAT_LIST_UPDATE = tone }
 local due
@@ -406,6 +412,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 		elseif e == "UNIT_FACTION" then all(b)
 		elseif DO[e] then DO[e](b) end
 	elseif e == "PLAYER_TARGET_CHANGED" then all(bars.target)
+	elseif e == "QUEST_LOG_UPDATE" then bars.target.quest:SetShown(readable(call(UnitExists, "target")) == true and ns.ForQuest("target"))
 	elseif e == "RAID_TARGET_UPDATE" then who(bars.player); who(bars.target)
 	else
 		all(bars.player)
