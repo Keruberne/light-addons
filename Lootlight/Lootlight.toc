@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Lootlight
 ## Notes: Tells you when loot in a dungeon is good for your spec.
-## Version: 0.40.20
+## Version: 0.40.21
 ## Category: Light addons
 ## IconTexture: Interface\AddOns\Lootlight\icon.tga
 ## SavedVariables: LightLang, LootlightAccount

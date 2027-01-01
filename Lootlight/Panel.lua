@@ -71,6 +71,8 @@ local quest -- { link, count } of each reward to choose from
 local giving, given, givenAt = nil, {}, 0 -- gear the open quest gives without a choice; the same once it is handed in
 local rolls, looted, example = {}, {}, nil -- roll id -> link; links in the loot window; links shown as a test
 local rang, tries, waiting = {}, 0, false
+local rolled = {} -- item numbers that were rolled for from this loot: they lie in the loot window as well, and once is enough
+local function number(link) return tonumber(tostring(link):match("item:(%d+)")) end
 
 -- The same in the chat, to read back later. Only the player sees it. Of several rewards only the one to take.
 local told = {}
@@ -120,7 +122,7 @@ local function draw()
 			local r = ns.Given(it, "given" .. givenAt .. i)
 			if r then list[#list + 1] = r elseif r == nil then late = true end
 		end
-		for i, l in ipairs(looted) do add(l, "loot" .. i .. l, true) end -- of plain loot only what is better
+		for i, l in ipairs(looted) do if not rolled[number(l) or 0] then add(l, "loot" .. i .. l, true) end end -- of plain loot only what is better
 	end
 	if late and tries < 10 and not waiting then
 		waiting, tries = true, tries + 1
@@ -238,6 +240,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 		local link = readable(GetLootRollItemLink(a))
 		if not link then return end
 		rolls[a], tries, example = link, 0, nil
+		rolled[number(link) or 0] = GetTime()
 		draw()
 		C_Timer.After((tonumber(readable(b)) or 60000) / 1000 + 1, function() rolls[a] = nil; rang[a] = nil; draw() end)
 	elseif e == "CANCEL_LOOT_ROLL" then rolls[a] = nil; rang[a] = nil; draw()
@@ -248,6 +251,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 			local link = readable(GetLootSlotLink(i))
 			if link then found[#found + 1] = link end
 		end
+		for id, at in pairs(rolled) do if GetTime() - at > 5 and not next(rolls) then rolled[id] = nil end end -- another body
 		if #found > 0 then looted, tries, example, last = found, 0, nil, last + 1; draw() end
 	elseif e == "LOOT_CLOSED" then
 		-- Auto-loot shuts the window at once: what was better stays to be read for a while.

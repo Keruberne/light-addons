@@ -162,6 +162,12 @@ print('healing maul:',v.text)
 fire('START_LOOT_ROLL',5,60000); assert not P.shown; ns.db.every=True; ns.Draw(); assert P.shown; ns.db.every=False; ns.Draw(); assert not P.shown; fire('CANCEL_LOOT_ROLL',5)
 # a shield, and he is a druid: it says so, without a sound or a line in the chat
 ns.db.every=True; snd=g.SOUNDS; fire('START_LOOT_ROLL',22,60000); t=[strip(f.say.text) for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)]; print('shield:',t); assert P.shown and t==['Greed: Not for you: a shield'] and g.SOUNDS==snd; fire('CANCEL_LOOT_ROLL',22); assert not P.shown
+# the same thing in the loot window and rolled for: told once, before and after the roll
+lua,g,ns,fire=mk('DRUID',14,I,{16:2}); P=g.LootlightFrame; lua.execute('CLK=100 function GetTime() return CLK end')
+rows=lambda: [f.link for f in g.frames.values() if lua.eval('function(f) return rawget(f,"say")~=nil and rawget(f,"link")~=nil and f.shown end')(f)] if P.shown else []
+up=next(i for i in (1,3,5,50) if (ns.Judge(g.LK(i)) or {'kind':0})['kind']=='up')
+g.LOOT[1]=up; fire('LOOT_OPENED'); assert len(rows())==1; fire('START_LOOT_ROLL',up,60000); print('loot and roll:',len(rows())); assert len(rows())==1
+fire('CANCEL_LOOT_ROLL',up); assert rows()==[]; fire('LOOT_CLOSED'); g.CLK=200; fire('LOOT_OPENED'); assert len(rows())==1; g.LOOT[1]=None; fire('LOOT_CLOSED'); lua.execute('for _,t in ipairs(W.timers) do t() end W.timers={}')
 fire('START_LOOT_ROLL',50,60000); assert P.shown; print('proc maul:',ns.Judge(g.LK(50)).text); fire('CANCEL_LOOT_ROLL',50)
 lua,g,ns,fire=mk('DRUID',14,I,{16:1}); fire('START_LOOT_ROLL',2,60000); assert g.LootlightFrame.shown
 ns.db.spec='resto'; print('for a healer:',[ns.Judge(g.LK(40+n)).text for n in range(5)])
