@@ -24,6 +24,8 @@ ns.Specs = {
 	DRUID = {
 		{ key = "feral", name = "Feral", dps = 14, str = 2, agi = 2, ap = 1, feralap = 1, crit = 18, hit = 18, haste = 8, sta = 0.8, int = 0.3, spi = 0.2, armor = 0.03 },
 		{ key = "bear", name = "Bear tank", dps = 7, str = 1.2, agi = 1.6, ap = 0.5, feralap = 0.5, crit = 8, hit = 8, sta = 2, armor = 0.15, def = 2, dodge = 20, int = 0.2, spi = 0.1 },
+		-- While levelling a druid is both, now the one and now the other: half way between them.
+		{ key = "both", name = "Bear and cat", dps = 11, str = 1.6, agi = 1.8, ap = 0.75, feralap = 0.75, crit = 13, hit = 13, haste = 4, sta = 1.4, int = 0.3, spi = 0.15, armor = 0.09, def = 1, dodge = 10 },
 		{ key = "balance", name = "Balance", sp = 1, nature = 0.5, arcane = 0.5, int = 0.6, spi = 0.35, sta = 0.4, scrit = 8, shit = 10, crit = 8, hit = 10, mp5 = 1.5, armor = 0.01 },
 		{ key = "resto", name = "Restoration", heal = 1, sp = 1, int = 0.8, spi = 0.7, mp5 = 2.5, sta = 0.4, scrit = 6, crit = 6, armor = 0.01 },
 	},
@@ -191,7 +193,7 @@ end
 -- Idols, totems and librams help single abilities instead of giving stats: whose they are, by words in the text.
 local FERAL = { "shapeshift", "bear", "cat form", "maul", "swipe", "claw", "rake", "shred", "%f[%a]rip%f[%A]", "ferocious", "ravage", "pounce", "mangle", "lacerate", "energy", "%f[%a]rage%f[%A]", "faerie fire", "tiger's fury", "savage" }
 local ABILITY = {
-	DRUID = { feral = FERAL, bear = FERAL,
+	DRUID = { feral = FERAL, bear = FERAL, both = FERAL,
 		balance = { "wrath", "starfire", "moonfire", "hurricane", "insect swarm", "entangling", "thorns", "moonkin", "starsurge" },
 		resto = { "healing touch", "rejuvenation", "regrowth", "tranquility", "lifebloom", "wild growth", "swiftmend", "innervate", "rebirth", "healing" } },
 	SHAMAN = {

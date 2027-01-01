@@ -505,6 +505,7 @@ Used for: %s	Används till: %s
 sold %s for %s, nobody can use it. The vendor's Buyback tab has it.	sålde %s för %s, ingen kan använda den. Den finns under Buyback hos handlaren.
 And gear that is bound and not for my class (red X)	Och bundna saker som inte är för min klass (rött X)
 Sells gear with a red X at a vendor	Säljer saker med rött X hos en handlare
+Bear and cat	Björn och katt
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
