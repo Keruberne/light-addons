@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.4.3"
+ns.VERSION = "0.4.4"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -77,40 +77,27 @@ function ns.Learn()
 		if id then
 			local p = people[id]
 			local at, where, found = latest(d, p and p.at, p and p.where)
-			if found then people[id] = { n = p and p.n or 1, at = at, where = where, game = true }
-			elseif p and not p.game and type(d.interactionData) == "table" then p.game = true end
+			if found then people[id] = { n = p and p.n or 1, at = at, where = where } end
 		end
 	end
 	tidy(people)
 	return true
 end
--- The game loads its list only when asked. Whether an addon may ask is not certain: the first time is when the options are opened,
--- after that at each login if it went well, and never again if the game refused it.
-function ns.AskGame(click)
-	local A, acc = C_RecentAllies, FriendlightAccount
-	if not (A and A.TryRequestRecentAlliesData) or not acc or acc.ask == "no" or not (click or acc.ask == "yes") then return end
-	if InCombatLockdown and InCombatLockdown() or ask(A.IsSystemEnabled) == false then return end
-	ns.asked = true
-	pcall(A.TryRequestRecentAlliesData)
-end
+-- The game has it ready after the login, or once its Recent Allies tab has been open. Asking for it is forbidden to addons
+-- (TryRequestRecentAlliesData: a "blocked" message, seen live), so this only listens.
 do
 	local f = CreateFrame("Frame")
-	for _, e in ipairs({ "RECENT_ALLIES_DATA_READY", "RECENT_ALLIES_CACHE_UPDATE", "ADDON_ACTION_FORBIDDEN", "ADDON_ACTION_BLOCKED" }) do pcall(f.RegisterEvent, f, e) end
+	for _, e in ipairs({ "RECENT_ALLIES_DATA_READY", "RECENT_ALLIES_CACHE_UPDATE" }) do pcall(f.RegisterEvent, f, e) end
 	local due = false
-	f:SetScript("OnEvent", function(_, e, who, what)
-		if not FriendlightAccount or not ns.db then return end
-		if e:find("^ADDON") then
-			if who == "Friendlight" and ns.asked and (not what or tostring(what):find("Recent") or tostring(what):find("UNKNOWN")) then FriendlightAccount.ask = "no"; ns.asked = nil end
-		elseif not due then -- it comes in bursts
-			due = true
-			C_Timer.After(1, function()
-				due = false
-				if not ns.Learn() then return end
-				if ns.asked and FriendlightAccount.ask ~= "no" then FriendlightAccount.ask = "yes" end
-				ns.Refresh()
-				if ns.Count then ns.Count() end
-			end)
-		end
+	f:SetScript("OnEvent", function()
+		if not FriendlightAccount or not ns.db or due then return end -- it comes in bursts
+		due = true
+		C_Timer.After(1, function()
+			due = false
+			if not ns.Learn() then return end
+			ns.Refresh()
+			if ns.Count then ns.Count() end
+		end)
 	end)
 end
 -- The last time together, by our own notes or by the game's list, whichever is newer. -> when, where, how often
@@ -443,11 +430,11 @@ local function make()
 	v:SetPoint("BOTTOMRIGHT", -14, 16)
 	v:SetText("v" .. ns.VERSION)
 	function ns.Count()
-		local n, game = 0, 0
-		for _, p in pairs(FriendlightAccount.people) do n, game = n + 1, game + (p.game and 1 or 0) end
-		count:SetText(("People remembered from your groups: %d, of them %d by the game"):format(n, game))
+		local n = 0
+		for _ in pairs(FriendlightAccount.people) do n = n + 1 end
+		count:SetText(("People remembered from your groups: %d"):format(n))
 	end
-	options:SetScript("OnShow", function() ns.Count(); ns.AskGame(true) end)
+	options:SetScript("OnShow", function() ns.Learn(); ns.Count() end)
 	if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, "FriendlightOptions") end
 end
 function ns.ToggleOptions()
@@ -535,7 +522,8 @@ f:SetScript("OnEvent", function(_, e, unit)
 		end
 		note()
 		ns.Learn()
-		C_Timer.After(8, function() ns.AskGame() end)
+		C_Timer.After(8, ns.Learn) -- not always there at once
+		FriendlightAccount.ask = nil
 	elseif e == "NAME_PLATE_UNIT_ADDED" then release(unit); ns.Write(unit); check(unit)
 	elseif e == "NAME_PLATE_UNIT_REMOVED" then release(unit); ns.Erase(unit)
 	elseif e == "GROUP_ROSTER_UPDATE" or e == "PLAYER_ENTERING_WORLD" or e == "ZONE_CHANGED_NEW_AREA" then

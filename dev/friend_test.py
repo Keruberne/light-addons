@@ -57,13 +57,12 @@ g.KIND='party'; g.fire('PLAYER_ENTERING_WORLD'); b=g.FriendlightMarkers; assert 
 g.RT['player']=6; g.fire('RAID_TARGET_UPDATE'); assert b.shown and g.AT.macrotext1=='/tm [@party2] !4'; g.fire('PLAYER_REGEN_DISABLED'); assert not b.shown; g.fire('PLAYER_REGEN_ENABLED'); assert b.shown; g.RT['party2']=4; g.fire('RAID_TARGET_UPDATE'); assert not b.shown
 g.RT=lua.table(); g.fire('RAID_TARGET_UPDATE'); assert b.shown; b.onOnMouseUp(b,'RightButton'); assert not b.shown; g.KIND='none'; g.fire('PLAYER_ENTERING_WORLD'); g.KIND='party'; g.fire('PLAYER_ENTERING_WORLD'); assert b.shown; g.KIND='raid'; g.fire('PLAYER_ENTERING_WORLD'); assert not b.shown
 ns.ToggleOptions(); assert g.FriendlightOptions.shown
-# the game's list: asked for when the options are opened, taken over into our notes, without trades and whispers; then at each login
+# the game's list: taken over into our notes, without trades and whispers
 lua.execute('''ASKS=0 READY=false LIST={{characterData={guid="G1"},interactionData={interactions={{type=4,timestamp=T,description="Whisper",contextData={}},{type=1,timestamp=T-7200,description="Party",contextData={locationName="Ashenvale"}}}}},
 {characterData={guid="G2"},interactionData={interactions={{type=3,timestamp=T,description="Trade",contextData={}}}}}}
 C_RecentAllies.TryRequestRecentAlliesData=function() ASKS=ASKS+1 end C_RecentAllies.IsRecentAllyDataReady=function() return READY end C_RecentAllies.GetRecentAllies=function() return LIST end U.g1={id="G1"} U.g2={id="G2"}''')
-ns.AskGame(); assert g.ASKS==0; o=g.FriendlightOptions; o.onOnShow(o); assert g.ASKS==1 and know('g1')==[]
-g.READY=True; g.fire('RECENT_ALLIES_CACHE_UPDATE'); g.flush(); print(tip('g1')); assert tip('g1')==['Played together: Ashenvale, today'] and know('g2')==[] and g.FriendlightAccount.ask=='yes'
-ns.AskGame(); assert g.ASKS==2; g.fire('ADDON_ACTION_FORBIDDEN','Friendlight','C_RecentAllies.TryRequestRecentAlliesData()'); assert g.FriendlightAccount.ask=='no'; ns.AskGame(True); assert g.ASKS==2
+o=g.FriendlightOptions; o.onOnShow(o); assert know('g1')==[]
+g.READY=True; g.fire('RECENT_ALLIES_CACHE_UPDATE'); g.flush(); print(tip('g1')); assert tip('g1')==['Played together: Ashenvale, today'] and know('g2')==[] and g.ASKS==0   # never asked for: the game forbids it
 for i in range(450): lua.execute('FriendlightAccount.people["X%d"]={n=1,at=%d}'%(i,i))
 lua.execute('U.party3={id="Z"}'); g.fire('GROUP_ROSTER_UPDATE'); assert len(list(g.FriendlightAccount.people.keys()))==400 and g.FriendlightAccount.people['Z'] and g.FriendlightAccount.people['D']
 print('friend ok')

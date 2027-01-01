@@ -22,7 +22,7 @@ Show the sign over their head	Visa märket över huvudet
 With a word above the sign	Med ett ord ovanför märket
 Name plates for other players, as names only	Namnskyltar för andra spelare, bara namnet
 The signs over their heads need name plates for other players. That is a setting of the game: the tick below turns it on and off.	Märkena över huvudet behöver namnskyltar för andra spelare. Det är en inställning i spelet: rutan nedan slår på och av den.
-People remembered from your groups: %d, of them %d by the game	Ihågkomna från dina grupper: %d, av dem %d av spelet
+People remembered from your groups: %d	Ihågkomna från dina grupper: %d
 not during a fight.	inte under en strid.
 point at players to see whether you know them. For signs over their heads, turn on name plates in its options.	peka på spelare för att se om du känner dem. För märken över huvudet, slå på namnskyltar i alternativen.
 Names: colour of the class	Namn: klassens färg
