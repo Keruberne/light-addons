@@ -3,6 +3,7 @@
 Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lootlight, Professionlight, Talentlight, Encounterlight, Combolight, An'she UI (folder AnsheUI), Friendlight, Threatlight. This repository is public: no names of people, characters or places from the owner's life in code, tests, comments or commits.
 
 ## Start
+0. The to-do list and what was agreed are in the owner's project, doc `claude/start-here.md`. Read only that one; `claude/handover.md` is the long history, to be searched.
 1. `bash dev/setup.sh` lays out `/home/claude/build`, where the work is done. Polestar goes to `/home/claude/src/polestar` (setup says how).
 2. Edit there. Never edit data files by hand when a script builds them.
 3. Raise the version in the `.toc`, in the code (`ns.VERSION`: Options.lua in Pathlight and Lootlight, UI.lua in the others) and in README.txt (all but Pathlight).
@@ -61,6 +62,8 @@ Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 - So far: horde/troll/01-durotar horde/tauren/01-mulgore class/hunter/taming-the-beast-horde class/druid/bear-form. How names are said: `SAY` in make.py.
 
 ## Wishes that hold for everything
+- It is an adventure game: help when it gets hard, and leave the rest to the player.
+- Few, large updates: collect small things in the to-do list and build them together, unless something is broken.
 - Light on the computer, no clutter, nothing that pops up without being wanted.
 - Every feature can be turned off in Options. Menus and buttons, not commands. Windows can be locked.
 - Distances in metres. Plain, short English on screen.
