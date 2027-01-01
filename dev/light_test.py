@@ -28,6 +28,9 @@ click('Pathlight','Hide'); assert g.NSS.Pathlight.db.shown is False; click('Path
 click('Professionlight','Hide'); assert not g.NSS.Professionlight.db.shown; click('Professionlight','Options'); assert g.NSS.Professionlight.db.shown and g.ProfessionlightOptions.shown; click('Professionlight','Shopping'); assert g.ProfessionlightList.shown
 click('Lootlight','My bags'); assert g.LootlightBags.shown; click('Lootlight','Options'); assert g.LootlightOptions.shown
 click('Talentlight','Plan'); assert g.TalentlightWindow.shown; click('Encounterlight','Dungeons'); assert g.EncounterlightList.shown; click('Encounterlight','Options'); assert g.EncounterlightOptions.shown
+# the button that loads the interface again
+b.onOnClick(b); lua.execute('RELOADED=0 function ReloadUI() RELOADED=RELOADED+1 end C_UI=nil for _,f in ipairs(frames) do if rawget(f,"par")==LightMenuFrame and f.text=="Reload" then AGAIN=f end end'); g.AGAIN.onOnClick(g.AGAIN); assert g.RELOADED==1
+lua.execute('C_UI={Reload=function() RELOADED=RELOADED+10 end}'); g.AGAIN.onOnClick(g.AGAIN); assert g.RELOADED==11; b.onOnClick(b)
 # a click elsewhere closes it, one on it does not
 b.onOnClick(b); m.onOnShow(m); m.over=True; g.fire('GLOBAL_MOUSE_DOWN'); assert m.shown; m.over=False; g.fire('GLOBAL_MOUSE_DOWN'); assert not m.shown
 # moving it is kept by all of them, and hiding it from any

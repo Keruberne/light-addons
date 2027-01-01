@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 3
+local VERSION = 4
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -78,6 +78,11 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			menu.lang:SetSize(90, 20)
 			menu.lang:SetPoint("BOTTOMLEFT", 116, 9)
 			menu.lang:SetScript("OnClick", function() M.Speak(not M.sv); fill() end)
+			local again = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate") -- the same as /reload
+			again:SetSize(90, 20)
+			again:SetPoint("BOTTOMRIGHT", -12, 9)
+			again:SetText("Reload")
+			again:SetScript("OnClick", function() if C_UI and C_UI.Reload then C_UI.Reload() else ReloadUI() end end)
 			-- A click anywhere else closes it. It listens only while it is open.
 			menu:SetScript("OnShow", function() pcall(menu.RegisterEvent, menu, "GLOBAL_MOUSE_DOWN") end)
 			menu:SetScript("OnHide", function() menu:UnregisterAllEvents() end)

@@ -54,4 +54,5 @@ First: %s	Först: %s
 nothing	inget
 %s, %s	%s, %s
 Frame like the game's own windows	Ram som spelets egna fönster
+Reload	Ladda om
 ]==]
