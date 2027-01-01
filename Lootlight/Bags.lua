@@ -722,7 +722,19 @@ function judge(link, count, bound, opens)
 		local least = ns.SmallBag(ns.WornBags(), size)
 		if least == 0 then return say("use", "Put it on: you have room for one more bag") end
 		if least then return say("use", ("Put it on: %d slots, your smallest bag has %d"):format(size, least)) end
-		return say("ask", "No bigger than the bags you wear. The bank may have room for a bag. " .. vendor(price):gsub("^%l", string.upper))
+		-- The bank of Forever has places for bags too, each to be bought; what it holds was noted when it was open.
+		local bank, sell = ns.db.bankBags, vendor(price):gsub("^%l", string.upper)
+		local mine = (bound or bind == 1) and "Bound to you, so nobody else can use it. " or ""
+		local small
+		for _, n in ipairs(bank and bank.sizes or {}) do if n < size and (not small or n < small) then small = n end end
+		if small then
+			local r = say("use", small == 0 and ("Put it into the empty bag place in your bank: %d more slots"):format(size) or ("Put it into your bank: %d slots, the smallest bag there has %d"):format(size, small))
+			r.bank = true
+			return r
+		end
+		if bank and bank.cost then return say("ask", mine .. ("No bigger than the bags you have. One more bag place in your bank costs %s. "):format(ns.Coins(bank.cost)) .. sell) end
+		if bank then return say(mine ~= "" and "go" or "ask", mine .. "No bigger than the bags you have. " .. sell) end
+		return say("ask", mine .. "No bigger than the bags you wear. The bank may have room for a bag. " .. sell)
 	elseif class == 1 or class == 11 then return say("ask", "A bag: bigger than one you wear? Then put it on. " .. vendor(price):gsub("^%l", string.upper))
 	elseif class == 5 then return say("keep", "Spells use it up")
 	elseif class == 6 then
@@ -753,6 +765,23 @@ local function bankBags()
 	table.sort(t)
 	return t
 end
+-- The bags in the open bank: the size of each, 0 for a place that is bought and empty; and what the next place costs.
+local function noteBank()
+	local B, kind, C = C_Bank, Enum and Enum.BankType and Enum.BankType.Character, C_Container
+	if not (banking and B and kind and B.FetchPurchasedBankTabData and ns.db) then return end
+	local bags = B.ShouldUsePlayerBagsInBank
+	if not bags or readable(bags()) ~= true then return end
+	local ok, tabs = pcall(B.FetchPurchasedBankTabData, kind)
+	if not ok or type(tabs) ~= "table" or not tabs[1] then return end
+	local t = { sizes = {} }
+	for i = 2, #tabs do -- the first is the bank itself
+		local n = tonumber(readable(C.GetContainerNumSlots(readable(tabs[i].ID) or -99)))
+		if n then t.sizes[#t.sizes + 1] = n end
+	end
+	local fine, next = pcall(B.FetchNextPurchasableBankTabData or tostring, kind)
+	t.cost = fine and type(next) == "table" and tonumber(readable(next.tabCost)) or nil
+	ns.db.bankBags = t
+end
 -- Gear in the bags, and the open bank, that can be sent: each kind once.
 function ns.LooseGear()
 	local list, seen, C = {}, {}, C_Container
@@ -774,6 +803,7 @@ end
 local function collect()
 	ns.Stale()
 	ns.NoteBags()
+	noteBank()
 	local C, out, late, at = C_Container, { go = {}, send = {}, use = {}, ask = {}, keep = {} }, false, {}
 	local bags = { 0, 1, 2, 3, 4, 5 } -- 5: the reagent bag
 	for _, bag in ipairs(banking and bankBags() or {}) do if bag < 0 or bag > 5 then bags[#bags + 1] = bag end end
@@ -824,6 +854,7 @@ local function collect()
 		local v = ns.Keep(e.link, e.n, e.bound, e.opens, e.spare)
 		if v then
 			if e.bank and v.quest and v.act == "keep" then v.act, v.text = "use", ("Take it with you: your quest %s needs it"):format(v.quest) end
+			e.stay = v.bank -- its place is in the bank: dragged there by hand
 			e.text, e.dust, e.to, e.ah, e.worth, e.mine = v.text, v.dust, v.to, v.ah, v.worth, v.mine
 			e.price = (ns.Price(e.link) or 0) * e.n
 			e.each = not e.bound and open(AuctionHouseFrame) and ns.Market(e.link) or nil
@@ -943,7 +974,7 @@ end
 -- put into the mail or into the bank. And by the game's own kind of button, as only that may use things.
 local USES = { { "^Open it", "Open" }, { "^Learn it", "Learn" }, { "^Put it on", "Put on" }, { "^Wear it", "Put on" }, { "^Starts the quest", "Start" }, { "^A pet or a mount", "Use" } }
 local function useful(e)
-	if not (e and e.free and shown == "use") or e.bank then return nil end
+	if not (e and e.free and shown == "use") or e.bank or e.stay then return nil end
 	for _, u in ipairs(USES) do if e.text:find(u[1]) then return u[2] end end
 end
 local function using(r, e)
@@ -1284,7 +1315,7 @@ local function handy(r, e)
 	if e and not e.bank and shown == "use" and PathlightTo and ns.Books and ns.Books[tonumber(e.link:match("item:(%d+)"))] then
 		what, fn = "Show way", function() PathlightTo((select(3, ns.Librarian()))) end
 	elseif e and e.free and not useful(e) then
-		if e.bank then if shown ~= "keep" then what, fn = "Take out", fetch end
+		if e.bank then if shown ~= "keep" and not e.stay then what, fn = "Take out", fetch end
 		elseif shown == "send" and open(MailFrame) then what, fn = "Add to mail", attach
 		elseif shown ~= "keep" and not e.bound and open(AuctionHouseFrame) and (e.ah or e.each) then what, fn = "Auction", auction
 		elseif (shown == "go" or shown == "ask") and open(MerchantFrame) and e.price > 0 then what, fn = e.ah and sure(e) and "Sure?" or #e.piles > 1 and "Sell all" or "Sell", sellOne

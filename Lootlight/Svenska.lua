@@ -493,6 +493,11 @@ A library book for %s. %s. It can wait in the bank	En biblioteksbok till %s. %s.
 Show way	Visa vägen
 Take it with you: your quest %s needs it	Ta med den: ditt uppdrag %s behöver den
 still in the bank, for your quests: %s.	ligger kvar i banken, till dina uppdrag: %s.
+Bound to you, so nobody else can use it. %s	Bunden till dig, så ingen annan kan använda den. %s
+Put it into the empty bag place in your bank: %d more slots	Lägg den på den tomma väskplatsen i banken: %d platser till
+Put it into your bank: %d slots, the smallest bag there has %d	Lägg den i banken: %d platser, den minsta väskan där har %d
+No bigger than the bags you have. One more bag place in your bank costs %s. %s	Inte större än väskorna du har. En väskplats till i banken kostar %s. %s
+No bigger than the bags you have. %s	Inte större än väskorna du har. %s
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
