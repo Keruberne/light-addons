@@ -165,6 +165,7 @@ local function rivals()
 		end
 	end
 end
+function ns.CastsSpells(s) return s and (s.sp or 0) >= 1 and not s.dps end
 function ns.ForOther(link, kind, sub, min, lines)
 	if kind == "gear" and not beaten then rivals() end
 	local list = {}
@@ -187,6 +188,8 @@ function ns.ForOther(link, kind, sub, min, lines)
 			end
 		elseif kind == "feather" then
 			if c.token == "MAGE" or c.token == "PRIEST" then gain, does = 1, c.token == "MAGE" and " needs them for Slow Fall" or " needs them for Levitate" end
+		elseif kind == "page" then -- the gloves are soulbound: who casts spells, and is not past them, collects the pages
+			if ns.CastsSpells(ns.SpecOf(c)) and c.level <= 40 then gain, does = 20 - math.abs(c.level - 23) / 10, " casts spells, and the gloves are for that" .. (c.level < 23 and ", from level " .. 23 or "") end
 		elseif kind == "class" then
 			if lines:find(c.token:lower(), 1, true) then gain, does = 1, " can use it" .. later end
 		elseif kind == "craft" then

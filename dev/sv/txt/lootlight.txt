@@ -462,7 +462,6 @@ Off	Av
 And BoE gear where I wear nothing at all	Och BoE-utrustning där jag inte har något på mig
 Puts on BoE gear where you wear nothing. Never rare things, or worth a gold	Tar på BoE-utrustning där du inte har något på dig. Aldrig sällsynta saker, eller sådant som är värt ett guld
 You have done The Lost Pages: 	Du är klar med The Lost Pages: 
-Page %d of %d for The Lost Pages (level %d, Splintertree Post): experience, and gloves for casters. %s%s	Sida %d av %d till The Lost Pages (nivå %d, Splintertree Post): erfarenhet, och handskar för trollkarlar. %s%s
 You lack %s	Du saknar %s
 You have them all: right-click them	Du har alla: högerklicka på dem
 . One is enough	. Det räcker med en
@@ -473,3 +472,11 @@ Put on	Ta på
 Start	Starta
 Use	Använd
 You have a stronger one: %s	Du har en starkare: %s
+Page %d of %d for The Lost Pages. %s	Sida %d av %d till The Lost Pages. %s
+The gloves are best for casters, you get only experience. %s	Handskarna är bäst för den som kastar trollformler, du får bara erfarenhet. %s
+Good for you (%s): gloves with Intellect and Stamina. %s	Bra för dig (%s): handskar med Intellect och Stamina. %s
+Good for you (%s): gloves with spell power. %s	Bra för dig (%s): handskar med spell power. %s
+%s casts spells, and the gloves are for that	%s kastar trollformler, och handskarna är till för det
+All %d pages, from level %d, to Gurda Ragescar in Splintertree Post. One of:	Alla %d sidor, från nivå %d, till Gurda Ragescar i Splintertree Post. Du väljer en:
+Cloth gloves: %d Intellect, %d Stamina. For mage, priest, warlock	Tyghandskar: %d Intellect, %d Stamina. För mage, priest, warlock
+Leather gloves: %d spell power. For druids and shamans who heal or cast	Läderhandskar: %d spell power. För druid och shaman som helar eller kastar trollformler

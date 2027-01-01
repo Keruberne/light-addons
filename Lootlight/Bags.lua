@@ -426,6 +426,7 @@ end
 local function rough(n) -- a price from yesterday needs no copper
 	return ns.Coins(n >= 10000 and math.floor(n / 100 + 0.5) * 100 or n >= 1000 and math.floor(n / 100 + 0.5) * 100 or n)
 end
+local CLOTH = { MAGE = true, PRIEST = true, WARLOCK = true }
 local judge, whose
 -- A stronger one in the bags for the very same stats, that can be used already: its link.
 local function stronger(link, sub, raises, much, level)
@@ -492,15 +493,17 @@ function whose(link, count, bound, opens, spare)
 		if v and v.orKeep then v.act, v.text, v.orKeep = "keep", "To use", nil end
 		return v
 	end
-	if spare or not v or v.act ~= "go" and v.act ~= "ask" or bound or bind == 1 then return mine() end
+	if spare or not v or v.act ~= "go" and v.act ~= "ask" or bound or bind == 1 or v.own then return mine() end
 	-- Not for this character: for another one of the player's?
 	local id = tonumber(link:match("item:(%d+)"))
 	local _, _, quality, _, min, _, _, _, _, _, _, class, sub = C_Item.GetItemInfo(link)
 	quality, min, class, sub = readable(quality) or 1, readable(min) or 0, readable(class), readable(sub)
-	if quality == 0 or class == 12 then return v end
+	local page = id >= 16645 and id <= 16656
+	if quality == 0 or class == 12 and not page then return v end
 	local kind, lines = nil, nil
 	local classes = class ~= 2 and class ~= 4 and ns.ClassLine(link)
-	if REAGENTS[id] then kind, lines = "class", REAGENTS[id][1]:lower()
+	if page then kind = not asks("IsQuestFlaggedCompleted", 6504) and "page" or nil
+	elseif REAGENTS[id] then kind, lines = "class", REAGENTS[id][1]:lower()
 	elseif classes then
 		if classes:find(ns.class:lower(), 1, true) then return v end
 		kind, lines = "class", classes
@@ -572,8 +575,13 @@ function judge(link, count, bound, opens)
 			local have = function(i) return (tonumber(readable((C_Item.GetItemCount or GetItemCount)(i, true))) or 0) > 0 end
 			if not have(16644 + n) and not have(16642 + math.floor((n - 1) / 4)) and n ~= page then lack[#lack + 1] = n end
 		end
-		return say(#lack <= 4 and "keep" or "ask", ("Page %d of %d for The Lost Pages (level %d, Splintertree Post): experience, and gloves for casters. %s%s"):format(page, 12, 23,
-			#lack == 0 and "You have them all: right-click them" or "You lack " .. table.concat(lack, ", "), (count or 1) > 1 and ". One is enough" or ""))
+		local rest = (#lack == 0 and "You have them all: right-click them" or "You lack " .. table.concat(lack, ", ")) .. ((count or 1) > 1 and ". One is enough" or "")
+		local first = ("Page %d of %d for The Lost Pages. "):format(page, 12)
+		local spec = ns.CastsSpells(ns.Spec()) and ns.Spec() or ns.CastsSpells(ns.Second()) and ns.Second()
+		if not spec then return say(#lack <= 4 and "keep" or "ask", first .. "The gloves are best for casters, you get only experience. " .. rest) end
+		local r = say(#lack <= 4 and "keep" or "ask", first .. ("Good for you (%s): gloves with %s. "):format(spec.name, CLOTH[ns.class] and "Intellect and Stamina" or "spell power") .. rest)
+		r.own = true -- collected here, not sent away
+		return r, bind
 	end
 	local w = wanted(id, level)
 	if w.starts then return say(w.starts.min > level and "keep" or "use", ("Starts the quest %s%s"):format(w.starts.title, w.starts.min > level and ", from level " .. w.starts.min or ": right-click it")) end
@@ -1848,6 +1856,13 @@ local function isBound(data)
 	end
 	return false
 end
+local function pages(tip, link) -- what the pages of the manual are for, in full
+	local id = tonumber(link:match("item:(%d+)"))
+	if not id or id < 16645 or id > 16656 then return end
+	ns.AddLine(tip, ("All %d pages, from level %d, to Gurda Ragescar in Splintertree Post. One of:"):format(12, 23), 0.8, 0.8, 0.8, true)
+	ns.AddLine(tip, ("Cloth gloves: %d Intellect, %d Stamina. For mage, priest, warlock"):format(6, 5), 0.8, 0.8, 0.8, true)
+	ns.AddLine(tip, ("Leather gloves: %d spell power. For druids and shamans who heal or cast"):format(9), 0.8, 0.8, 0.8, true)
+end
 function ns.BagTip(tip, link, gear, data) -- for what is not gear, and gear a quest or another character wants
 	if not ns.db.keep or ns.listing then return end
 	-- As many as there are, so that it says the same as the list.
@@ -1862,4 +1877,5 @@ function ns.BagTip(tip, link, gear, data) -- for what is not gear, and gear a qu
 	elseif v and gear and v.unsure then ns.AddLine(tip, "|c" .. COLOR.ask .. v.text .. "|r", 1, 1, 1, true)
 	elseif v and not gear then ns.AddLine(tip, "|c" .. COLOR[v.act] .. (v.act == "go" and "Can go: " or "") .. (v.act == "keep" and v.text:gsub("%. Auction House about.*$", "") or v.text) .. "|r", 1, 1, 1, true)
 	elseif v and gear and v.act == "keep" and v.text:find("quest", 1, true) then ns.AddLine(tip, "|c" .. COLOR.keep .. v.text .. "|r", 1, 1, 1, true) end
+	if v then pages(tip, link) end
 end
