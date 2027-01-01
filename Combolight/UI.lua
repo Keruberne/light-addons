@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.3.6"
+ns.VERSION = "0.3.7"
 function Combolight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 local class = select(2, UnitClass("player"))
 if class ~= "ROGUE" and class ~= "DRUID" then return end -- nothing to count: no frame, no event
@@ -183,9 +183,9 @@ local function forms()
 	if placing() then low:SetAlpha(1); near:SetAlpha(0) end
 	mana()
 end
-function ns.Refresh()
+function ns.Refresh(lights) -- lights: only them, as when the target changes
 	if not ns.db then return end
-	forms()
+	if lights ~= true then forms() end
 	bar:SetShown(placing() or not ns.db.lock or fits() and (ns.db.always or enemy()) or false)
 	power:SetShown(ns.db.energy)
 	count:SetShown(ns.db.number)
@@ -283,8 +283,14 @@ end
 
 ---------------------------------------------------------------- when to look
 local f = CreateFrame("Frame")
+local waiting, dirty = false, false
+local function tick()
+	waiting = false
+	if dirty then dirty = false; mana() end
+	fill()
+end
 f:RegisterEvent("PLAYER_LOGIN")
-f:SetScript("OnEvent", function(_, e)
+f:SetScript("OnEvent", function(_, e, _, kind)
 	if e == "PLAYER_LOGIN" then
 		CombolightDB = CombolightDB or {}
 		ns.db = CombolightDB
@@ -297,8 +303,17 @@ f:SetScript("OnEvent", function(_, e)
 		pcall(f.RegisterUnitEvent, f, "UNIT_FACTION", "target") -- a duel begins, or a friend turns
 		return ns.Refresh()
 	end
-	if e == "UNIT_POWER_FREQUENT" or e == "UNIT_POWER_UPDATE" then mana(); return fill() end
-	ns.Refresh()
+	if e == "UNIT_POWER_FREQUENT" or e == "UNIT_POWER_UPDATE" then
+		-- Energy ticks with every picture on the screen: looked at ten times a second at most. Points at once. Mana only when it is mana.
+		kind = readable(kind)
+		if kind == "COMBO_POINTS" then return fill() end
+		if kind == nil then mana(); return fill() end
+		if kind ~= "MANA" and not bar:IsShown() or kind == "MANA" and not hold then return end
+		if kind == "MANA" then dirty = true end
+		if not waiting then waiting = true; C_Timer.After(0.1, tick) end
+		return
+	end
+	ns.Refresh(e == "PLAYER_TARGET_CHANGED" or e == "COMBO_TARGET_CHANGED")
 end)
 if not ns.Pad then
 	SLASH_COMBOLIGHT1 = "/combolight"

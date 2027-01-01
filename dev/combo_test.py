@@ -30,8 +30,8 @@ g.ATTACK=False; g.fire('PLAYER_TARGET_CHANGED'); assert not bar.shown # a friend
 g.ATTACK=True; g.DEAD=True; g.fire('PLAYER_TARGET_CHANGED'); assert not bar.shown
 g.DEAD=False; g.TARGET=None; g.fire('PLAYER_TARGET_CHANGED'); assert not bar.shown; ns.db.always=True; ns.Refresh(); assert bar.shown; ns.db.always=False
 # hidden numbers go straight through, nothing looks at them
-g.TARGET=1; ns.db.number=True; ns.db.energy=True; g.CP=g.SECRET; g.EN=g.SECRET; g.fire('PLAYER_TARGET_CHANGED'); g.fire('UNIT_POWER_FREQUENT','player','ENERGY')
-assert lua.eval('(function() for _,b in ipairs(SETS) do if not rawequal(b.v,SECRET) then return false end end return #SETS==11 end)()'); print('secret ok'); g.CP=2; g.EN=40; g.fire('UNIT_POWER_FREQUENT','player','ENERGY'); assert lit(g)==(2,0) and [b.v for b in g.SETS.values() if 'StatusBar' in (b.tx or '')]==[40]
+g.TARGET=1; ns.db.number=True; ns.db.energy=True; g.CP=g.SECRET; g.EN=g.SECRET; g.fire('PLAYER_TARGET_CHANGED'); g.fire('UNIT_POWER_FREQUENT','player','ENERGY'); g.flush()
+assert lua.eval('(function() for _,b in ipairs(SETS) do if not rawequal(b.v,SECRET) then return false end end return #SETS==11 end)()'); print('secret ok'); g.CP=2; g.EN=40; g.fire('UNIT_POWER_FREQUENT','player','ENERGY'); g.fire('UNIT_POWER_FREQUENT','player','ENERGY'); g.flush(); assert lit(g)==(2,0) and [b.v for b in g.SETS.values() if 'StatusBar' in (b.tx or '')]==[40]
 # the options: the lights show; they take the mouse and can be dragged only without the lock
 g.TARGET=None; g.fire('PLAYER_TARGET_CHANGED'); assert not bar.shown; ns.ToggleOptions(); o=g.CombolightOptions
 if not bar.shown: o.onOnShow(o)

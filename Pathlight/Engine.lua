@@ -74,7 +74,7 @@ local function row(f, step)
 	local text, who = f[12]:match("^(.-)|(.*)$")
 	return { group = step.flags:find("G", 1, true) and true or nil, k = f[1], q = tonumber(f[2]), num = tonumber(f[3]), min = tonumber(f[4]),
 		pre = list(f[5]), all = list(f[6]), shut = list(f[7]), mapf = f[8], pts = f[9],
-		text = text or f[12], who = who, class = step.class or f[10] ~= "", hands = f[13] == "x", item = tonumber(f[14]), roam = f[15] == "r", gather = f[15] == "g", area = (f[15] == "r" or f[15] == "H") and 110 or f[15] == "h" and 45 or nil, mouths = f[16] and list(f[16]), npc = f[15] == "n" and (who or (text or f[12]):match("^Talk to (.+)$")) or nil }
+		text = text or f[12], who = who, class = step.class or f[10] ~= "", hands = f[13] == "x", item = tonumber(f[14]), roam = f[15] == "r", gather = f[15] == "g", area = (f[15] == "r" or f[15] == "H") and 110 or f[15] == "h" and 45 or nil, mouths = f[16] and list(f[16]), deep = f[16] and f[16]:sub(1, 1) == "*" or nil, npc = f[15] == "n" and (who or (text or f[12]):match("^Talk to (.+)$")) or nil }
 end
 function ns.Parse(id)
 	local g = G[id]

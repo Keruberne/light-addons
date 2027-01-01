@@ -298,7 +298,7 @@ def mark(l):
     if len(f)==15 and f[7]: # the mouths of the caves its places lie in (caves.json: cavescan.py)
         m=[CAVES['places'].get(f[7]+'|'+p) for p in f[8].split(';')]
         m=sorted({x for x in m if x},key=lambda x:-m.count(x))[:3]
-        if m: f.append(','.join(map(str,m)))
+        if m: f.append(('*' if all(CAVES['places'].get(f[7]+'|'+p) for p in f[8].split(';')) else '')+','.join(map(str,m))) # *: all of them
     return '\t'.join(f)
 out='\n'.join(mark(l) if l[1:2]=='\t' and l[0] in 'ATOCWN' else l for l in ''.join(o).split('\n'))
 # "Kill these as you meet them" is only true of spread-out hunts. A camp's step is named after who is there.

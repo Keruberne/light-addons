@@ -384,7 +384,7 @@ local function tick(_, dt)
 		end
 		local up = UnitOnTaxi and readable(UnitOnTaxi("player")) -- flying over a hunt is not being there
 		if up and not ns.flying then ns.Boarded(x, y, c) end
-		among = prey and not up and to == target and ns.Among(prey, x, y, best, among) or false
+		among = prey and not up and to == target and not ns.Above(target, x, y) and ns.Among(prey, x, y, best, among) or false
 		setRing(among and ns.db.ring or false)
 		-- The button that targets them: among them, or close to the one that is wanted.
 		ns.FindButton(hunt and not up and (among or best < 130) and hunt.names or nil)
@@ -514,7 +514,8 @@ local function aim(rows)
 				if w and w[1] then
 					target, prey = w, (r.goal.k == "O" or r.goal.k == "C" and not r.goal.who) and r.goal or nil
 					local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(w.map)
-					w.doors = r.goal.mouths and #r.goal.mouths > 0 and (#w == 2 or r.goal.mapf:sub(1, 1) == "w") and r.goal.mouths or nil
+					w.doors = r.goal.mouths and #r.goal.mouths > 0 and (#w == 2 or r.goal.deep or r.goal.mapf:sub(1, 1) == "w") and r.goal.mouths or nil
+					w.deep = r.goal.deep
 					goalNpc = r.goal.npc
 					ns.nearKind = r.goal.k
 					local does = r.goal.k == "A" and "Take quest" or r.goal.k == "T" and "Hand in quest"

@@ -441,10 +441,10 @@ A	98342	20	20	98405		98396,98404	1450e	54.5,75		Tauren	The Great Cat Spirit|Grea
 T	98341						1450	43.97,73.39		Skyborne	The Great Windborne Cat Spirit|Avatar of Saeyleenan			n
 A	98404	20	20	98341		98342,98396	1450	43.97,73.39		Skyborne	The Great Windborne Cat Spirit|Avatar of Saeyleenan			n
 O	98342	1					1450e	72.4,66;72.29,65.69;72.37,66		Tauren	Get Relic of the Fang (Relic of the Fang)			
-O	98342	2					1450e	75.2,67.2		Tauren	Get Relic of the Claw (Relic of the Claw)				54
+O	98342	2					1450e	75.2,67.2		Tauren	Get Relic of the Claw (Relic of the Claw)				*54
 O	98342	3					1450e	74.4,65.4;74.3,65.44;74.49,65.17		Tauren	Get Relic of the Silent Shadow (Relic of the Silent Shadow)			
 O	98404	1					1450e	72.4,66;72.29,65.69;72.37,66		Skyborne	Get Relic of the Fang (Relic of the Fang)			
-O	98404	2					1450e	75.2,67.2		Skyborne	Get Relic of the Claw (Relic of the Claw)				54
+O	98404	2					1450e	75.2,67.2		Skyborne	Get Relic of the Claw (Relic of the Claw)				*54
 O	98404	3					1450e	74.4,65.4;74.3,65.44;74.49,65.17		Skyborne	Get Relic of the Silent Shadow (Relic of the Silent Shadow)			
 T	98342						1450e	54.5,75		Tauren	The Great Cat Spirit|Great Cat Spirit			n
 A	98739	20	20	98342		98731,98738	1450e	54.5,75		Tauren	Blessings of the Great Cat Spirit|Great Cat Spirit			n
@@ -515,18 +515,18 @@ S					Hezrul Bloodmark	Hezrul Bloodmark leads the Kolkar on the west shore of Lu
 O	852	1					1413e	46,41.1;46.17,41.21;45.35,40.14;47.93,39.5;46.2,37.14			Get Hezrul's Head (Hezrul Bloodmark)			h
 O	880	1					1413e	45.93,40.41;46.5,40;46.1,39;47.5,39.9;55.2,42.4;55.7,43.2;55.9,42			Get Altered Snapjaw Shell x8 (Oasis Snapjaw)			h
 S	D	g20			Nalpak and Ebru	For your Wailing Caverns run: Nalpak and Ebru stand in a hidden cave in the rocks above the entrance, at the north end of the oasis' west shore: climb up from the west side. Follow the arrow up.
-A	1486	17	13				1413e	45.99,35.66			Deviate Hides|Nalpak			n	10
-A	1487	21	15				1413e	46.01,35.74			Deviate Eradication|Ebru			n	10
+A	1486	17	13				1413e	45.99,35.66			Deviate Hides|Nalpak			n	*10
+A	1487	21	15				1413e	46.01,35.74			Deviate Eradication|Ebru			n	*10
 S	D	g20 o1486,1487,1491,959			Wailing Caverns	Wailing Caverns is a dungeon for a group of five, about levels 17 to 24, and a full run takes about an hour. Its mouth is just north of Hezrul Bloodmark's shore, at the north end of Lushwater Oasis, under Nalpak's cave. In the caves before the portal: Mad Magglish, stealthed, with the 99-Year-Old Port (he moves between a few spots and comes back slowly: leave him if he's gone). Inside: the Deviates for Ebru, and their hides for Nalpak (they drop rarely: one run may not be enough, so leave the rest for another run), Wailing Essence from the Ectoplasms. After the four Fanglords, the Disciple of Naralex at the entrance leads you to Naralex: Mutanus the Devourer drops the Glowing Shard: its quest (someone in Ratchet, then Falla Sagewind above the caverns) is not on this route; the Dungeons page's hand-in guide takes it.
-N							1413	46.6,35.7			Enter Wailing Caverns				63
+N							1413	46.6,35.7			Enter Wailing Caverns				*63
 O	1486	1					1413e	46.6,36.2;46.3,34.5;47.9,33.7;47.4,32.7;46,35.9;46.8,36.3;46,33			Get Deviate Hide x20			h	11
 O	1487						1413e	46.6,36.2			Finish Deviate Eradication			
-O	1491	1					1413e	47.55,34.28;47.7,34.1;47.6,32.8;46,33.6;48.5,32.2;49.2,33.6			Get Wailing Essence x6 (Devouring Ectoplasm)			h	11,9
+O	1491	1					1413e	47.55,34.28;47.7,34.1;47.6,32.8;46,33.6;48.5,32.2;49.2,33.6			Get Wailing Essence x6 (Devouring Ectoplasm)			h	*11,9
 O	959	1					1413e	46.83,34.66;46.6,35.1;45.7,33.6			Get 99-Year-Old Port (Mad Magglish)			h	9
 S	D	c1486			Nalpak	Back out of the caverns and up to the cave above the entrance.
-T	1486						1413e	45.99,35.66			Deviate Hides|Nalpak			n	10
+T	1486						1413e	45.99,35.66			Deviate Hides|Nalpak			n	*10
 S	D	c1487			Ebru	
-T	1487						1413e	46.01,35.74			Deviate Eradication|Ebru			n	10
+T	1487						1413e	46.01,35.74			Deviate Eradication|Ebru			n	*10
 S					Olgra's Adornments	On the way back down the Gold Road to Camp Taurajo: the Razormane Raiders among the Bristleback camps, either side of the road north of the camp, carry Olgra's Adornments. Hand them to Mankrik on your last Crossroads stop.
 O	95774	1					1413e	49.75,45.68;48.3,52.6;49.6,54.4;50.6,56.3;48.1,50.4;49.8,50.9;50.3,52.6			Get Olgra's Adornments x4 (Razormane Raider)			h
 S					Camp Taurajo	Down the Gold Road to Camp Taurajo again.
@@ -613,10 +613,10 @@ S					Windshear Crag	East of Ziz, the Venture Company is clear-cutting Windshear
 O	1093	1					1442e	62.51,53.84;66.3,51.9;62.6,53.7;61.8,51.7;66.87,45.91;70.9,42.8;73.1,49			Get Super Reaper 6000 Blueprints (Venture Co. Operator)			h
 O	1062	1					1442e	61.48,55.34;66,52.1;63.1,55.1;69.6,54;64.6,45.6;60.3,53.6;68.2,49.9			Kill Venture Co. Logger x15			h
 S	G				Piznik	Piznik's defence is hard alone at this level: grouping up is encouraged, look for people to do it with. Skip it if you are alone. Piznik mines at the bottom of the Windshear Mine on the east side of the crag, past its kobolds (levels 19-23). Talk to him, then keep him alive for five minutes while he mines: a dozen or more kobolds come at him in waves, melee fighters first, then casters, and the mine's own kobolds respawn into the fight. If he dies, the quest fails.
-A	1090	22	17				1442	71.77,60.02			Gerenzo's Orders|Piznik			n	41
-O	1090						1442	71.77,60.02			Finish Gerenzo's Orders				41
-T	1090						1442	71.77,60.02			Gerenzo's Orders|Piznik			n	41
-A	1092	22	17	1090			1442	71.77,60.02			Gerenzo's Orders|Piznik			n	41
+A	1090	22	17				1442	71.77,60.02			Gerenzo's Orders|Piznik			n	*41
+O	1090						1442	71.77,60.02			Finish Gerenzo's Orders				*41
+T	1090						1442	71.77,60.02			Gerenzo's Orders|Piznik			n	*41
+A	1092	22	17	1090			1442	71.77,60.02			Gerenzo's Orders|Piznik			n	*41
 S	G				Ziz Fizziks: Gerenzo's Orders	
 T	1092						1442	58.94,62.61			Gerenzo's Orders|Ziz Fizziks			n
 S					Ziz Fizziks	
@@ -722,8 +722,8 @@ T	6321						1421	45.5,42.57		Scourge	Supplying the Sepulcher|Karos Razok			n
 A	6323	10	10	6321			1421	45.5,42.57		Scourge	Ride to the Undercity|Karos Razok			n
 A	477	14	10				1421	43.89,41			Border Crossings|Shadow Priest Allister			n
 A	421	10	9				1421	44.11,39.77			Prove Your Worth|Dalar Dawnweaver			n
-A	428	12	10			429	1421	43.29,40.89			Lost Deathstalkers|High Executor Hadrec			n	60
-A	437	14	10				1421	43.29,40.89			The Dead Fields|High Executor Hadrec			n	60
+A	428	12	10			429	1421	43.29,40.89			Lost Deathstalkers|High Executor Hadrec			n	*60
+A	437	14	10				1421	43.29,40.89			The Dead Fields|High Executor Hadrec			n	*60
 T	445						1421	42.77,40.88			Delivery to Silverpine Forest|Apothecary Renferrel			n
 A	447	12	9				1421	42.77,40.88			A Recipe For Death|Apothecary Renferrel			n
 S		o264			The Sepulcher	Until Death Do Us Part is handed in at Yuriv's Tombstone, a grave a few steps south of the crypt entrance, not to a person.
@@ -754,10 +754,10 @@ T	481						1421	44.11,39.77			Dalar's Analysis|Dalar Dawnweaver			n
 T	421						1421	44.11,39.77			Prove Your Worth|Dalar Dawnweaver			n
 A	422	11	9	421			1421	44.11,39.77			Arugal's Folly|Dalar Dawnweaver			n
 A	482	14	10	481			1421	44.11,39.77			Dalaran's Intentions|Dalar Dawnweaver			n
-T	437						1421	43.29,40.89			The Dead Fields|High Executor Hadrec			n	60
-A	438	16	10	437			1421	43.29,40.89			The Decrepit Ferry|High Executor Hadrec			n	60
-T	449						1421	43.29,40.89			The Deathstalkers' Report|High Executor Hadrec			n	60
-A	3221	12	10	449			1421	43.29,40.89			Speak with Renferrel|High Executor Hadrec			n	60
+T	437						1421	43.29,40.89			The Dead Fields|High Executor Hadrec			n	*60
+A	438	16	10	437			1421	43.29,40.89			The Decrepit Ferry|High Executor Hadrec			n	*60
+T	449						1421	43.29,40.89			The Deathstalkers' Report|High Executor Hadrec			n	*60
+A	3221	12	10	449			1421	43.29,40.89			Speak with Renferrel|High Executor Hadrec			n	*60
 T	3221						1421	42.77,40.88			Speak with Renferrel|Apothecary Renferrel			n
 A	1359	15	10	3221			1421	42.77,40.88			Zinge's Delivery|Apothecary Renferrel			n
 T	429						1421	42.77,40.88			Wild Hearts|Apothecary Renferrel			n
@@ -779,8 +779,8 @@ T	91920						1421	42.77,40.88			Wild Eyes|Apothecary Renferrel			n
 A	91921	11	10	91920			1421	42.77,40.88			Return to Quinn (Again)|Apothecary Renferrel			n
 T	422						1421	44.11,39.77			Arugal's Folly|Dalar Dawnweaver			n
 A	423	14	9	422			1421	44.11,39.77			Arugal's Folly|Dalar Dawnweaver			n
-T	439						1421	43.29,40.89			Rot Hide Clues|High Executor Hadrec			n	60
-A	440	16	10	439			1421	43.29,40.89			The Engraved Ring|High Executor Hadrec			n	60
+T	439						1421	43.29,40.89			Rot Hide Clues|High Executor Hadrec			n	*60
+A	440	16	10	439			1421	43.29,40.89			The Engraved Ring|High Executor Hadrec			n	*60
 S					North-west hills	North-west of the The Sepulcher the Moonrage Gluttons and Darksouls roam the hills between the road and the lake; their shackles drop from them. Past them, farther north-west, Moss Stalkers and Mist Creepers bleed the Skittering Blood, and Giant Grizzled Bears roam among them for the hearts (any Grizzled Bear in the forest drops one).
 O	423	1					1421e	38.8,25.5;41.2,29.3;38.8,25.5;41.1,24.3;43.6,28.7			Get Glutton Shackle x6 (Moonrage Glutton)			h
 O	423	2					1421e	37.6,24.5;37.6,24.5;38.3,27.1;40.2,26.9			Get Darksoul Shackle x3 (Moonrage Darksoul)			h
@@ -1095,7 +1095,7 @@ S					Thistlefur Village	East of Zoram'gar, the Thistlefur furbolgs fill the vil
 O	216	1					1440e	31.74,38;39.5,37.2;32.1,38.9;36.7,36.1;37.7,34.2;36,32.5;33.4,37.1			Kill Thistlefur Avenger x12			h
 O	216	2					1440e	32.1,38.93;33.9,38.9;38,35;35.7,32.3;31,43.4;31.6,39.6;35.9,36.9			Kill Thistlefur Shaman x12			h
 S					Thistlefur Hold	Inside the hold, Troll Chests lie along the tunnels.
-O	6462	1					w1:1440	3359.5,-599.5;3406.5,-589;3407.5,-589.5;3399.5,-606.5;3395.5,-629;3434,-635.5;3432.5,-636;3349,-633;3350,-635.5;3412,-650.5;3411,-652.5;3480,-618;3481.5,-617.5;3380,-656.5;3380.5,-658.5;3458.5,-661.5;3457,-664;3357.5,-681.5;3359,-684;3314,-676;3338.5,-693;3336.5,-693.5;3347.5,-706;3300.5,-703;3300,-704.5;3361.5,-727.5;3385.3,-572.1			Get Troll Charm x8 (Troll Chest)			g	38
+O	6462	1					w1:1440	3359.5,-599.5;3406.5,-589;3407.5,-589.5;3399.5,-606.5;3395.5,-629;3434,-635.5;3432.5,-636;3349,-633;3350,-635.5;3412,-650.5;3411,-652.5;3480,-618;3481.5,-617.5;3380,-656.5;3380.5,-658.5;3458.5,-661.5;3457,-664;3357.5,-681.5;3359,-684;3314,-676;3338.5,-693;3336.5,-693.5;3347.5,-706;3300.5,-703;3300,-704.5;3361.5,-727.5;3385.3,-572.1			Get Troll Charm x8 (Troll Chest)			g	*38
 S					Ruul Snowhoof	Ruul Snowhoof is held deep inside Thistlefur Hold: free him and protect him all the way out, then he runs home to Night Run. Careful: Two scripted ambushes occur, each made up of three Thistlefurs (a Shaman, a Pathfinder and an Avenger, Ursa or Den Watcher): the first when you come back to the tunnel's fork inside the cave, the second just beyond the gate where Dal Bloodclaw roams.
 A	6482	24	19				1440	41.43,34.49			Freedom to Ruul|Ruul Snowhoof	x		n
 O	6482						1440	41.43,34.49			Finish Freedom to Ruul			
@@ -1139,27 +1139,27 @@ A	479	16	10	482			1421	43.89,41			Ambermill Investigations|Shadow Priest Alliste
 S		o6324		Scourge	Deathguard Podrig	Deathguard Podrig stands just west of the crypt entrance: hand him Gordon's Crate from the Undercity.
 T	6324						1421	43.37,41.54			Return to Podrig|Deathguard Podrig			n
 S	D	g21			High Executor Hadrec	For your Shadowfang Keep run, at the end of the Hillsbrad guide: High Executor Hadrec stands below ground in the crypt.
-A	1098	25	18				1421	43.29,40.89			Deathstalkers in Shadowfang|High Executor Hadrec			n	60
+A	1098	25	18				1421	43.29,40.89			Deathstalkers in Shadowfang|High Executor Hadrec			n	*60
 S					Silverpine Forest: Dalaran Wizard, Dalaran Watcher and more	South down the road past Pyrewood: Dalaran Watchers and Wizards patrol the roads around Ambermill, and south-west of the town the Ravenclaw Drudgers and Guardians haunt the ruins of Beren's Peril in the south-east of the forest. Careful: High Order Mages (30) walk the same roads among the Watchers and Wizards: leave them.
 O	95981	2					1421e	57.61,77.46;64.02,58.84;65.1,76.4;64.1,73.6;65.6,50;62.6,76.3;63.26,65.21			Kill Dalaran Wizard x8			h
 O	95981	1					1421e	57.76,77.61;57.76,77.61			Kill Dalaran Watcher x8			
-O	516	2					1421e	57.58,71.53;57.6,70.7;59.4,71			Kill Ravenclaw Guardian x6			h	21
+O	516	2					1421e	57.58,71.53;57.6,70.7;59.4,71			Kill Ravenclaw Guardian x6			h	*21
 O	516	1					1421e	57.44,70.81;57.9,70.6;60.1,71.7;60.3,74			Kill Ravenclaw Drudger x6			h	21
 S					Ambermill	On the roads around Ambermill, step into the town's outskirts: Protectors guard them and Mages the town; both drop pendants. Careful: each Mage (15) fights with a Dalaran Serpent (15) beside it: pull one Mage at a time from the outskirts. Stay out of the middle, where Archmage Ataeric (22) stands.
 O	479	1					1421e	57.56,67.49;59.3,66.1;58.7,62.7;62,62.7;62.3,68.3;63.3,65;55.2,60.8			Get Dalaran Pendant x8			h
 S					Beren's Peril	The Ravenclaw undead haunt the ruins of Beren's Peril, east of the road in the south-east of the forest; a Ravenclaw Guardian drops the Note Scrap that leads to the Offering Stone. An elite spirit (20) often stands beside the Offering Stone: pull the Ravenclaws away from the stone before you fight them.
-N							1421e	57.73,69.81			Collect Note Scrap				21
-A	95884	23	20				1421e	57.73,69.81			The Offering Stone|Note Scrap				21
-T	95884						1421e	58.1,69.8			The Offering Stone|Offering Stone				21
-A	95883	23	20	95884			1421	57.96,69.78			The Tortured Soul|Offering Stone				21
-O	95883	1					1421e	58.1,69.9;58.1,69.9			Get Tortured Soul (Ravenclaw Drudger)				21
-T	95883						1421	57.96,69.78			The Tortured Soul|Offering Stone				21
+N							1421e	57.73,69.81			Collect Note Scrap				*21
+A	95884	23	20				1421e	57.73,69.81			The Offering Stone|Note Scrap				*21
+T	95884						1421e	58.1,69.8			The Offering Stone|Offering Stone				*21
+A	95883	23	20	95884			1421	57.96,69.78			The Tortured Soul|Offering Stone				*21
+O	95883	1					1421e	58.1,69.9;58.1,69.9			Get Tortured Soul (Ravenclaw Drudger)				*21
+T	95883						1421	57.96,69.78			The Tortured Soul|Offering Stone				*21
 S					The Offering of Blood	The quest hands you a Tortured Soul: use it beside the Offering Stone to offer your blood, then kill the elite spirit that answers. The Tortured Soul is elite: grouping up is advised.
-N							1421e	58.1,69.8			Go to Offering Stone				21
-A	95885	23	20	95883			1421	57.96,69.78			The Offering of Blood|Offering Stone				21
-N							1421e	58.1,69.8			Use Tortured Soul				21
-O	95885	3					1421e	58.19,69.83			Kill Tortured Soul				21
-T	95885						1421	57.96,69.78			The Offering of Blood|Offering Stone				21
+N							1421e	58.1,69.8			Go to Offering Stone				*21
+A	95885	23	20	95883			1421	57.96,69.78			The Offering of Blood|Offering Stone				*21
+N							1421e	58.1,69.8			Use Tortured Soul				*21
+O	95885	3					1421e	58.19,69.83			Kill Tortured Soul				*21
+T	95885						1421	57.96,69.78			The Offering of Blood|Offering Stone				*21
 S					Into Hillsbrad	
 N							1424e	20.8,47.4			Go to The road east to Southpoint Tower			
 S					Southpoint Tower	Back on the road south. Where it turns east into Hillsbrad, Deathstalker Lesh waits at Southpoint Tower.
@@ -1227,7 +1227,7 @@ T	479						1421	43.89,41			Ambermill Investigations|Shadow Priest Allister			n
 S		c516			Shadow Priest Allister	
 T	516						1421	43.89,41			Beren's Peril|Shadow Priest Allister			n
 S	D	g23			Hadrec and Dalar Dawnweaver	For your Shadowfang Keep run: High Executor Hadrec stands below ground in the crypt, Dalar Dawnweaver just north of Allister.
-A	1098	25	18				1421	43.29,40.89			Deathstalkers in Shadowfang|High Executor Hadrec			n	60
+A	1098	25	18				1421	43.29,40.89			Deathstalkers in Shadowfang|High Executor Hadrec			n	*60
 A	1014	27	18				1421	44.11,39.77			Arugal Must Die|Dalar Dawnweaver			n
 S	D	g23 o1098,1014			Shadowfang Keep	Shadowfang Keep is a dungeon for a group of five, about levels 20 to 30, and a full run takes about an hour. Follow the road south from the The Sepulcher: the keep stands on the hill above Pyrewood Village, its gate at the top of the path. Inside: Rethilgore first; the Deathstalker freed from the cells after him opens the courtyard door, and Deathstalker Vincent lies just inside the courtyard, to the right: hand Deathstalkers in Shadowfang in to him there. Then Razorclaw the Butcher, Baron Silverlaine, Commander Springvale, Odo the Blindwatcher, Fenrus the Devourer and Wolf Master Nandos; Archmage Arugal at the top drops his head for Dalar Dawnweaver.
 N							1421e	44.8,67.8			Enter Shadowfang Keep			
@@ -1289,7 +1289,7 @@ S					Thistlefur Village	East of Zoram'gar, the Thistlefur furbolgs fill the vil
 O	216	1					1440e	31.74,38;39.5,37.2;32.1,38.9;36.7,36.1;37.7,34.2;36,32.5;33.4,37.1			Kill Thistlefur Avenger x12			h
 O	216	2					1440e	32.1,38.93;33.9,38.9;38,35;35.7,32.3;31,43.4;31.6,39.6;35.9,36.9			Kill Thistlefur Shaman x12			h
 S					Thistlefur Hold	Inside the hold, Troll Chests lie along the tunnels.
-O	6462	1					w1:1440	3359.5,-599.5;3406.5,-589;3407.5,-589.5;3399.5,-606.5;3395.5,-629;3434,-635.5;3432.5,-636;3349,-633;3350,-635.5;3412,-650.5;3411,-652.5;3480,-618;3481.5,-617.5;3380,-656.5;3380.5,-658.5;3458.5,-661.5;3457,-664;3357.5,-681.5;3359,-684;3314,-676;3338.5,-693;3336.5,-693.5;3347.5,-706;3300.5,-703;3300,-704.5;3361.5,-727.5;3385.3,-572.1			Get Troll Charm x8 (Troll Chest)			g	38
+O	6462	1					w1:1440	3359.5,-599.5;3406.5,-589;3407.5,-589.5;3399.5,-606.5;3395.5,-629;3434,-635.5;3432.5,-636;3349,-633;3350,-635.5;3412,-650.5;3411,-652.5;3480,-618;3481.5,-617.5;3380,-656.5;3380.5,-658.5;3458.5,-661.5;3457,-664;3357.5,-681.5;3359,-684;3314,-676;3338.5,-693;3336.5,-693.5;3347.5,-706;3300.5,-703;3300,-704.5;3361.5,-727.5;3385.3,-572.1			Get Troll Charm x8 (Troll Chest)			g	*38
 S					Ruul Snowhoof	Ruul Snowhoof is held deep inside Thistlefur Hold: free him and protect him all the way out, then he runs home to Night Run. Careful: Two scripted ambushes occur, each made up of three Thistlefurs (a Shaman, a Pathfinder and an Avenger, Ursa or Den Watcher): the first when you come back to the tunnel's fork inside the cave, the second just beyond the gate where Dal Bloodclaw roams.
 A	6482	24	19				1440	41.43,34.49			Freedom to Ruul|Ruul Snowhoof	x		n
 O	6482						1440	41.43,34.49			Finish Freedom to Ruul			
@@ -1404,9 +1404,9 @@ T	96259						1412	33.34,22.48			Defending the Dead|Muln Earthfury			n
 S	G				The Broodmother	
 A	96261	30	23	96259			1412	33.34,22.48			The Broodmother|Muln Earthfury			n
 S	G				Broodmother Valraxx	Broodmother Valraxx sits at the north end of Gloomrise; her Bloody Parchment starts A Darker Truth. Broodmother Valraxx is elite: grouping up is advised.
-O	96261	1					1412	33.74,6.77			Kill Broodmother Valraxx				7
-N							1412	33.4,7.6			Collect Bloody Parchment				7
-A	96294	30	23				1412	33.4,7.6			A Darker Truth|Bloody Parchment				7
+O	96261	1					1412	33.74,6.77			Kill Broodmother Valraxx				*7
+N							1412	33.4,7.6			Collect Bloody Parchment				*7
+A	96294	30	23				1412	33.4,7.6			A Darker Truth|Bloody Parchment				*7
 S	G				The Earthen Ring	Back south to the camp, then up into Thunder Bluff for the flight to Camp Taurajo.
 T	96261						1412	33.34,22.48			The Broodmother|Muln Earthfury			n
 T	96294						1412	33.34,22.48			A Darker Truth|Muln Earthfury			n
@@ -1438,7 +1438,7 @@ A	220	23	20	1534			1413	43.41,77.46			Call of Water|Brine			n
 S					Feegly the Exiled	Just east of the road to the Great Lift, Feegly the Exiled camps south of Bael Modan: his Tear of the Moons sits in General Twinbraid's Strongbox inside Bael'dun Keep.
 A	857	30	22				1413	48.91,86.29			The Tear of the Moons|Feegly the Exiled			n
 S					The Tear of the Moons	Inside Bael'dun Keep's central hall, General Twinbraid (30) stands beside his Strongbox. Clear the nearby Officers (26) and Riflemen (24-25) first, then fight Twinbraid alone and loot the Strongbox.
-O	857	1					1413e	49.1,84.2			Get Tear of the Moons (General Twinbraid's Strongbox)				12
+O	857	1					1413e	49.1,84.2			Get Tear of the Moons (General Twinbraid's Strongbox)				*12
 S					Feegly the Exiled	Back south to Feegly the Exiled, then head west to the Great Lift.
 T	857						1413	48.91,86.29			The Tear of the Moons|Feegly the Exiled			n
 S					Great Lift	Grish Longrunner and Brave Moonhorn wait at the top of the Great Lift: Maggran's letter is for Grish Longrunner, and Moonhorn's message goes down to Freewind Post with you.
@@ -1466,8 +1466,8 @@ O	4841	3					1441e	46.57,41.16;44.8,40.6;42.1,38.6;43.7,36.4;41.6,40.8;48.5,41.1
 N							1441e	39.43,33.1			Collect Assassination Note			
 A	4881	28	23				1441e	39.43,33.1			Assassination Plot|Assassination Note			
 S		o1197			Splithoof Hold	A short walk north of the Galak camps, the cave of Splithoof Hold leads down to its deepest chamber, where the Ancient Brazier burns. Use the Filled Etched Phial on it, then loot the Cloven Hoof at once: the flame only stays out briefly, and if it relights the phial is gone. Then east to Dorn Plainstalker's mesa. Careful: Two Galak Flame Guards (30) stand by the brazier and a centaur guard walks the cave: pull them away one at a time before you douse the flame.
-O	1197	1					1441e	42,31.5			Use Filled Etched Phial		5868		40
-O	1197	1					1441e	42,31.5			Get Cloven Hoof (Ancient Brazier)				40
+O	1197	1					1441e	42,31.5			Use Filled Etched Phial		5868		*40
+O	1197	1					1441e	42,31.5			Get Cloven Hoof (Ancient Brazier)				*40
 S					Dorn Plainstalker	Dorn Plainstalker stands on a mesa top east of the Galak camps. Taking his Test of Faith puts you on a high cliff far to the west: follow the stone path to the end of the wooden planks and step off there, and you land safely. Jump from anywhere else and you fall to your death.
 A	1149	26	25				1441	53.86,41.61			Test of Faith|Dorn Plainstalker			n
 O	1149						1441e	26.43,32.93			Finish Test of Faith			
@@ -1526,7 +1526,7 @@ S					Incendia Agave	Back east past Whitereach Post: the Incendia Agave grows on
 O	5062	1					w1:1441	-4948,-1899;-4962,-1901;-4930.5,-1901.5;-4927.5,-1896.5;-4968,-1917;-4966,-1954;-4941,-1967.5;-4941,-1971;-4961,-1995;-5028.5,-2000.5;-4948,-2018;-4977,-2026;-5038,-2019;-5006,-2038;-5064,-2019.5;-5029.5,-2045;-5104,-2043.5;-5100,-2066;-5086.5,-2095			Get Incendia Agave x10 (Incendia Agave)			g
 S					Roguefeather Den	South of Darkcloud Pinnacle the Screeching harpies hold Roguefeather Den; Jandia's stolen supplies lie on the ground around it. Careful: the harpies (28-29) stand in packs and the Windcallers cast from range: pull at the edge. Grenka Bloodscreech (31) waits deeper in the den: leave her for Dorn Plainstalker's Test of Endurance at about 30, in the next guide.
 O	98070	2					1441e	27.4,47.38;27.3,47.7;27.9,50.5;26.7,52.8;26.9,55.6			Kill Screeching Roguefeather x5			h	39
-O	98070	3					1441e	26.72,52.1;26.6,53.2;26.3,56			Kill Screeching Windcaller x5			h	39
+O	98070	3					1441e	26.72,52.1;26.6,53.2;26.3,56			Kill Screeching Windcaller x5			h	*39
 O	98070	1					1441e	26.49,52.26;28.1,48.4;26.4,55.3;26.5,52.3			Kill Screeching Harpy x5			h	39
 O	98069	1					w1:1441	-5502.5,-1584.5;-5575,-1581;-5611,-1582;-5596.5,-1582.5;-5496.5,-1613;-5618,-1602;-5527,-1599.5;-5463.5,-1635;-5590.5,-1621;-5542.5,-1607.5;-5561,-1633;-5446.5,-1662.5;-5420,-1650.5;-5418.5,-1677;-5391.5,-1640;-5349.5,-1618			Get Stolen Freewind Supplies x8 (Stolen Freewind Supplies)			g	39
 S					Freewind Post	Back east to Freewind Post.
@@ -1684,16 +1684,16 @@ O	567	2					1424e	30.6,40.5			Kill Citizen Wilkes
 O	567	4					1424e	35.88,46.57;35.05,46.2			Kill Farmer Kalaba			
 S					Azurelode Mine	Head south-west past Hillsbrad town to the Azurelode Mine. The miners work inside the Azurelode Mine, below the hill: go in at its mouth on the west side, where the arrow leads first. Miners (26-27) work the tunnels; Foreman Bonds (30) and Miner Hackett (29) are deep inside. Keep killing Miners until Samsa's thirty skulls are in your bags: most Hillsbrad humans drop one.
 N							1424e	27.6,59.6			Go to Azurelode Mine			
-O	567	3					1424e	31.8,52.7			Kill Miner Hackett				23
+O	567	3					1424e	31.8,52.7			Kill Miner Hackett				*23
 O	546	1					1424e	31.89,52.4;75.7,41.1;79.2,40.9;81.1,45.5;35.2,40.8;78.2,45.4;66.3,47.3			Get Hillsbrad Human Skull x30			h	23
 S		o539			Foreman Bonds	The same tunnels: Darthalia's Miners and Foreman Bonds (30), deep inside. The miners work inside the Azurelode Mine, below the hill: go in at its mouth on the west side, where the arrow leads first.
 N							1424e	27.6,59.6			Go to Azurelode Mine			
 O	539	2					1424e	26.99,58.02;28.2,56.5;29.7,53.7;30.9,58.3;31.8,52.5;31.9,54.7			Kill Hillsbrad Miner x10			h	23
-O	539	1					1424e	31.21,56.01			Kill Foreman Bonds				23
+O	539	1					1424e	31.21,56.01			Kill Foreman Bonds				*23
 S					Helcular's Rod	On your way back north-east to Tarren Mill, work the lower mouth of Foothill Caverns where Cave Yetis (30-31) spawn; about one in sixteen carries the rod. Stay in these caverns at the lower cave mouth: Hulking Mountain Lions (33-34) prowl the upper slope to the north-west, and Mountain and Giant Yetis (32-34) hold the cave further north.
 O	552	1					1424e	45.3,33.6;45.3,33.6;46.3,31.9			Get Helcular's Rod			
 S		o98095			Western vantage	Climb the hill just north-west of the yeti caverns onto the Alterac border ridge, keeping clear of any Mountain Lions on the slope.
-O	98095	1					1416	38.6,94.8			Use Apothecary Vials		279395		24
+O	98095	1					1416	38.6,94.8			Use Apothecary Vials		279395		*24
 S		o7321 !h3712:10			Finish the Turtle Meat	Still short of ten Turtle Meat? The Snapjaws line the river just east of Tarren Mill, a short way from town.
 O	7321	1					1424e	68,24;68.4,18.2;67.8,28;65.9,37.8;68.04,28.74;59.37,45.14;56.4,49.5;72.62,7.61			Get Turtle Meat x10			r
 S		o529			High Executor Darthalia	North-east back to Tarren Mill, passing well north of Southshore (its guards are 55).
@@ -1739,7 +1739,7 @@ S		o541,547			Dun Garok	Clear Dun Garok from the gate in; the dwarves run for he
 O	541	1					1424e	71.2,79;71.2,79;70.1,73.8			Kill Dun Garok Mountaineer x10			
 O	541	2					1424e	71,78.3;71,78.3;72,80.4;71.4,74.7			Kill Dun Garok Rifleman x8			h	25
 O	541	3					1424e	71.6,79.2;71.49,79.38			Kill Dun Garok Priest x4			
-O	541	4					1424e	72.2,79.8;72.2,79.8			Kill Captain Ironhill				25
+O	541	4					1424e	72.2,79.8;72.2,79.8			Kill Captain Ironhill				*25
 O	547	1					1424e	71.2,79;71.2,79			Get Humbert's Sword			
 S		o541			Tarren Mill	
 T	541						1424	62.36,20.52			Battle of Hillsbrad|High Executor Darthalia			n
@@ -1826,10 +1826,10 @@ A	98070	30	25				1441	46.06,51.57			Stop the Screeching|Jandia			n
 A	98069	30	25				1441	46.06,51.57			Stolen Freewind Supplies|Jandia			n
 S					The Screeching Canyon: Screeching Roguefeather, Screeching Windcaller and more	West of Freewind Post, below Darkcloud Pinnacle, the harpies of Roguefeather Den (28-30). Grenka Bloodscreech (31) walks among them: thin out the harpies around her before you pull her, for Dorn Plainstalker's claw. Jandia's harpies and Stolen Freewind Supplies (on the ground along the foot of the cliff and in the cave up on top) are here for a character who didn't do them in the Ashenvale & Thousand Needles guide.
 O	98070	2					1441e	28.46,50.24;27.9,50.5;27.3,47.7;26.7,52.8;26.9,55.6			Kill Screeching Roguefeather x5			h	39
-O	98070	3					1441e	26.72,52.1;26.6,53.2;26.3,56			Kill Screeching Windcaller x5			h	39
+O	98070	3					1441e	26.72,52.1;26.6,53.2;26.3,56			Kill Screeching Windcaller x5			h	*39
 O	98070	1					1441e	26.49,52.26;28.1,48.4;26.4,55.3;26.5,52.3			Kill Screeching Harpy x5			h	39
 O	98069	1					w1:1441	-5502.5,-1584.5;-5575,-1581;-5611,-1582;-5596.5,-1582.5;-5496.5,-1613;-5618,-1602;-5527,-1599.5;-5463.5,-1635;-5590.5,-1621;-5542.5,-1607.5;-5561,-1633;-5446.5,-1662.5;-5420,-1650.5;-5418.5,-1677;-5391.5,-1640;-5349.5,-1618			Get Stolen Freewind Supplies x8 (Stolen Freewind Supplies)			g	39
-O	1150	1					1441e	26.8,55.4;26.5,55.5			Get Grenka's Claw (Grenka Bloodscreech)				39
+O	1150	1					1441e	26.8,55.4;26.5,55.5			Get Grenka's Claw (Grenka Bloodscreech)				*39
 S		!t98070			Jandia	Back east to Freewind Post.
 T	98070						1441	46.06,51.57			Stop the Screeching|Jandia			n
 T	98069						1441	46.06,51.57			Stolen Freewind Supplies|Jandia			n
@@ -2298,8 +2298,8 @@ O	533	1					1416e	57.6,68.54;47.8,81.7;57.07,69.43			Get Syndicate Missive (Synd
 S		t552			Novice Thaivand	Novice Thaivand stands outside in Tarren Mill and offers the second half of Helcular's Revenge once Helcular's Rod is handed in.
 A	553	33	29	552			1424	63.81,19.71			Helcular's Revenge|Novice Thaivand			n
 S		o553			Foothill Caverns: Flames of Azel and Veraz	On the way west towards the Dalaran crater, dip into Foothill Caverns to charge Helcular's Rod at the Flame of Azel and Flame of Veraz (the yetis here are 30-32, well under you now).
-O	553	1					1424e	43.89,28.06			Use Flame of Azel				24
-O	553	2					1424e	44.05,26.55			Use Flame of Veraz				24
+O	553	1					1424e	43.89,28.06			Use Flame of Azel				*24
+O	553	2					1424e	44.05,26.55			Use Flame of Veraz				*24
 S					Alterac Mountains	West along the foot of the hills, south of the road: a Kirin Tor Guard (55) walks that road from the north-east down into the traitors' camp.
 N							1416e	22,93.5			Go to South of the Dalaran crater's camp			
 S					The Dalaran crater: Prison Break In	From the south, walk up into the camp below the violet dome of Dalaran. Ricter, Alina and Dermot (33-34) stand together in the camp, Kegan Darkmar (35) a little west of them; each carries one Bloodstone piece. Careful: Kirin Tor Guards (55) attack the Horde on sight, and one of them patrols the road that comes down into the camp from the north-east and walks right up to the traitors. Watch for him, let him walk back up the road, then pull the traitors. Arcane Sentries (55, elite) and Kirin Tor Enforcers (55) stand around the violet dome itself: keep to the southern camp below the rim.
@@ -2347,9 +2347,9 @@ S					Thoradin's Wall
 N							1417e	32.6,40.4			Go to The road east through Thoradin's Wall			
 S					Boulderfist camp	Head east out of Tarren Mill through Thoradin's Wall and follow the road east. The Boulderfist Ogres and Enforcers (32-34) camp north of the road, south of Northfold Manor; the Enforcers stay in the cave there. Any Boulderfist ogre can drop an Illegible Recipe for Skonk: take it if one drops, never farm for it.
 O	676	1					1417e	33.15,40.79;35.9,43.3;33.6,48.8;32.6,40.4;36.7,46.8;31.1,46.7			Kill Boulderfist Ogre x8			h
-O	676	2					1417e	32.82,43.14;32.89,44.36			Kill Boulderfist Enforcer x10				14
-N							1417e	32.82,43.14			Collect Illegible Recipe				14
-A	79624	40	32				1417e	32.82,43.14			Anyone Can Cook|Illegible Recipe				14
+O	676	2					1417e	32.82,43.14;32.89,44.36			Kill Boulderfist Enforcer x10				*14
+N							1417e	32.82,43.14			Collect Illegible Recipe				*14
+A	79624	40	32				1417e	32.82,43.14			Anyone Can Cook|Illegible Recipe				*14
 S					The Shards of Myzrael	Follow the road east. The violet shards glow just off the road a short way west of Hammerfall.
 T	635						1417	62.32,33.75			Crystal in the Mountains|Shards of Myzrael			
 A	642	37	30				1417	62.32,33.75			The Princess Trapped|Shards of Myzrael			
@@ -2370,8 +2370,8 @@ A	639	37	32				1417	73.73,33.82			Sigil of Strom|Zengu			n
 S					Drywhisker Gorge	North-east of Hammerfall the Drywhisker kobolds mine the gorge; the Kobolds at the mouth and the Diggers and Surveyors deeper in all drop the Motes of Myzrael. Careful: Every kobold type runs off for help when low on health (Kobolds at 30%, Surveyors and Diggers at 15%), which can pull more of them.
 O	642	1					1417e	77.49,34.88;78.4,35.6;82.4,36.8;84.3,33.3;84.8,30.5;86.5,30.9;78.9,40.6			Get Mote of Myzrael x12			h
 S					Iridescent Shards	The Iridescent Shards lie at the far end of the gorge.
-T	642						1417	84.19,31.02			The Princess Trapped|Iridescent Shards				64
-A	651	38	30	642			1417	84.19,31.02			Stones of Binding|Iridescent Shards				64
+T	642						1417	84.19,31.02			The Princess Trapped|Iridescent Shards				*64
+A	651	38	30	642			1417	84.19,31.02			Stones of Binding|Iridescent Shards				*64
 S					The Stone of East Binding	Each Circle of Binding is a ring of standing stones; the key sits on the stone at its heart. The eastern circle is on the hills north-west of Hammerfall. Careful: Each center stone is guarded by around three elementals near level 39 that attack together if you click the stone without clearing them: Burning Exiles at West, Thundering Exiles at Outer, Cresting Exiles at East.
 O	651	2					1417e	66.87,29.65;66.56,29.65;66.72,29.93;66.87,29.65			Get Cresting Key (Stone of East Binding)			
 S					Witherbark Village	South of Hammerfall, the Witherbark trolls hold the village in the hills. Axe Throwers guard the outer huts; the Witch Doctors and Headhunters hold the heart of the village. Careful: All three troll types flee for help at 15% health, which can pull more trolls from the nearby camps.
@@ -2542,7 +2542,7 @@ S					Valley of Fangs	Back north to the Valley of Fangs for Martek the Exiled.
 T	1108						1418	42.2,53.01			Indurium|Martek the Exiled			n
 A	1137	38	28	1108			1418	42.2,53.01			News for Fizzle|Martek the Exiled			n
 S	G				Ancient Chest	Keep north on the road to Uldaman's entrance, in the north of the Badlands: the chest lies just inside the cave mouth. Magregan Deepshadow and the Obsidian Golems (38) stand beside it and Shadowforge Diggers (35-36) work the tunnel, all elite: keep your group together.
-O	709	1					1418e	39.2,19.11;39.12,18.6;39.2,19.11;39.34,18.82;39.37,18.39			Get Tablet of Ryun'eh (Ancient Chest)				17
+O	709	1					1418e	39.2,19.11;39.12,18.6;39.2,19.11;39.34,18.82;39.37,18.39			Get Tablet of Ryun'eh (Ancient Chest)				*17
 S	G				Agmond's End	Head back south down the road, past the Valley of Fangs.
 T	709						1418	51.08,76.56			Solution to Doom|Theldurin the Lost			n
 A	728	40	30	709			1418	51.08,76.56			To the Undercity for Yagyin's Digest|Theldurin the Lost			n
@@ -2595,9 +2595,9 @@ T	338						1434	35.58,10.5			The Green Hills of Stranglethorn|Barnil Stonepot			
 S					Wendel Mathers	Head east from Nesingwary's camp into the north-east Kurzen Compound: Wendel Mathers sits in a cage at 44.2,8.0.
 A	97047	38	30				1434	44.23,7.96			The Cook in the Cage|Wendel Mathers			n
 S		o97047			Kurzen Compound: Compound Cage Key	Work the Kurzen Subchiefs and Elites (35-38) inside the cave on the east side of the compound (entrance at 46.1,8.0, staying south of Colonel Kurzen) for Wendel Mathers's Compound Cage Key, pulling one at a time.
-O	97047	1					1434e	48.87,8.56;48.87,8.56;49.17,6.34			Get Compound Cage Key				34
+O	97047	1					1434e	48.87,8.56;48.87,8.56;49.17,6.34			Get Compound Cage Key				*34
 S		o97047			Kurzen Compound: Fighter's Uniform	Loot Wendel Mathers's Kurzen Fighter's Uniform from the Supply Crate at 49.5,7.8, then bring both back to his cage.
-O	97047	2					1434e	49.52,7.79			Get Kurzen Fighter's Uniform (Kurzen Supply Crate)				34
+O	97047	2					1434e	49.52,7.79			Get Kurzen Fighter's Uniform (Kurzen Supply Crate)				*34
 T	97047						1434	44.23,7.96			The Cook in the Cage|Wendel Mathers			n
 A	97048	38	30	97047			1434	44.23,7.96			Returning to Port|Wendel Mathers			n
 S		o188			Sin'Dall	West past Nesingwary's camp: Sin'Dall prowls the hilltop just south-west of the camp.
@@ -3039,7 +3039,7 @@ S					Na'zok
 T	95163						2548	70.63,28.13			Drive Them Back|Na'zok			n
 T	95162						2548	70.63,28.13			Paletusk Harvesting|Na'zok			n
 S					Jom-jom's Escape	Jom-jom waits at the back of the cave by the Twilight ogres' camp north-east of Na'zok: go all the way in to find him, then take him home to Bolder'ok and keep the cultists off him. If he falls, take the quest from him again.
-A	94556	42	36				2548	73.4,24.7			Jom-jom's Escape|Jom-jom	x		n	58
+A	94556	42	36				2548	73.4,24.7			Jom-jom's Escape|Jom-jom	x		n	*58
 O	94556						2548	64.4,15.6			Finish Jom-jom's Escape			
 S					Bolder'ok	Back to Clugfist on his hill. Jezap Jinglesprocket runs the Bloodmaster's Ring just below it.
 T	94556						2548	64.42,14.65			Jom-jom's Escape|Clugfist			n
@@ -3627,12 +3627,12 @@ A	1169	43	38				1445	37.07,32.98			Identifying the Brood|Draz'Zilb			n
 S					Bloodfen raptors	Ride south-west toward the Musty Scroll and Mudsprocket: Bloodfen Razormaws and Lashtails (39-40) roam the marsh around Bloodfen Burrow.
 O	98192	1					1445e	33.1,65.2;33.1,65.2			Get Intact Raptor Hide x8 (Bloodfen Lashtail)			
 S		o625			Dustwallow Marsh	
-N							1445e	31.1,66.1			Go to The Musty Scroll				44
+N							1445e	31.1,66.1			Go to The Musty Scroll				*44
 S		o625			The Musty Scroll	Ride south-west to the Musty Scroll.
-T	625						1445	31.05,66.04			Cortello's Riddle|Musty Scroll				44
-A	626	51	35	625			1445	31.05,66.04			Cortello's Riddle|Musty Scroll				44
+T	625						1445	31.05,66.04			Cortello's Riddle|Musty Scroll				*44
+A	626	51	35	625			1445	31.05,66.04			Cortello's Riddle|Musty Scroll				*44
 S		t625 a626			The Musty Scroll	The Musty Scroll lies to the south-west.
-A	626	51	35	625			1445	31.05,66.04			Cortello's Riddle|Musty Scroll				44
+A	626	51	35	625			1445	31.05,66.04			Cortello's Riddle|Musty Scroll				*44
 S					Mudsprocket	South-east from the Musty Scroll to Mudsprocket, the goblin camp at the Wyrmbog's western edge: Drazzit Dripvalve and Gizzix Grimegurgle stand together in the camp. Their whelps, scales and Wyrmtail come on the same Wyrmbog loop as Brackenwall's quests.
 A	98205	44	39				1445	40.91,75.67			Whelps are the Worst!|Drazzit Dripvalve			n
 A	98215	44	39				1445	40.91,75.67			Dragon Scales, Post Burnt Tails|Drazzit Dripvalve			n
@@ -3641,7 +3641,7 @@ S					The Dragonmurk: Firemane Ash Tail, Firemane Scalebane and more	East throug
 O	1168	2					1445e	42.4,75.2;37.7,67.9;45,67.7;44.9,65;43,66.2;39.2,65.9;39.6,74			Kill Firemane Ash Tail x10			h	45
 O	1168	3					1445e	37.86,69.51;37.85,68.23;53.6,72.5;49.7,75;57,77.4;54.4,83			Kill Firemane Scalebane x5			h	45
 O	1168	1					1445e	38.4,68.6;37.8,68;44.1,65.2;39.1,66.2;44.8,67.8;39.4,64.7;45.7,66.1			Kill Firemane Scout x15			h	45
-O	1166	3					1445e	36.6,69.6			Get Mok'Morokk's Strongbox (Mok'Morokk's Strongbox)				45
+O	1166	3					1445e	36.6,69.6			Get Mok'Morokk's Strongbox (Mok'Morokk's Strongbox)				*45
 O	1169	1					1445e	37.4,74.2;41.8,79.3;45,68.7;44.68,75.19;41.6,75.2;42.8,81.3;45,75.9			Get Searing Tongue x15 (Searing Hatchling)			h
 O	1169	2					1445e	37.4,74.2;46.3,83.4;45,68.7;41.8,79.3;47.7,66.7;44.7,73.4;43.49,65.71			Get Searing Heart x15 (Searing Whelp)			h
 O	1166	2					1445e	38.7,65.6			Get Mok'Morokk's Grog (Mok'Morokk's Grog)			
@@ -3788,7 +3788,7 @@ A	2641	49	44	2606			1446	51.02,26.91			Sprinkle's Secret Ingredient|Sprinkle			n
 S					Marvon Rivetseeker	
 T	3161						1446	52.65,45.87			Gahz'ridian|Marvon Rivetseeker			n
 S					Scrimshank's gear	Further south, Junior Surveyor Scrimshank's gear lies at the mouth of a Centipaar hive. Careful: One bug guards the gear. Many bugs patrol the tunnels, some of them level 50, so fights often pull extra adds.
-O	10	1					1446e	56,71.2			Get Scrimshank's Surveying Gear (Scrimshank's Surveying Gear)				46
+O	10	1					1446e	56,71.2			Get Scrimshank's Surveying Gear (Scrimshank's Surveying Gear)				*46
 S		o351,648			OOX-17/TN	Only with the distress beacon: OOX-17/TN sits south-east of Scrimshank's hive. Escort it north to Steamwheedle Port; its reward waits with Oglethorpe in Booty Bay. Careful: The escort has two ambushes. Three level 47 scorpids attack near the start. Near the end, by the beach, three Wastewander humans attack: one mage and two assassins, around level 44.
 T	351						1446	60.16,64.66			Find OOX-17/TN!|Homing Robot OOX-17/TN			n
 A	648	48	43	351			1446	60.16,64.66			Rescue OOX-17/TN!|Homing Robot OOX-17/TN	x		n
@@ -3882,7 +3882,7 @@ N							1427e	42.81,40.54			Collect Grimesilt Outhouse Key
 A	4451	47	43				1427e	42.81,40.54			The Key to Freedom|Grimesilt Outhouse Key			
 O	7724	1					1427e	26,69.2;27.1,50;28.5,44;26,69.2;30.2,61.9;28.9,55.9;31.6,40.3			Kill Searing Lava Spider x20			h
 O	7727	1					1427e	49.88,39.01;45.4,23.2;50.8,31.9;49.5,25.3;50.8,38.2			Kill Incendosaur x20			h	30,29
-O	7722	1					1427e	40.5,35.7;40.45,35.57;40.55,35.91			Get Secret Plans: Fiery Flux (Secret Plans: Fiery Flux)				28
+O	7722	1					1427e	40.5,35.7;40.45,35.57;40.55,35.91			Get Secret Plans: Fiery Flux (Secret Plans: Fiery Flux)				*28
 S					Velarok Windblade	
 T	3442						1427	38.93,38.71			The Flawless Flame|Velarok Windblade			n
 A	3443	48	40	3442			1427	38.93,38.71			Forging the Shaft|Velarok Windblade			n
@@ -4078,7 +4078,7 @@ A	588	45	30		585,586		1434	32.15,27.54			The Fate of Yenniku|Bubbling Cauldron
 T	588						1434	32.18,27.72			The Fate of Yenniku|Kin'weelay			n
 A	589	45	30	588			1434	32.18,27.72			The Singing Crystals|Kin'weelay			n
 S		o589			Ironjaw Basilisks	Ride south along the road towards Booty Bay; the Ironjaw Basilisks bask on the rocks east of it in the middle of the jungle.
-O	589	1					1434e	42.71,45.84;43.8,48.4;43.4,46.3;42.4,47.6;42.7,49			Get Pulsing Blue Shard x3 (Ironjaw Basilisk)			h	33
+O	589	1					1434e	42.71,45.84;43.8,48.4;43.4,46.3;42.4,47.6;42.7,49			Get Pulsing Blue Shard x3 (Ironjaw Basilisk)			h	*33
 S		c2767			Oglethorpe Obnoticus	Only if you escorted the Feralas robot: Oglethorpe Obnoticus has his workshop on the upper ring of Booty Bay.
 T	2767						1434	28.3,76.28			Rescue OOX-22/FE!|Oglethorpe Obnoticus			n
 S		c648			Oglethorpe Obnoticus	Only if you escorted the Tanaris robot: Oglethorpe Obnoticus takes it too.
@@ -4123,7 +4123,7 @@ T	589						1434	32.18,27.72			The Singing Crystals|Kin'weelay			n
 S	G				Back to Grom'gol	
 A	591	46	30	589			1434	32.18,27.72			The Mind's Eye|Kin'weelay			n
 S	G				The Mind's Eye	These are elite mobs: grouping up is encouraged, look for people to do it with. Mai'Zoth (level 47 elite) needs a group of 2. Skip it if you are alone. Careful: Two elite caster guards, around level 45, stand with Mai'Zoth and join the fight together with him.
-O	591	1					1434e	52.9,27.6			Get Mind's Eye (Mai'Zoth)				66
+O	591	1					1434e	52.9,27.6			Get Mind's Eye (Mai'Zoth)				*66
 S	G				Kin'weelay	
 T	591						1434	32.18,27.72			The Mind's Eye|Kin'weelay			n
 A	592	46	30	591			1434	32.18,27.72			Saving Yenniku|Kin'weelay			n
@@ -4273,16 +4273,16 @@ N							1446	52.65,45.87			Keep The Stone Circle: Marvon Rivetseeker's chest is 
 S		o5863			The Dunemaul Compound	South of the Broken Pillar the Dunemaul ogres hold their compound, with Gor'marok the Ravager at its eastern end: Andi Lynn's quest, if you still carry it from Tanaris.
 O	5863	1					1446e	42.68,53.15;38.8,52.2;40.7,57.3;40.6,51.4;37.9,57.6;42.4,53.1;42.7,55.4			Kill Dunemaul Brute x10			h
 O	5863	2					1446e	42.2,53.34;38.6,53;38.2,57.3;39.9,51.2;40.6,57.2;40.2,72.4;40.3,54.2			Kill Dunemaul Enforcer x10			h
-O	5863	3					1446e	41.5,57.8			Kill Gor'marok the Ravager				68
+O	5863	3					1446e	41.5,57.8			Kill Gor'marok the Ravager				*68
 S					Thistleshrub Valley	West from the compound, on the way to Un'Goro's ramp: Thistleshrub Valley's Gnarled Thistleshrubs and Rootshapers (49-50) are Tran'rek's, carried from your second Tanaris visit. They wander a lot: pull them one at a time. Tran'rek takes them on the next guide's Gadgetzan stop.
 O	3362	1					1446e	29.65,66.4;29.17,65.73			Kill Gnarled Thistleshrub x8			
 O	3362	2					1446e	29.69,66.35;29.69,66.35;28.1,66;29.4,64.3			Kill Thistleshrub Rootshaper x8			h]==] }
 G["horde/50-60/01-un-goro-crater"] = { t = "Un'Goro Crater & Tanaris", a = 50, b = 52, cat = "Leveling", n = "horde/50-60/02-felwood", q = ",974,3362,3761,3844,3845,3881,3882,3883,3884,4145,4243,4244,4245,4284,4285,4287,4288,4289,4290,4291,4300,4321,4491,4492,4496,4501,4503,4504,5863,87492,87494,", s = [==[
 S					Un'Goro Crater	
-N							1449e	41.9,2.7			Go to Marshal's Refuge				51
+N							1449e	41.9,2.7			Go to Marshal's Refuge				*51
 S					Into Un'Goro Crater	From the Broken Pillar ride west to the long ramp that winds down into Un'Goro Crater, then follow the crater's north wall to Marshal's Refuge, a camp in the cliff caves. Everyone here is neutral.
 N							1449	45.13,5.89			Learn the flight path: Marshal's Refuge			
-A	4284	53	47				1449	41.83,2.57			Crystals of Power|J.D. Collie			n	51
+A	4284	53	47				1449	41.83,2.57			Crystals of Power|J.D. Collie			n	*51
 A	3882	51	49				1449	43.43,7.54			Roll the Bones|Spark Nilminer			n
 A	3883	52	48				1449	43.78,7.35			Alien Ecology|Hol'anyee Marshal			n
 A	3881	53	48				1449	43.82,7.24			Expedition Salvation|Williden Marshal			n
@@ -4338,8 +4338,8 @@ A	3884	50	48				1449e	68.07,74.95			Williden's Journal|A Mangled Journal
 N							1449e	68.07,74.95			Collect Crystal Infused Scale			
 A	87494	55					1449e	68.07,74.95			Microcrystal Contamination|Crystal Infused Scale			
 S					The Slithering Scar	
-O	3883	1					1449e	48.7,85.3			Use Unused Scraping Vial		11132		52
-O	3883	1					1449e	48.7,85.3			Get Hive Wall Sample (Gorishi Hive Hatchery)				52
+O	3883	1					1449e	48.7,85.3			Use Unused Scraping Vial		11132		*52
+O	3883	1					1449e	48.7,85.3			Get Hive Wall Sample (Gorishi Hive Hatchery)				*52
 S		o4496			The Slithering Scar: Scent Gland	Work the Gorishi Wasps along the northern outer edge of the The Slithering Scar, clear of the denser hive center. Careful: Gorishi Workers that drop below 45% health can call nearby allies within 25 yd.
 O	4496	1					1449e	46.37,74.48;46.37,74.48			Get Gorishi Scent Gland			
 S					Research Equipment	Watch for elite Plated Stegodons (52-54) near the equipment in the south-west jungle. Wait for a gap between them and the level 53-55 Elder Diemetradons.
@@ -4356,10 +4356,10 @@ T	3881						1449	43.82,7.24			Expedition Salvation|Williden Marshal			n
 T	3884						1449	43.82,7.24			Williden's Journal|Williden Marshal			n
 T	3883						1449	43.78,7.35			Alien Ecology|Hol'anyee Marshal			n
 T	3882						1449	43.43,7.54			Roll the Bones|Spark Nilminer			n
-T	4284						1449	41.83,2.57			Crystals of Power|J.D. Collie			n	51
-A	4285	53	47	4284			1449	41.83,2.57			The Northern Pylon|J.D. Collie			n	51
-A	4287	53	47	4284			1449	41.83,2.57			The Eastern Pylon|J.D. Collie			n	51
-A	4288	53	47	4284			1449	41.83,2.57			The Western Pylon|J.D. Collie			n	51
+T	4284						1449	41.83,2.57			Crystals of Power|J.D. Collie			n	*51
+A	4285	53	47	4284			1449	41.83,2.57			The Northern Pylon|J.D. Collie			n	*51
+A	4287	53	47	4284			1449	41.83,2.57			The Eastern Pylon|J.D. Collie			n	*51
+A	4288	53	47	4284			1449	41.83,2.57			The Western Pylon|J.D. Collie			n	*51
 A	4492	55	50				1449	43.57,8.33			Lost!|Spraggle Frock			n
 N							1449	43.57,8.33			Keep Linken's letter for later guides.			
 S					Lakkari Tar Pits	South-east of the refuge, work the Tar Beasts (50-51) on the southern edge of the tar pits for Super Sticky Tar, keeping clear of the higher-level Tar Lurkers and Tar Lords further north.
@@ -4367,17 +4367,17 @@ O	4504	1					1449e	46.6,33.4;46.6,33.4			Get Super Sticky Tar x12
 S					Northern Pylon	The pylon stands on the slope east of the refuge.
 O	4285	1					1449e	56.52,12.54			Use Northern Crystal Pylon			
 S					Gorillas	The gorillas live on the north-east plateau: Torwa Pathfinder wants two pelts of each kind, and the Thunderers (52-53) are the biggest. Stay out of the deepest cave: U'cha lives there.
-T	4243						1449	67.52,16.75			Chasing A-Me 01|A-Me 01			n	53
+T	4243						1449	67.52,16.75			Chasing A-Me 01|A-Me 01			n	*53
 O	4289	1					1449e	67.66,16.62;67.9,14.9;65.5,15.9;62.2,17.4;68.5,16.9;62.6,19.7			Get Un'Goro Gorilla Pelt x2 (Un'Goro Gorilla)			h	53
 O	4289	2					1449e	67.66,16.62;67.9,14.9;65.5,15.9;62.2,17.4;68.5,16.9			Get Un'Goro Stomper Pelt x2 (Un'Goro Stomper)			h	53
 O	4289	3					1449e	67.66,16.62;67.9,14.9;65.5,15.9;62.2,17.4;68.5,16.9			Get Un'Goro Thunderer Pelt x2 (Un'Goro Thunderer)			h	53
-N							1449e	67.66,16.62			A-Me 01 then wants a Mithril Casing, an Engineering item: with one in your bags, the next step takes it.				53
+N							1449e	67.66,16.62			A-Me 01 then wants a Mithril Casing, an Engineering item: with one in your bags, the next step takes it.				*53
 S		h10561:1			A-Me 01	A-Me 01 takes your Mithril Casing, then asks you to see her back to Karna Remtravel at Marshal's Refuge.
-A	4244	53	48	4243			1449	67.52,16.75			Chasing A-Me 01|A-Me 01			n	53
-T	4244						1449	67.52,16.75			Chasing A-Me 01|A-Me 01			n	53
+A	4244	53	48	4243			1449	67.52,16.75			Chasing A-Me 01|A-Me 01			n	*53
+T	4244						1449	67.52,16.75			Chasing A-Me 01|A-Me 01			n	*53
 S		t4244			Escort A-Me 01	Stay with A-Me 01 on the walk down to Marshal's Refuge: the plateau's gorillas and the crater's beasts go for her on the way.
-A	4245	53	48	4244			1449	67.52,16.75			Chasing A-Me 01|A-Me 01	x		n	53
-O	4245						1449	67.52,16.75			Finish Chasing A-Me 01				53
+A	4245	53	48	4244			1449	67.52,16.75			Chasing A-Me 01|A-Me 01	x		n	*53
+O	4245						1449	67.52,16.75			Finish Chasing A-Me 01				*53
 T	4245						1449	46.23,13.44			Chasing A-Me 01|Karna Remtravel			n
 S					Un'Goro Crater: Un'Goro Soil	Pick up any remaining Un'Goro Soil piles along this eastern crater loop (well clear of Fire Plume Ridge's Living Blazes and the southern ravasaurs).
 O	3761	1					1449e	58.9,48.4;58.9,48.4;62.6,45.8;67.3,38.4;71.9,32.4			Get Un'Goro Soil x20			r
@@ -4416,12 +4416,12 @@ T	4145						1449	45.48,8.88			Larion and Muigin|Larion			n
 A	4147	52	47	4145			1449	45.48,8.88			Marvon's Workshop|Larion			n
 T	4491						1449	43.6,8.65			A Little Help From My Friends|Spraggle Frock			n
 T	4501						1449	43.6,8.65			Beware of Pterrordax|Spraggle Frock			n
-T	4285						1449	41.83,2.57			The Northern Pylon|J.D. Collie			n	51
-T	4287						1449	41.83,2.57			The Eastern Pylon|J.D. Collie			n	51
-T	4288						1449	41.83,2.57			The Western Pylon|J.D. Collie			n	51
-A	4321	53	47		4285,4287,4288		1449	41.83,2.57			Making Sense of It|J.D. Collie			n	51
-T	4321						1449	41.83,2.57			Making Sense of It|J.D. Collie			n	51
-N							1449	41.83,2.57			Keep Larion's Marvon's Workshop for Ratchet.				51
+T	4285						1449	41.83,2.57			The Northern Pylon|J.D. Collie			n	*51
+T	4287						1449	41.83,2.57			The Eastern Pylon|J.D. Collie			n	*51
+T	4288						1449	41.83,2.57			The Western Pylon|J.D. Collie			n	*51
+A	4321	53	47		4285,4287,4288		1449	41.83,2.57			Making Sense of It|J.D. Collie			n	*51
+T	4321						1449	41.83,2.57			Making Sense of It|J.D. Collie			n	*51
+N							1449	41.83,2.57			Keep Larion's Marvon's Workshop for Ratchet.				*51
 S					To Gadgetzan	
 N							1446e	52.5,27.9			Go to Gadgetzan			
 S		c5863			Andi Lynn	The hearth lands in Gadgetzan: Andi Lynn takes the Dunemaul Compound.
@@ -4654,7 +4654,7 @@ O	86577	2					1448e	53.81,27.74;45.19,69.52;42.06,81.34;52.9,82.8;40.9,33.7;48.2
 S					Irontree Woods	
 O	4102	1					1448e	57.23,21.94;57.6,18.3;57.8,21.7;55.2,17;59.3,20.5			Get Blood Amber x15 (Warpwood Moss Flayer)			h	49
 S					Meilosh	Only from Friendly with the Timbermaw: Meilosh, in the tunnel near its Felwood mouth, gives Runecloth then; otherwise skip it.
-A	6031	55	50				1448e	65.69,2.81			Runecloth|Meilosh			n	50
+A	6031	55	50				1448e	65.69,2.81			Runecloth|Meilosh			n	*50
 S					Nafien	The road ends at Nafien, outside the Timbermaw Hold tunnel in the far north-east. Take Deadwood of the North while you stand right beside Felpaw Village.
 T	8462						1448	64.7,8.12			Speak to Nafien|Nafien			n
 A	8461	55	45				1448	64.7,8.12			Deadwood of the North|Nafien			n
@@ -4669,7 +4669,7 @@ T	8461						1448	64.7,8.12			Deadwood of the North|Nafien			n
 A	8465	55	45	8461			1448	64.7,8.12			Speak to Salfa|Nafien			n
 N	8467						1448	64.7,8.12			Optional hand-in: Feathers for Nafien			n
 S		o8470			Kernda	
-T	8470						1448	65.41,2.76			Deadwood Ritual Totem|Kernda			n	50
+T	8470						1448	65.41,2.76			Deadwood Ritual Totem|Kernda			n	*50
 S					Into Winterspring	
 N							1452e	28,34.6			Go to Into Winterspring			
 S					Salfa	Salfa stands right outside the Winterspring mouth of the Timbermaw tunnel.
@@ -4817,14 +4817,14 @@ A	5165	55	48	5159			1448	51.03,82.18			Dousing the Flames of Protection|Greta Mo
 S		t5159 a5165			Greta Mosshoof: Dousing the Flames	
 A	5165	55	48	5159			1448	51.03,82.18			Dousing the Flames of Protection|Greta Mosshoof			n
 S		o5165			Dousing the Flames of Protection	Shadow Hold is full of level 53-55 Shadow Council mobs, often in linked groups, and many of them can stun. The braziers take Greta's Purified Moonwell Water.
-O	5165	2					1448e	37.7,52.7			Use Purified Moonwell Water		12906		47
-O	5165	2					1448e	37.68,52.69			Use Brazier of Malice				47
-O	5165	3					1448e	36.7,53.3			Use Purified Moonwell Water		12906		47
-O	5165	3					1448e	36.73,53.27			Use Brazier of Suffering				47
-O	5165	1					1448e	36.3,56.3			Use Purified Moonwell Water		12906		47
-O	5165	1					1448e	36.27,56.3			Use Brazier of Pain				47
-O	5165	4					1448e	36.5,55.2			Use Purified Moonwell Water		12906		47
-O	5165	4					1448e	36.48,55.19			Use Brazier of Hatred				47
+O	5165	2					1448e	37.7,52.7			Use Purified Moonwell Water		12906		*47
+O	5165	2					1448e	37.68,52.69			Use Brazier of Malice				*47
+O	5165	3					1448e	36.7,53.3			Use Purified Moonwell Water		12906		*47
+O	5165	3					1448e	36.73,53.27			Use Brazier of Suffering				*47
+O	5165	1					1448e	36.3,56.3			Use Purified Moonwell Water		12906		*47
+O	5165	1					1448e	36.27,56.3			Use Brazier of Pain				*47
+O	5165	4					1448e	36.5,55.2			Use Purified Moonwell Water		12906		*47
+O	5165	4					1448e	36.48,55.19			Use Brazier of Hatred				*47
 S		o5165			Greta Mosshoof	Back south to the Sanctuary, a short ride; keep A Final Blow for the next guide's Shadow Hold clear at 56+.
 T	5165						1448	51.03,82.18			Dousing the Flames of Protection|Greta Mosshoof			n
 A	5242	58	48	5165			1448	51.03,82.18			A Final Blow|Greta Mosshoof			n
@@ -4860,16 +4860,16 @@ S		o5084			Deadwood Cauldron	Quick dip west through Timbermaw Hold to the Deadwo
 T	5084						1448	60.14,5.84			Falling to Corruption|Deadwood Cauldron			
 A	5085	56	52	5084			1448	60.14,5.84			Mystery Goo|Deadwood Cauldron			
 S		o8471			Kernda	Only if a Winterfall Ritual Totem dropped for you and you are Neutral with the Timbermaw: Kernda waits at the Felwood entrance of Timbermaw Hold.
-T	8471						1448	65.41,2.76			Winterfall Ritual Totem|Kernda			n	50
+T	8471						1448	65.41,2.76			Winterfall Ritual Totem|Kernda			n	*50
 S		o86798			Gorn One Eye	Inside Timbermaw Hold, hand Rageroar's letter to Gorn One Eye and take Chieftain Bloodmaw, right outside the Felwood tunnel mouth.
-T	86798						1448e	65.18,2.68			Timbermaw Reinforcements|Gorn One Eye			n	50
-A	87346	55		86798			1448e	65.18,2.68			Chieftain Bloodmaw|Gorn One Eye			n	50
+T	86798						1448e	65.18,2.68			Timbermaw Reinforcements|Gorn One Eye			n	*50
+A	87346	55		86798			1448e	65.18,2.68			Chieftain Bloodmaw|Gorn One Eye			n	*50
 S		t86798 a87346			Gorn One Eye: Chieftain Bloodmaw	
-A	87346	55		86798			1448e	65.18,2.68			Chieftain Bloodmaw|Gorn One Eye			n	50
+A	87346	55		86798			1448e	65.18,2.68			Chieftain Bloodmaw|Gorn One Eye			n	*50
 S		o87346			Chieftain Bloodmaw	Chieftain Bloodmaw (55-56) stands just north of Felpaw Village right outside the Felwood tunnel mouth.
 O	87346	1					1448e	62.75,7.74			Get Bloodmaw's Basher (Chieftain Bloodmaw)			
 S		o87346			Timbermaw Hold	Step back into Timbermaw Hold to hand Gorn One Eye Bloodmaw's head before crossing east to Donova Snowden.
-T	87346						1448e	65.18,2.68			Chieftain Bloodmaw|Gorn One Eye			n	50
+T	87346						1448e	65.18,2.68			Chieftain Bloodmaw|Gorn One Eye			n	*50
 S		o5085			Donova Snowden: Mystery Goo	Back through the tunnel to Donova Snowden at Frostfire Hot Springs.
 T	5085						1452	31.11,45.42			Mystery Goo|Donova Snowden			n
 A	5086	56	52	5085			1452	31.2,45.13			Toxic Horrors|Donova Snowden			n
@@ -4894,7 +4894,7 @@ A	3452	50	40	3443			1427	39.13,38.99			The Flame's Casing|Velarok Windblade			n
 S		o3452 g52			The Flame's Casing	Work the Twilight Fire Guards (48-49) and Geomancers (49-50) at the north-eastern edge of the Twilight camps, well under you now and clear of the higher-level Flamebringer elites further west.
 O	3452	1					1427e	29.6,26.2;29.6,26.2			Get Symbol of Ragnaros			
 S					Weathered Etching	On the western ridge past the Twilight camp, check the Weathered Etching for Bloodmage Lynnore in the Blasted Lands, visited right after Burning Steppes.
-A	81900	54	45				1427e	14.6,36.4			The Burning Beast|Weathered Etching				65
+A	81900	54	45				1427e	14.6,36.4			The Burning Beast|Weathered Etching				*65
 S		o3452 g52			Velarok Windblade	
 T	3452						1427	38.82,39.03			The Flame's Casing|Velarok Windblade			n
 A	3453	50	40	3452			1427	38.82,39.03			The Torch of Retribution|Velarok Windblade			n
@@ -4934,7 +4934,7 @@ T	3821						1428	79.91,45.38			Dreadmaul Rock|Sha'ni Proudtusk			n
 A	3822	53	48	3821			1428	79.91,45.38			Krom'Grul|Sha'ni Proudtusk			n
 S		o3822 g53			Krom'Grul	Krom'Grul (54) walks the caves and mine tunnels of Dreadmaul Rock, not the hill above them: enter through the north-east cave mouth (82.7, 38.9) or the south-west mouth (75.5, 48.0), which lead into the same tunnels. If he isn't home, clear the ogres around the entrances until he comes back.
 N							1428e	82.7,38.9			Go to Dreadmaul Rock cave			
-O	3822	1					1428e	79.7,47.4;83.04,45.97			Get Sha'ni's Nose-Ring (Krom'Grul)				32
+O	3822	1					1428e	79.7,47.4;83.04,45.97			Get Sha'ni's Nose-Ring (Krom'Grul)				*32
 S		t3481			Cyrus Therepentous	Ride north-east from Dreadmaul Rock to the small cave in the far east of the Burning Steppes. Slip inside Cyrus Therepentous's cave, open the Hoard of the Black Dragonflight from the Searing Gorge for its Black Dragonflight Molt, and tell Cyrus Therepentous you bring proof of your deeds: no drake to fight. Careful: Volchan (60, a rare fire elemental) roams the hills around Cyrus Therepentous's cave: if he is about, wait for him to pass.
 A	4022	54	52	3481		4023	1428	94.89,31.6			A Taste of Flame|Cyrus Therepentous			n
 O	4022	1					1428e	96,31.5;96,31.5;96.2,31.5			Get Black Dragonflight Molt			
@@ -4980,7 +4980,7 @@ A	2622	50	45	2621			1435	47.79,54.98			The Missing Orders|Dispatch Commander Rua
 T	2622						1435	44.97,57.19			The Missing Orders|Bengor			n
 A	2623	55	45	2622			1435	44.97,57.19			The Swamp Talker|Bengor			n
 S		o2623			The Swamp Talker	Ride south-east into the swamp to find Swamp Talker (level 50, non-elite) and take back the Warchief's Orders.
-O	2623	1					1435e	61.8,84.2;61.8,84.2			Get Warchief's Orders (Swamp Talker)				35
+O	2623	1					1435e	61.8,84.2;61.8,84.2			Get Warchief's Orders (Swamp Talker)				*35
 S		o2623			Fallen Hero of the Horde	Ride back west to the Fallen Hero by the Blasted Lands canyon and hear the rest of his tale.
 T	2623						1435	34.38,66.08			The Swamp Talker|Fallen Hero of the Horde			n
 A	2801	57	45	2623,2783			1435	34.38,66.08			A Tale of Sorrow|Fallen Hero of the Horde			n
@@ -5229,7 +5229,7 @@ N							1423	71.54,49.96			Equip Argent Dawn Commission
 S		g55			Caretaker Alen	Caretaker Alen offers The Restless Souls from level 55.
 A	5281	60	55				1423	69.94,53.52			The Restless Souls|Caretaker Alen			n
 S					Zaeldarr the Outcast	Ride south-west past Darrowshire: Zaeldarr lurks in the crypt just west of town.
-O	6021	1					1423	23.07,72.63			Get Zaeldarr's Head (Zaeldarr the Outcast)				22
+O	6021	1					1423	23.07,72.63			Get Zaeldarr's Head (Zaeldarr the Outcast)				*22
 S					Eastern Plaguelands: Shattered Sword of Marduk	Plaguehounds and their runts roam the shores of the lake south-west of the chapel; Plaguebats and Carrion Grubs share the ground — clear roughly half here (you finish the rest heading north from the Marris Stead to Terrordale). The Shattered Sword of Marduk lies at the bottom of the gorge west of Corin's Crossing. Careful: the biggest Plaguehounds are 56, pull them one at a time.
 O	5542	2					1423	40.07,52.69;66.3,59.5;67.3,54.2;40.9,52.7;56.8,48;70.3,60.4;58.23,57.66			Kill Plaguehound x5			r
 O	5542	1	10				1423	36.67,55.18;11.9,67;13.1,54;15.81,66.93;50.4,70.5;61.4,69.4;18.24,55.53			Kill Plaguehound Runt x20			r
@@ -5374,16 +5374,16 @@ S		o3564			Jediga: Andron's Payment	Hand Andron's payment back to Jediga in Valo
 T	3564						1447	22.43,51.46			Andron's Payment to Jediga|Jediga			n
 S					A Final Blow	Ride west out of Azshara into Felwood and north to Jaedenar's Shadow Hold. Moora, Salia and Shadow Lord Fel'dan (57) wait at the back of Shadow Hold, the cave in Jaedenar's north. Clear the tunnel as you go. Careful: the three bosses fight as a group: kill the nearby mobs first so you don't pull extra enemies. The Shadow Hold cultists also occasionally drop the Blood Red Key (about once in thirty kills, optional) for Arko'narin's rescue on the way out: do not farm for it if it does not drop. The cultists drop Corrupted Soul Shards only while you carry a Cenarion Beacon, which Maybess Riverbreeze hands out on request once Cleansing Felwood is done: without one, the shards are not there to get.
 N							1448e	35.12,60.09			Go to Shadow Hold			
-O	5242	1					1448e	38.81,46.87			Kill Moora				47
-O	5242	2					1448e	38.79,46.7			Kill Salia				47
-O	5242	3					1448e	38.82,46.78			Get Shadow Lord Fel'dan's Head (Shadow Lord Fel'dan)				47
-N							1448e	38.58,46.77			Collect Blood Red Key				47
-N							1448e	38.58,46.77			Collect Corrupted Soul Shard x6				47
+O	5242	1					1448e	38.81,46.87			Kill Moora				*47
+O	5242	2					1448e	38.79,46.7			Kill Salia				*47
+O	5242	3					1448e	38.82,46.78			Get Shadow Lord Fel'dan's Head (Shadow Lord Fel'dan)				*47
+N							1448e	38.58,46.77			Collect Blood Red Key				*47
+N							1448e	38.58,46.77			Collect Corrupted Soul Shard x6				*47
 S		h13140:1			A Strange Red Key	Use the Blood Red Key from Shadow Hold's cultists to start the quest, then free Arko'narin from her cage in the cave's south end on your way out.
 A	5202	55	49								A Strange Red Key|Blood Red Key			
 S		o5202			Captured Arko'narin	
-T	5202						1448	36.16,55.52			A Strange Red Key|Captured Arko'narin			n	47
-A	5203	55	49	5202			1448	36.16,55.52			Rescue From Jaedenar|Captured Arko'narin	x		n	47
+T	5202						1448	36.16,55.52			A Strange Red Key|Captured Arko'narin			n	*47
+A	5203	55	49	5202			1448	36.16,55.52			Rescue From Jaedenar|Captured Arko'narin	x		n	*47
 S		o5203			Rescue From Jaedenar	Escort Arko'narin: she first goes to where Lightforge and her gear are held, then out through the cave. Keep her alive: she fights beside you, and the cultists you didn't clear on the way in come at you both. Jessir Moonbow takes her report at the Emerald Sanctuary, next.
 O	5203						1448e	35.5,59.1			Finish Rescue From Jaedenar			
 S		a5887 h11515:6			Maybess Riverbreeze	Back south to the Sanctuary: Maybess Riverbreeze takes six Corrupted Soul Shards on the west side of the camp (optional).
@@ -5395,9 +5395,9 @@ T	5203						1448	51.28,82.06			Rescue From Jaedenar|Jessir Moonbow			n
 A	5204	57	49	5203			1448	51.28,82.06			Retribution of the Light|Jessir Moonbow			n
 S		o5204			Rakaiah	Ride north back into Jaedenar and Shadow Hold for Rakaiah (56), then turn in at the Remains of Trey Lightforge right beside her and take the follow-up for Jessir Moonbow.
 N							1448e	35.12,60.09			Go to Shadow Hold			
-O	5204	1					1448e	38.3,50.51			Kill Rakaiah				47
-T	5204						1448	38.44,50.46			Retribution of the Light|Remains of Trey Lightforge			n	47
-A	5385	57	49	5204			1448	38.44,50.46			The Remains of Trey Lightforge|Remains of Trey Lightforge			n	47
+O	5204	1					1448e	38.3,50.51			Kill Rakaiah				*47
+T	5204						1448	38.44,50.46			Retribution of the Light|Remains of Trey Lightforge			n	*47
+A	5385	57	49	5204			1448	38.44,50.46			The Remains of Trey Lightforge|Remains of Trey Lightforge			n	*47
 S		o5385			Jessir Moonbow: Trey Lightforge	Back south to Jessir Moonbow at the Emerald Sanctuary before flying from Bloodvenom Post to Everlook.
 T	5385						1448	51.28,82.06			The Remains of Trey Lightforge|Jessir Moonbow			n
 S					Fly to Everlook	Ride north to Bloodvenom Post and fly east to Everlook for Felnok Steelspring, Rilan Howard and Umi's horns before entering Mount Hyjal.
@@ -5456,8 +5456,8 @@ N							1446e	51.6,25.5			Fly to Marshal's Refuge
 S		o3914			Marshal's Refuge	The flight lands at Marshal's Refuge. Linken stands by the cave a few steps from the flight master, and J.D. Collie is inside it.
 T	3914						1449	44.69,8.15			Linken's Sword|Linken			n
 A	3941	52	47	3914			1449	44.77,8.02			A Gnome's Assistance|Linken			n
-T	3941						1449	41.83,2.57			A Gnome's Assistance|J.D. Collie			n	51
-N							1449	41.83,2.57			Linken's next errand goes north to Eridan Bluewind in Felwood, off this final southern route: leave it.				51
+T	3941						1449	41.83,2.57			A Gnome's Assistance|J.D. Collie			n	*51
+N							1449	41.83,2.57			Linken's next errand goes north to Eridan Bluewind in Felwood, off this final southern route: leave it.				*51
 S		o5163			Quixxil	Only if you carry Umi's third prank: scare Quixxil with Umi's Mechanical Yeti.
 O	5163	3					1449e	43.7,9.4			Use Umi's Mechanical Yeti		12928	
 O	5163	3					1449e	43.66,9.37			Kill Quixxil			
@@ -5574,8 +5574,8 @@ S		o4496			Bungle in the Jungle	Only if you took Bungle in the Jungle in Gadgetz
 O	4496	1					1449e	45.5,72.3;44,80.8;47.7,76.5;50.9,76.9;44.4,76.7;46.4,73.4;51.6,73.1			Get Gorishi Scent Gland			h	52
 O	4496	2					1449e	46.07,70.58;68,14.6;24.5,39.8;21.3,60;64,78.9;57.9,45.2;50.5,11.3			Get Un'Goro Soil x5			r
 S		o4507			Pawn Captures Queen	Use the Gorishi Queen Lure where the arrow points, inside the Gorishi hive of the Slithering Scar, to call the Gorishi Hive Queen (level 56).
-O	4507	1					1449e	43.5,81			Use Gorishi Queen Lure		11833		52
-O	4507	1					1449e	43.9,81.4			Get Gorishi Queen Brain (Gorishi Hive Queen)				52
+O	4507	1					1449e	43.5,81			Use Gorishi Queen Lure		11833		*52
+O	4507	1					1449e	43.9,81.4			Get Gorishi Queen Brain (Gorishi Hive Queen)				*52
 S					Torwa Pathfinder	
 A	4292	56	48	4291			1449	71.51,76.01			The Bait for Lar'korwi|Torwa Pathfinder			n
 A	4301	55	50	4289			1449	71.51,76.01			The Mighty U'cha|Torwa Pathfinder			n
@@ -5594,7 +5594,7 @@ O	4491						1449e	51.8,49.9			Finish A Little Help From My Friends		11804
 S		o4491			Marshal's Refuge	
 T	4491						1449	43.6,8.65			A Little Help From My Friends|Spraggle Frock			n
 S		o4301			The Mighty U'cha	From Marshal's Refuge ride east to the cave in the crater's north-east corner: U'cha (55) sits at its back among his gorillas, well under you now. Then south down the crater's east side to Torwa Pathfinder.
-O	4301	1					1449e	68.1,12.6			Get U'cha's Pelt (U'cha)				53
+O	4301	1					1449e	68.1,12.6			Get U'cha's Pelt (U'cha)				*53
 S					Torwa Pathfinder	
 T	4292						1449	71.51,76.01			The Bait for Lar'korwi|Torwa Pathfinder			n
 T	4301						1449	71.51,76.01			The Mighty U'cha|Torwa Pathfinder			n
@@ -5636,11 +5636,11 @@ T	6606						1452	61.84,38.3			A Little Luck|Witch Doctor Mau'ari			n
 A	969	60	55				1452	61.84,38.3			Luck Be With You|Witch Doctor Mau'ari			n
 S		o5204			Rakaiah	Only if Jessir Moonbow sent you after Rakaiah (the Blood Red Key's chain): ride south to Jaedenar and enter Shadow Hold, the cave at the back of the camp. Kill Rakaiah (56) first, then the Remains of Trey Lightforge take her quest and give the next for Jessir Moonbow.
 N							1448e	35.12,60.09			Go to Shadow Hold			
-O	5204	1					1448e	38.3,50.51			Kill Rakaiah				47
-T	5204						1448	38.44,50.46			Retribution of the Light|Remains of Trey Lightforge			n	47
-A	5385	57	49	5204			1448	38.44,50.46			The Remains of Trey Lightforge|Remains of Trey Lightforge			n	47
+O	5204	1					1448e	38.3,50.51			Kill Rakaiah				*47
+T	5204						1448	38.44,50.46			Retribution of the Light|Remains of Trey Lightforge			n	*47
+A	5385	57	49	5204			1448	38.44,50.46			The Remains of Trey Lightforge|Remains of Trey Lightforge			n	*47
 S		t5204 a5385			Remains of Trey Lightforge	
-A	5385	57	49	5204			1448	38.44,50.46			The Remains of Trey Lightforge|Remains of Trey Lightforge			n	47
+A	5385	57	49	5204			1448	38.44,50.46			The Remains of Trey Lightforge|Remains of Trey Lightforge			n	*47
 S		c4741			Trull Failbane	Back north to Bloodvenom Post.
 T	4741						1448	34.68,52.76			Wild Guardians|Trull Failbane			n
 S					Bloodvenom Post	
@@ -5666,9 +5666,9 @@ S					Salfa
 A	8464	58	45				1452	27.71,34.48			Winterfall Activity|Salfa			n
 N							1452	27.71,34.48			Winterfall Activity's village is north-east of Everlook, on this guide's way back from Darkwhisper Gorge.			
 S		c6031			Meilosh	With 30 Runecloth in your bags: follow the road north to Timbermaw Hold; Meilosh trades just inside the entrance.
-T	6031						1448e	65.69,2.81			Runecloth|Meilosh			n	50
+T	6031						1448e	65.69,2.81			Runecloth|Meilosh			n	*50
 S		o8470			Kernda	The Deadwood totem from Felpaw Village, if you are Neutral with the Timbermaw now: Kernda waits at the tunnel mouth of Timbermaw Hold.
-T	8470						1448	65.41,2.76			Deadwood Ritual Totem|Kernda			n	50
+T	8470						1448	65.41,2.76			Deadwood Ritual Totem|Kernda			n	*50
 S					Winterspring	
 N							1452e	59.8,74.3			Go to Darkwhisper Gorge			
 S		o4842			Darkwhisper Gorge	Ride east, then south down Frostwhisper Gorge. The Frostmaul giants there are elite level 59-60: keep to the middle and keep moving. The strange source is at the mouth of Darkwhisper Gorge, at the south end.
@@ -5742,13 +5742,13 @@ A	3089	1	1	788			1411	41.97,68.36	SHAMAN	Orc	Rune-Inscribed Parchment|Gornek			n
 A	98576	1	1	788			1411	41.97,68.36	MAGE	Orc	Glyphic Parchment|Gornek			n
 A	3090	1	1	788			1411	41.97,68.36	WARLOCK	Orc	Tainted Parchment|Gornek			n
 A	789	3	1	788			1411	41.97,68.36			Sting of the Scorpid|Gornek			n
-T	3090						1411	40.6,68.4	WARLOCK	Orc	Tainted Parchment|Nartok			n	1
-T	3088						1411	41.21,68.04	ROGUE	Orc	Encrypted Parchment|Rwag			n	1
+T	3090						1411	40.6,68.4	WARLOCK	Orc	Tainted Parchment|Nartok			n	*1
+T	3088						1411	41.21,68.04	ROGUE	Orc	Encrypted Parchment|Rwag			n	*1
 T	2383						1411	42.84,69.41	WARRIOR	Orc	Simple Parchment|Frang			n
 T	3087						1411	42.78,69.2	HUNTER	Orc	Etched Parchment|Jen'shan			n
 T	3089						1411	42.38,68.9	SHAMAN	Orc	Rune-Inscribed Parchment|Shikrik			n
 T	98576						1411	42.48,69.06	MAGE	Orc	Glyphic Parchment|Mai'ah			n
-T	97279						1411	40.44,68.01			Wayward Weapons|Kzan Thornslash			n	1
+T	97279						1411	40.44,68.01			Wayward Weapons|Kzan Thornslash			n	*1
 A	4402	3	1	788			1411	42.68,67.32			Galgar's Cactus Apple Surprise|Galgar			n
 S					Hana'zua	Hana'zua lies wounded at the foot of the hills north-west of the Den.
 A	790	5	1				1411	40.55,62.7			Sarkoth|Hana'zua			n
@@ -5788,9 +5788,9 @@ A	1516	4	4			1519,92466	1411	42.39,69.12			Call of Earth|Canaga Earthcaller			n
 S					Burning Blade Coven	
 N							1411e	45,56			Go to Burning Blade Coven			
 S					Thazz'ril's Pick	Inside the cave, go straight on at the first split, then right and follow the stream on your left to the waterfall: the pick glows by the water, behind a column of rock.
-O	6394	1					1411e	43.7,53.8			Get Thazz'ril's Pick (Thazz'ril's Pick)				3
+O	6394	1					1411e	43.7,53.8			Get Thazz'ril's Pick (Thazz'ril's Pick)				*3
 S					Yarrog Baneshadow	Inside the cave, keep to the right wall all the way round, over the stream: Yarrog Baneshadow waits at the end.
-O	794	1					1411e	42.71,52.95			Get Burning Blade Medallion (Yarrog Baneshadow)				2
+O	794	1					1411e	42.71,52.95			Get Burning Blade Medallion (Yarrog Baneshadow)				*2
 S			SHAMAN		Felstalker hooves	Felstalkers roam the slope below the cave, on the valley's north side.
 O	1516	1					1411e	42.52,53.5;42.9,53.2;44.1,54.8;44.6,52.8;45.4,55.5			Get Felstalker Hoof x2 (Felstalker)			h	3
 S					Back to the Den	
@@ -5992,7 +5992,7 @@ O	835	1					1411e	51.43,20.86;52.6,24.2;52.1,21;53.9,22.7;54,25.3;54,27.6			Kill
 O	835	2					1411e	51.34,20.19;51.6,22.8;51.4,19.6;53.2,24;53.7,22			Kill Dustwind Storm Witch x8			h
 N							1411e	51.34,20.19			Collect Dull Storm Orb			
 A	97281	11	7				1411e	51.34,20.19			A Simmering Storm|Dull Storm Orb			
-O	1525	2					1411e	52.23,24.54;52,25.9	SHAMAN		Get Reagent Pouch (Burning Blade Cultist)				5
+O	1525	2					1411e	52.23,24.54;52,25.9	SHAMAN		Get Reagent Pouch (Burning Blade Cultist)				*5
 S					Deathskip to Northern Durotar	Die to the mobs at 52.0,21.4 (Dustwind Storm Witch): a death there sends you to this graveyard. Release your spirit and take the Spirit Healer's resurrection.
 N							1411e	47.4,17.9			Death-skip to Northern Durotar			
 S					Rezlak	
@@ -6072,16 +6072,16 @@ A	97326	15	5	97249			1454	36.71,29.17			Rocks to Rests|Thra			n
 O	97326	1					w1:1454	2024,-4220.5;2024,-4228.5;2024.5,-4226;2010,-4236;1998.5,-4238;2008.5,-4235.5;1996.5,-4239.5;2016,-4246;1997.5,-4262.5;1970,-4241.5;1976,-4258.5;1975,-4268;1952,-4251;1951,-4262.5;1947.5,-4256.5;1973.5,-4292.5;1990,-4308.5;1978,-4306.5;1950,-4293;1949,-4292.5;1951.5,-4295;1968,-4316.5;1967.5,-4316.5;1967.5,-4317.5;1917.5,-4303;1917,-4303;1917.5,-4304;1965,-4338.5;1966,-4339.5;1965,-4339.5;1895.5,-4294;1896,-4295;1895,-4296;1914,-4351.5;1913.5,-4351.5;1899,-4341;1911,-4351.5;1893,-4339.5;1901,-4350			Get Smooth Boulder x8 (Smooth Boulder)			g
 T	97326						1454	38.95,27.86			Rocks to Rests|Thra			n
 S					Back to Durotar	
-N							1411e	53.1,9.4			Go to Skull Rock				4
+N							1411e	53.1,9.4			Go to Skull Rock				*4
 S					Skull Rock's mouth	
 N							1411e	55,10			Go to Skull Rock			
 S					Skull Rock	Burning Blade cultists hold the caves of Skull Rock; any of them drops a Searing Collar. Gazz'uz, a level 14 warlock, stands deep inside and drops the Eye of Burning Shadow. Careful: voidwalkers fight beside the Burning Blade cultists in Skull Rock and Gazz'uz (14) waits at the back with his own: pull one cultist at a time near the entrance for the collars. The Eye of Burning Shadow is optional: leave Gazz'uz unless you are 13 or have a friend.
 O	827	1					1411e	55.01,9.79;52,9.3;52.3,25.8;53.3,8.6;53.1,10.6;42.3,26.7;52.91,29.08			Get Searing Collar x6			h	4
 O	5726	1					1411e	55.01,9.79;52,9.3;53.3,8.6;53.1,10.6;42.3,26.7;54.7,9.2			Get Lieutenant's Insignia (Burning Blade Apprentice)			h	4
-N							1411e	52.61,8.82			Collect Eye of Burning Shadow				4
-A	832	12	4				1411e	52.61,8.82			Burning Shadows|Eye of Burning Shadow				4
+N							1411e	52.61,8.82			Collect Eye of Burning Shadow				*4
+A	832	12	4				1411e	52.61,8.82			Burning Shadows|Eye of Burning Shadow				*4
 S			WARLOCK		Tablet of Verga	The Burning Blade Stash stands in Skull Rock, among the cultists you just fought.
-O	1501	1					1411e	51.58,9.7			Get Tablet of Verga (Burning Blade Stash)				4
+O	1501	1					1411e	51.58,9.7			Get Tablet of Verga (Burning Blade Stash)				*4
 S					Margoz	
 T	827						1411	56.32,20.1			Skull Rock|Margoz			n
 A	829	12	4	827			1411	56.32,20.1			Neeru Fireblade|Margoz			n
@@ -7009,7 +7009,7 @@ O	835	1					1411e	51.43,20.86;52.6,24.2;52.1,21;53.9,22.7;54,25.3;54,27.6			Kill
 O	835	2					1411e	51.34,20.19;51.6,22.8;51.4,19.6;53.2,24;53.7,22			Kill Dustwind Storm Witch x8			h
 N							1411e	51.34,20.19			Collect Dull Storm Orb			
 A	97281	11	7				1411e	51.34,20.19			A Simmering Storm|Dull Storm Orb			
-O	1525	2					1411e	52.23,24.54;52,25.9	SHAMAN		Get Reagent Pouch (Burning Blade Cultist)				5
+O	1525	2					1411e	52.23,24.54;52,25.9	SHAMAN		Get Reagent Pouch (Burning Blade Cultist)				*5
 S					Rezlak	Back to Rezlak by the road.
 T	835						1411	46.29,22.92			Securing the Lines|Rezlak			n
 T	97281						1411	46.29,22.92			A Simmering Storm|Rezlak			n
@@ -7038,14 +7038,14 @@ A	3084	1	1	788			1411	41.97,68.36	SHAMAN	Troll	Rune-Inscribed Tablet|Gornek			n
 A	3086	1	1	788			1411	41.97,68.36	MAGE	Troll	Glyphic Tablet|Gornek			n
 A	98575	1	1	788			1411	41.97,68.36	WARLOCK	Troll	Tainted Tablet|Gornek			n
 A	789	3	1	788			1411	41.97,68.36			Sting of the Scorpid|Gornek			n
-T	98575						1411	40.6,68.4	WARLOCK	Troll	Tainted Tablet|Nartok			n	1
-T	3083						1411	41.21,68.04	ROGUE	Troll	Encrypted Tablet|Rwag			n	1
+T	98575						1411	40.6,68.4	WARLOCK	Troll	Tainted Tablet|Nartok			n	*1
+T	3083						1411	41.21,68.04	ROGUE	Troll	Encrypted Tablet|Rwag			n	*1
 T	3065						1411	42.84,69.41	WARRIOR	Troll	Simple Tablet|Frang			n
 T	3082						1411	42.78,69.2	HUNTER	Troll	Etched Tablet|Jen'shan			n
 T	3085						1411	42.36,68.84	PRIEST	Troll	Hallowed Tablet|Ken'jai			n
 T	3084						1411	42.38,68.9	SHAMAN	Troll	Rune-Inscribed Tablet|Shikrik			n
 T	3086						1411	42.48,69.06	MAGE	Troll	Glyphic Tablet|Mai'ah			n
-T	97279						1411	40.44,68.01			Wayward Weapons|Kzan Thornslash			n	1
+T	97279						1411	40.44,68.01			Wayward Weapons|Kzan Thornslash			n	*1
 A	4402	3	1	788			1411	42.68,67.32			Galgar's Cactus Apple Surprise|Galgar			n
 S					Hana'zua	Hana'zua lies wounded at the foot of the hills north-west of the Den.
 A	790	5	1				1411	40.55,62.7			Sarkoth|Hana'zua			n
@@ -7086,9 +7086,9 @@ A	1516	4	4			1519,92466	1411	42.39,69.12			Call of Earth|Canaga Earthcaller			n
 S					Burning Blade Coven	
 N							1411e	45,56			Go to Burning Blade Coven			
 S					Thazz'ril's Pick	Inside the cave, go straight on at the first split, then right and follow the stream on your left to the waterfall: the pick glows by the water, behind a column of rock.
-O	6394	1					1411e	43.7,53.8			Get Thazz'ril's Pick (Thazz'ril's Pick)				3
+O	6394	1					1411e	43.7,53.8			Get Thazz'ril's Pick (Thazz'ril's Pick)				*3
 S					Yarrog Baneshadow	Inside the cave, keep to the right wall all the way round, over the stream: Yarrog Baneshadow waits at the end.
-O	794	1					1411e	42.71,52.95			Get Burning Blade Medallion (Yarrog Baneshadow)				2
+O	794	1					1411e	42.71,52.95			Get Burning Blade Medallion (Yarrog Baneshadow)				*2
 S			SHAMAN		Felstalker hooves	Felstalkers roam the slope below the cave, on the valley's north side.
 O	1516	1					1411e	42.52,53.5;42.9,53.2;44.1,54.8;44.6,52.8;45.4,55.5			Get Felstalker Hoof x2 (Felstalker)			h	3
 S					Zureetha Fargaze	Foreman Thazz'ril first, just east of the Den as you come down from the cave; then inside the Den (Gornek, your trainer, Ken'jai), and Zureetha Fargaze and Canaga Earthcaller at the entrance on the way out east to Ukor.
@@ -7293,7 +7293,7 @@ O	835	1					1411e	51.43,20.86;52.6,24.2;52.1,21;53.9,22.7;54,25.3;54,27.6			Kill
 O	835	2					1411e	51.34,20.19;51.6,22.8;51.4,19.6;53.2,24;53.7,22			Kill Dustwind Storm Witch x8			h
 N							1411e	51.34,20.19			Collect Dull Storm Orb			
 A	97281	11	7				1411e	51.34,20.19			A Simmering Storm|Dull Storm Orb			
-O	1525	2					1411e	52.23,24.54;52,25.9	SHAMAN		Get Reagent Pouch (Burning Blade Cultist)				5
+O	1525	2					1411e	52.23,24.54;52,25.9	SHAMAN		Get Reagent Pouch (Burning Blade Cultist)				*5
 S					Deathskip to Northern Durotar	Die to the mobs at 52.0,21.4 (Dustwind Storm Witch): a death there sends you to this graveyard. Release your spirit and take the Spirit Healer's resurrection.
 N							1411e	47.4,17.9			Death-skip to Northern Durotar			
 S					Rezlak	
@@ -7374,16 +7374,16 @@ A	97326	15	5	97249			1454	36.71,29.17			Rocks to Rests|Thra			n
 O	97326	1					w1:1454	2024,-4220.5;2024,-4228.5;2024.5,-4226;2010,-4236;1998.5,-4238;2008.5,-4235.5;1996.5,-4239.5;2016,-4246;1997.5,-4262.5;1970,-4241.5;1976,-4258.5;1975,-4268;1952,-4251;1951,-4262.5;1947.5,-4256.5;1973.5,-4292.5;1990,-4308.5;1978,-4306.5;1950,-4293;1949,-4292.5;1951.5,-4295;1968,-4316.5;1967.5,-4316.5;1967.5,-4317.5;1917.5,-4303;1917,-4303;1917.5,-4304;1965,-4338.5;1966,-4339.5;1965,-4339.5;1895.5,-4294;1896,-4295;1895,-4296;1914,-4351.5;1913.5,-4351.5;1899,-4341;1911,-4351.5;1893,-4339.5;1901,-4350			Get Smooth Boulder x8 (Smooth Boulder)			g
 T	97326						1454	38.95,27.86			Rocks to Rests|Thra			n
 S					Back to Durotar	
-N							1411e	53.1,9.4			Go to Skull Rock				4
+N							1411e	53.1,9.4			Go to Skull Rock				*4
 S					Skull Rock's mouth	
 N							1411e	55,10			Go to Skull Rock			
 S					Skull Rock	Burning Blade cultists hold the caves of Skull Rock; any of them drops a Searing Collar. Gazz'uz, a level 14 warlock, stands deep inside and drops the Eye of Burning Shadow. Careful: voidwalkers fight beside the Burning Blade cultists in Skull Rock and Gazz'uz (14) waits at the back with his own: pull one cultist at a time near the entrance for the collars. The Eye of Burning Shadow is optional: leave Gazz'uz unless you are 13 or have a friend.
 O	827	1					1411e	55.01,9.79;52,9.3;52.3,25.8;53.3,8.6;53.1,10.6;42.3,26.7;52.91,29.08			Get Searing Collar x6			h	4
 O	5726	1					1411e	55.01,9.79;52,9.3;53.3,8.6;53.1,10.6;42.3,26.7;54.7,9.2			Get Lieutenant's Insignia (Burning Blade Apprentice)			h	4
-N							1411e	52.61,8.82			Collect Eye of Burning Shadow				4
-A	832	12	4				1411e	52.61,8.82			Burning Shadows|Eye of Burning Shadow				4
+N							1411e	52.61,8.82			Collect Eye of Burning Shadow				*4
+A	832	12	4				1411e	52.61,8.82			Burning Shadows|Eye of Burning Shadow				*4
 S			WARLOCK		Tablet of Verga	The Burning Blade Stash stands in Skull Rock, among the cultists you just fought.
-O	1501	1					1411e	51.58,9.7			Get Tablet of Verga (Burning Blade Stash)				4
+O	1501	1					1411e	51.58,9.7			Get Tablet of Verga (Burning Blade Stash)				*4
 S					Margoz	
 T	827						1411	56.32,20.1			Skull Rock|Margoz			n
 A	829	12	4	827			1411	56.32,20.1			Neeru Fireblade|Margoz			n
@@ -7764,7 +7764,7 @@ T	97956						1420	67.06,50.93			Camping 101: Fishing|Clyde Kellen			n
 S					The Family Crypt	On the way north-west past Agamand Mills toward Leonid: enter the Family Crypt north of the mills. Clear the Wailing and Rotting Ancestors (9-11) on the way in, then defeat Captain Dargol (13) inside for his skull.
 O	408	1					1420e	55.16,29.96;52.3,26.4;51.8,29.9;54.3,29.3			Kill Wailing Ancestor x8			h	20
 O	408	2					1420e	54.36,29.2;52.2,26.4;53.9,30.5;51.7,32.1;50.3,29			Kill Rotting Ancestor x8			h
-O	408	3					1420e	52.81,26.35			Get Dargol's Skull (Captain Dargol)				20
+O	408	3					1420e	52.81,26.35			Get Dargol's Skull (Captain Dargol)				*20
 S					Leonid Barthalomew the Revered	North-west from Brill past Agamand Mills to the Whispering Forest. Leonid stands just north of Hilda the Breaker's camp. Hilda the Breaker and Ephram Barbaro camp at the forest's edge just south of Leonid. Every class can take both quests once A Righteous Cause is handed in (level 10). They send you into the cellar under Shadowvale, the next stop.
 T	96899						1420	21.96,44.78			Bandarion Keep|Leonid Barthalomew the Revered			n
 A	96896	12	10	96899			1420	21.96,44.78			A Righteous Cause|Leonid Barthalomew the Revered			n
@@ -7779,8 +7779,8 @@ O	91285	1					1420e	25.58,45.04;14.6,55.4;17.3,56.4;18.1,59.4;13.3,58.2;26.97,45
 O	91285	2					1420e	25.55,44.87;14.7,54.7;16.6,51.9;18.5,50.9;20,61.4;26.2,45.1;17.97,60.06			Kill Vile Fin Seer x8			h
 S					Shadowvale	Shadowvale is the hollow at the west edge of the glades, south-west of the Whispering Forest. Go down into the big basement under the ruined house (only a floor and a few pillars left, not the two-storey house): the bottles lie on its floor among the Shadowvale Lurchers and Mystics.
 N							1420e	12.9,65.7			Go to the basement under the ruined house			
-O	95314	1					w0:1420	1835.5,2499;2045,2646;1819,2639.5;1861.5,2647.5;1836,2634.5;1973,2611;1884.5,2618.5;1834,2524.5;1859.5,2533.5;2013.5,2599;1790,2610.5;1941.5,2600.5;2052.5,2602;1813,2579.5;1874,2561.5;1727,2575			Get Bottle of Whispering Elixir x8 (Bottle)			g	18
-O	99153	1					1420e	9.68,69.42			Get Glowing Crystal Fragment (Glowing Crystal Fragment)				18
+O	95314	1					w0:1420	1835.5,2499;2045,2646;1819,2639.5;1861.5,2647.5;1836,2634.5;1973,2611;1884.5,2618.5;1834,2524.5;1859.5,2533.5;2013.5,2599;1790,2610.5;1941.5,2600.5;2052.5,2602;1813,2579.5;1874,2561.5;1727,2575			Get Bottle of Whispering Elixir x8 (Bottle)			g	*18
+O	99153	1					1420e	9.68,69.42			Get Glowing Crystal Fragment (Glowing Crystal Fragment)				*18
 O	99152	1					1420e	9.84,69.7;9.9,66.2;12.4,65.4;9.3,61.1;9.5,64.1;14,65.1;9.8,68.5			Get Faintly Glowing Bone x6				18
 S					Hilda the Breaker and Ephram Barbaro	Back up to the forest's edge south of the keep's gate: Hilda the Breaker and Ephram Barbaro take the bones and the crystal.
 T	99153						1420	20.11,46.6			The One That Got Away|Ephram Barbaro			n
@@ -8435,7 +8435,7 @@ A	1803	30	30	1801			1458	75.96,37.43			Tome of the Cabal|Jorah Annison			n
 S					Moldy Tome	The tome is a small grey-blue book lying in the sand of a murloc camp on the shore south-west of Southshore, near the water's edge. Six or seven murlocs guard it and more lurk underwater: they come in groups, so Fear one and keep your voidwalker on the rest. Walk down to the water to click it; from the hillside the crates block the cursor.
 O	1803	1					1424e	27.81,72.79;27.67,72.71;27.95,72.86			Get Moldy Tome (Tome of the Cabal)			
 S					Tattered Manuscript	The centaur cave opens in the cliffs north of Freewind Post. Inside, keep right at each fork, cross the pool by the small waterfall, and open the small dark box against the wall beside a larger chest: the larger one is the wrong one. You can open it only while on the quest. The centaurs respawn behind you on the way out.
-O	1803	2					1441e	43.44,32.61			Get Tattered Manuscript (Damaged Chest)				40
+O	1803	2					1441e	43.44,32.61			Get Tattered Manuscript (Damaged Chest)				*40
 S					Back to Jorah Annison	Jorah Annison pieces the tome together and gives you the Reconstructed Tome: keep it, Strahad Farsan takes it with the rods.
 T	1803						1458	76.07,37.52			Tome of the Cabal|Jorah Annison			n
 A	1805	30	30	1803			1458	75.96,37.43			Tome of the Cabal|Jorah Annison			n
@@ -8543,7 +8543,7 @@ T	1506						1454	48.29,45.5			Gan'rul's Summons|Gan'rul Bloodeye			n
 A	1501	11	10			1473	1454	48.25,45.34			Creature of the Void|Gan'rul Bloodeye			n
 S				Orc,Troll	Skull Rock	Skull Rock is the cave in the cliffs just east of Orgrimmar's gate. Inside, take the right-hand ramp up and follow it to the top: the Burning Blade Stash sits on that upper ledge, which cannot be reached from the lower floor. The cave is packed with Burning Blade Apprentices and Fanatics (level 9-11, many with voidwalkers) that respawn quickly, and Gazz'uz, a level 14 Burning Blade warlock, stands near the stash. Old notes call him elite; Forever's data lists him as normal. At 10 it is hard alone: pull one pack at a time and Fear the extra, wait for 11, or go with a friend. The stash always holds the tablet.
 N		11									Reach level 11			
-O	1501	1					1411e	51.58,9.7			Get Tablet of Verga (Burning Blade Stash)				4
+O	1501	1					1411e	51.58,9.7			Get Tablet of Verga (Burning Blade Stash)				*4
 S				Orc,Troll	The Binding (Orgrimmar)	Back to Gan'rul Bloodeye. He hands you the Glyphs of Summoning: take them across the Cleft of Shadow to Neeru Fireblade's tent, stand on the purple circle on its floor and use them. The voidwalker (level 10, not elite) hits hard at 30% health and leaves after three minutes, so start at once: Curse of Agony, Corruption and Immolate, send your imp in, and Fear it when you need a breather. If it beats you or leaves, the glyphs are not used up: use them again on the circle. Keep the glyphs: Gan'rul Bloodeye takes them back.
 T	1501						1454	48.29,45.5			Creature of the Void|Gan'rul Bloodeye			n
 A	1504	11	10	1501			1454	48.25,45.34			The Binding|Gan'rul Bloodeye			n
@@ -8620,7 +8620,7 @@ A	6001	10	10	5931			1457	35.37,8.4			Body and Heart|Mathrengyl Bearwalker			n
 S				NightElf	The Moonkin Stone	The Moonkin Stone stands inside the nearest moonkin cave east of Auberdine: the northern of two small rock-pile caves where the Auberdine road meets the main north-south road. Moonkin (level 11-13) stand outside, and the cave is empty. The Cenarion Moondust calls Lunaclaw (level 12-13), who stays three minutes, and the talk with her spirit afterwards, asking for the strength of her body and heart, is the credit. Another druid's Lunaclaw gives you the spirit too.
 N		12									Reach level 12			
 N											Fly to Auberdine			
-N							1439e	43.5,46			Use Cenarion Moondust				36
+N							1439e	43.5,46			Use Cenarion Moondust				*36
 O	6001	1					1439	43.47,46.16;43,45.9			Talk to Lunaclaw Spirit			n	36
 S				NightElf	Body and Heart	Fly back to Rut'theran Village and take the portal up to Mathrengyl Bearwalker.
 N											Fly to Rut'theran Village			
@@ -8714,10 +8714,10 @@ T	98341						1450	43.97,73.39		Skyborne	The Great Windborne Cat Spirit|Avatar of
 A	98404	20	20	98341		98342,98396	1450	43.97,73.39		Skyborne	The Great Windborne Cat Spirit|Avatar of Saeyleenan			n
 N							1450	72,62.1			Click the entrance statue for stealth before entering			
 O	98342	1					1450e	72.4,66;72.29,65.69;72.37,66		Tauren	Get Relic of the Fang (Relic of the Fang)			
-O	98342	2					1450e	75.2,67.2		Tauren	Get Relic of the Claw (Relic of the Claw)				54
+O	98342	2					1450e	75.2,67.2		Tauren	Get Relic of the Claw (Relic of the Claw)				*54
 O	98342	3					1450e	74.4,65.4;74.3,65.44;74.49,65.17		Tauren	Get Relic of the Silent Shadow (Relic of the Silent Shadow)			
 O	98404	1					1450e	72.4,66;72.29,65.69;72.37,66		Skyborne	Get Relic of the Fang (Relic of the Fang)			
-O	98404	2					1450e	75.2,67.2		Skyborne	Get Relic of the Claw (Relic of the Claw)				54
+O	98404	2					1450e	75.2,67.2		Skyborne	Get Relic of the Claw (Relic of the Claw)				*54
 O	98404	3					1450e	74.4,65.4;74.3,65.44;74.49,65.17		Skyborne	Get Relic of the Silent Shadow (Relic of the Silent Shadow)			
 T	98342						1450e	54.5,75		Tauren	The Great Cat Spirit|Great Cat Spirit			n
 A	98739	20	20	98342		98731,98738	1450e	54.5,75		Tauren	Blessings of the Great Cat Spirit|Great Cat Spirit			n
@@ -9094,15 +9094,15 @@ O	7630	1					1454e	55.9,62.7			Get Arcanite Bar x3
 T	7630						1428e	12.44,31.63			Arcanite|Gorzeeki Wildeyes			n
 S					Lord Banehollow	Jaedenar lies just south of Bloodvenom Post in western Felwood, west of the road; of its two caves, Shadow Hold is the northern one, further up the hill. A Shadowy Potion makes the Shadow Council there treat you as one of their own for 20 minutes (Taint of Shadow), and Lord Banehollow talks only while it lasts. The oozes in the red pool and the succubus Rakaiah beyond them still attack. Banehollow, a great winged dreadlord, is at the back: past the second, red pool, up the ramp and across two bridges.
 N							1448e	35.4,58.6			Use Shadowy Potion			
-T	7623						1448e	35.9,44.4			Lord Banehollow|Lord Banehollow			n	47
-A	7624	58	60	7623			1448e	35.93,44.42			Ulathek the Traitor|Lord Banehollow			n	47
+T	7623						1448e	35.9,44.4			Lord Banehollow|Lord Banehollow			n	*47
+A	7624	58	60	7623			1448e	35.93,44.42			Ulathek the Traitor|Lord Banehollow			n	*47
 S					Ulathek the Traitor	Ulathek waits inside Shadow Hold, in a small side room up a bridge you passed on the way down. Speak to him and he and four guards attack (all level 57, none elite): let your voidwalker hold the guards and burn Ulathek, sacrificing it if you must. Or click off your Taint of Shadow aura to start the fight, kill Ulathek, then drink another potion: the guards stop at once. Take his heart back to Lord Banehollow with a potion active.
-N							1448e	40.76,48.42			Kill Ulathek				47
-O	7624	1					1448e	40.76,48.42			Get The Traitor's Heart (Ulathek)				47
-T	7624						1448e	35.9,44.4			Ulathek the Traitor|Lord Banehollow			n	47
-A	7625	60	60	7624			1448e	35.93,44.42			Xorothian Stardust|Lord Banehollow			n	47
+N							1448e	40.76,48.42			Kill Ulathek				*47
+O	7624	1					1448e	40.76,48.42			Get The Traitor's Heart (Ulathek)				*47
+T	7624						1448e	35.9,44.4			Ulathek the Traitor|Lord Banehollow			n	*47
+A	7625	60	60	7624			1448e	35.93,44.42			Xorothian Stardust|Lord Banehollow			n	*47
 S					Xorothian Stardust	Ur'dan, beside Lord Banehollow deep inside Shadow Hold, sells the Xorothian Stardust for 150 gold. He deals with you only while a Shadowy Potion is active.
-C	7625		1				1448e	36.18,44.46			Buy Xorothian Stardust|Ur'dan		18687	n	47
+C	7625		1				1448e	36.18,44.46			Buy Xorothian Stardust|Ur'dan		18687	n	*47
 S					Imp Delivery	Back to Gorzeeki Wildeyes with the Xorothian Stardust (buy it from Ur'dan beside Lord Banehollow in Felwood if you haven't yet); with the Arcanite also done he gives you the Imp in a Jar for the Scholomance. Put a group of five together now: a party, not a raid group.
 T	7625						1428e	12.44,31.63			Xorothian Stardust|Gorzeeki Wildeyes			n
 A	7629	60	60	7625			1428e	12.44,31.63			Imp Delivery|Gorzeeki Wildeyes			n
@@ -9350,33 +9350,33 @@ A	865	18	13				w1:1413	-929,-3697			Raptor Horns|Mebok Mizzyrix			n
 O	865	1					w1:1413	-2069,-3151;-1892.5,-3033.5;-1887,-2512.5;-1848.5,-2745.5;-1784,-2250;-1767.5,-3286			Get Intact Raptor Horn x5 (Sunscale Scytheclaw)			r
 T	865						w1:1413	-929,-3697			Raptor Horns|Mebok Mizzyrix			n
 S					Pick up: Thunder Bluff	
-A	962	18	14				w1:1456	-995.5,278.5			Serpentbloom|Apothecary Zamah			n	71
+A	962	18	14				w1:1456	-995.5,278.5			Serpentbloom|Apothecary Zamah			n	*71
 S					Pick up: The Barrens	
 A	1489	16	10	880			w1:1413	-545,-2673			Hamuul Runetotem|Tonga Runetotem			n
-A	1486	17	13				w1:1413	-797,-2037.5			Deviate Hides|Nalpak			n	10
+A	1486	17	13				w1:1413	-797,-2037.5			Deviate Hides|Nalpak			n	*10
 A	959	18	14				w1:1413	-928.5,-3770			Trouble at the Docks|Crane Operator Bigglefuzz			n
 A	1491	18	13	865			w1:1413	-929,-3697			Smart Drinks|Mebok Mizzyrix			n
-A	1487	21	15				w1:1413	-802,-2039.5			Deviate Eradication|Ebru			n	10
+A	1487	21	15				w1:1413	-802,-2039.5			Deviate Eradication|Ebru			n	*10
 S					Wailing Caverns	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
 N											If it drops, use Glowing Shard to start The Glowing Shard	
-O	1486	1					1413	46.6,35.7			Get Deviate Hide x20 (Deviate Coiler)				63
-O	959	1					1413	46.6,35.7			Get 99-Year-Old Port (Mad Magglish)				63
-O	962	1					w1:1413	-792.5,-2089;-790,-2090;-732,-2129.5;-733.5,-2059.5;-717,-2105.5;-772.5,-2008;-711.5,-2058.5;-711.5,-2200.5;-672.5,-2006;-664.5,-2180.5;-674.5,-2202.5;-705.5,-2249;-651,-1998;-637.5,-2190.5;-725,-2271.5;-684.5,-2251;-599,-2130.5;-597,-2129.5;-599.5,-2044.5;-611.5,-2189.5;-597,-2028.5;-698,-2291.5;-570,-2058.5;-583.5,-2190.5;-671,-2302;-597,-2241;-564.5,-2206.5;-577,-2250;-695.5,-2347.5;-698,-2352.5;-651.5,-2350.5;-651,-2352.5;-597,-2312;-542.5,-2247;-542.5,-2251;-617,-2342.5;-570,-2312;-566.5,-2327;-590,-2383			Get Serpentbloom x10 (Serpentbloom)			g	63
-O	1491	1					1413	46.6,35.7			Get Wailing Essence x6 (Devouring Ectoplasm)				63
-O	1487	1					1413	46.6,35.7			Kill Deviate Ravager x7				63
-O	1487	2					1413	46.6,35.7			Kill Deviate Viper x7				63
-O	1487	3					1413	46.6,35.7			Kill Deviate Shambler x7				63
-O	1487	4					1413	46.6,35.7			Kill Deviate Dreadfang x7				63
-O	6981	1					1413	46.6,35.7			Talk to Sputtervalve				63
+O	1486	1					1413	46.6,35.7			Get Deviate Hide x20 (Deviate Coiler)				*63
+O	959	1					1413	46.6,35.7			Get 99-Year-Old Port (Mad Magglish)				*63
+O	962	1					w1:1413	-792.5,-2089;-790,-2090;-732,-2129.5;-733.5,-2059.5;-717,-2105.5;-772.5,-2008;-711.5,-2058.5;-711.5,-2200.5;-672.5,-2006;-664.5,-2180.5;-674.5,-2202.5;-705.5,-2249;-651,-1998;-637.5,-2190.5;-725,-2271.5;-684.5,-2251;-599,-2130.5;-597,-2129.5;-599.5,-2044.5;-611.5,-2189.5;-597,-2028.5;-698,-2291.5;-570,-2058.5;-583.5,-2190.5;-671,-2302;-597,-2241;-564.5,-2206.5;-577,-2250;-695.5,-2347.5;-698,-2352.5;-651.5,-2350.5;-651,-2352.5;-597,-2312;-542.5,-2247;-542.5,-2251;-617,-2342.5;-570,-2312;-566.5,-2327;-590,-2383			Get Serpentbloom x10 (Serpentbloom)			g	*63
+O	1491	1					1413	46.6,35.7			Get Wailing Essence x6 (Devouring Ectoplasm)				*63
+O	1487	1					1413	46.6,35.7			Kill Deviate Ravager x7				*63
+O	1487	2					1413	46.6,35.7			Kill Deviate Viper x7				*63
+O	1487	3					1413	46.6,35.7			Kill Deviate Shambler x7				*63
+O	1487	4					1413	46.6,35.7			Kill Deviate Dreadfang x7				*63
+O	6981	1					1413	46.6,35.7			Talk to Sputtervalve				*63
 S					Hand in: The Barrens	
-T	1486						w1:1413	-797,-2037.5			Deviate Hides|Nalpak			n	10
+T	1486						w1:1413	-797,-2037.5			Deviate Hides|Nalpak			n	*10
 T	959						w1:1413	-928.5,-3770			Trouble at the Docks|Crane Operator Bigglefuzz			n
 T	1491						w1:1413	-929,-3697			Smart Drinks|Mebok Mizzyrix			n
-T	1487						w1:1413	-802,-2039.5			Deviate Eradication|Ebru			n	10
+T	1487						w1:1413	-802,-2039.5			Deviate Eradication|Ebru			n	*10
 T	6981						w1:1413	-602,-2259.5			The Glowing Shard|Falla Sagewind			n
 S					Hand in: Thunder Bluff	
 T	1489						w1:1456	-1048.5,-304			Hamuul Runetotem|Arch Druid Hamuul Runetotem			n
-T	962						w1:1456	-995.5,278.5			Serpentbloom|Apothecary Zamah			n	71
+T	962						w1:1456	-995.5,278.5			Serpentbloom|Apothecary Zamah			n	*71
 S					Pick up: Thunder Bluff	
 A	1490	16	10	1489			w1:1456	-1048.5,-304			Nara Wildmane|Arch Druid Hamuul Runetotem			n
 S					Hand in: Thunder Bluff	
@@ -9384,10 +9384,10 @@ T	1490						w1:1456	-1070,-273			Nara Wildmane|Nara Wildmane			n
 S					Pick up: Thunder Bluff	
 A	914	22	10	1490			w1:1456	-1070,-273			Leaders of the Fang|Nara Wildmane			n
 S					Wailing Caverns	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-O	914	1					1413	46.6,35.7			Get Gem of Cobrahn (Lord Cobrahn)				63
-O	914	2					1413	46.6,35.7			Get Gem of Anacondra (Lady Anacondra)				63
-O	914	3					1413	46.6,35.7			Get Gem of Pythas (Lord Pythas)				63
-O	914	4					1413	46.6,35.7			Get Gem of Serpentis (Lord Serpentis)				63
+O	914	1					1413	46.6,35.7			Get Gem of Cobrahn (Lord Cobrahn)				*63
+O	914	2					1413	46.6,35.7			Get Gem of Anacondra (Lady Anacondra)				*63
+O	914	3					1413	46.6,35.7			Get Gem of Pythas (Lord Pythas)				*63
+O	914	4					1413	46.6,35.7			Get Gem of Serpentis (Lord Serpentis)				*63
 S					Hand in: Thunder Bluff	
 T	914						w1:1456	-1070,-273			Leaders of the Fang|Nara Wildmane			n]==] }
 G["dungeon/ruins-of-lordaeron"] = { t = "Ruins of Lordaeron", a = 21, b = 22, cat = "Dungeon", q = ",356,447,450,451,92401,92421,92422,95204,95216,97288,97289,97290,97291,97292,99156,", s = [==[
@@ -9457,9 +9457,9 @@ T	97292						w0:1458	1434.5,405			Unending Torment|Master Apothecary Faranell			
 G["dungeon/shadowfang-keep"] = { t = "Shadowfang Keep", a = 23, b = 27, cat = "Dungeon", q = ",1013,1014,1098,78261,91858,91859,91860,91861,91862,95034,95036,96204,", s = [==[
 S					First: Diplomatic Incident	Opens the way to a quest for Shadowfang Keep.
 A	91858	22	18				w0:1420	2492,2035	PALADIN	Scourge	Diplomatic Incident|Danitha Morr			n
-T	91858						w0:1421	516,1627	PALADIN	Scourge	Diplomatic Incident|Trevan Rol			n	60
+T	91858						w0:1421	516,1627	PALADIN	Scourge	Diplomatic Incident|Trevan Rol			n	*60
 S					First: A Curious Pair	Opens the way to a quest for Shadowfang Keep.
-A	91859	22	18	91858			w0:1421	516,1627	PALADIN	Scourge	A Curious Pair|Trevan Rol			n	60
+A	91859	22	18	91858			w0:1421	516,1627	PALADIN	Scourge	A Curious Pair|Trevan Rol			n	*60
 T	91859						w0:1421	494,1526	PALADIN	Scourge	A Curious Pair|Deathguard Baldren			n
 S					First: A Grim Fate	Opens the way to a quest for Shadowfang Keep.
 A	91860	22	18	91859			w0:1421	494,1526	PALADIN	Scourge	A Grim Fate|Deathguard Baldren			n
@@ -9476,17 +9476,17 @@ S					First: The Windshaper's Wrath	Opens the way to a quest for Shadowfang Keep
 A	96204	22	18	91862			w0:1421	1015,697	PALADIN	Scourge	The Windshaper's Wrath|Lumina Windsinger	x		n
 O	96204	1					w0:1421	1015,697	PALADIN	Scourge	Talk to Lumina Windsinger			
 O	96204	2							PALADIN	Scourge	Finish The Windshaper's Wrath			
-T	96204						w0:1421	519,1627	PALADIN	Scourge	The Windshaper's Wrath|Lumina Windsinger			n	60
+T	96204						w0:1421	519,1627	PALADIN	Scourge	The Windshaper's Wrath|Lumina Windsinger			n	*60
 S					First: The Debt	Opens the way to a quest for Shadowfang Keep.
-A	95034	24	18	96204			w0:1421	519,1627	PALADIN	Scourge	The Debt|Lumina Windsinger			n	60
-O	95034	1					w0:1421	519,1627	PALADIN	Scourge	Talk to Lumina Windsinger				60
-T	95034						w0:1421	519,1627	PALADIN	Scourge	The Debt|Lumina Windsinger			n	60
+A	95034	24	18	96204			w0:1421	519,1627	PALADIN	Scourge	The Debt|Lumina Windsinger			n	*60
+O	95034	1					w0:1421	519,1627	PALADIN	Scourge	Talk to Lumina Windsinger				*60
+T	95034						w0:1421	519,1627	PALADIN	Scourge	The Debt|Lumina Windsinger			n	*60
 S					Pick up: Undercity	
 A	1013	26	16				w0:1458	1529.5,357.5			The Book of Ur|Keeper Bel'dugur			n
 S					Pick up: Silverpine Forest	
 A	78261	23	1				w0:1421	-321,1471	ROGUE	Orc,Scourge,Troll,Skyborne	The Horn of Xelthos|Dead Drop			
-A	1098	25	18				w0:1421	522.5,1626.5			Deathstalkers in Shadowfang|High Executor Hadrec			n	60
-A	95036	25	20	95034			w0:1421	519,1627	PALADIN	Scourge	A Moon-Kissed Blade|Lumina Windsinger			n	60
+A	1098	25	18				w0:1421	522.5,1626.5			Deathstalkers in Shadowfang|High Executor Hadrec			n	*60
+A	95036	25	20	95034			w0:1421	519,1627	PALADIN	Scourge	A Moon-Kissed Blade|Lumina Windsinger			n	*60
 A	1014	27	18				w0:1421	552,1593.5			Arugal Must Die|Dalar Dawnweaver			n
 S					Shadowfang Keep	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
 O	78261	1					1421	44.8,67.8	ROGUE	Orc,Scourge,Troll,Skyborne	Get Horn of Xelthos			
@@ -9499,7 +9499,7 @@ O	1014	1					1421	44.8,67.8			Get Head of Arugal (Archmage Arugal)
 T	1098						1421	44.8,67.8			Deathstalkers in Shadowfang|Deathstalker Vincent			n
 S					Hand in: Silverpine Forest	
 T	78261						w0:1421	-321,1471	ROGUE	Orc,Scourge,Troll,Skyborne	The Horn of Xelthos|Dead Drop			
-T	95036						w0:1421	516,1627	PALADIN	Scourge	A Moon-Kissed Blade|Trevan Rol			n	60
+T	95036						w0:1421	516,1627	PALADIN	Scourge	A Moon-Kissed Blade|Trevan Rol			n	*60
 T	1014						w0:1421	552,1593.5			Arugal Must Die|Dalar Dawnweaver			n
 S					Hand in: Undercity	
 T	1013						w0:1458	1529.5,357.5			The Book of Ur|Keeper Bel'dugur			n]==] }
@@ -9586,25 +9586,25 @@ G["dungeon/gnomeregan"] = { t = "Gnomeregan", a = 30, b = 35, cat = "Dungeon", q
 S					Pick up: Orgrimmar	
 A	2841	35	25				w1:1454	2036,-4746.5			Rig Wars|Nogg			n
 S					Gnomeregan	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-A	2904	30	20				1426	22,38.7			A Fine Mess|Kernobee			n	27
-A	2951	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-A	4601	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-A	4602	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
+A	2904	30	20				1426	22,38.7			A Fine Mess|Kernobee			n	*27
+A	2951	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+A	4601	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+A	4602	30	25				1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
 N											If it drops, use Grime-Encrusted Ring to start Grime-Encrusted Ring	
-O	2904	1					1426	22,38.7			Finish A Fine Mess				27
-O	2951	1					1426	22,38.7			Get Grime-Encrusted Object (Caverndeep Burrower)				27
-O	2951	2					1426	22,38.7			Talk to 				27
-O	4601	1					1426	22,38.7			Get Grime-Encrusted Object (Caverndeep Burrower)				27
-O	4601	2					1426	22,38.7			Talk to 				27
-O	4602	1					1426	22,38.7			Get Grime-Encrusted Object (Caverndeep Burrower)				27
-O	4602	2					1426	22,38.7			Talk to 				27
-O	2945	1					1426	22,38.7			Talk to 				27
-O	2841	1					1426	22,38.7			Get Rig Blueprints (Thermaplugg's Safe)				27
-O	2841	2					1426	22,38.7			Get Thermaplugg's Safe Combination (Mekgineer Thermaplugg)				27
-T	2951						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-T	4601						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-T	4602						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-T	2945						1426	22,38.7			Grime-Encrusted Ring|The Sparklematic 5200				27
+O	2904	1					1426	22,38.7			Finish A Fine Mess				*27
+O	2951	1					1426	22,38.7			Get Grime-Encrusted Object (Caverndeep Burrower)				*27
+O	2951	2					1426	22,38.7			Talk to 				*27
+O	4601	1					1426	22,38.7			Get Grime-Encrusted Object (Caverndeep Burrower)				*27
+O	4601	2					1426	22,38.7			Talk to 				*27
+O	4602	1					1426	22,38.7			Get Grime-Encrusted Object (Caverndeep Burrower)				*27
+O	4602	2					1426	22,38.7			Talk to 				*27
+O	2945	1					1426	22,38.7			Talk to 				*27
+O	2841	1					1426	22,38.7			Get Rig Blueprints (Thermaplugg's Safe)				*27
+O	2841	2					1426	22,38.7			Get Thermaplugg's Safe Combination (Mekgineer Thermaplugg)				*27
+T	2951						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+T	4601						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+T	4602						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+T	2945						1426	22,38.7			Grime-Encrusted Ring|The Sparklematic 5200				*27
 S					Hand in: Stranglethorn Vale	
 T	2904						w0:1434	-14465,459.5			A Fine Mess|Scooty			n
 S					Hand in: Orgrimmar	
@@ -9612,13 +9612,13 @@ T	2841						w1:1454	2036,-4746.5			Rig Wars|Nogg			n
 S					Pick up: Orgrimmar	
 A	2842	35	20		2841		w1:1454	2036.5,-4739.5			Chief Engineer Scooty|Sovik			n
 S					Gnomeregan	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-A	2952	30	25	2951,4601,4602			1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-A	4605	30	25	2951,4601,4602			1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-A	4606	30	25	2951,4601,4602			1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-A	2949	34	28	2945			1426	22,38.7			Return of the Ring|The Sparklematic 5200				27
-T	2952						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-T	4605						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
-T	4606						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				27
+A	2952	30	25	2951,4601,4602			1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+A	4605	30	25	2951,4601,4602			1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+A	4606	30	25	2951,4601,4602			1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+A	2949	34	28	2945			1426	22,38.7			Return of the Ring|The Sparklematic 5200				*27
+T	2952						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+T	4605						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
+T	4606						1426	22,38.7			The Sparklematic 5200!|The Sparklematic 5200				*27
 S					Hand in: Stranglethorn Vale	
 T	2842						w0:1434	-14465,459.5			Chief Engineer Scooty|Scooty			n
 S					Hand in: Orgrimmar	
@@ -9628,9 +9628,9 @@ A	2843	35	20	2842			w0:1434	-14465,459.5			Gnomer-gooooone!|Scooty			n
 S					Pick up: Orgrimmar	
 A	2950	35	28	2949			w1:1454	2036,-4746.5			Nogg's Ring Redo|Nogg			n
 S					Gnomeregan	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-O	2843	1					1426	22,38.7			Talk to Scooty				27
-O	2950	1					1426	22,38.7			Get Silver Bar (Tattered Chest)				27
-O	2950	2					1426	22,38.7			Get Moss Agate (Tink Sprocketwhistle)				27
+O	2843	1					1426	22,38.7			Talk to Scooty				*27
+O	2950	1					1426	22,38.7			Get Silver Bar (Tattered Chest)				*27
+O	2950	2					1426	22,38.7			Get Moss Agate (Tink Sprocketwhistle)				*27
 S					Hand in: Stranglethorn Vale	
 T	2843						w0:1434	-14465,459.5			Gnomer-gooooone!|Scooty			n
 S					Hand in: Orgrimmar	
@@ -9685,7 +9685,7 @@ O	1149	1					w0:1436	-9889.5,338.5			Talk to "Auntie" Bernice Stonefield
 T	1149						w1:1441	-5183.5,-2807			Test of Faith|Dorn Plainstalker			n
 S					First: Test of Endurance	Opens the way to a quest for Scarlet Monastery.
 A	1150	30	25	1149			w1:1441	-5183.5,-2807			Test of Endurance|Dorn Plainstalker			n
-O	1150	1					w1:1441	-5603.5,-1603.5;-5591.5,-1612.5;-5591.5,-1577.5			Get Grenka's Claw (Grenka Bloodscreech)			h	39
+O	1150	1					w1:1441	-5603.5,-1603.5;-5591.5,-1612.5;-5591.5,-1577.5			Get Grenka's Claw (Grenka Bloodscreech)			h	*39
 T	1150						w1:1441	-5183.5,-2807			Test of Endurance|Dorn Plainstalker			n
 S					First: Test of Strength	Opens the way to a quest for Scarlet Monastery.
 A	1151	30	25	1150			w1:1441	-5183.5,-2807			Test of Strength|Dorn Plainstalker			n
@@ -9696,7 +9696,7 @@ A	1152	30	26	1151			w1:1441	-5183.5,-2807			Test of Lore|Dorn Plainstalker			n
 T	1152						w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
 S					First: Test of Lore	Opens the way to a quest for Scarlet Monastery.
 A	1154	30	26	1152			w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
-O	1154	1					w1:1440	1814.5,-2658			Get Legacy of the Aspects (The Legacy of the Aspects)				69
+O	1154	1					w1:1440	1814.5,-2658			Get Legacy of the Aspects (The Legacy of the Aspects)				*69
 T	1154						w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
 S					First: Test of Lore	Opens the way to a quest for Scarlet Monastery.
 A	6627	30	26	1154			w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
@@ -9706,7 +9706,7 @@ S					First: Test of Lore	Opens the way to a quest for Scarlet Monastery.
 A	1159	30	26	6627			w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
 T	1159						w0:1458	1459,318.5			Test of Lore|Parqual Fintallas			n
 S					First: Journey to the Marsh	Opens the way to a quest for Scarlet Monastery.
-A	1947	38	30				w1:1456	-948.5,248.5	MAGE	Orc,Scourge,Troll	Journey to the Marsh|Ursyn Ghull			n	71
+A	1947	38	30				w1:1456	-948.5,248.5	MAGE	Orc,Scourge,Troll	Journey to the Marsh|Ursyn Ghull			n	*71
 T	1947						w1:1445	-4031.5,-3393	MAGE	Orc,Scourge,Troll	Journey to the Marsh|Tabetha			n
 S					First: Hidden Secrets	Opens the way to a quest for Scarlet Monastery.
 A	1949	38	30	1947			w1:1445	-4031.5,-3393	MAGE	Orc,Scourge,Troll	Hidden Secrets|Tabetha			n
@@ -10192,7 +10192,7 @@ O	3527	2									Get Second Mosh'aru Tablet (Hydromancer Velratha)
 T	3527						w1:1446	-6903.5,-4841			The Prophecy of Mosh'aru|Yeh'kinya			n
 S					First: The Ancient Egg	Opens the way to a quest for Sunken Temple.
 A	4787	50	40	3527			w1:1446	-6903.5,-4841			The Ancient Egg|Yeh'kinya			n
-O	4787	1					w0:1417	-762,-3793.5;-761,-3792			Get Ancient Egg (Ancient Egg)				59
+O	4787	1					w0:1417	-762,-3793.5;-761,-3792			Get Ancient Egg (Ancient Egg)				*59
 T	4787						w1:1446	-6903.5,-4841			The Ancient Egg|Yeh'kinya			n
 S					First: Larion and Muigin	Opens the way to a quest for Sunken Temple.
 A	4145	52	47				w1:1441	-6182,-1151.5			Larion and Muigin|Larion			n
@@ -10487,7 +10487,7 @@ A	97197	55	46				w1:1412	-658,427			Fragment of the Firelands|Alaana Stormwalker
 S					Pick up: Badlands	
 A	4063	58	52	4062			w0:1418	-6633.5,-2724.5			The Rise of the Machines|Lotwil Veriatus			n
 S					Pick up: Burning Steppes	
-A	3801	52	48				w0:1428	-7596,-1115			Dark Iron Legacy|Franclorn Forgewright			n	61
+A	3801	52	48				w0:1428	-7596,-1115			Dark Iron Legacy|Franclorn Forgewright			n	*61
 S					Pick up: Tanaris	
 A	4324	53	48				w1:1446	-6979.5,-4844.5			Yuka Screwspigot|Yorba Screwspigot			n
 S					Pick up: Undercity	
@@ -10550,13 +10550,13 @@ T	4134						w0:1427	-6681.5,-2151.5			Lost Thunderbrew Recipe|Shadowmage Vivian 
 T	3907						w0:1427	-6690,-2162			Disharmony of Fire|Thunderheart			n
 T	82062						w0:1427	-7418,-1315.5;-7406,-1321			Ever After|Rugged Traveler			n
 S					Hand in: Burning Steppes	
-T	3801						w0:1428	-7596,-1115			Dark Iron Legacy|Franclorn Forgewright			n	61
+T	3801						w0:1428	-7596,-1115			Dark Iron Legacy|Franclorn Forgewright			n	*61
 S					Hand in: Orgrimmar	
 T	4001						w1:1454	1920,-4125.5			What Is Going On?|Thrall			n
 S					Hand in: Riverglades	
 T	4024						w0:2548	-7647.5,-3052			A Taste of Flame|Cyrus Therepentous			n
 S					Pick up: Burning Steppes	
-A	3802	52	48	3801			w0:1428	-7596,-1115			Dark Iron Legacy|Franclorn Forgewright			n	61
+A	3802	52	48	3801			w0:1428	-7596,-1115			Dark Iron Legacy|Franclorn Forgewright			n	*61
 S					Pick up: Orgrimmar	
 A	4002	54	48	4001			w1:1454	1920,-4125.5			The Eastern Kingdom|Thrall			n
 S					Pick up: Searing Gorge	
@@ -10623,12 +10623,12 @@ A	86797	53	47		86777,86792		w1:1447	4617,-6472			Return to Rageroar|Korsa			n
 T	86797						w1:1447	4661,-5421			Return to Rageroar|Gatekeeper Rageroar			n
 S					First: Timbermaw Reinforcements	Opens the way to a quest for Blackmaw Hold.
 A	86798	55		86797			w1:1447	4661,-5421			Timbermaw Reinforcements|Gatekeeper Rageroar			n
-T	86798						w1:1450	7030.5,-2106			Timbermaw Reinforcements|Gorn One Eye			n	50
+T	86798						w1:1450	7030.5,-2106			Timbermaw Reinforcements|Gorn One Eye			n	*50
 S					First: Chieftain Bloodmaw	Opens the way to a quest for Blackmaw Hold.
-A	87346	55		86798			w1:1450	7030.5,-2106			Chieftain Bloodmaw|Gorn One Eye			n	50
-T	87346						w1:1450	7030.5,-2106			Chieftain Bloodmaw|Gorn One Eye			n	50
+A	87346	55		86798			w1:1450	7030.5,-2106			Chieftain Bloodmaw|Gorn One Eye			n	*50
+T	87346						w1:1450	7030.5,-2106			Chieftain Bloodmaw|Gorn One Eye			n	*50
 S					First: Blackmaw Counter-Offensive	Opens the way to a quest for Blackmaw Hold.
-A	86814	55	47	87346			w1:1450	7030.5,-2106			Blackmaw Counter-Offensive|Gorn One Eye			n	50
+A	86814	55	47	87346			w1:1450	7030.5,-2106			Blackmaw Counter-Offensive|Gorn One Eye			n	*50
 T	86814						w1:1447	4661,-5421			Blackmaw Counter-Offensive|Gatekeeper Rageroar			n
 S					First: Beneath Nordrassil	Opens the way to a quest for Blackmaw Hold.
 A	92346	55	45				w1:1447	3603,-4421			Beneath Nordrassil|Jediga			n
@@ -10681,7 +10681,7 @@ O	3527	2									Get Second Mosh'aru Tablet (Hydromancer Velratha)
 T	3527						w1:1446	-6903.5,-4841			The Prophecy of Mosh'aru|Yeh'kinya			n
 S					First: The Ancient Egg	Opens the way to a quest for Blackrock Spire.
 A	4787	50	40	3527			w1:1446	-6903.5,-4841			The Ancient Egg|Yeh'kinya			n
-O	4787	1					w0:1417	-762,-3793.5;-761,-3792			Get Ancient Egg (Ancient Egg)				59
+O	4787	1					w0:1417	-762,-3793.5;-761,-3792			Get Ancient Egg (Ancient Egg)				*59
 T	4787						w1:1446	-6903.5,-4841			The Ancient Egg|Yeh'kinya			n
 S					First: The God Hakkar	Opens the way to a quest for Blackrock Spire.
 A	3528	53	40	4787			w1:1446	-6903.5,-4841			The God Hakkar|Yeh'kinya			n
@@ -10697,17 +10697,17 @@ A	5126	60	55				w1:1452	5042,-4846	WARRIOR,PALADIN,SHAMAN		Lorax's Tale|Lorax			
 O	5126	1					w1:1452	5042,-4846	WARRIOR,PALADIN,SHAMAN		Kill Lorax			
 T	5126						w1:1452	5042,-4846	WARRIOR,PALADIN,SHAMAN		Lorax's Tale|Lorax			n
 S					First: Components of Importance	Opens the way to a quest for Blackrock Spire.
-A	8962	60	58	8961			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	31
-O	8962	1					w1:1449	-8279,357.5;-8259.5,683.5;-8230,364;-8219.5,688;-8180.5,411.5;-8132.5,775.5	WARRIOR,MAGE		Get Druidical Remains (Hive'Regal Ambusher)			h	70,62
-T	8962						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	31
+A	8962	60	58	8961			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	*31
+O	8962	1					w1:1449	-8279,357.5;-8259.5,683.5;-8230,364;-8219.5,688;-8180.5,411.5;-8132.5,775.5	WARRIOR,MAGE		Get Druidical Remains (Hive'Regal Ambusher)			h	*70,62
+T	8962						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	*31
 S					First: I See Alcaz Island In Your Future...	Opens the way to a quest for Blackrock Spire.
-A	8970	60	58	8966,8967,8968,8969			w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	31
+A	8970	60	58	8966,8967,8968,8969			w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	*31
 O	8970	1					w1:1413	-2797.5,-4955;-2726.5,-5014.5;-2557.5,-4918			Get Bloodkelp x20 (Basket of Bloodkelp)			h
-T	8970						w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	31
+T	8970						w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	*31
 S					First: More Components of Importance	Opens the way to a quest for Blackrock Spire.
-A	8985	60	58	8970			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	31
+A	8985	60	58	8970			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	*31
 O	8985	1					w1:1452	5144.5,-4846;5221,-4782.5;5241,-4543.5;5241.5,-4758.5;5251,-4820;5253.5,-4486.5	WARRIOR,ROGUE		Get Starbreeze Village Relic (Frostmaul Giant)			h
-T	8985						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	31
+T	8985						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	*31
 S					Pick up: Searing Gorge	
 A	4724	59	55				w0:1427	-6681,-2227.5			The Pack Mistress|Galamav the Marksman			n
 A	4729	59	55				w0:1427	-7458.5,-2196			Kibler's Exotic Pets|Kibler			n
@@ -10715,52 +10715,52 @@ A	4862	59	55				w0:1427	-7458.5,-2196			En-Ay-Es-Tee-Why|Kibler			n
 A	4981	59	55				w0:1427	-6679.5,-2225.5			Operative Bijou|Lexlort			n
 A	4866	60	55				w0:1427	-7495,-2171			Mother's Milk|Ragged John			n
 A	4903	60	55				w0:1427	-6677.5,-2223.5			Warlord's Command|Warlord Goretooth			
-A	8966	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
-A	8989	60	58	8985,8986,8987,8988			w0:1427	-7535.5,-1211;-7535,-1210	PALADIN,SHAMAN,DRUID		The Right Piece of Lord Valthalak's Amulet|Bodley			n	31
+A	8966	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
+A	8989	60	58	8985,8986,8987,8988			w0:1427	-7535.5,-1211;-7535,-1210	PALADIN,SHAMAN,DRUID		The Right Piece of Lord Valthalak's Amulet|Bodley			n	*31
 A	98325	60	55				w0:1427	-6677.5,-2223.5			Blood and Thunder|Warlord Goretooth			n
 S					Pick up: Tanaris	
 A	4788	58	40	5065			w1:1446	-6980.5,-4834			The Final Tablets|Prospector Ironboot			n
 S					Pick up: Winterspring	
 A	5127	60	55	5126			w1:1452	5042,-4846			The Demon Forge|Lorax			n
 S					Blackrock Spire	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-A	4742	60	57				1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	31
-A	4867	60	55				1428	32.9,25.3			Urok Doomhowl|Warosh			n	31
-A	5047	60	55				1428	32.9,25.3			Finkle Einhorn, At Your Service!|Pip Quickwit			n	31
-A	5160	60	57				1428	32.9,25.3			The Matron Protectorate|Awbee			n	31
+A	4742	60	57				1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	*31
+A	4867	60	55				1428	32.9,25.3			Urok Doomhowl|Warosh			n	*31
+A	5047	60	55				1428	32.9,25.3			Finkle Einhorn, At Your Service!|Pip Quickwit			n	*31
+A	5160	60	57				1428	32.9,25.3			The Matron Protectorate|Awbee			n	*31
 N											If it drops, use Blackhand's Command to start Blackhand's Command	
-O	4788	1					1428	32.9,25.3			Get Fifth Mosh'aru Tablet (Fifth Mosh'aru Tablet)				31
-O	4788	2					1428	32.9,25.3			Get Sixth Mosh'aru Tablet (Sixth Mosh'aru Tablet)				31
-O	4724	1					1428	32.9,25.3			Kill Halycon				31
-O	4729	1					1428	32.9,25.3			Get Caged Worg Pup				31
-O	4862	1					1428	32.9,25.3			Get Spire Spider Egg x15 (Spire Spider Egg)				31
-O	4742	1					1428	32.9,25.3			Get Gemstone of Spirestone (Highlord Omokk)				31
-O	4742	2					1428	32.9,25.3			Get Gemstone of Smolderthorn (War Master Voone)				31
-O	4742	3					1428	32.9,25.3			Get Gemstone of Bloodaxe (Overlord Wyrmthalak)				31
-O	4742	4					1428	32.9,25.3			Get Unadorned Seal of Ascension (Scarshield Grunt)				31
-O	4866	1					1428	32.9,25.3			Finish Mother's Milk				31
-O	4867	1					1428	32.9,25.3			Get Warosh's Mojo (Urok Doomhowl)				31
-O	4903	1					1428	32.9,25.3			Kill Overlord Wyrmthalak				31
-O	4903	2					1428	32.9,25.3			Kill Highlord Omokk				31
-O	4903	3					1428	32.9,25.3			Kill War Master Voone				31
-O	4903	4					1428	32.9,25.3			Get Important Blackrock Documents (Singe)				31
-O	5127	1					1428	32.9,25.3			Get Soul Stained Pike				31
-O	5127	2					1428	32.9,25.3			Get Unforged Rune Covered Breastplate (Unforged Runic Breastplate)				31
-O	8966	1					1428	32.9,25.3	WARRIOR,MAGE		Kill Mor Grayhoof				31
-O	8966	2					1428	32.9,25.3	WARRIOR,MAGE		Get Left Piece of Lord Valthalak's Amulet (Mor Grayhoof)				31
-O	8989	1					1428	32.9,25.3	PALADIN,SHAMAN,DRUID		Kill Mor Grayhoof				31
-O	8989	2					1428	32.9,25.3	PALADIN,SHAMAN,DRUID		Get Lord Valthalak's Amulet				31
-T	4981						1428	32.9,25.3			Operative Bijou|Bijou			n	31
-T	4742						1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	31
-T	4867						1428	32.9,25.3			Urok Doomhowl|Warosh			n	31
-T	7761						1428	32.9,25.3			Blackhand's Command|Drakkisath's Brand				31
+O	4788	1					1428	32.9,25.3			Get Fifth Mosh'aru Tablet (Fifth Mosh'aru Tablet)				*31
+O	4788	2					1428	32.9,25.3			Get Sixth Mosh'aru Tablet (Sixth Mosh'aru Tablet)				*31
+O	4724	1					1428	32.9,25.3			Kill Halycon				*31
+O	4729	1					1428	32.9,25.3			Get Caged Worg Pup				*31
+O	4862	1					1428	32.9,25.3			Get Spire Spider Egg x15 (Spire Spider Egg)				*31
+O	4742	1					1428	32.9,25.3			Get Gemstone of Spirestone (Highlord Omokk)				*31
+O	4742	2					1428	32.9,25.3			Get Gemstone of Smolderthorn (War Master Voone)				*31
+O	4742	3					1428	32.9,25.3			Get Gemstone of Bloodaxe (Overlord Wyrmthalak)				*31
+O	4742	4					1428	32.9,25.3			Get Unadorned Seal of Ascension (Scarshield Grunt)				*31
+O	4866	1					1428	32.9,25.3			Finish Mother's Milk				*31
+O	4867	1					1428	32.9,25.3			Get Warosh's Mojo (Urok Doomhowl)				*31
+O	4903	1					1428	32.9,25.3			Kill Overlord Wyrmthalak				*31
+O	4903	2					1428	32.9,25.3			Kill Highlord Omokk				*31
+O	4903	3					1428	32.9,25.3			Kill War Master Voone				*31
+O	4903	4					1428	32.9,25.3			Get Important Blackrock Documents (Singe)				*31
+O	5127	1					1428	32.9,25.3			Get Soul Stained Pike				*31
+O	5127	2					1428	32.9,25.3			Get Unforged Rune Covered Breastplate (Unforged Runic Breastplate)				*31
+O	8966	1					1428	32.9,25.3	WARRIOR,MAGE		Kill Mor Grayhoof				*31
+O	8966	2					1428	32.9,25.3	WARRIOR,MAGE		Get Left Piece of Lord Valthalak's Amulet (Mor Grayhoof)				*31
+O	8989	1					1428	32.9,25.3	PALADIN,SHAMAN,DRUID		Kill Mor Grayhoof				*31
+O	8989	2					1428	32.9,25.3	PALADIN,SHAMAN,DRUID		Get Lord Valthalak's Amulet				*31
+T	4981						1428	32.9,25.3			Operative Bijou|Bijou			n	*31
+T	4742						1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	*31
+T	4867						1428	32.9,25.3			Urok Doomhowl|Warosh			n	*31
+T	7761						1428	32.9,25.3			Blackhand's Command|Drakkisath's Brand				*31
 S					Hand in: Searing Gorge	
 T	4724						w0:1427	-6681,-2227.5			The Pack Mistress|Galamav the Marksman			n
 T	4729						w0:1427	-7458.5,-2196			Kibler's Exotic Pets|Kibler			n
 T	4862						w0:1427	-7458.5,-2196			En-Ay-Es-Tee-Why|Kibler			n
 T	4866						w0:1427	-7495,-2171			Mother's Milk|Ragged John			n
 T	4903						w0:1427	-6677.5,-2223.5			Warlord's Command|Warlord Goretooth			n
-T	8966						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
-T	8989						w0:1427	-7535.5,-1211;-7535,-1210	PALADIN,SHAMAN,DRUID		The Right Piece of Lord Valthalak's Amulet|Bodley			n	31
+T	8966						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
+T	8989						w0:1427	-7535.5,-1211;-7535,-1210	PALADIN,SHAMAN,DRUID		The Right Piece of Lord Valthalak's Amulet|Bodley			n	*31
 T	98325						w0:1427	-6677.5,-2223.5			Blood and Thunder|Warlord Goretooth			n
 S					Hand in: Tanaris	
 T	4788						w1:1446	-6980.5,-4834			The Final Tablets|Prospector Ironboot			n
@@ -10769,14 +10769,14 @@ T	5047						w1:1452	6697.5,-4647			Finkle Einhorn, At Your Service!|Malyfous Dar
 T	5127						w1:1452	5042,-4846			The Demon Forge|Lorax			n
 T	5160						w1:1452	6110,-4189.5			The Matron Protectorate|Haleh			n
 S					Blackrock Spire	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-A	4982	59	55	4981			1428	32.9,25.3			Bijou's Belongings|Bijou			n	31
-A	4743	60	57	4742			1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	31
-O	4982	1					1428	32.9,25.3			Get Bijou's Belongings (Bijou's Belongings)				31
-O	4743	1					1428	32.9,25.3			Get Forged Seal of Ascension (Forged Seal of Ascension)				31
-T	4982						1428	32.9,25.3			Bijou's Belongings|Bijou			n	31
-T	4743						1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	31
+A	4982	59	55	4981			1428	32.9,25.3			Bijou's Belongings|Bijou			n	*31
+A	4743	60	57	4742			1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	*31
+O	4982	1					1428	32.9,25.3			Get Bijou's Belongings (Bijou's Belongings)				*31
+O	4743	1					1428	32.9,25.3			Get Forged Seal of Ascension (Forged Seal of Ascension)				*31
+T	4982						1428	32.9,25.3			Bijou's Belongings|Bijou			n	*31
+T	4743						1428	32.9,25.3			Seal of Ascension|Scarshield Infiltrator			n	*31
 S					Blackrock Spire	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
-A	4983	59	55	4982			1428	32.9,25.3			Bijou's Reconnaissance Report|Bijou			n	31
+A	4983	59	55	4982			1428	32.9,25.3			Bijou's Reconnaissance Report|Bijou			n	*31
 S					Hand in: Searing Gorge	
 T	4983						w0:1427	-6679.5,-2225.5			Bijou's Reconnaissance Report|Lexlort			n]==] }
 G["dungeon/scholomance"] = { t = "Scholomance", a = 58, b = 60, cat = "Dungeon", q = ",4771,5341,5382,5383,5384,5461,5462,5463,5464,5465,5466,5515,5522,5529,5531,8962,8966,8969,8970,8985,8992,", s = [==[
@@ -10803,28 +10803,28 @@ S					First: Leonid Barthalomew	Opens the way to a quest for Scholomance.
 A	5522	60	57	4735			w0:1427	-7499.5,-2177.5			Leonid Barthalomew|Tinkee Steamboil			n
 T	5522						w0:1423	2307.5,-5349			Leonid Barthalomew|Leonid Barthalomew the Revered			n
 S					First: Components of Importance	Opens the way to a quest for Scholomance.
-A	8962	60	58	8961			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	31
-O	8962	1					w1:1449	-8279,357.5;-8259.5,683.5;-8230,364;-8219.5,688;-8180.5,411.5;-8132.5,775.5	WARRIOR,MAGE		Get Druidical Remains (Hive'Regal Ambusher)			h	70,62
-T	8962						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	31
+A	8962	60	58	8961			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	*31
+O	8962	1					w1:1449	-8279,357.5;-8259.5,683.5;-8230,364;-8219.5,688;-8180.5,411.5;-8132.5,775.5	WARRIOR,MAGE		Get Druidical Remains (Hive'Regal Ambusher)			h	*70,62
+T	8962						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	*31
 S					First: The Left Piece of Lord Valthalak's Amulet	Opens the way to a quest for Scholomance.
-A	8966	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
+A	8966	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
 O	8966	1							WARRIOR,MAGE		Kill Mor Grayhoof			
 O	8966	2							WARRIOR,MAGE		Get Left Piece of Lord Valthalak's Amulet (Mor Grayhoof)			
-T	8966						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
+T	8966						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					First: I See Alcaz Island In Your Future...	Opens the way to a quest for Scholomance.
-A	8970	60	58	8966,8967,8968,8969			w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	31
+A	8970	60	58	8966,8967,8968,8969			w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	*31
 O	8970	1					w1:1413	-2797.5,-4955;-2726.5,-5014.5;-2557.5,-4918			Get Bloodkelp x20 (Basket of Bloodkelp)			h
-T	8970						w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	31
+T	8970						w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	*31
 S					First: More Components of Importance	Opens the way to a quest for Scholomance.
-A	8985	60	58	8970			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	31
+A	8985	60	58	8970			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	*31
 O	8985	1					w1:1452	5144.5,-4846;5221,-4782.5;5241,-4543.5;5241.5,-4758.5;5251,-4820;5253.5,-4486.5	WARRIOR,ROGUE		Get Starbreeze Village Relic (Frostmaul Giant)			h
-T	8985						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	31
+T	8985						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	*31
 S					Pick up: Eastern Plaguelands	
 A	5529	58	55				w0:1423	2260,-5339			Plagued Hatchlings|Betina Bigglezink			n
 A	5531	60	57	5522			w0:1423	2307.5,-5349			Betina Bigglezink|Leonid Barthalomew the Revered			n
 S					Pick up: Searing Gorge	
-A	8969	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	PALADIN,PRIEST,SHAMAN		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
-A	8992	60	58	8985,8986,8987,8988			w0:1427	-7535.5,-1211;-7535,-1210	HUNTER,WARLOCK		The Right Piece of Lord Valthalak's Amulet|Bodley			n	31
+A	8969	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	PALADIN,PRIEST,SHAMAN		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
+A	8992	60	58	8985,8986,8987,8988			w0:1427	-7535.5,-1211;-7535,-1210	HUNTER,WARLOCK		The Right Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					Pick up: Western Plaguelands	
 A	5341	60	52				w0:1422	1680.5,-720;1681,-718.5			Barov Family Fortune|Alexi Barov			n
 A	5382	60	55				w0:1422	1253.5,-2603			Doctor Theolen Krastinov, the Butcher|Eva Sarkhoff			n
@@ -10851,8 +10851,8 @@ S					Hand in: Eastern Plaguelands
 T	5529						w0:1423	2260,-5339			Plagued Hatchlings|Betina Bigglezink			n
 T	5531						w0:1423	2260,-5339			Betina Bigglezink|Betina Bigglezink			n
 S					Hand in: Searing Gorge	
-T	8969						w0:1427	-7535.5,-1211;-7535,-1210	PALADIN,PRIEST,SHAMAN		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
-T	8992						w0:1427	-7535.5,-1211;-7535,-1210	HUNTER,WARLOCK		The Right Piece of Lord Valthalak's Amulet|Bodley			n	31
+T	8969						w0:1427	-7535.5,-1211;-7535,-1210	PALADIN,PRIEST,SHAMAN		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
+T	8992						w0:1427	-7535.5,-1211;-7535,-1210	HUNTER,WARLOCK		The Right Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					Pick up: Eastern Plaguelands	
 A	4771	60	57	5531			w0:1423	2260,-5339			Dawn's Gambit|Betina Bigglezink			n
 S					Pick up: Western Plaguelands	
@@ -10993,22 +10993,22 @@ S					First: In Search of Anthion	Opens the way to a quest for Stratholme.
 A	8930	60	58	84171,84172,84173,84174,84175,84176,84177,84178,97412			w1:1454	1915.5,-4170			In Search of Anthion|Mokvar			n
 T	8930						w0:1423	3367.5,-3379.5			In Search of Anthion|Anthion Harmon			n
 S					First: Components of Importance	Opens the way to a quest for Stratholme.
-A	8962	60	58	8961			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	31
-O	8962	1					w1:1449	-8279,357.5;-8259.5,683.5;-8230,364;-8219.5,688;-8180.5,411.5;-8132.5,775.5	WARRIOR,MAGE		Get Druidical Remains (Hive'Regal Ambusher)			h	70,62
-T	8962						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	31
+A	8962	60	58	8961			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	*31
+O	8962	1					w1:1449	-8279,357.5;-8259.5,683.5;-8230,364;-8219.5,688;-8180.5,411.5;-8132.5,775.5	WARRIOR,MAGE		Get Druidical Remains (Hive'Regal Ambusher)			h	*70,62
+T	8962						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	*31
 S					First: The Left Piece of Lord Valthalak's Amulet	Opens the way to a quest for Stratholme.
-A	8966	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
+A	8966	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
 O	8966	1							WARRIOR,MAGE		Kill Mor Grayhoof			
 O	8966	2							WARRIOR,MAGE		Get Left Piece of Lord Valthalak's Amulet (Mor Grayhoof)			
-T	8966						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
+T	8966						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					First: I See Alcaz Island In Your Future...	Opens the way to a quest for Stratholme.
-A	8970	60	58	8966,8967,8968,8969			w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	31
+A	8970	60	58	8966,8967,8968,8969			w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	*31
 O	8970	1					w1:1413	-2797.5,-4955;-2726.5,-5014.5;-2557.5,-4918			Get Bloodkelp x20 (Basket of Bloodkelp)			h
-T	8970						w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	31
+T	8970						w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	*31
 S					First: More Components of Importance	Opens the way to a quest for Stratholme.
-A	8985	60	58	8970			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	31
+A	8985	60	58	8970			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	*31
 O	8985	1					w1:1452	5144.5,-4846;5221,-4782.5;5241,-4543.5;5241.5,-4758.5;5251,-4820;5253.5,-4486.5	WARRIOR,ROGUE		Get Starbreeze Village Relic (Frostmaul Giant)			h
-T	8985						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	31
+T	8985						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	*31
 S					First: Ott of Tarren Mill	Opens the way to a quest for Stratholme.
 A	97178	60					w0:1420	2492,2035			Ott of Tarren Mill|Danitha Morr			n
 T	97178						w0:1424	-158.5,-867;-157.5,-866			Ott of Tarren Mill|Ott			n
@@ -11018,8 +11018,8 @@ A	5848	60	52	5846			w0:1422	1206,-2411.5			Of Love and Family|Artist Renfray			n
 S					Pick up: Hillsbrad Foothills	
 A	97179	60	60	97178			w0:1424	-158.5,-867;-157.5,-866	PALADIN	Scourge	Collection of Goods|Ott			n
 S					Pick up: Searing Gorge	
-A	8968	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	HUNTER,ROGUE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
-A	8991	60	58	8985,8986,8987,8988			w0:1427	-7535.5,-1211;-7535,-1210	PRIEST,MAGE	Orc,Scourge,Troll	The Right Piece of Lord Valthalak's Amulet|Bodley			n	31
+A	8968	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	HUNTER,ROGUE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
+A	8991	60	58	8985,8986,8987,8988			w0:1427	-7535.5,-1211;-7535,-1210	PRIEST,MAGE	Orc,Scourge,Troll	The Right Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					Pick up: Eastern Plaguelands	
 A	5212	60	55				w0:1423	2260,-5339			The Flesh Does Not Lie|Betina Bigglezink			n
 A	5214	60	55				w0:1423	2303.5,-5305.5			The Great Ezra Grimm|Smokey LaRue			n
@@ -11064,8 +11064,8 @@ T	6163						w0:1423	1871,-3212.5			Ramstein|Nathanos Blightcaller			n
 S					Hand in: Hillsbrad Foothills	
 T	97179						w0:1424	-158.5,-867;-157.5,-866	PALADIN	Scourge	Collection of Goods|Ott			n
 S					Hand in: Searing Gorge	
-T	8968						w0:1427	-7535.5,-1211;-7535,-1210	HUNTER,ROGUE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
-T	8991						w0:1427	-7535.5,-1211;-7535,-1210	PRIEST,MAGE	Orc,Scourge,Troll	The Right Piece of Lord Valthalak's Amulet|Bodley			n	31
+T	8968						w0:1427	-7535.5,-1211;-7535,-1210	HUNTER,ROGUE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
+T	8991						w0:1427	-7535.5,-1211;-7535,-1210	PRIEST,MAGE	Orc,Scourge,Troll	The Right Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					Pick up: Eastern Plaguelands	
 A	5213	60	55	5212			w0:1423	2260,-5339			The Active Agent|Betina Bigglezink			n
 S					Stratholme	The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.
@@ -11140,27 +11140,27 @@ O	8947	3									Get Mooncloth x3
 O	8947	4									Get Cured Rugged Hide x4			
 T	8947						w0:1423	3367.5,-3379.5			Anthion's Strange Request|Anthion Harmon			n
 S					First: Components of Importance	Opens the way to a quest for Dire Maul.
-A	8962	60	58	8961			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	31
-O	8962	1					w1:1449	-8279,357.5;-8259.5,683.5;-8230,364;-8219.5,688;-8180.5,411.5;-8132.5,775.5	WARRIOR,MAGE		Get Druidical Remains (Hive'Regal Ambusher)			h	70,62
-T	8962						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	31
+A	8962	60	58	8961			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	*31
+O	8962	1					w1:1449	-8279,357.5;-8259.5,683.5;-8230,364;-8219.5,688;-8180.5,411.5;-8132.5,775.5	WARRIOR,MAGE		Get Druidical Remains (Hive'Regal Ambusher)			h	*70,62
+T	8962						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		Components of Importance|Bodley			n	*31
 S					First: The Left Piece of Lord Valthalak's Amulet	Opens the way to a quest for Dire Maul.
-A	8966	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
+A	8966	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
 O	8966	1							WARRIOR,MAGE		Kill Mor Grayhoof			
 O	8966	2							WARRIOR,MAGE		Get Left Piece of Lord Valthalak's Amulet (Mor Grayhoof)			
-T	8966						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
+T	8966						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,MAGE		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					First: I See Alcaz Island In Your Future...	Opens the way to a quest for Dire Maul.
-A	8970	60	58	8966,8967,8968,8969			w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	31
+A	8970	60	58	8966,8967,8968,8969			w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	*31
 O	8970	1					w1:1413	-2797.5,-4955;-2726.5,-5014.5;-2557.5,-4918			Get Bloodkelp x20 (Basket of Bloodkelp)			h
-T	8970						w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	31
+T	8970						w0:1427	-7535.5,-1211;-7535,-1210			I See Alcaz Island In Your Future...|Bodley			n	*31
 S					First: More Components of Importance	Opens the way to a quest for Dire Maul.
-A	8985	60	58	8970			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	31
+A	8985	60	58	8970			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	*31
 O	8985	1					w1:1452	5144.5,-4846;5221,-4782.5;5241,-4543.5;5241.5,-4758.5;5251,-4820;5253.5,-4486.5	WARRIOR,ROGUE		Get Starbreeze Village Relic (Frostmaul Giant)			h
-T	8985						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	31
+T	8985						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		More Components of Importance|Bodley			n	*31
 S					Pick up: Eastern Plaguelands	
 A	8948	60	58	8947			w0:1423	3367.5,-3379.5			Anthion's Old Friend|Anthion Harmon			n
 S					Pick up: Searing Gorge	
-A	8967	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARLOCK,DRUID		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
-A	8990	60	58	8985,8986,8987,8988			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		The Right Piece of Lord Valthalak's Amulet|Bodley			n	31
+A	8967	60	58	8962,8963,8964,8965			w0:1427	-7535.5,-1211;-7535,-1210	WARLOCK,DRUID		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
+A	8990	60	58	8985,8986,8987,8988			w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		The Right Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					Pick up: Moonglade	
 A	5526	60	56	5527			w1:1450	7797.5,-2574.5			Shards of the Felvine|Rabine Saturna			n
 S					Pick up: Undercity	
@@ -11223,8 +11223,8 @@ T	7703						1444	59.2,45.1			Unfinished Gordok Business|Captain Kromcrush			n
 T	8948						1444	59.2,45.1			Anthion's Old Friend|Falrin Treeshaper			n
 T	84555						1444	59.2,45.1			Nostro's Compendium|Lorekeeper Lydros			n
 S					Hand in: Searing Gorge	
-T	8967						w0:1427	-7535.5,-1211;-7535,-1210	WARLOCK,DRUID		The Left Piece of Lord Valthalak's Amulet|Bodley			n	31
-T	8990						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		The Right Piece of Lord Valthalak's Amulet|Bodley			n	31
+T	8967						w0:1427	-7535.5,-1211;-7535,-1210	WARLOCK,DRUID		The Left Piece of Lord Valthalak's Amulet|Bodley			n	*31
+T	8990						w0:1427	-7535.5,-1211;-7535,-1210	WARRIOR,ROGUE		The Right Piece of Lord Valthalak's Amulet|Bodley			n	*31
 S					Hand in: Feralas	
 T	7489						w1:1444	-4397.5,147			Lethtendris's Web|Talo Thornhoof			n
 T	7492						w1:1444	-4397.5,147			Camp Mojache|Talo Thornhoof			n

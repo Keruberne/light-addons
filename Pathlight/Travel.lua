@@ -949,10 +949,24 @@ local function doorOf(goal, x, y)
 	end
 	return goal.door
 end
+-- On the hill over a cave whose inside is wanted: near on the map, but the way in is elsewhere. The game says when one is indoors;
+-- of a cave where it doesn't, having been at the mouth counts as being inside, until one is far away.
+local went, told = nil, false -- the mouth the player was at; whether the game has called that place indoors
+function ns.Above(goal, x, y)
+	if not (goal and goal.deep and goal.doors) then return false end
+	local into = doorOf(goal, x, y)
+	if not into then return false end
+	if IsIndoors and readable(IsIndoors()) then went, told = into[1], true; return false end
+	local d = far(x, y, into[1], into[2])
+	if d < 20 then went, told = into[1], false; return false end
+	if went == into[1] and not told and d < 350 then return false end
+	went = nil
+	return true
+end
 local function hill(x, y, goal, now)
 	if not ns.db.hills or not goal or goal ~= ns.Goal or goal.ship or not ns.Ground or not ns.Ground[goal.c] then return nil end
 	if IsIndoors and readable(IsIndoors()) then return nil end -- the cells know the open land only
-	local into = goal.doors and doorOf(goal, x, y) or nil
+	local into = goal.doors and (not goal.deep or ns.Above(goal, x, y)) and doorOf(goal, x, y) or nil
 	goal = into or goal
 	local function door() -- straight at the way in
 		if now and now.door == into then return now end
@@ -971,9 +985,9 @@ local function hill(x, y, goal, now)
 	local f = field
 	if not f or f.goal ~= goal then
 		dig({ goal = goal, c = c, x = x, y = y, near = near, at = at, me = me, cost = {}, next = {}, set = {}, born = t })
-		return nil
+		return into and door() or nil
 	end
-	if not f.ready then return now and now.hill and now.field == f and now or nil end
+	if not f.ready then return now and now.hill and now.field == f and now or into and door() or nil end
 	-- From the cell here, or the best one beside it.
 	local k, best = nil, nil
 	for a = -1, 1 do for b = -1, 1 do
@@ -983,7 +997,7 @@ local function hill(x, y, goal, now)
 	end end
 	if not k then
 		if t - f.born > 6 then field = nil end -- off the known way: once more from here
-		return nil
+		return into and door() or nil
 	end
 	if now and now.field == f and now.hill and far(x, y, now[1], now[2]) > 45 then
 		local s = straight(c, x, y, now[1], now[2])

@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.1.9"
+ns.VERSION = "0.1.10"
 function Threatlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\Threatlight\\"
 local DEFAULTS = { on = false, plates = true, tank = "form", words = true, percent = true, aim = true, health = true, marks = true, quest = true, far = true, faces = false, faceTarget = false, mini = true, frame = true }

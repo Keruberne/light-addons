@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 9
+local VERSION = 10
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -98,7 +98,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		if not quiet and name and top > (watch.topmost or 0) then watch.topmost, watch.who = top, name end
 		local fps = GetFramerate and GetFramerate() or 0
 		if not quiet and fps > 0 then watch.low = math.min(watch.low or fps, fps) end
-		for i, l in ipairs({ { "Other addons", percent(rest), percent(watch.most[2] or 0) }, { "  most: " .. (watch.who or "-"), "", percent(watch.topmost or 0) }, { "Pictures a second", ("%.0f"):format(fps), ("%.0f"):format(watch.low or fps) } }) do
+		for i, l in ipairs({ { "Other addons", percent(rest), percent(watch.most[2] or 0) }, { "  most: " .. (watch.who or "-"), "", percent(watch.topmost or 0) }, { "FPS", ("%.0f"):format(fps), ("%.0f"):format(watch.low or fps) } }) do
 			local t = watch.tail[i]
 			for k = 1, 3 do t[k]:ClearAllPoints(); t[k]:SetPoint("TOPLEFT", ({ 14, 150, 210 })[k], -50 - (n + i) * 15); t[k]:SetText(l[k]) end
 		end
