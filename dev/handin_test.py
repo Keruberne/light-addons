@@ -17,4 +17,9 @@ W.done[851]=True; on(852,1); fin(852); at(45.3,28.4); upd(); show('by Regthar');
 W.done[852]=True; W.on[852]=None; W.level=20; upd(); show('handed in'); assert main().k=='A' and main().q==4021
 on(4021,1); upd(); show('taken')
 lua.execute('local t=os.clock() for i=1,200 do NS.Find(NS.db.pos) end TM=(os.clock()-t)/200*1000'); print('ms per look %.2f'%g.TM)
+# the thing to hand in lies in the bank
+lua.execute('''local o=C_QuestLog.GetQuestObjectives C_Item=C_Item or {} IN=0 C_Item.GetItemCount=function(n,b) return n=="Odd Shell" and (b and 1 or IN) or 0 end
+H={} NS.Banked({{state="open",goal={k="T",q=1}},{state="open",goal={k="T",q=1}},{state="done",goal={k="T",q=2}}},H)''')
+lua.execute('''local QL=C_QuestLog local o=QL.GetQuestObjectives QL.GetQuestObjectives=function() return {{type="item",text="1/1 Odd Shell",finished=true}} end
+H={} R={{state="open",goal={k="T",q=1}},{state="open",goal={k="T",q=1}},{state="done",goal={k="T",q=2}}} NS.Banked(R,H) N1=#H IN=1 NS.Banked(R,H) N2=#H QL.GetQuestObjectives=o'''); print(g.H[1]); assert g.N1==1 and g.N2==1
 print('handin ok')

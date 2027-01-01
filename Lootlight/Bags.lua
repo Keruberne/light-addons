@@ -598,8 +598,8 @@ function judge(link, count, bound, opens)
 	end
 	local w = wanted(id, level)
 	if w.starts then return say(w.starts.min > level and "keep" or "use", ("Starts the quest %s%s"):format(w.starts.title, w.starts.min > level and ", from level " .. w.starts.min or ": right-click it")) end
-	if w.now and w.now.n == 0 then return say("keep", "Use it for your quest " .. w.now.e.title) end
-	if w.now then return say("keep", ("Your quest %s wants %s"):format(w.now.e.title, w.now.n > 1 and w.now.n .. " of them" or "it")) end
+	if w.now and w.now.n == 0 then local r = say("keep", "Use it for your quest " .. w.now.e.title); r.quest = w.now.e.title; return r end
+	if w.now then local r = say("keep", ("Your quest %s wants %s"):format(w.now.e.title, w.now.n > 1 and w.now.n .. " of them" or "it")); r.quest = w.now.e.title; return r end
 	local gear = class == 2 or class == 4
 	if w.soon and not (gear and bound) then
 		local e, n = w.soon.e, w.soon.n
@@ -608,7 +608,7 @@ function judge(link, count, bound, opens)
 	if w.again and not gear and class ~= 7 then return say("keep", ("For the quest %s, which you can do again and again"):format(w.again.e.title)) end
 	if class == 12 then
 		local title = inLog(id, name)
-		if title then return say("keep", "For your quest " .. title) end
+		if title then local r = say("keep", "For your quest " .. title); r.quest = title; return r end
 		if w.over and w.open then return say("ask", ("The quest %s is done, but %s wants it too, and you have not done that"):format(w.over.e.title, w.open.e.title)) end
 		if w.over then return say("go", ("Its quest is done: %s. Most likely safe to delete"):format(w.over.e.title)) end
 		if w.other then return say("ask", ("For the quest %s, which you don't have"):format(w.other.e.title)) end
@@ -823,6 +823,7 @@ local function collect()
 	for _, e in ipairs(at) do
 		local v = ns.Keep(e.link, e.n, e.bound, e.opens, e.spare)
 		if v then
+			if e.bank and v.quest and v.act == "keep" then v.act, v.text = "use", ("Take it with you: your quest %s needs it"):format(v.quest) end
 			e.text, e.dust, e.to, e.ah, e.worth, e.mine = v.text, v.dust, v.to, v.ah, v.worth, v.mine
 			e.price = (ns.Price(e.link) or 0) * e.n
 			e.each = not e.bound and open(AuctionHouseFrame) and ns.Market(e.link) or nil
@@ -1225,6 +1226,26 @@ local function fetch(e)
 		end
 	end
 end
+-- What a quest in the log asks for and lies in the bank is named when the bank closes: once for each, until the next login.
+local told = {}
+local function forgotten()
+	local Q, count, l = C_QuestLog, C_Item and C_Item.GetItemCount or GetItemCount, {}
+	if not (ns.db and ns.db.bank and count) then return end
+	for i = 1, Q and Q.GetInfo and Q.GetQuestObjectives and Q.GetNumQuestLogEntries and tonumber(readable((Q.GetNumQuestLogEntries()))) or 0 do
+		local e = Q.GetInfo(i)
+		if type(e) == "table" and not readable(e.isHeader) and readable(e.questID) then
+			for _, o in ipairs(Q.GetQuestObjectives(e.questID) or {}) do
+				local text = readable(o.type) == "item" and readable(o.text)
+				local name = type(text) == "string" and (text:match("^%d+/%d+ (.+)$") or text:match("^(.-):? *%d+/%d+$"))
+				if name and not told[name] and (tonumber(readable(count(name, true))) or 0) > (tonumber(readable(count(name))) or 0) then
+					told[name] = true
+					l[#l + 1] = name .. " (" .. tostring(readable(e.title)) .. ")"
+				end
+			end
+		end
+	end
+	if #l > 0 then ns.print(("|cffffd100Lootlight:|r still in the bank, for your quests: %s."):format(table.concat(l, ", "))) end
+end
 -- What is left of a finished quest: gone for good, so the first click only asks. The game takes one pile a click.
 local armed, since = nil, 0
 function arm(e, b)
@@ -1260,7 +1281,7 @@ end
 -- The button at the end of a line: into the mail at a mailbox, away with it at a vendor.
 local function handy(r, e)
 	local what, fn = nil, nil
-	if e and shown == "use" and PathlightTo and ns.Books and ns.Books[tonumber(e.link:match("item:(%d+)"))] then
+	if e and not e.bank and shown == "use" and PathlightTo and ns.Books and ns.Books[tonumber(e.link:match("item:(%d+)"))] then
 		what, fn = "Show way", function() PathlightTo((select(3, ns.Librarian()))) end
 	elseif e and e.free and not useful(e) then
 		if e.bank then if shown ~= "keep" then what, fn = "Take out", fetch end
@@ -1881,6 +1902,7 @@ f:SetScript("OnEvent", function(_, e, slot)
 			end
 		end)
 	elseif e == "BANKFRAME_CLOSED" then
+		if banking then C_Timer.After(0.5, forgotten) end -- the event may come twice
 		banking = false
 		if opened and box and not (box.secure and InCombatLockdown()) then box:Hide() elseif box and box:IsShown() then C_Timer.After(0.1, draw) end
 		opened = false

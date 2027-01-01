@@ -22,4 +22,12 @@ fire('BANKFRAME_CLOSED'); g.RUN(); assert not any(x[2] for l in lists().values()
 B.Hide(B); ns.db.bank=False; fire('BANKFRAME_OPENED'); g.RUN(); assert not B.shown; fire('BANKFRAME_CLOSED')
 # nothing to take out: it stays shut
 ns.db.bank=True; lua.execute('BAGS={[0]={{900080,1}},[6]={{2318,20}}}'); fire('BANKFRAME_OPENED'); g.RUN(); assert not B.shown
+# a quest item left in the bank: first in the list there, and named once when the bank closes
+import os; lua.execute('''I0=C_Item.GetItemCount BAGS={[0]={{900080,1}},[6]={{6145,1}}}
+C_QuestLog.IsOnQuest=function(q) return q==264 end C_QuestLog.GetNumQuestLogEntries=function() return 1 end C_QuestLog.GetInfo=function() return {questID=264,title="Until Death Do Us Part"} end
+C_QuestLog.GetQuestObjectives=function() return {{type="item",text="1/1 Clarice's Pendant",finished=true}} end
+C_Item.GetItemCount=function(i,b) if i=="Clarice's Pendant" then return b and 1 or 0 end return I0(i,b) end''')
+n0=len(g.SAY); fire('BANKFRAME_OPENED'); g.RUN(); print(lists()); assert lists()['use'][0]==('6145',1,True) and B.shown; b=g.BTN('Take out'); print(strip(b.e.text)); assert b
+fire('BANKFRAME_CLOSED'); fire('BANKFRAME_CLOSED'); g.RUN(); s=[strip(x) for x in list(g.SAY.values())[n0:]]; print(s); assert sum('still in the bank' in x for x in s)==1
+fire('BANKFRAME_OPENED'); fire('BANKFRAME_CLOSED'); g.RUN(); assert sum('still in the bank' in strip(x) for x in list(g.SAY.values())[n0:])==1
 print('bank ok')

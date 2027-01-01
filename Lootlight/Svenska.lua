@@ -491,6 +491,8 @@ A library book for %s: you are in the right city. %s	En biblioteksbok till %s: d
 A library book for %s. %s. It can wait in the bank	En biblioteksbok till %s. %s. Den kan vänta i banken
 %d handed in, %d more to your next reward	%d inlämnade, %d till nästa belöning
 Show way	Visa vägen
+Take it with you: your quest %s needs it	Ta med den: ditt uppdrag %s behöver den
+still in the bank, for your quests: %s.	ligger kvar i banken, till dina uppdrag: %s.
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

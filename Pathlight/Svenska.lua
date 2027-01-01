@@ -499,6 +499,8 @@ Good to know	Bra att veta
 For both buttons	För båda knapparna
 More	Mer
 The same frame round Pathlight's window	Samma ram runt Pathlights fönster
+%s is in your bank.	%s ligger i din bank.
+You need it for this quest.	Du behöver den till det här uppdraget.
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

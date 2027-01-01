@@ -1578,6 +1578,24 @@ local function waits(db, i, rows)
 		if g.k == "A" and walkers[ns.steps][g.q] and ns.Near(g, 1200) and not onQuest(g.q) and not completed(g.q) then return a.step end
 	end
 end
+-- What a quest shown here needs, and lies in the bank: said while one can still fetch it.
+function ns.Banked(rows, hints)
+	local fn, had = (C_Item and C_Item.GetItemCount) or GetItemCount, {}
+	for _, r in ipairs(fn and rows or {}) do
+		local g = r.goal
+		if r.state == "open" and g and (g.k == "T" or g.k == "C") and g.q and not had[g.q] then
+			had[g.q] = true
+			for _, o in ipairs(QL.GetQuestObjectives and QL.GetQuestObjectives(g.q) or {}) do
+				local text = readable(o.type) == "item" and readable(o.text)
+				local name = type(text) == "string" and (text:match("^%d+/%d+ (.+)$") or text:match("^(.-):? *%d+/%d+$"))
+				if name and (tonumber(readable(fn(name, true))) or 0) > (tonumber(readable(fn(name))) or 0) then
+					hints[#hints + 1] = ("|cffff9040%s is in your bank.|r You need it for this quest."):format(name)
+				end
+			end
+		end
+	end
+end
+
 function ns.Refresh()
 	local db = ns.db
 	if not ns.steps then return end
@@ -1648,6 +1666,7 @@ function ns.Refresh()
 	end
 	ns.shop = near and rows[near].goal
 	if near and near > f then table.insert(rows, f, table.remove(rows, near)) end
+	if i then ns.Banked(rows, hints) end
 	ns.cur, ns.rows, ns.hints = i, rows, hints
 	ns.Show()
 end

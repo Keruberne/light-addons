@@ -496,3 +496,5 @@ Good to know	Bra att veta
 For both buttons	För båda knapparna
 More	Mer
 The same frame round Pathlight's window	Samma ram runt Pathlights fönster
+%s is in your bank.	%s ligger i din bank.
+You need it for this quest.	Du behöver den till det här uppdraget.
