@@ -1,9 +1,10 @@
 # Gets the newest Light addons from GitHub and puts them in World of Warcraft's AddOns folder. For Windows.
 #   -Install            also makes an "Update Light addons" icon on the desktop
+#   -Anshe              also gets An'she UI, the new look; -NoAnshe takes it away again. Without either it asks once
 #   -Voice              also gets the voice that reads Pathlight's tips aloud (English); from then on it is kept up to date
 #   -Folder "C:\...\Interface\AddOns"   uses this folder from now on
 # The folders it replaces are kept in %LOCALAPPDATA%\LightAddons\before. Settings in the game are never touched.
-param([switch]$Install, [switch]$Voice, [string]$Folder = "", [switch]$Wait)
+param([switch]$Install, [switch]$Voice, [switch]$Anshe, [switch]$NoAnshe, [string]$Folder = "", [switch]$Wait)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $url = "https://github.com/Keruberne/light-addons/archive/refs/heads/main.zip"
@@ -11,7 +12,7 @@ if ($env:LIGHT_ZIP) { $url = $env:LIGHT_ZIP }
 $voiceUrl = "https://github.com/Keruberne/light-addons/archive/refs/heads/voice.zip"
 $voiceToc = "https://raw.githubusercontent.com/Keruberne/light-addons/voice/Pathlight_Voice/Pathlight_Voice.toc"
 if ($env:LIGHT_VOICE) { $voiceUrl = $env:LIGHT_VOICE; $voiceToc = $env:LIGHT_VOICETOC }
-$addons = "Pathlight", "Lootlight", "Professionlight", "Talentlight", "Encounterlight", "Combolight", "AnsheUI"
+$addons = "Pathlight", "Lootlight", "Professionlight", "Talentlight", "Encounterlight", "Combolight" # An'she UI is a choice: see below
 $data = Join-Path $env:LOCALAPPDATA "LightAddons"
 $conf = Join-Path $data "folder.txt"
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("light-" + [guid]::NewGuid().ToString("N"))
@@ -76,6 +77,19 @@ function Update-All {
 	New-Item -ItemType Directory -Force -Path $Folder | Out-Null
 	[IO.File]::WriteAllText($conf, $Folder)
 
+	# An'she UI changes how the game looks, so it is only there for who wants it. It is asked once; a no is kept.
+	$no = Join-Path $data "no-anshe.txt"; $extra = Join-Path $Folder "AnsheUI"; $want = "ask"
+	if ($NoAnshe) { $want = "no" }
+	elseif ($Anshe -or (Test-Path -LiteralPath $extra)) { $want = "yes" }
+	elseif (Test-Path -LiteralPath $no) { $want = "later" }
+	elseif (-not [Console]::IsInputRedirected) {
+		Write-Host ""
+		Write-Host "An'she UI is an extra: a new look with threat colours and faces on the plates of enemies, and signs when you are stunned or hidden."
+		$a = Read-Host "Do you want it? (y/n)"
+		if ($a -match '^\s*[yj]') { $want = "yes" } elseif ($a -match '^\s*n') { $want = "later"; [IO.File]::WriteAllText($no, "") }
+	}
+	if ($want -eq "yes") { $addons = @($addons) + "AnsheUI"; if (Test-Path -LiteralPath $no) { Remove-Item -LiteralPath $no -Force } }
+
 	# everything is checked before anything is replaced
 	Write-Host "Getting the newest version..."
 	New-Item -ItemType Directory -Path $tmp | Out-Null
@@ -112,6 +126,22 @@ function Update-All {
 		Write-Host "  ${n}: $from -> $to"
 		$changed++
 	}
+
+	$how = "powershell -ExecutionPolicy Bypass -File `"$(Join-Path $data "update.ps1")`" -Anshe"
+	if ($want -eq "no") {
+		[IO.File]::WriteAllText($no, "")
+		if ((Test-Path -LiteralPath $extra) -and -not (Get-Item -LiteralPath $extra).LinkType) {
+			$before = Join-Path $data "before"; $keep = Join-Path $before "AnsheUI"
+			New-Item -ItemType Directory -Force -Path $before | Out-Null
+			if (Test-Path -LiteralPath $keep) { Remove-Item -LiteralPath $keep -Recurse -Force }
+			Copy-Item -LiteralPath $extra -Destination $keep -Recurse
+			Remove-Item -LiteralPath $extra -Recurse -Force
+			Write-Host "  AnsheUI: taken away"
+			$changed++; $restart = $true
+		}
+	}
+	elseif ($want -eq "later") { Write-Host "  AnsheUI: not installed, as you chose. To get it: $how" }
+	elseif ($want -eq "ask") { Write-Host "  AnsheUI: not installed. To get it: $how" }
 
 	# the voice: a big download, so only where it is wanted and only when there is a newer one
 	$v = Join-Path $Folder "Pathlight_Voice"

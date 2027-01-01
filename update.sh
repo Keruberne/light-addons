@@ -2,6 +2,7 @@
 # Gets the newest Light addons from GitHub and puts them in World of Warcraft's AddOns folder.
 #   bash update.sh            update
 #   bash update.sh --install  also make a "Update Light addons" icon in the app menu and on the desktop
+#   bash update.sh --anshe    also get An'she UI, the new look; --no-anshe: take it away again. Without either it asks once
 #   bash update.sh --voice    also get the voice that reads Pathlight's tips aloud (English); from then on it is kept up to date
 #   bash update.sh --data     also say each time whether there is newer game data than the addons are built from; --no-data: no longer
 #   bash update.sh --folder "/path/to/Interface/AddOns"   use this folder from now on
@@ -12,18 +13,21 @@ URL="${LIGHT_URL:-https://github.com/$REPO/archive/refs/heads/main.tar.gz}"
 VOICE="${LIGHT_VOICE:-https://github.com/$REPO/archive/refs/heads/voice.tar.gz}"
 API="${LIGHT_API:-https://api.github.com/repos/Polestar-Guides/polestar/commits}"
 VOICETOC="${LIGHT_VOICETOC:-https://raw.githubusercontent.com/$REPO/voice/Pathlight_Voice/Pathlight_Voice.toc}"
-ADDONS=(Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI)
+ADDONS=(Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight) # An'she UI is a choice: see below
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/light-addons/folder"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/light-addons"
 SELF="$DATA/update.sh"
 install=no
 voice=no
+anshe=""
 data=""
 folder=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--install) install=yes ;;
 		--voice) voice=yes ;;
+		--anshe) anshe=yes ;;
+		--no-anshe) anshe=no ;;
 		--data) data=yes ;;
 		--no-data) data=no ;;
 		--folder) folder="${2:-}"; shift ;;
@@ -57,6 +61,20 @@ folder="${folder%/}"
 [ "$(basename "$folder")" = "AddOns" ] || fail "this isn't an AddOns folder: $folder"
 mkdir -p "$(dirname "$CONF")" "$DATA"
 printf '%s\n' "$folder" > "$CONF"
+
+# ---- An'she UI changes how the game looks, so it is only there for who wants it. It is asked once; a no is kept.
+NOANSHE="$(dirname "$CONF")/no-anshe"
+if [ -z "$anshe" ]; then
+	if [ -d "$folder/AnsheUI" ]; then anshe=yes
+	elif [ -f "$NOANSHE" ]; then anshe=later
+	elif [ -t 0 ]; then
+		echo
+		echo "An'she UI is an extra: a new look with threat colours and faces on the plates of enemies, and signs when you are stunned or hidden."
+		read -r -p "Do you want it? (y/n) " a || a=""
+		case "$a" in [yYjJ]*) anshe=yes ;; [nN]*) anshe=later; : > "$NOANSHE" ;; *) anshe=ask ;; esac
+	else anshe=ask; fi
+fi
+if [ "$anshe" = yes ]; then rm -f "$NOANSHE"; ADDONS+=(AnsheUI); fi
 
 # ---- the newest version: everything is checked before anything is replaced
 tmp="$(mktemp -d)"
@@ -92,6 +110,18 @@ for n in "${ADDONS[@]}"; do
 	echo "  $n: ${from:-not there} -> $(version "$old/$n.toc")"
 	changed=$((changed + 1))
 done
+
+if [ "$anshe" = no ]; then
+	: > "$NOANSHE"
+	if [ -d "$folder/AnsheUI" ] && [ ! -L "$folder/AnsheUI" ]; then
+		mkdir -p "$DATA/before"
+		rm -rf "$DATA/before/AnsheUI"
+		mv "$folder/AnsheUI" "$DATA/before/AnsheUI"
+		echo "  AnsheUI: taken away"
+		changed=$((changed + 1)); restart=yes
+	fi
+elif [ "$anshe" = later ]; then echo "  AnsheUI: not installed, as you chose. To get it: bash '$SELF' --anshe"
+elif [ "$anshe" = ask ]; then echo "  AnsheUI: not installed. To get it: bash '$SELF' --anshe"; fi
 
 # ---- the voice: a big download, so only where it is wanted and only when there is a newer one
 V="$folder/Pathlight_Voice"

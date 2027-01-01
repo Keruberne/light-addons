@@ -22,7 +22,7 @@ Open a terminal and paste this line:
 curl -fsSL https://raw.githubusercontent.com/Keruberne/light-addons/main/update.sh -o /tmp/light.sh && bash /tmp/light.sh --install
 ```
 
-It finds the AddOns folder, puts the seven addons there, and makes an icon called **Update Light addons**. From then on, open that icon to get the newest version. Your settings in the game are not touched, and the version you had is kept in `~/.local/share/light-addons/before`.
+It finds the AddOns folder, puts the addons there, and makes an icon called **Update Light addons**. From then on, open that icon to get the newest version. Your settings in the game are not touched, and the version you had is kept in `~/.local/share/light-addons/before`.
 
 If it can't find the folder, give it: `bash /tmp/light.sh --install --folder "/path/to/Interface/AddOns"`
 
@@ -38,6 +38,14 @@ It does the same as on Linux and puts the icon **Update Light addons** on the de
 
 If it can't find the folder, add it at the end of the line: `-Folder "C:\...\Interface\AddOns"`
 
+## An'she UI is a choice
+
+It changes how the game looks, so the updater asks once whether you want it. If you change your mind, run the updater once with `--anshe` to get it or `--no-anshe` to take it away. On Windows that is `-Anshe` and `-NoAnshe`.
+
+```
+bash ~/.local/share/light-addons/update.sh --anshe
+```
+
 ## A voice that reads the tips aloud
 
 Pathlight Voice reads Pathlight's tips in English when you press the speaker button. It is a separate, bigger download. Add `--voice` at the end of the Linux line, or `-Voice` at the end of the Windows line, once. After that, the icon keeps it up to date. To remove it, delete the folder `Pathlight_Voice`. The sounds are made with the open Kokoro voice model (Apache-2.0).
@@ -52,7 +60,7 @@ bash ~/.local/share/light-addons/update.sh --data
 
 ## Install by hand
 
-Press **Code**, then **Download ZIP**. Copy the seven addon folders into `Interface/AddOns`.
+Press **Code**, then **Download ZIP**. Copy the addon folders you want into `Interface/AddOns`.
 
 ## For developers
 

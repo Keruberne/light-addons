@@ -6,7 +6,7 @@ Seven addons for World of Warcraft: Forever (Horde, English client): Pathlight, 
 1. `bash dev/setup.sh` lays out `/home/claude/build`, where the work is done. Polestar goes to `/home/claude/src/polestar` (setup says how).
 2. Edit there. Never edit data files by hand when a script builds them.
 3. Raise the version in the `.toc`, in the code (`ns.VERSION`: Options.lua in Pathlight and Lootlight, UI.lua in the others) and in README.txt (all but Pathlight).
-4. `bash publish.sh "what changed"` runs every test and pushes to `main`. The updaters (`update.sh` for Linux, `update.ps1` for Windows PowerShell 5.1 and newer) take `main` as it is, so only finished work goes there.
+4. `bash publish.sh "what changed"` runs every test and pushes to `main`. The updaters (`update.sh` for Linux, `update.ps1` for Windows PowerShell 5.1 and newer) take `main` as it is, so only finished work goes there. An'she UI is optional in them: asked once, `--anshe` / `--no-anshe`, and kept up to date where the folder is.
 5. Tell the owner whether `/reload` is enough. A new file or a changed `.toc` list needs a restart of the game.
 
 ## The game client
