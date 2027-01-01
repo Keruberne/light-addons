@@ -9302,7 +9302,7 @@ O	5726	1					w1:1411	846.5,-4200;860,-4198.5;871.5,-4184;881,-4196.5;1419,-4749;
 T	5726						w1:1454	1920,-4125.5			Hidden Enemies|Thrall			n
 S					First: Hidden Enemies	Opens the way to a quest for Ragefire Chasm.
 A	5727	12	9	5726			w1:1454	1920,-4125.5			Hidden Enemies|Thrall			n
-O	5727	1					w1:1454	1800.5,-4374.5			Talk to Neeru Fireblade			
+O	5727	1					w1:1454	1800.5,-4374.5			Talk to Neeru Fireblade			n
 T	5727						w1:1454	1920,-4125.5			Hidden Enemies|Thrall			n
 S					Pick up: Thunder Bluff	
 A	5723	15	9				w1:1456	-1055.5,-215.5			Testing an Enemy's Strength|Rahauro			n
@@ -9368,7 +9368,7 @@ O	1487	2					1413	46.6,35.7			Kill Deviate Viper x7				*63
 O	1487	3					1413	46.6,35.7			Kill Deviate Shambler x7				*63
 O	1487	4					1413	46.6,35.7			Kill Deviate Dreadfang x7				*63
 S					Hand in: The Barrens	
-O	6981	1					w1:1413	-902,-3759			Talk to Sputtervalve			
+O	6981	1					w1:1413	-902,-3759			Talk to Sputtervalve			n
 T	1486						w1:1413	-797,-2037.5			Deviate Hides|Nalpak			n	*10
 T	959						w1:1413	-928.5,-3770			Trouble at the Docks|Crane Operator Bigglefuzz			n
 T	1491						w1:1413	-929,-3697			Smart Drinks|Mebok Mizzyrix			n
@@ -9474,12 +9474,12 @@ O	91862	1							PALADIN	Scourge	Get Fenris Isle Key
 T	91862						w0:1421	1015,697	PALADIN	Scourge	Lumina Windsinger|Lumina Windsinger			n
 S					First: The Windshaper's Wrath	Opens the way to a quest for Shadowfang Keep.
 A	96204	22	18	91862			w0:1421	1015,697	PALADIN	Scourge	The Windshaper's Wrath|Lumina Windsinger	x		n
-O	96204	1					w0:1421	1015,697	PALADIN	Scourge	Talk to Lumina Windsinger			
+O	96204	1					w0:1421	1015,697	PALADIN	Scourge	Talk to Lumina Windsinger			n
 O	96204	2							PALADIN	Scourge	Finish The Windshaper's Wrath			
 T	96204						w0:1421	519,1627	PALADIN	Scourge	The Windshaper's Wrath|Lumina Windsinger			n	*60
 S					First: The Debt	Opens the way to a quest for Shadowfang Keep.
 A	95034	24	18	96204			w0:1421	519,1627	PALADIN	Scourge	The Debt|Lumina Windsinger			n	*60
-O	95034	1					w0:1421	519,1627	PALADIN	Scourge	Talk to Lumina Windsinger				*60
+O	95034	1					w0:1421	519,1627	PALADIN	Scourge	Talk to Lumina Windsinger			n	*60
 T	95034						w0:1421	519,1627	PALADIN	Scourge	The Debt|Lumina Windsinger			n	*60
 S					Pick up: Undercity	
 A	1013	26	16				w0:1458	1529.5,357.5			The Book of Ur|Keeper Bel'dugur			n
@@ -9631,7 +9631,7 @@ S					Gnomeregan	The arrow and pin lead to the entrance. Go in with a group: mos
 O	2950	1					1426	22,38.7			Get Silver Bar (Tattered Chest)				*27
 O	2950	2					1426	22,38.7			Get Moss Agate (Tink Sprocketwhistle)				*27
 S					Hand in: Stranglethorn Vale	
-O	2843	1					w0:1434	-14465,459.5			Talk to Scooty			
+O	2843	1					w0:1434	-14465,459.5			Talk to Scooty			n
 T	2843						w0:1434	-14465,459.5			Gnomer-gooooone!|Scooty			n
 S					Hand in: Orgrimmar	
 T	2950						w1:1454	2036,-4746.5			Nogg's Ring Redo|Nogg			n]==] }
@@ -9654,7 +9654,7 @@ O	545	2					w0:1416	330.5,78.5;376,52.5;404.5,92.5;407.5,159.5;417,56;453.5,157.
 T	545						w0:1424	-45.5,-905			Dalaran Patrols|Magus Wordeen Voidglare			n
 S					First: Blood in the Streets	Opens the way to a quest for City of Dalaran.
 A	92434	34	30		545,93680		w0:1424	-45.5,-905			Blood in the Streets|Magus Wordeen Voidglare			n
-O	92434	1					w0:1421	403,568			Talk to Image of Archmage Modera			
+O	92434	1					w0:1421	403,568			Talk to Image of Archmage Modera			n
 T	92434						w0:1421	403,568			Blood in the Streets|Image of Archmage Modera			n
 S					Pick up: Silverpine Forest	
 A	96984	33	24	92434			w0:1421	403,568			Heart of Disruption|Image of Archmage Modera			n
@@ -9681,7 +9681,7 @@ O	1109	1									Get Kraul Guano (Kraul Bat)
 T	1109						w0:1458	1434.5,405			Going, Going, Guano!|Master Apothecary Faranell			n
 S					First: Test of Faith	Opens the way to a quest for Scarlet Monastery.
 A	1149	26	25				w1:1441	-5183.5,-2807			Test of Faith|Dorn Plainstalker			n
-O	1149	1					w0:1436	-9889.5,338.5			Talk to "Auntie" Bernice Stonefield			
+O	1149	1					w0:1436	-9889.5,338.5			Talk to "Auntie" Bernice Stonefield			n
 T	1149						w1:1441	-5183.5,-2807			Test of Faith|Dorn Plainstalker			n
 S					First: Test of Endurance	Opens the way to a quest for Scarlet Monastery.
 A	1150	30	25	1149			w1:1441	-5183.5,-2807			Test of Endurance|Dorn Plainstalker			n
@@ -9700,7 +9700,7 @@ O	1154	1					w1:1440	1814.5,-2658			Get Legacy of the Aspects (The Legacy of the
 T	1154						w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
 S					First: Test of Lore	Opens the way to a quest for Scarlet Monastery.
 A	6627	30	26	1154			w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
-O	6627	1					w1:1442	1429,-602			Talk to Braug Dimspirit			
+O	6627	1					w1:1442	1429,-602			Talk to Braug Dimspirit			n
 T	6627						w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
 S					First: Test of Lore	Opens the way to a quest for Scarlet Monastery.
 A	1159	30	26	6627			w1:1442	1429,-602			Test of Lore|Braug Dimspirit			n
@@ -9713,7 +9713,7 @@ A	1949	38	30	1947			w1:1445	-4031.5,-3393	MAGE	Orc,Scourge,Troll	Hidden Secrets|
 T	1949						w1:1441	-6187,-3878	MAGE	Orc,Scourge,Troll	Hidden Secrets|Magus Tirth			n
 S					First: Get the Scoop	Opens the way to a quest for Scarlet Monastery.
 A	1950	30	30	1949			w1:1441	-6187,-3878	MAGE	Orc,Scourge,Troll	Get the Scoop|Magus Tirth			n
-O	1950	1					w1:1441	-6185,-3936	MAGE	Orc,Scourge,Troll	Talk to "Plucky" Johnson			
+O	1950	1					w1:1441	-6185,-3936	MAGE	Orc,Scourge,Troll	Talk to "Plucky" Johnson			n
 T	1950						w1:1441	-6187,-3878	MAGE	Orc,Scourge,Troll	Get the Scoop|Magus Tirth			n
 S					First: The Horn of Xelthos	Opens the way to a quest for Scarlet Monastery.
 A	78261	23	1				w0:1421	-321,1471	ROGUE	Orc,Scourge,Troll,Skyborne	The Horn of Xelthos|Dead Drop			
@@ -9885,7 +9885,7 @@ O	94680	1									Get Twilight Missive x3
 T	94680						w0:2548	-7888,-4778			Twilight Missives|Tran'gul			n
 S					First: Digging for Answers	Opens the way to a quest for Krol'dok Stronghold.
 A	94727	40	36		94672,94680						Digging for Answers			
-O	94727	1					w0:2548	-7986,-4314			Talk to Clubtoe			
+O	94727	1					w0:2548	-7986,-4314			Talk to Clubtoe			n
 T	94727										Digging for Answers			
 S					First: The Purple Ones	Opens the way to a quest for Krol'dok Stronghold.
 A	95417	40	36	94727							The Purple Ones			
@@ -9947,7 +9947,7 @@ A	95431	41	38	94744							Rumblings of Discontent
 T	95431										Rumblings of Discontent			
 S					First: Rise Up!	Opens the way to a quest for Krol'dok Stronghold.
 A	95432	43	36	95431							Rise Up!			
-O	95432	1					w0:2548	-7617,-3175.5			Talk to Ogre Miner			
+O	95432	1					w0:2548	-7617,-3175.5			Talk to Ogre Miner			n
 T	95432										Rise Up!			
 S					Pick up: Riverglades	
 A	94975	42	38	94768			w0:2548	-7693,-3515			A Token of Vengeance|Da'grosh			n
@@ -10317,7 +10317,7 @@ A	95284	53	48				w1:1445	-3106.5,-2823.5;-3103.5,-2818.5			The Elite of the Elit
 T	95284						w1:1413	-2693,-4666			The Elite of the Elite|Sergeant Ulka			n
 S					First: Right Place, Wrong Time	Opens the way to a quest for Alcaz Prison.
 A	95285	53	48	95284			w1:1413	-2693,-4666			Right Place, Wrong Time|Sergeant Ulka			n
-O	95285	1					w1:1413	-2693,-4666			Talk to Sergeant Ulka			
+O	95285	1					w1:1413	-2693,-4666			Talk to Sergeant Ulka			n
 T	95285						w1:1413	-2693,-4666			Right Place, Wrong Time|Sergeant Ulka			n
 S					First: The Honor of the Kor'kron	Opens the way to a quest for Alcaz Prison.
 A	95454	53	48	95309							The Honor of the Kor'kron			
@@ -10368,7 +10368,7 @@ O	3906	1					w0:1429	-8422.5,-480.5			Kill Overmaster Pyron
 T	3906						w0:1427	-6690,-2162			Disharmony of Flame|Thunderheart			n
 S					First: Divine Retribution	Opens the way to a quest for Blackrock Depths.
 A	3441	48	40				w0:1427	-6680,-1194.5			Divine Retribution|Velarok Windblade			n
-O	3441	1					w0:1427	-6680,-1194.5			Talk to Velarok Windblade			
+O	3441	1					w0:1427	-6680,-1194.5			Talk to Velarok Windblade			n
 T	3441						w0:1427	-6680,-1194.5			Divine Retribution|Velarok Windblade			n
 S					First: The Flawless Flame	Opens the way to a quest for Blackrock Depths.
 A	3442	48	40	3441			w0:1427	-6680,-1194.5			The Flawless Flame|Velarok Windblade			n
@@ -10385,7 +10385,7 @@ O	3452	1					w0:1427	-6711.5,-844.5;-6653,-882.5;-6643.5,-847.5;-6632,-749;-6608
 T	3452						w0:1427	-6680,-1194.5			The Flame's Casing|Velarok Windblade			n
 S					First: The Torch of Retribution	Opens the way to a quest for Blackrock Depths.
 A	3453	50	40	3452			w0:1427	-6680,-1194.5			The Torch of Retribution|Velarok Windblade			n
-O	3453	1					w0:1427	-6680,-1194.5			Talk to Velarok Windblade			
+O	3453	1					w0:1427	-6680,-1194.5			Talk to Velarok Windblade			n
 T	3453						w0:1427	-6680,-1194.5			The Torch of Retribution|Velarok Windblade			n
 S					First: The Torch of Retribution	Opens the way to a quest for Blackrock Depths.
 A	3454	50	40	3453			w0:1427	-6680,-1194.5			The Torch of Retribution|Velarok Windblade			n
@@ -10406,7 +10406,7 @@ T	3481						w0:1427	-6680,-1190			Trinkets...|Hoard of the Black Dragonflight
 S					First: A Taste of Flame	Opens the way to a quest for Blackrock Depths.
 A	4022	54	52	3481			w0:2548	-7647.5,-3052			A Taste of Flame|Cyrus Therepentous			n
 O	4022	1					w0:2548	-7652,-3032			Get Black Dragonflight Molt (Frenzied Black Drake)			
-O	4022	2					w0:2548	-7647.5,-3052			Talk to Cyrus Therepentous			
+O	4022	2					w0:2548	-7647.5,-3052			Talk to Cyrus Therepentous			n
 T	4022						w0:2548	-7647.5,-3052			A Taste of Flame|Cyrus Therepentous			n
 S					First: The Rise of the Machines	Opens the way to a quest for Blackrock Depths.
 A	4061	54	52				w0:1427	-6682.5,-2154.5			The Rise of the Machines|Hierophant Theodora Mulvadania			n
@@ -10915,7 +10915,7 @@ O	5544	1					w0:1423	1328,-3159.5;1328.5,-3161;1451.5,-3910;1480.5,-3152.5;1573.
 T	5544						w0:1422	2672,-2478;2673,-2477			Carrion Grubbage|Tirion Fordring			n
 S					First: Redemption	Opens the way to a quest for Stratholme.
 A	5742	56	52		5542,5543,5544		w0:1422	2672,-2478;2673,-2477			Redemption|Tirion Fordring			n
-O	5742	1					w0:1422	2672,-2478;2673,-2477			Talk to Tirion Fordring			
+O	5742	1					w0:1422	2672,-2478;2673,-2477			Talk to Tirion Fordring			n
 T	5742						w0:1422	2672,-2478;2673,-2477			Redemption|Tirion Fordring			n
 S					First: Of Forgotten Memories	Opens the way to a quest for Stratholme.
 A	5781	57	52	5742			w0:1422	2672,-2478;2673,-2477			Of Forgotten Memories|Tirion Fordring			n

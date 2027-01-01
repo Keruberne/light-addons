@@ -15,4 +15,7 @@ t,rows=see('in the city'); assert t=='Hand in: Thunder Bluff' and ('T',962) in [
 W.on[962]=None; W.done[962]=True; g.fire('QUEST_TURNED_IN',962); g.flush()
 t,rows=see('after it'); assert t=='Hand in: The Barrens' and rows[0][1]==6981 and not any('If it drops' in (r[3] or '') for r in rows)
 W.on[962]=True; W.done[962]=None; W.x,W.y=-900,-3750; ns.turnedIn[962]=None; t,rows=see('in Ratchet'); assert t=='Hand in: The Barrens'
+# beside him: his button, and his name in the list
+W.x,W.y=-905,-3765; ns.Refresh(); lua.execute('for i=1,60 do PathlightArrow.onOnUpdate(PathlightArrow,1/30) end'); print('button:',ns.near); assert ns.near=='Sputtervalve'
+x=next(r for r in ns.rows.values() if r.goal.q==6981 and r.goal.k=='O'); assert x.goal.npc=='Sputtervalve'
 print('shard ok')

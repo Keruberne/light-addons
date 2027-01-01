@@ -80,7 +80,7 @@ def build(QL,keep):
             elif k=='talk': txt='Talk to '+(npc.get(t) or ''); p=spot('npc',t)
             elif k=='object': txt='Use '+(obj.get(t) or 'object')+n; p=spot('object',t)
             else: txt='Finish '+Q[q]['title']
-            out.append(goal('O',q,o['n'],'',['','',''],at or p,txt))
+            out.append(goal('O',q,o['n'],'',['','',''],at or p,txt,'','n' if k=='talk' and p and not at and npc.get(t) else ''))
         return out
     head=lambda title,note='':'\t'.join(['S','','','','',title,note])
     def bygroup(gs,verb,first):
