@@ -109,7 +109,6 @@ Remind me when my sleeping bag's bonus runs out	Påminn mig när sovsäckens bon
 5 minutes before, if you carry the bag.	5 minuter innan, om du har säcken med dig.
 Remind me to make the route's inns my home	Påminn mig att göra värdshusen på vägen till mitt hem
 Suggest the Hearthstone when it saves a long way	Föreslå Hearthstone när det sparar en lång väg
-Showing the way	Visa vägen
 Arrow	Pil
 Ring instead of the arrow while I am in the quest area	Ring i stället för pil när jag är på rätt plats
 Point the arrow to my corpse when I die	Låt pilen peka på min kropp när jag dör
@@ -132,7 +131,6 @@ Who to talk to	Vem jag ska prata med
 Symbol over their nameplate	Symbol över deras namnskylt
 The game's own marker where they stand	Spelets egen markör där de står
 From 50 m away. Never replaces a pin you set.	Från 50 m håll. Byter aldrig ut en nål du satt själv.
-Size and place	Storlek och plats
 Lock the window, arrow and item button in place	Lås fönster, pil och sakknapp på plats
 Window size	Fönstrets storlek
 Arrow size	Pilens storlek
@@ -491,6 +489,15 @@ Button that targets them	Knapp som markerar dem
 The nearest one that is alive.	Den närmaste som lever.
 Put a star over them, and over animals I hunt	Sätt en stjärna över dem, och över djur jag jagar
 Take the star off	Ta bort stjärnan
+The way	Vägen
+Buttons	Knappar
+Window	Fönster
+Groups and dungeons	Grupper och dungeons
+Before a long way	Före en lång väg
+On the map	På kartan
+Good to know	Bra att veta
+For both buttons	För båda knapparna
+More	Mer
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

@@ -3,14 +3,14 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.28.0"
-local COL, GAP, ROW = 340, 20, 23 -- column width, space round the columns, row height
-local W = COL * 2 + GAP * 3
-local panel, x, y
+ns.VERSION = "0.28.1"
+local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
+local W = COL + GAP * 2
+local panel, host, x, y -- host: the page that is being filled
 local refresh = {} -- one per control: shows its saved value
 
 local function text(font, left, str)
-	local t = panel:CreateFontString(nil, "OVERLAY", font)
+	local t = host:CreateFontString(nil, "OVERLAY", font)
 	t:SetPoint("TOPLEFT", left, y)
 	t:SetText(str)
 	return t
@@ -18,8 +18,8 @@ end
 
 -- Text centred on the height of the current row.
 local function label(font, left, str)
-	local t = panel:CreateFontString(nil, "OVERLAY", font)
-	t:SetPoint("LEFT", panel, "TOPLEFT", left, y - ROW / 2)
+	local t = host:CreateFontString(nil, "OVERLAY", font)
+	t:SetPoint("LEFT", host, "TOPLEFT", left, y - ROW / 2)
 	t:SetText(str)
 	return t
 end
@@ -31,7 +31,7 @@ end
 
 -- The game's own tick box: its frame is drawn thick enough to survive any UI scale.
 local function check(key, str, note, after)
-	local b = CreateFrame("Button", nil, panel)
+	local b = CreateFrame("Button", nil, host)
 	b:SetSize(COL, ROW)
 	b:SetPoint("TOPLEFT", x, y)
 	local box = b:CreateTexture(nil, "BORDER")
@@ -61,9 +61,9 @@ local function check(key, str, note, after)
 end
 
 local function button(str, width, left, fn)
-	local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+	local b = CreateFrame("Button", nil, host, "UIPanelButtonTemplate")
 	b:SetSize(width, 20)
-	b:SetPoint("LEFT", panel, "TOPLEFT", left, y - ROW / 2)
+	b:SetPoint("LEFT", host, "TOPLEFT", left, y - ROW / 2)
 	b:SetText(str)
 	b:SetScript("OnClick", fn)
 	return b
@@ -88,6 +88,16 @@ local function stepper(key, str, low, high, step, show, after)
 end
 
 local memory
+local TABS = { "Quests", "Travel", "The way", "Buttons", "Window" }
+local pages, tabs, at = {}, {}, 1
+local function turn(i)
+	at = i
+	for n = 1, #TABS do
+		pages[n]:SetShown(n == i)
+		tabs[n].line:SetShown(n == i)
+		tabs[n]:SetAlpha(n == i and 1 or 0.75)
+	end
+end
 local function build()
 	panel = CreateFrame("Frame", "PathlightOptions", UIParent)
 	panel:SetPoint("CENTER")
@@ -99,94 +109,124 @@ local function build()
 	panel:SetScript("OnDragStart", panel.StartMoving)
 	panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
 	ns.GameFrame(panel, "Pathlight options", function() panel:Hide() end)
+	local wide, deep = (W - GAP * 2 + 6) / #TABS, 0
+	for i, name in ipairs(TABS) do
+		pages[i] = CreateFrame("Frame", nil, panel)
+		pages[i]:SetAllPoints()
+		host, x, y = panel, GAP, -32
+		local b = button(name, wide - 6, GAP + (i - 1) * wide, function() turn(i) end)
+		b.line = b:CreateTexture(nil, "OVERLAY") -- under the open one
+		b.line:SetPoint("TOPLEFT", b, "BOTTOMLEFT", 3, -1)
+		b.line:SetPoint("TOPRIGHT", b, "BOTTOMRIGHT", -3, -1)
+		b.line:SetHeight(2)
+		b.line:SetColorTexture(1, 0.82, 0)
+		tabs[i] = b
+	end
+	local function page(i) host, x, y = pages[i], GAP, -70 end
+	local function done() deep = math.min(deep, y) end -- the window is as high as its longest page
+	local function part(str) y = y - 12; heading(str) end
 
-	-- Left column.
-	local top = -34
-	x, y = GAP, top
-	heading("Quests")
+	page(1)
 	check("take", "Accept quests on my path")
 	check("hand", "Hand in finished quests", "Hold Shift at an NPC to do it yourself.")
-	check("groups", "Include group quests", nil, ns.Rescan)
-	check("groupLog", "Show group quests I took myself", "Marked (group). Turned off, they are left out.", ns.Refresh)
+	check("passing", "Hand in finished quests when I come past", "Also when the route has them at a later stop.", ns.Refresh)
+	check("first", "Finish nearby quests before going back to town", "Then you hand them all in at once.", ns.Refresh)
+	check("roam", "Hunt spread-out animals on the way to other work")
+	check("books", "Library books close to my path", "Any class can hand them in. Rewards after 10, 20, 25 and 35 books.", ns.Refresh)
 	check("gain", "Say when a quest or its chain has an upgrade for me", "Needs Lootlight, which judges the gear.", ns.Refresh)
 	stepper("low", "Take quests up to this far below me", 0, 9, 1,
 		function(v) return v == 1 and "1 level" or v .. " levels" end, ns.Rescan)
-	y = y - 12
-	heading("Dungeons")
+	part("Groups and dungeons")
+	check("groups", "Include group quests", nil, ns.Rescan)
+	check("groupLog", "Show group quests I took myself", "Marked (group). Turned off, they are left out.", ns.Refresh)
 	check("dungeons", "Put dungeon quests on the levelling path", nil, ns.Rescan)
-	check("hideIn", "Hide Pathlight inside dungeons and raids", "/path shows it anyway. A dungeon's own list stays.", ns.Refresh)
 	check("prequests", "Grey quests that open dungeon quests", "Only in a dungeon's own list, under Sections.")
-	y = y - 12
-	heading("Travel")
+	check("hideIn", "Hide Pathlight inside dungeons and raids", "/path shows it anyway. A dungeon's own list stays.", ns.Refresh)
+	y = y - 8
+	button("List my quests in chat", 170, GAP, ns.ListLog)
+	if not ns.Pad then button("Abandon grey quests...", 170, GAP + 180, function() ns.AskAbandon() end) end
+	y = y - ROW
+	done()
+
+	page(2)
 	check("fly", "Use flights, zeppelins and boats when they are quicker")
 	check("flyTime", "Flight times, and the time left in the air", nil, ns.Refresh)
-	check("danger", "Warn in zones far above my level", nil, ns.Refresh)
-	check("strong", "Name strong enemies close to my quest", nil, ns.Refresh)
-	check("sailTime", "When the zeppelin comes (learned on your rides)", nil, ns.Refresh)
 	check("flyPin", "Pin on the flight map where to fly")
 	check("autoFly", "Take that flight for me", "Hold Shift at the flight master to choose yourself.")
 	check("paths", "Pick up new flight paths I pass close by")
-	check("streets", "Lead me along the streets out of a city", nil, ns.Refresh)
-	check("passes", "Lead me to the pass when I walk to another zone", nil, ns.Refresh)
-	check("hills", "Lead me round hills to a quest", nil, ns.Refresh)
+	check("sailTime", "When the zeppelin comes (learned on your rides)", nil, ns.Refresh)
+	part("Before a long way")
 	check("sell", "Stop at a shop close by before a long way", "When bags fill with junk or gear needs repair.", ns.Refresh)
-	check("books", "Library books close to my path", "Any class can hand them in. Rewards after 10, 20, 25 and 35 books.", ns.Refresh)
-	check("rested", "Remind me when my sleeping bag's bonus runs out", "5 minutes before, if you carry the bag.")
-	check("setHome", "Remind me to make the route's inns my home", nil, ns.Refresh)
 	check("hearth", "Suggest the Hearthstone when it saves a long way")
-	local bottom = y
+	check("setHome", "Remind me to make the route's inns my home", nil, ns.Refresh)
+	check("rested", "Remind me when my sleeping bag's bonus runs out", "5 minutes before, if you carry the bag.")
+	done()
 
-	-- Right column.
-	x, y = GAP * 2 + COL, top
-	heading("Showing the way")
+	page(3)
 	check("arrow", "Arrow")
 	check("ring", "Ring instead of the arrow while I am in the quest area", nil, ns.Refresh)
 	check("corpse", "Point the arrow to my corpse when I die")
+	check("hills", "Lead me round hills to a quest", nil, ns.Refresh)
+	check("passes", "Lead me to the pass when I walk to another zone", nil, ns.Refresh)
+	check("streets", "Lead me along the streets out of a city", nil, ns.Refresh)
+	part("On the map")
 	check("map", "Pins on the main map")
 	check("miniPin", "Pin on the minimap where the arrow leads", nil, function() ns.MiniStale(); ns.Refresh() end)
-	check("mini", "Menu button by the minimap", nil, function() ns.ShareButton() end)
-	check("frame", "Frame like the game's own windows", nil, function() ns.WearFrames() end)
 	check("caves", "Entrances to caves and mines on the main map")
+	part("Good to know")
 	check("tips", "Tips under each step")
 	if type(PathlightVoice) == "table" then check("speak", "Button that reads the tip aloud", "In English. Click again to stop.", ns.Voice) end
 	check("odds", "How often things drop, as players counted it", nil, ns.Refresh)
-	check("roam", "Hunt spread-out animals on the way to other work")
-	check("first", "Finish nearby quests before going back to town", "Then you hand them all in at once.", ns.Refresh)
-	check("passing", "Hand in finished quests when I come past", "Also when the route has them at a later stop.", ns.Refresh)
+	check("strong", "Name strong enemies close to my quest", nil, ns.Refresh)
+	check("danger", "Warn in zones far above my level", nil, ns.Refresh)
+	done()
+
+	page(4)
+	local function faces() ns.NewFace(); ns.FindButton(nil); ns.Refresh() end
 	check("item", "Button for quest items to use")
 	check("findButton", "Button that targets the animals I hunt", "The nearest one that is alive.", ns.Refresh)
 	check("findSound", "Ping when it finds one of few in a wide area", "Once for each animal.")
-	check("alert", "Alerts: junk to sell, shop sold out, wrong zeppelin")
-	y = y - 12
-	heading("Who to talk to")
+	part("Who to talk to")
 	check("npcButton", "Button that targets them")
-	check("face", "Their face on the button, and that of animals I hunt", nil, function() ns.NewFace(); ns.FindButton(nil); ns.Refresh() end)
-	check("star", "Put a star over them, and over animals I hunt", nil, function() ns.NewFace(); ns.FindButton(nil); ns.Refresh() end)
 	check("npcPlate", "Symbol over their nameplate")
 	check("beacon", "The game's own marker where they stand", "From 50 m away. Never replaces a pin you set.", ns.Refresh)
-	y = y - 12
-	heading("Size and place")
+	part("For both buttons")
+	check("face", "Their face on the button, and that of animals I hunt", nil, faces)
+	check("star", "Put a star over them, and over animals I hunt", nil, faces)
+	if ns.Pad then
+		y = y - 8
+		button("Make action bar macros", 170, GAP, function() ns.MakeMacros() end)
+		y = y - ROW
+	end
+	done()
+
+	page(5)
 	check("lock", "Lock the window, arrow and item button in place", nil, ns.Lock)
 	local percent = function(v) return ("%d%%"):format(v * 100 + 0.5) end
 	stepper("winScale", "Window size", 0.6, 1.6, 0.1, percent, ns.Rescale)
 	stepper("arrowScale", "Arrow size", 0.5, 2, 0.1, percent, ns.Rescale)
 	stepper("itemScale", "Item button size", 0.5, 2, 0.1, percent, ns.PlaceItem)
+	button("Reset positions", 170, GAP, ns.ResetPlaces)
+	y = y - ROW
+	part("More")
+	check("alert", "Alerts: junk to sell, shop sold out, wrong zeppelin")
+	check("mini", "Menu button by the minimap", nil, function() ns.ShareButton() end)
+	check("frame", "Frame like the game's own windows", nil, function() ns.WearFrames() end)
 	if ns.Language then -- for all the Light addons at once
+		y = y - 8
 		local lang
-		lang = button(ns.Language(), 150, x + 2, function() ns.SwapLanguage(); lang:SetText(ns.Language()) end)
+		lang = button(ns.Language(), 170, GAP, function() ns.SwapLanguage(); lang:SetText(ns.Language()) end)
 		refresh[#refresh + 1] = function() lang:SetText(ns.Language()) end
 		y = y - ROW
 	end
+	done()
 
-	y = math.min(bottom, y) - 12
-	button("List my quests in chat", 170, GAP, ns.ListLog)
-	button("Reset positions", 130, GAP + 180, ns.ResetPlaces)
-	if ns.Pad then button("Make action bar macros", 160, GAP * 2 + COL, function() ns.MakeMacros() end)
-	else button("Abandon grey quests...", 160, GAP * 2 + COL, function() ns.AskAbandon() end) end
+	host, x, y = panel, GAP, deep - 8
 	memory = label("GameFontDisableSmall", x, "")
 	memory:SetWidth(COL)
 	memory:SetJustifyH("RIGHT")
-	panel:SetSize(W, -y + ROW + 12)
+	panel:SetSize(W, -y + ROW + 8)
+	turn(at)
 end
 
 -- For a controller: Pathlight's two buttons as macros, to put on an action bar.
