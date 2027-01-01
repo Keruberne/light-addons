@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Talentlight
 ## Notes: Tells you which talent and Legacy point to take next, and what your trainer has for you.
-## Version: 0.8.2
+## Version: 0.9.0
 ## X-License: GPL-3.0-only
 ## SavedVariables: LightLang
 ## SavedVariablesPerCharacter: TalentlightDB

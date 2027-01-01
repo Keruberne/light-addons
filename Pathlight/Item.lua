@@ -6,6 +6,26 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 
+-- The pictures are drawn by button.py: the frame, its light, its ground, and under them four signs.
+local ART = "Interface\\AddOns\\Pathlight\\button"
+local function art(t, i) t:SetTexture(ART); t:SetTexCoord(i % 4 / 4, i % 4 / 4 + 0.25, i < 4 and 0 or 0.5, i < 4 and 0.5 or 1) end
+local function dress(f) -- -> the picture in the frame, and the frame
+	local function part(layer, i, out)
+		local t = f:CreateTexture(nil, layer)
+		t:SetPoint("TOPLEFT", -out, out)
+		t:SetPoint("BOTTOMRIGHT", out, -out)
+		if i then art(t, i) end
+		return t
+	end
+	part("BACKGROUND", 2, 4)
+	local icon = part("ARTWORK", nil, 0)
+	local rim = part("OVERLAY", 0, 5)
+	part("HIGHLIGHT", 1, 5):SetBlendMode("ADD")
+	f:SetScript("OnMouseDown", function() icon:SetVertexColor(0.7, 0.7, 0.7) end)
+	f:SetScript("OnMouseUp", function() icon:SetVertexColor(1, 1, 1) end)
+	return icon, rim
+end
+
 local b = CreateFrame("Button", "PathlightItemButton", UIParent, "SecureActionButtonTemplate")
 b:SetSize(44, 44)
 b:SetPoint("TOP", UIParent, "TOP", 90, -134)
@@ -14,21 +34,12 @@ b:SetClampedToScreen(true)
 b:RegisterForClicks("AnyUp", "AnyDown") -- the template acts on one of them, by the player's setting
 b:RegisterForDrag("LeftButton")
 b:Hide()
-local edge = b:CreateTexture(nil, "BACKGROUND")
-edge:SetPoint("TOPLEFT", -2, 2)
-edge:SetPoint("BOTTOMRIGHT", 2, -2)
-edge:SetColorTexture(1, 0.82, 0.2, 0.9)
-local icon = b:CreateTexture(nil, "ARTWORK")
-icon:SetAllPoints()
-icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-local hl = b:CreateTexture(nil, "HIGHLIGHT")
-hl:SetAllPoints()
-hl:SetColorTexture(1, 1, 1, 0.2)
+local icon = dress(b)
 local cd = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
 cd:SetAllPoints()
 
 local name = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-name:SetPoint("TOP", b, "BOTTOM", 0, -4)
+name:SetPoint("TOP", b, "BOTTOM", 0, -7)
 
 local function fighting() return InCombatLockdown and InCombatLockdown() end
 
@@ -66,8 +77,7 @@ local function person()
 	local n = ns.db.npcButton and ns.Shown() and ns.near
 	return n and not n:find("[%c/;%[%]]") and "npc:" .. n or nil
 end
-local KIND = { A = "Interface\\GossipFrame\\AvailableQuestIcon", T = "Interface\\GossipFrame\\ActiveQuestIcon",
-	C = "Interface\\GossipFrame\\VendorGossipIcon" }
+local KIND = { A = 4, T = 5, C = 6 } -- a !, a ?, a purse; else a speech bubble
 
 local function cooldown()
 	if type(current) ~= "number" then return end
@@ -92,12 +102,10 @@ local function update()
 		name:SetText(who or "")
 		cd:SetShown(not who)
 		if who then
-			icon:SetTexCoord(0, 1, 0, 1)
-			icon:SetTexture(not (ns.leg and ns.leg.npc) and KIND[ns.nearKind] or "Interface\\GossipFrame\\GossipGossipIcon")
-			edge:SetColorTexture(0.08, 0.08, 0.1, 0.85)
+			local leg = ns.leg and ns.leg.npc and ns.leg
+			art(icon, leg and (tostring(leg.key):find("^shop") and 6 or 7) or not leg and KIND[ns.nearKind] or 7)
 		elseif item then
 			icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-			edge:SetColorTexture(1, 0.82, 0.2, 0.9)
 			local get = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
 			icon:SetTexture(get and get(item) or 134400) -- 134400: the question mark
 		end
@@ -112,24 +120,17 @@ function ns.ItemButton(r) rows = r; update() end
 -- alive and puts a star over it.
 local find = CreateFrame("Button", "PathlightFindButton", UIParent, "SecureActionButtonTemplate")
 find:SetSize(44, 44)
-find:SetPoint("RIGHT", b, "LEFT", -14, 0)
+find:SetPoint("RIGHT", b, "LEFT", -18, 0)
 find:RegisterForClicks("AnyUp", "AnyDown")
 find:RegisterForDrag("LeftButton")
 find:SetAttribute("type", "macro")
 find:Hide()
-local rim = find:CreateTexture(nil, "BACKGROUND")
-rim:SetPoint("TOPLEFT", -2, 2)
-rim:SetPoint("BOTTOMRIGHT", 2, -2)
-rim:SetColorTexture(0.4, 1, 0.4, 0.9)
-local aimed = find:CreateTexture(nil, "ARTWORK")
-aimed:SetAllPoints()
+local aimed, rim = dress(find)
+rim:SetVertexColor(0.55, 1, 0.45) -- green: the one that hunts
 aimed:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 aimed:SetTexture("Interface\\Icons\\Ability_Hunter_SniperShot")
-local shine = find:CreateTexture(nil, "HIGHLIGHT")
-shine:SetAllPoints()
-shine:SetColorTexture(1, 1, 1, 0.2)
 local prey = find:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-prey:SetPoint("TOP", find, "BOTTOM", 0, -4)
+prey:SetPoint("TOP", find, "BOTTOM", 0, -7)
 local names, shownNames, late = nil, nil, false
 local function seek()
 	if fighting() then late = true; return end

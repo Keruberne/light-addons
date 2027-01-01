@@ -47,6 +47,9 @@ lua,g,ns=go(known=[8925]); assert 8921 not in [e.id for e in ns.train.now.values
 # off, the window, every class at every level
 lua,g,ns=go(known=low); ns.db.train=False; ns.Refresh(); assert not g.TalentlightFrame.shown; ns.db.train=True
 g.SlashCmdList.TALENTLIGHT(); t=lua.eval('(function() for i=1,60 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="fill" then for j=1,60 do local m,t=debug.getupvalue(v,j) if m=="third" then return t.text end end end end end)()'); print(strip(t))
+L=lua.eval('(function() for i=1,60 do local n,v=debug.getupvalue(NS.Refresh,i) if n=="fill" then for j=1,60 do local m,t=debug.getupvalue(v,j) if m=="lessons" then return t end end end end end)()')
+for r in L.values(): print('  ',strip(r.name.text),'|',strip(r.price.text))
+T=[strip(r.name.text) for r in L.values()]; assert T[0]=='You can learn now' and [x for x in T if x.startswith('From level')]==['From level 20','From level 22'] and 'Maul 2' in T
 for c in ('DRUID','HUNTER','MAGE','PALADIN','PRIEST','ROGUE','SHAMAN','WARLOCK','WARRIOR'):
     lua,g,ns=go(cls=c,pos=(1500,-4400,1)); n=[]
     for l in range(1,61):

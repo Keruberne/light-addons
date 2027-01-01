@@ -179,6 +179,7 @@ Note when bosses cast, for later warnings	Skriv ner när bossar trollar, till se
 Copy boss times	Kopiera tider
 Press Ctrl+C to copy, then Escape	Tryck Ctrl+C för att kopiera, sedan Escape
 no boss fights noted yet.	inga bosstrider nedskrivna än.
+Boss times	Bossarnas tider
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

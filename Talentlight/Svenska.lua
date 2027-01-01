@@ -110,6 +110,7 @@ Predatory Strikes adds attack power in forms; it scales with your level, not you
 Primal Bite: your strongest hit for holding a boss.	Primal Bite: ditt starkaste slag för att hålla en boss.
 Swiftmend uses up a Rejuvenation or Regrowth for a big instant heal.	Swiftmend använder upp en Rejuvenation eller Regrowth för en stor, direkt helning.
 Thick Hide: more armor as a bear.	Thick Hide: mer rustning som björn.
+and %d more	och %d till
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

@@ -3,7 +3,7 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.8.2"
+ns.VERSION = "0.9.0"
 local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, why = true, chat = true, mini = true, sound = false, frame = true, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
 local function frame(name, w, h, strata, title, close)
@@ -233,6 +233,7 @@ end
 
 ---------------------------------------------------------------- the window
 local win, left, right, third, build, goal, ticks
+local lessons, MOST = {}, 20 -- the lines under the trainer, and how many spells of one level at most
 local LW, RW, TW = 310, 330, 300
 local function lines(s)
 	local out = {}
@@ -253,6 +254,32 @@ local function extras(T) -- "2 extra points in Furor."
 	if #t == 0 then return T.outside .. " of your points are not in this build." end
 	return "More than this build needs: " .. table.concat(t, ", ") .. (#T.extra > 3 and " and others." or ".")
 end
+-- One line of the trainer's list: a level with its sum and a rule under it, or a spell with its picture and price.
+local function lessonLine(i, y, tall, name, price, pic)
+	local r = lessons[i]
+	if not r then
+		r = { pic = win:CreateTexture(nil, "ARTWORK"), rule = win:CreateTexture(nil, "ARTWORK"), name = text(win, "GameFontHighlight", 0, 0), price = text(win, "GameFontHighlightSmall", 0, 0) }
+		r.pic:SetSize(16, 16)
+		r.pic:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+		r.rule:SetSize(TW, 1)
+		r.rule:SetColorTexture(0.6, 0.48, 0.28, 0.6)
+		r.name:SetJustifyH("LEFT"); r.name:SetWordWrap(false)
+		r.price:SetJustifyH("RIGHT")
+		lessons[i] = r
+	end
+	local x = pic and 30 or 0
+	r.name:ClearAllPoints(); r.name:SetPoint("TOPLEFT", third, "BOTTOMLEFT", x, -y)
+	r.name:SetWidth(TW - x - 74)
+	r.price:ClearAllPoints(); r.price:SetPoint("TOPRIGHT", third, "BOTTOMLEFT", TW, -y - 1)
+	r.pic:ClearAllPoints(); r.pic:SetPoint("TOPLEFT", third, "BOTTOMLEFT", 8, -y + 2)
+	r.rule:ClearAllPoints(); r.rule:SetPoint("TOPLEFT", third, "BOTTOMLEFT", 0, -y - 16)
+	r.name:SetText(name); r.price:SetText(price)
+	if pic then r.pic:SetTexture(pic) end
+	r.pic:SetShown(pic and true or false); r.rule:SetShown(not pic)
+	r.name:Show(); r.price:Show()
+	return y + tall
+end
+local function picture(id) return C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(id) or 134400 end
 local function fill()
 	if not win or not win:IsShown() then return end
 	local T, L = ns.talents, ns.legacy
@@ -271,19 +298,27 @@ local function fill()
 	right:SetText(table.concat(out, "\n"))
 	local t = ns.train
 	out = {}
+	local n, y = 0, 12
 	local function part(title, l, colour)
-		out[#out + 1] = ("%s%s|r |cff9d9d9d(%s)|r"):format(colour, title, ns.MoneyText(l.cost))
-		for _, e in ipairs(l) do out[#out + 1] = ("      %s |cff9d9d9d%s|r"):format(ns.SpellLabel(e), ns.MoneyText(e.cost)) end
+		n = n + 1
+		y = lessonLine(n, y, 23, colour .. title .. "|r", "|cffffd100" .. ns.MoneyText(l.cost) .. "|r")
+		for i, e in ipairs(l) do
+			if i > MOST then n = n + 1; y = lessonLine(n, y, 19, ("and %d more"):format(#l - MOST), "", ""); break end
+			n = n + 1
+			y = lessonLine(n, y, 19, ns.SpellLabel(e) or "?", "|cff9d9d9d" .. ns.MoneyText(e.cost) .. "|r", picture(e.id))
+		end
+		y = y + 14 -- air between the levels
 	end
 	if #t.now > 0 then
 		t.now.cost = t.cost
-		part("You can learn now", t.now, "|cffffd100")
+		part("You can learn now", t.now, "|cff4de06a")
 	else out[#out + 1] = DONE .. "You have learned everything up to your level." end
 	local where = #t.now > 0 and ns.WhereText()
 	if where then out[#out + 1] = "|cff7fd4ff" .. where .. "|r" end
-	for _, s in ipairs(t.soon) do if #s > 0 then part("From level " .. s.level, s, "|cffffffff") end end
+	for _, s in ipairs(t.soon) do if #s > 0 then part("From level " .. s.level, s, "|cffffd100") end end
 	third:SetText(table.concat(out, "\n"))
-	local h = math.max(left:GetStringHeight() + 90, third:GetStringHeight() + 90, right:GetStringHeight() + 90 + ticks)
+	for i = n + 1, #lessons do local r = lessons[i]; r.name:Hide(); r.price:Hide(); r.pic:Hide(); r.rule:Hide() end
+	local h = math.max(left:GetStringHeight() + 90, third:GetStringHeight() + y + 76, right:GetStringHeight() + 90 + ticks)
 	win:SetHeight(h + 20)
 end
 -- The next of a list, with automatic (nil) between the last and the first.

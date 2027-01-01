@@ -36,6 +36,7 @@ Seven addons for World of Warcraft: Forever (Horde, English client): Pathlight, 
 | live.py, talents.py, train.py | Talentlight |
 | tank.py, with Encounterlight/source/*.txt | Encounterlight/Data.lua |
 | arrow.py | Lootlight/arrow.tga |
+| button.py | Pathlight/button.tga: the frame and signs of the button for people and items |
 | ansheart.py | the pictures in AnsheUI |
 | sv/build.py, from sv/txt/*.txt | Svenska.lua in every addon |
 | nav.py | Polestar's walking router, offline |
