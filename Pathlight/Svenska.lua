@@ -125,12 +125,10 @@ Hand in finished quests when I come past	Lämna in klara uppdrag när jag går f
 Also when the route has them at a later stop.	Även när vägen har dem vid ett senare stopp.
 Button for quest items to use	Knapp för uppdragssaker som ska användas
 Button that targets the animals I hunt	Knapp som siktar på djuren jag jagar
-Puts a star over the nearest one.	Sätter en stjärna över den närmaste.
 Ping when it finds one of few in a wide area	Pling när den hittar något ovanligt
 Once for each animal.	En gång för varje djur.
 Alerts: junk to sell, shop sold out, wrong zeppelin	Varna: skräp att sälja, slut i affär, fel zeppelinare
 Who to talk to	Vem jag ska prata med
-Button that targets and marks them	Knapp som siktar på dem och märker dem
 Symbol over their nameplate	Symbol över deras namnskylt
 The game's own marker where they stand	Spelets egen markör där de står
 From 50 m away. Never replaces a pin you set.	Från 50 m håll. Byter aldrig ut en nål du satt själv.
@@ -488,6 +486,11 @@ round the mountain	runt berget
 (out with another player: wait a little, or Skip to go on)	(ute med en annan spelare: vänta lite, eller tryck på Hoppa för att gå vidare)
 Lead me round hills to a quest	Visa mig runt berg till ett uppdrag
 to the way in	till ingången
+Their face on the button, and that of animals I hunt	Ansiktet på knappen, även på djur jag jagar
+Button that targets them	Knapp som markerar dem
+The nearest one that is alive.	Den närmaste som lever.
+Put a star over them, and over animals I hunt	Sätt en stjärna över dem, och över djur jag jagar
+Take the star off	Ta bort stjärnan
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

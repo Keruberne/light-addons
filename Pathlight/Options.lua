@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.27.2"
+ns.VERSION = "0.28.0"
 local COL, GAP, ROW = 340, 20, 23 -- column width, space round the columns, row height
 local W = COL * 2 + GAP * 3
 local panel, x, y
@@ -98,17 +98,11 @@ local function build()
 	panel:RegisterForDrag("LeftButton")
 	panel:SetScript("OnDragStart", panel.StartMoving)
 	panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
-	local bg = panel:CreateTexture(nil, "BACKGROUND")
-	bg:SetAllPoints()
-	bg:SetColorTexture(0.04, 0.05, 0.07, 1)
-	x, y = GAP, -12
-	text("GameFontNormalLarge", x, "Pathlight options")
-	y = -8
-	button("Close", 60, W - GAP - 60, function() panel:Hide() end)
+	ns.GameFrame(panel, "Pathlight options", function() panel:Hide() end)
 
 	-- Left column.
-	local top = -46
-	y = top
+	local top = -34
+	x, y = GAP, top
 	heading("Quests")
 	check("take", "Accept quests on my path")
 	check("hand", "Hand in finished quests", "Hold Shift at an NPC to do it yourself.")
@@ -151,6 +145,7 @@ local function build()
 	check("map", "Pins on the main map")
 	check("miniPin", "Pin on the minimap where the arrow leads", nil, function() ns.MiniStale(); ns.Refresh() end)
 	check("mini", "Menu button by the minimap", nil, function() ns.ShareButton() end)
+	check("frame", "Frame like the game's own windows", nil, function() ns.WearFrames() end)
 	check("caves", "Entrances to caves and mines on the main map")
 	check("tips", "Tips under each step")
 	if type(PathlightVoice) == "table" then check("speak", "Button that reads the tip aloud", "In English. Click again to stop.", ns.Voice) end
@@ -159,12 +154,14 @@ local function build()
 	check("first", "Finish nearby quests before going back to town", "Then you hand them all in at once.", ns.Refresh)
 	check("passing", "Hand in finished quests when I come past", "Also when the route has them at a later stop.", ns.Refresh)
 	check("item", "Button for quest items to use")
-	check("findButton", "Button that targets the animals I hunt", "Puts a star over the nearest one.", ns.Refresh)
+	check("findButton", "Button that targets the animals I hunt", "The nearest one that is alive.", ns.Refresh)
 	check("findSound", "Ping when it finds one of few in a wide area", "Once for each animal.")
 	check("alert", "Alerts: junk to sell, shop sold out, wrong zeppelin")
 	y = y - 12
 	heading("Who to talk to")
-	check("npcButton", "Button that targets and marks them")
+	check("npcButton", "Button that targets them")
+	check("face", "Their face on the button, and that of animals I hunt", nil, function() ns.NewFace(); ns.FindButton(nil); ns.Refresh() end)
+	check("star", "Put a star over them, and over animals I hunt", nil, function() ns.NewFace(); ns.FindButton(nil); ns.Refresh() end)
 	check("npcPlate", "Symbol over their nameplate")
 	check("beacon", "The game's own marker where they stand", "From 50 m away. Never replaces a pin you set.", ns.Refresh)
 	y = y - 12

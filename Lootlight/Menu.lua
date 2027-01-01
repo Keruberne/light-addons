@@ -1,19 +1,20 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 5
+local VERSION = 6
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
 	M.version = VERSION
 	LightMenu = M
-	local W, ROW = 330, 26
+	local W, ROW = 336, 26
 	local CreateFrame = function(...) return ns.CreateFrame(...) end
 	local button, menu
 	local rows = {}
 
 	-- The place and whether it shows are kept by every one of them, so that any may be removed.
 	local function each(fn) for _, e in ipairs(M.list) do local db = e.db(); if db then fn(db) end end end
+	function M.plain() local off = false; each(function(db) if db.frame == false then off = true end end); return off end
 	local function kept(key) local v; each(function(db) if v == nil then v = db[key] end end) return v end
 	function M.Set(key, value) each(function(db) db[key] = value end); M.Place() end
 
@@ -25,11 +26,11 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 				local r = rows[n]
 				if not r then
 					r = { name = menu:CreateFontString(nil, "OVERLAY", "GameFontHighlight") }
-					r.name:SetPoint("TOPLEFT", 12, -34 - (n - 1) * ROW)
+					r.name:SetPoint("TOPLEFT", 14, -38 - (n - 1) * ROW)
 					for i = 1, 3 do
 						local b = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
 						b:SetSize(66, 20)
-						b:SetPoint("TOPLEFT", 116 + (i - 1) * 69, -31 - (n - 1) * ROW)
+						b:SetPoint("TOPLEFT", 116 + (i - 1) * 69, -35 - (n - 1) * ROW)
 						b:SetScript("OnClick", function(self) menu:Hide(); self.act() end)
 						r[i] = b
 					end
@@ -51,7 +52,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			end
 		end
 		menu.lang:SetText(M.sv and "Svenska" or "English")
-		menu:SetHeight(72 + n * ROW)
+		menu:SetHeight(82 + n * ROW)
 	end
 	function M.Toggle()
 		if not menu then
@@ -61,26 +62,18 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			menu:SetClampedToScreen(true)
 			menu:EnableMouse(true)
 			menu:Hide()
-			local bg = menu:CreateTexture(nil, "BACKGROUND")
-			bg:SetAllPoints()
-			bg:SetColorTexture(0.04, 0.05, 0.07, 0.96)
-			local t = menu:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-			t:SetPoint("TOPLEFT", 12, -10)
-			t:SetText("Light addons")
-			local x = CreateFrame("Button", nil, menu, "UIPanelCloseButton")
-			x:SetSize(22, 22)
-			x:SetPoint("TOPRIGHT", -3, -4)
-			x:SetScript("OnClick", function() menu:Hide() end)
+			-- Plain as soon as one of them has the game's frame turned off.
+			ns.GameFrame(menu, "Light addons", function() menu:Hide() end, function() return not M.plain() end)
 			local l = menu:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-			l:SetPoint("BOTTOMLEFT", 12, 13)
+			l:SetPoint("BOTTOMLEFT", 14, 18)
 			l:SetText("Language")
 			menu.lang = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
 			menu.lang:SetSize(90, 20)
-			menu.lang:SetPoint("BOTTOMLEFT", 116, 9)
+			menu.lang:SetPoint("BOTTOMLEFT", 116, 14)
 			menu.lang:SetScript("OnClick", function() M.Speak(not M.sv); fill() end)
 			local again = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate") -- the same as /reload
 			again:SetSize(90, 20)
-			again:SetPoint("BOTTOMRIGHT", -12, 9)
+			again:SetPoint("BOTTOMRIGHT", -15, 14)
 			again:SetText("Reload")
 			again:SetScript("OnClick", function() if C_UI and C_UI.Reload then C_UI.Reload() else ReloadUI() end end)
 			again:SetScript("OnEnter", function(self)
@@ -97,6 +90,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		end
 		if menu:IsShown() then return menu:Hide() end
 		fill()
+		ns.WearFrames()
 		menu:ClearAllPoints()
 		menu:SetPoint("TOPRIGHT", button, "BOTTOMLEFT", 6, 6)
 		menu:Show()
@@ -306,6 +300,7 @@ local panels = {}
 local function atlas(name) return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) and true or false end
 local function wear(p)
 	local on = ns.db and ns.db.frame ~= false
+	if p.on then on = p.on() end
 	if on and not p.skin and not p.failed then
 		local ok, skin = pcall(CreateFrame, "Frame", nil, p.f, "DefaultPanelTemplate")
 		if ok and skin and skin.NineSlice and skin.Bg then
@@ -324,8 +319,8 @@ local function wear(p)
 	if p.skin then p.skin:SetShown(on) end
 	p.plain:SetAlpha(on and p.skin and 0 or 1)
 end
-function ns.GameFrame(f, title, close)
-	local p = { f = f, plain = f:CreateTexture(nil, "BACKGROUND") }
+function ns.GameFrame(f, title, close, on) -- on: who says whether, when it is not this addon alone
+	local p = { f = f, on = on, plain = f:CreateTexture(nil, "BACKGROUND") }
 	p.plain:SetAllPoints()
 	p.plain:SetColorTexture(0.04, 0.05, 0.07, 0.92)
 	local top = CreateFrame("Frame", nil, f) -- above the metal

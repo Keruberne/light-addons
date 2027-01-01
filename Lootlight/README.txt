@@ -1,4 +1,4 @@
-Lootlight 0.38.3 - is this loot good for my spec? (WoW Forever, all classes, English game client)
+Lootlight 0.38.4 - is this loot good for my spec? (WoW Forever, all classes, English game client)
 Help: the Help button in the menu, in "My bags" and in the options, or /lootlight help. Options: /lootlight, or the Options button on the list. The spec is taken from your talents; the button there sets it by hand.
 "Check my bags" there lists what can go, what to use, what is unclear and what to keep, with the reason.
 What your other characters could use is listed under "Send", with a button that puts it into a mail at a mailbox (you press Send yourself); log in once with each, so that they are known.

@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.12.0"
+ns.VERSION = "0.12.1"
 local DEFAULTS = { ready = true, trash = true, way = true, target = true, mana = true, alert = true, sound = true, alertMobs = true, record = true, mini = true, frame = true, lock = false, scale = 1 } 
 local W, PAD = 420, 14
 local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }

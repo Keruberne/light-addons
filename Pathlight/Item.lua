@@ -21,9 +21,27 @@ local function dress(f) -- -> the picture in the frame, and the frame
 	local icon = part("ARTWORK", nil, 0)
 	local rim = part("OVERLAY", 0, 5)
 	part("HIGHLIGHT", 1, 5):SetBlendMode("ADD")
+	local badge = f:CreateTexture(nil, "OVERLAY", nil, 2) -- the sign, small in the corner, where a face is shown
+	badge:SetSize(24, 24)
+	badge:SetPoint("BOTTOMRIGHT", 9, -8)
+	badge:Hide()
 	f:SetScript("OnMouseDown", function() icon:SetVertexColor(0.7, 0.7, 0.7) end)
 	f:SetScript("OnMouseUp", function() icon:SetVertexColor(1, 1, 1) end)
-	return icon, rim
+	return icon, rim, badge
+end
+-- The face of somebody by name; false when nobody knows it. On a far place the game loads it a moment later.
+local function face(t, who)
+	local id = ns.db.face and ns.Face and ns.Face(who)
+	if not (id and SetPortraitTextureFromCreatureDisplayID and pcall(SetPortraitTextureFromCreatureDisplayID, t, id)) then return false end
+	t:SetTexCoord(0.13, 0.87, 0.13, 0.87) -- the game's picture is round: this is the square in it
+	return true
+end
+-- Whoever is not in the list: his face from the click on, as he is the target then.
+local function meet(t, who)
+	if not (ns.db.face and SetPortraitTexture and readable(UnitExists("target")) and readable((UnitName("target"))) == who) then return false end
+	if not pcall(SetPortraitTexture, t, "target") then return false end
+	t:SetTexCoord(0.13, 0.87, 0.13, 0.87)
+	return true
 end
 
 local b = CreateFrame("Button", "PathlightItemButton", UIParent, "SecureActionButtonTemplate")
@@ -34,7 +52,7 @@ b:SetClampedToScreen(true)
 b:RegisterForClicks("AnyUp", "AnyDown") -- the template acts on one of them, by the player's setting
 b:RegisterForDrag("LeftButton")
 b:Hide()
-local icon = dress(b)
+local icon, _, badge = dress(b)
 local cd = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
 cd:SetAllPoints()
 
@@ -77,6 +95,12 @@ local function person()
 	local n = ns.db.npcButton and ns.Shown() and ns.near
 	return n and not n:find("[%c/;%[%]]") and "npc:" .. n or nil
 end
+-- Done with somebody who still has our star and is still the target: one click takes it off. The game lets no addon do that alone.
+local starred
+local function leftover()
+	if not (starred and ns.Shown() and GetRaidTargetIndex and readable(UnitExists("target"))) then return nil end
+	return readable((UnitName("target"))) == starred and readable(GetRaidTargetIndex("target")) == 1 and "off:" .. starred or nil
+end
 local KIND = { A = 4, T = 5, C = 6 } -- a !, a ?, a purse; else a speech bubble
 
 local function cooldown()
@@ -88,23 +112,34 @@ local function cooldown()
 	if type(start) == "number" and type(length) == "number" then cd:SetCooldown(start, length) end
 end
 
+local sign = 7
 local function update()
 	if fighting() then waiting = true; return end
 	waiting = false
-	local item = pick() or person()
+	local item = pick() or person() or leftover()
 	if item ~= current then
 		current = item
 		local who = type(item) == "string" and item:sub(5) or nil
 		b:SetAttribute("type", who and "macro" or item and "item" or nil)
 		b:SetAttribute("item", item and not who and "item:" .. item or nil)
 		-- "!1": the star, and a second click does not take it off again. Nobody found: nobody marked.
-		b:SetAttribute("macrotext", who and ("/cleartarget\n/targetexact %s\n/tm [exists,noharm,nodead] !1"):format(who) or nil)
-		name:SetText(who or "")
+		local off = who and item:sub(1, 4) == "off:"
+		b:SetAttribute("macrotext", off and "/tm [exists] 0" or who and ("/cleartarget\n/targetexact %s"):format(who) .. (ns.db.star and "\n/tm [exists,noharm,nodead] !1" or "") or nil)
+		name:SetText(off and "Take the star off" or who or "")
 		cd:SetShown(not who)
-		if who then
+		if off then
+			badge:Hide()
+			icon:SetTexCoord(-0.15, 1.15, -0.15, 1.15)
+			icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
+		elseif who then
 			local leg = ns.leg and ns.leg.npc and ns.leg
-			art(icon, leg and (tostring(leg.key):find("^shop") and 6 or 7) or not leg and KIND[ns.nearKind] or 7)
+			sign = leg and (tostring(leg.key):find("^shop") and 6 or 7) or not leg and KIND[ns.nearKind] or 7
+			local seen = face(icon, who)
+			if not seen then art(icon, sign) end
+			art(badge, sign)
+			badge:SetShown(seen)
 		elseif item then
+			badge:Hide()
 			icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 			local get = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
 			icon:SetTexture(get and get(item) or 134400) -- 134400: the question mark
@@ -114,6 +149,12 @@ local function update()
 	cooldown()
 end
 
+b:HookScript("PostClick", function()
+	local who = type(current) == "string" and current:sub(5)
+	if who and current:sub(1, 4) == "npc:" then starred = ns.db.star and who or nil end
+	if who and current:sub(1, 4) == "npc:" and ns.db and not (ns.Face and ns.Face(who)) and meet(icon, who) then badge:Show() end
+end)
+function ns.NewFace() current = nil; update() end -- after its options
 function ns.ItemButton(r) rows = r; update() end
 
 -- A second button, left of the first, for the animals or enemies of a hunt: it targets the nearest one
@@ -125,10 +166,16 @@ find:RegisterForClicks("AnyUp", "AnyDown")
 find:RegisterForDrag("LeftButton")
 find:SetAttribute("type", "macro")
 find:Hide()
-local aimed, rim = dress(find)
+local aimed, rim, star = dress(find)
 rim:SetVertexColor(0.55, 1, 0.45) -- green: the one that hunts
-aimed:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-aimed:SetTexture("Interface\\Icons\\Ability_Hunter_SniperShot")
+local SHOT = "Interface\\Icons\\Ability_Hunter_SniperShot"
+star:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
+star:SetSize(18, 18)
+local function aim(who)
+	local seen = face(aimed, who)
+	star:SetShown(seen)
+	if not seen then aimed:SetTexCoord(0.07, 0.93, 0.07, 0.93); aimed:SetTexture(SHOT) end
+end
 local prey = find:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 prey:SetPoint("TOP", find, "BOTTOM", 0, -7)
 local names, shownNames, late = nil, nil, false
@@ -139,13 +186,14 @@ local function seek()
 		shownNames = names
 		if names then
 			local text = "/cleartarget"
-			local last = "\n/cleartarget [dead]\n/tm [exists,nodead] !1"
+			local last = "\n/cleartarget [dead]" .. (ns.db.star and "\n/tm [exists,nodead] !1" or "")
 			for _, n in ipairs(names) do
 				-- The next name only if the one before found nobody alive. The game takes 255 letters.
 				local more = "\n/targetexact [noexists][dead] " .. n
 				if #text + #more + #last <= 255 then text = text .. more end
 			end
 			find:SetAttribute("macrotext", text .. last)
+			aim(names[1])
 			prey:SetText(names[1] .. (names[2] and "\n" .. names[2] or "") .. (names[3] and "\n" .. (names[4] and "and " .. #names - 2 .. " more" or names[3]) or ""))
 		end
 		find:SetShown(names ~= nil)
@@ -154,6 +202,7 @@ end
 -- A ping the first time it finds one of the rare ones; not again for the same animal.
 local heard, before = {}, false
 find:HookScript("PostClick", function()
+	if names and ns.db and not (ns.Face and ns.Face(names[1])) and meet(aimed, names[1]) then star:Show() end
 	if not (ns.db and ns.db.findSound and names and names.rare) then return end
 	local who = readable(UnitExists("target")) and not readable(UnitIsDead("target")) and readable(UnitName("target"))
 	local found = false
@@ -201,11 +250,18 @@ b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end
 local f = CreateFrame("Frame")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:RegisterEvent("BAG_UPDATE_COOLDOWN")
+pcall(f.RegisterEvent, f, "PORTRAITS_UPDATED")
+pcall(f.RegisterEvent, f, "RAID_TARGET_UPDATE")
+f:RegisterEvent("PLAYER_TARGET_CHANGED")
 f:RegisterEvent("PLAYER_REGEN_DISABLED")
 f:RegisterEvent("PLAYER_REGEN_ENABLED")
 f:SetScript("OnEvent", function(_, e)
 	if not (ns.db and ns.steps) then return end
-	if e == "BAG_UPDATE_COOLDOWN" then cooldown()
+	if e == "RAID_TARGET_UPDATE" or e == "PLAYER_TARGET_CHANGED" then if starred and not fighting() then update() end
+	elseif e == "PORTRAITS_UPDATED" then -- pictures may change at any time, in a fight too
+		if type(current) == "string" and badge:IsShown() then face(icon, current:sub(5)) end
+		if shownNames and star:IsShown() then face(aimed, shownNames[1]) end
+	elseif e == "BAG_UPDATE_COOLDOWN" then cooldown()
 	elseif e == "BAG_UPDATE_DELAYED" then update()
 	elseif e == "PLAYER_REGEN_DISABLED" then
 		-- A drag cut short by a fight: let go while it is still allowed.
