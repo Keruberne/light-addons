@@ -44,8 +44,21 @@ def sit(s,p=None): g.THREAT['player/nameplate1']=s; g.TT['nameplate1']=p; d.word
 lua.execute('local o=1'); print(sit(3)); assert sit(3)==('',None) and sit(None)[0]==''   # green and no words where all is well
 g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); g.GROUP=True; g.fire('GROUP_ROSTER_UPDATE'); g.flush(); print(sit(3,110)); assert sit(3,110)[0] is None and sit(3,g.SECRET)[0] is None and sit(3,0)==('on you',None); ns.db.percent=False; assert sit(3,110)==('on you',None); g.FORM=5; g.fire('UPDATE_SHAPESHIFT_FORM'); g.flush(); ns.db.percent=True; assert sit(3,110)==('',None)
 # whom it looks at: not the player, nobody alone
-g.FIGHT['nameplate1']=True; g.NAME=lua.table_from({'nameplate1target':'Mia'}); g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str=='Mia'; g.TARGET='nameplate1target'; lua.execute('local u=UnitIsUnit function UnitIsUnit(a,b) if b=="player" then return a==ME end return u(a,b) end ME="nameplate1target"'); g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str==''
-g.ME=None; g.NAME['nameplate1target']=g.SECRET; g.fire('UNIT_TARGET','nameplate1'); assert lua.eval('function(x) return rawequal(x,SECRET) end')(d.aim.str); g.GROUP=False; g.fire('GROUP_ROSTER_UPDATE'); g.flush(); assert d.aim.str==''
+g.FIGHT['nameplate1']=True; g.NAME=lua.table_from({'nameplate1target':'Mia'}); g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str=='Mia'; g.TARGET='nameplate1target'; lua.execute('local u=UnitIsUnit function UnitIsUnit(a,b) if b=="player" then return a==ME end if b=="nameplate1" then return ITSELF==true end return u(a,b) end ME="nameplate1target"'); g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str==''
+g.ME=None
+# a healer who looks at itself, and one that is on the tank: no name; on a friend who is no tank: the name
+g.ITSELF=True; g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str==''; g.ITSELF=False; g.fire('UNIT_TARGET','nameplate1'); assert d.aim.str=='Mia'
+g.FORM=1; g.fire('UPDATE_SHAPESHIFT_FORM'); lua.execute('ROLE="TANK" function UnitGroupRolesAssigned(u) return u=="party1" and ROLE or "DAMAGER" end'); g.THREAT['party1/nameplate1']=3
+sit(None); assert d.aim.str=='' ; g.ROLE='HEALER'; x=sit(None); assert d.aim.str=='Mia' and x[0]=='on a friend'
+g.THREAT['party1/nameplate1']=None; g.FORM=5; g.fire('UPDATE_SHAPESHIFT_FORM'); sit(3)
+# a cast: our words make room for the name of the spell, and come back
+lua.execute("""function castplate(u) plate(u) CB={on=false,h={},IsShown=function(s) return s.on end,HookScript=function(s,k,f) s.h[k]=f end} PL[u].UnitFrame.CastBarsContainer={castBar=CB} end
+ local o=type(0)""")
+g.castplate('nameplate3'); lua.execute('for _,f in ipairs(frames) do end'); g.fire('NAME_PLATE_UNIT_ADDED','nameplate3'); c=g.dof('nameplate3')
+lua.execute('function alph(t) t.SetAlpha=function(s,a) s.al=a end end'); g.alph(c.word); g.alph(c.aim)
+g.CB.h.OnShow(g.CB); assert c.word.al==0 and c.aim.al==0; g.CB.h.OnHide(g.CB); assert c.word.al==1 and c.aim.al==1
+g.CB.on=True; g.fire('NAME_PLATE_UNIT_REMOVED','nameplate3'); g.fire('NAME_PLATE_UNIT_ADDED','nameplate3'); assert c.aim.al==0; g.fire('NAME_PLATE_UNIT_REMOVED','nameplate3'); print('room for the cast')
+g.NAME['nameplate1target']=g.SECRET; g.fire('UNIT_TARGET','nameplate1'); assert lua.eval('function(x) return rawequal(x,SECRET) end')(d.aim.str); g.GROUP=False; g.fire('GROUP_ROSTER_UPDATE'); g.flush(); assert d.aim.str==''
 ns.Switch(True); assert not d.paint.on and d.fill.a==1 and not d.shown and g.CV==20
 ns.ToggleOptions(); o=g.ThreatlightOptions; w=o.who; w.onOnClick(w); assert ns.db.tank=='always' and w.text=='I am the tank: always'
 # An'she UI steps back when this one is there

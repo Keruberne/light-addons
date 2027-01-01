@@ -86,6 +86,17 @@ local function dress(bar)
 	dressed[bar] = d
 	return d
 end
+-- While the enemy casts, the name of the spell stands where our words are: they make room until it is over.
+local function room(d, casting)
+	d.word:SetAlpha(casting and 0 or 1)
+	d.aim:SetAlpha(casting and 0 or 1)
+end
+local function watch(d, cast)
+	if d.cast or type(cast) ~= "table" or not cast.HookScript then return end
+	d.cast = cast
+	call(cast.HookScript, cast, "OnShow", function() room(d, true) end)
+	call(cast.HookScript, cast, "OnHide", function() room(d, false) end)
+end
 local function strip(d)
 	if not d then return end
 	d:Hide()
@@ -127,6 +138,7 @@ end
 
 -- Who has it: a colour and a word, or nothing when nobody fights it or the game keeps it to itself.
 local function threat(d, unit)
+	d.safe = nil -- it is on a tank: nobody has to read whose name that is
 	local s = call(UnitThreatSituation, "player", unit)
 	if type(s) ~= "nil" and readable(s) == nil then return end -- hidden
 	if alone then
@@ -143,6 +155,7 @@ local function threat(d, unit)
 	local u = holder(d, unit)
 	local t
 	if u then t = tanks(u) end
+	d.safe = t
 	if tank then
 		if t then return BLUE, "on another tank" end
 		if s or u then return RED, "on a friend" end
@@ -165,12 +178,12 @@ local function percent(unit)
 	local ok, a, b, c = pcall(UnitDetailedThreatSituation or tostring, "player", unit)
 	if ok and UnitDetailedThreatSituation then return a, b, c end
 end
--- Whom it looks at, when that is not the player. Alone there is nobody else.
+-- Whom it looks at, when that is not the player, a tank or itself (a healer). Alone there is nobody else.
 local function aim(unit)
 	local d = units[unit]
 	if not d then return end
 	local who = unit .. "target"
-	local show = ns.db.aim and not alone and not d.player and readable(call(UnitAffectingCombat, unit)) ~= false and readable(call(UnitIsUnit, who, "player")) ~= true
+	local show = ns.db.aim and not alone and not d.player and not d.safe and readable(call(UnitAffectingCombat, unit)) ~= false and readable(call(UnitIsUnit, who, "player")) ~= true and readable(call(UnitIsUnit, who, unit)) ~= true
 	local name = show and call(UnitName, who)
 	if type(name) == "string" or show and name ~= nil and readable(name) == nil then d.aim:SetText(name) else d.aim:SetText("") end
 end
@@ -274,6 +287,9 @@ local function add(unit)
 	if level and readable(call(level.IsShown, level)) then d.rank:SetPoint("LEFT", level, "RIGHT", 6, 0) else d.rank:SetPoint("LEFT", bar, "RIGHT", 7, 0) end
 	d.player = readable(call(UnitIsPlayer, unit)) == true
 	d.on = nil
+	local cast = u.CastBarsContainer and u.CastBarsContainer.castBar or u.castBar
+	watch(d, cast)
+	room(d, type(cast) == "table" and readable(call(cast.IsShown, cast)) == true)
 	units[unit] = d
 	quest(unit)
 	colour(unit)
