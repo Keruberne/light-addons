@@ -29,6 +29,9 @@ Names: colour of the class	Namn: klassens färg
 Names: blue, as without plates	Namn: blå, som utan skyltar
 Names: white	Namn: vita
 But not in the large cities	Men inte i de stora städerna
+Last names too	Efternamn också
+Black edge round the letters	Svart kant runt bokstäverna
+Size of the names: %d	Namnens storlek: %d
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

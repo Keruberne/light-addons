@@ -30,14 +30,20 @@ assert sorted(M.keys())==['a','f'] and strip(M['f'].word.text)=='Guild'; g.fire(
 # the game's setting: on as names, back as it was; not in a fight
 assert ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='1' and ns.Names(False) and g.CV.nameplateShowFriendlyPlayers=='0'; g.FIGHT=True; assert not ns.Names(True) and g.CV.nameplateShowFriendlyPlayers=='0'
 g.FIGHT=False
-lua.execute('COL={} function UnitIsFriend() return true end function UnitSelectionColor() return 0,0,1 end PL.f.UnitFrame={unit="nameplate1",name={SetVertexColor=function(s,r,g,b) COL[#COL+1]=g end}} U.nameplate1=U.f PL.npc.UnitFrame={unit="nameplate2",name={SetVertexColor=function() error("an npc") end}} U.nameplate2=U.npc')
-K='nameplateUseClassColorForFriendlyPlayerUnitNames'; g.CV[K]='0'; ns.Names(True); assert g.CV[K]=='1' and len(g.COL)==0
-ns.ToggleOptions(); t=g.FriendlightOptions.turn; t.onOnClick(t); assert ns.db.color=='game' and g.CV[K]=='0' and list(g.COL.values())==[.51]
+lua.execute("""function UnitIsFriend() return true end PVP=false function UnitSelectionColor() if PVP then return 0,1,0 end return 0,0,1 end function UnitClass() return "Druid","DRUID" end RAID_CLASS_COLORS={DRUID={r=1,g=.49,b=.04}} HOOK=nil function CompactUnitFrame_UpdateName() end function hooksecurefunc(n,f) HOOK=f end
+ function GF(u,n) local f=CreateFrame("Frame") f.unit=u f.showOnlyName=true f.name=f:CreateFontString() f.name.GetText=function() return n end f.name.GetFont=function() return "F" end f.name.SetAlpha=function(s,a) s.alpha=a end return f end
+ PL={nameplate1=CreateFrame("Frame"),nameplate2=CreateFrame("Frame")} PL.nameplate1.UnitFrame=GF("nameplate1","Mia Longfield") PL.nameplate2.UnitFrame=GF("nameplate2","Grunt") U.nameplate1=U.f U.nameplate2=U.npc""")
+K='nameplateUseClassColorForFriendlyPlayerUnitNames'; ns.db.before=lua.table_from({K:'0'}); g.CV[K]='1'; ns.Names(True); assert g.CV[K]=='0' and g.HOOK
+f1,f2=g.PL.nameplate1.UnitFrame,g.PL.nameplate2.UnitFrame; T=lambda: ns.Text('nameplate1'); cols=[]; lua.execute('local m=getmetatable(NS.Text("nameplate1")) NS.Text("nameplate1").SetTextColor=function(s,r,g,b) s.c=r.."/"..g.."/"..b end'); g.HOOK(f1)
+assert T().text=='Mia Longfield' and T().c=='1/0.49/0.04' and f1.name.alpha==0 and f2.name.alpha is None and ns.Text('nameplate2') is None
+ns.ToggleOptions(); t=g.FriendlightOptions.turn; t.onOnClick(t); assert ns.db.color=='game' and T().c.startswith('0.376'); g.PVP=True; g.HOOK(f1); assert T().c=='0/1/0'; g.PVP=False
+g.FriendlightOptions.set(3); assert ns.db.size==18; ns.db.last=False; g.HOOK(f1); assert T().text=='Mia'
+g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert T(); g.fire('NAME_PLATE_UNIT_REMOVED','nameplate1'); assert T() is None and f1.name.alpha==1; g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert T() and f1.name.alpha==0
 # not in the large cities; a fight delays it
 S='nameplateShowFriendlyPlayers'; g.MAP=1454; lua.execute('C_Map=C_Map or {} C_Map.GetBestMapForUnit=function() return MAP end'); g.fire('ZONE_CHANGED_NEW_AREA'); assert g.CV[S]=='0'
 g.MAP=None; g.fire('ZONE_CHANGED'); assert g.CV[S]=='0'; g.FIGHT=True; g.MAP=1411; g.fire('ZONE_CHANGED'); assert g.CV[S]=='0'; g.FIGHT=False; g.fire('PLAYER_REGEN_ENABLED'); assert g.CV[S]=='1'
 ns.db.city=False; g.MAP=1454; g.fire('ZONE_CHANGED'); assert g.CV[S]=='1'; ns.db.city=True
-t.onOnClick(t); assert ns.db.color=='white' and len(g.COL)==2; ns.Names(False); assert g.CV[K]=='0' and ns.db.before is None; ns.ToggleOptions()
+t.onOnClick(t); assert ns.db.color=='white' and T().c=='1/1/1'; ns.Names(False); assert T() is None and f1.name.alpha==1 and ns.db.before is None; ns.ToggleOptions()
 ns.ToggleOptions(); assert g.FriendlightOptions.shown
 for i in range(450): lua.execute('FriendlightAccount.people["X%d"]={n=1,at=%d}'%(i,i))
 lua.execute('U.party3={id="Z"}'); g.fire('GROUP_ROSTER_UPDATE'); assert len(list(g.FriendlightAccount.people.keys()))==400 and g.FriendlightAccount.people['Z'] and g.FriendlightAccount.people['D']

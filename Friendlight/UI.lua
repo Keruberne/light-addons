@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.2.0"
+ns.VERSION = "0.3.0"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -11,7 +11,7 @@ local function ask(fn, ...) -- a question to the game that may not exist, or not
 	local ok, v = pcall(fn, ...)
 	if ok then return readable(v) end
 end
-local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, city = true, color = "class", mini = true, frame = true }
+local DEFAULTS = { friend = true, guild = true, met = true, plates = true, word = true, tip = true, names = false, city = true, size = 15, edge = false, last = true, color = "class", mini = true, frame = true }
 local SIGNS = "Interface\\AddOns\\Friendlight\\signs"
 local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" } }
 local MOST, LONG = 400, 3600 -- people remembered; seconds until being in a group again counts as another time
@@ -122,9 +122,14 @@ local function check(unit)
 			m.word:SetPoint("BOTTOM", m, "TOP", 0, 1)
 		end
 		m:SetParent(plate)
-		m:ClearAllPoints()
-		m:SetPoint("BOTTOM", plate, "TOP", 0, 2)
+		m.on = false
 		marks[unit] = m
+	end
+	local t = ns.Text(unit)
+	if t ~= m.on then
+		m.on = t
+		m:ClearAllPoints()
+		if t then m:SetPoint("BOTTOM", t, "TOP", 0, 3) else m:SetPoint("BOTTOM", m:GetParent(), "TOP", 0, 2) end
 	end
 	for i, t in ipairs(m.icons) do
 		local k = kinds[i]
@@ -155,31 +160,84 @@ local function cvar(name, value)
 	if value then return pcall(set, name, value) end
 	return ask(get, name)
 end
--- Their names are white on a plate. In the colour of the class the game does it itself; in the one they had without plates we do.
-local CLASS = "nameplateUseClassColorForFriendlyPlayerUnitNames"
+-- Their names. The game writes them small, white and with a black edge; so its own are made invisible and ours stand in their place:
+-- as large as wanted, in the colour wanted, with or without the edge, with or without the last name.
+local CLASS = "nameplateUseClassColorForFriendlyPlayerUnitNames" -- until 0.2.0 we changed this setting of the game; it is put back
 local COLORS = { class = "Names: colour of the class", game = "Names: blue, as without plates", white = "Names: white" }
-local hooked = false
-local function paint(f, white)
-	if not (ns.db.names and (ns.db.color == "game" or white)) or type(f) ~= "table" or f.IsForbidden and f:IsForbidden() then return end
+local texts, free, hooked = {}, {}, false -- plate unit -> our text on it
+local function tint(unit)
+	if ns.db.color == "class" then
+		local _, class = UnitClass(unit)
+		local c = readable(class) and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+		if c then return c.r, c.g, c.b end
+	elseif ns.db.color == "game" then
+		local r, g, b = UnitSelectionColor(unit)
+		r, g, b = readable(r), readable(g), readable(b)
+		if g and g > (b or 0) then return r or 0, g, b or 0 end -- ready for PvP
+		-- The game answers with a pure dark blue, but writes names in 96, 96, 255. The black edge makes it look darker.
+		if ns.db.edge then return 0.51, 0.51, 1 end
+		return 96 / 255, 96 / 255, 1
+	end
+	return 1, 1, 1
+end
+local function erase(unit)
+	local t = texts[unit]
+	if not t then return end
+	if t.of and t.of.name then t.of.name:SetAlpha(1) end
+	t:Hide()
+	texts[unit], t.of = nil, nil
+	free[#free + 1] = t
+end
+local function write(f) -- f: the game's frame on the plate
+	if type(f) ~= "table" or f.IsForbidden and f:IsForbidden() then return end
 	local unit = f.unit
 	if type(unit) ~= "string" or not unit:find("^nameplate") or not f.name then return end
-	if readable(UnitIsPlayer(unit)) and readable(UnitIsFriend("player", unit)) then
-		if white then return f.name:SetVertexColor(1, 1, 1) end
-		local r, g, b = UnitSelectionColor(unit)
-		-- The game answers with a pure dark blue, but writes names in 96, 96, 255. On a plate the black edge round thin letters makes that look darker, so lighter still. Green (ready for PvP) stays.
-		if (readable(b) or 1) > (readable(g) or 0) then r, g, b = 0.51, 0.51, 1 end
-		f.name:SetVertexColor(r, g, b)
+	if not (ns.db.names and f.showOnlyName and readable(UnitIsPlayer(unit)) and readable(UnitIsFriend("player", unit))) then return erase(unit) end
+	local str = f.name:GetText()
+	local plain = readable(str)
+	if plain == "" or str == nil then return erase(unit) end
+	local t = texts[unit]
+	if t and t.of ~= f then erase(unit); t = nil end
+	if not t then
+		t = table.remove(free)
+		if not t then
+			t = CreateFrame("Frame")
+			t:SetSize(1, 1)
+			t.str = t:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			t.str:SetPoint("BOTTOM")
+		end
+		t:SetParent(f)
+		t:ClearAllPoints()
+		t:SetPoint("BOTTOM", f.name, "BOTTOM", 0, 0) -- it grows upwards, away from what stands below
+		t.of, texts[unit] = f, t
 	end
+	local font = readable((f.name:GetFont())) or STANDARD_TEXT_FONT
+	t.str:SetFont(font, ns.db.size, ns.db.edge and "OUTLINE" or "")
+	t.str:SetShadowColor(0, 0, 0, ns.db.edge and 0 or 0.7) -- a soft shadow, or it is lost on light ground
+	t.str:SetShadowOffset(1, -1)
+	if not ns.db.last and plain then str = plain:match("^(%S+)") or plain end
+	t.str:SetText(str)
+	t.str:SetTextColor(tint(unit))
+	f.name:SetAlpha(0)
+	t:Show()
 end
-local function color()
-	if not ns.db.names or InCombatLockdown and InCombatLockdown() then return end
-	ns.db.before = ns.db.before or {}
-	ns.db.before[CLASS] = ns.db.before[CLASS] or cvar(CLASS)
-	cvar(CLASS, ns.db.color == "class" and "1" or "0")
-	if ns.db.color == "game" and not hooked and hooksecurefunc and CompactUnitFrame_UpdateName then hooked = pcall(hooksecurefunc, "CompactUnitFrame_UpdateName", function(f) paint(f) end) end
-	for _, plate in ipairs(C_NamePlate and C_NamePlate.GetNamePlates and C_NamePlate.GetNamePlates() or {}) do paint(plate.UnitFrame, ns.db.color == "white") end
+local function color() -- all of them anew
+	if ns.db.before and ns.db.before[CLASS] and not (InCombatLockdown and InCombatLockdown()) then
+		cvar(CLASS, ns.db.before[CLASS])
+		ns.db.before[CLASS] = nil
+	end
+	if ns.db.names and not hooked and hooksecurefunc and CompactUnitFrame_UpdateName then hooked = pcall(hooksecurefunc, "CompactUnitFrame_UpdateName", write) end
+	for _, plate in ipairs(C_NamePlate and C_NamePlate.GetNamePlates and C_NamePlate.GetNamePlates() or {}) do write(plate.UnitFrame) end
+	ns.Refresh()
 end
 -- In the large cities there are too many of them: off there, if wanted, and on again outside.
+function ns.Text(unit) return texts[unit] and texts[unit].str or nil end
+function ns.Write(unit) -- a new plate
+	erase(unit)
+	local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, unit)
+	if ok and type(plate) == "table" then write(plate.UnitFrame) end
+end
+ns.Erase = erase
 local CITIES = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
 local inCity, waiting = nil, false
 local function gates(again) -- again: also when nothing changed
@@ -202,7 +260,7 @@ function ns.Names(on)
 		ns.db.before = nil
 	end
 	ns.db.names = on
-	if on then color() end
+	color()
 	gates(true)
 	return true
 end
@@ -231,11 +289,11 @@ end
 
 ---------------------------------------------------------------- the options
 local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "tip", "Say it in the tooltip, with where and when" },
-	{ "plates", "Show the sign over their head" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
+	{ "plates", "Show the sign over their head" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "last", "Last names too" }, { "edge", "Black edge round the letters" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local options
 local function make()
 	options = CreateFrame("Frame", "FriendlightOptions", UIParent)
-	options:SetSize(400, 104 + #LIST * 26 + 68)
+	options:SetSize(400, 104 + #LIST * 26 + 94)
 	options:SetPoint("CENTER", 0, 100)
 	options:SetFrameStrata("DIALOG")
 	options:SetClampedToScreen(true)
@@ -261,7 +319,7 @@ local function make()
 			if o[1] == "names" then
 				if not ns.Names(on) then self:SetChecked(ns.db.names) end
 			else ns.db[o[1]] = on end
-			if o[1] == "city" then gates(true) end
+			if o[1] == "city" then gates(true) elseif o[1] == "last" or o[1] == "edge" then color() end
 			if o[1] == "mini" then ns.ShareButton() elseif o[1] == "frame" then ns.WearFrames() end
 			all()
 		end)
@@ -280,6 +338,22 @@ local function make()
 		color()
 	end)
 	options.turn = turn
+	local size = options:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	size:SetPoint("TOPLEFT", 78, -62 - (#LIST + 2) * 26 - 7)
+	local function set(d)
+		ns.db.size = math.max(9, math.min(28, ns.db.size + d))
+		size:SetText(("Size of the names: %d"):format(ns.db.size))
+		if d ~= 0 then color() end
+	end
+	for i, d in ipairs({ -1, 1 }) do
+		local b = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
+		b:SetSize(26, 20)
+		b:SetPoint("TOPLEFT", 16 + (i - 1) * 30, -62 - (#LIST + 2) * 26 - 4)
+		b:SetText(d < 0 and "-" or "+")
+		b:SetScript("OnClick", function() set(d) end)
+	end
+	set(0)
+	options.set = set
 	local count = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	count:SetPoint("BOTTOMLEFT", 16, 16)
 	local v = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -323,8 +397,8 @@ f:SetScript("OnEvent", function(_, e, unit)
 			print("|cff86c4ffFriendlight:|r point at players to see whether you know them. For signs over their heads, turn on name plates in its options.")
 		end
 		note()
-	elseif e == "NAME_PLATE_UNIT_ADDED" then release(unit); check(unit)
-	elseif e == "NAME_PLATE_UNIT_REMOVED" then release(unit)
+	elseif e == "NAME_PLATE_UNIT_ADDED" then release(unit); ns.Write(unit); check(unit)
+	elseif e == "NAME_PLATE_UNIT_REMOVED" then release(unit); ns.Erase(unit)
 	elseif e == "GROUP_ROSTER_UPDATE" or e == "PLAYER_ENTERING_WORLD" or e == "ZONE_CHANGED_NEW_AREA" then
 		note()
 		gates()
