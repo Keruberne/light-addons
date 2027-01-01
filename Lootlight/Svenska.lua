@@ -465,7 +465,7 @@ Off	Av
 And BoE gear where I wear nothing at all	Och BoE-utrustning där jag inte har något på mig
 Puts on BoE gear where you wear nothing. Never rare things, or worth a gold	Tar på BoE-utrustning där du inte har något på dig. Aldrig sällsynta saker, eller sådant som är värt ett guld
 You have done The Lost Pages:	Du är klar med The Lost Pages:
-Page %d of %d for The Lost Pages, from level %d: Gurda Ragescar in Splintertree Post. %s%s	Sida %d av %d till The Lost Pages, från nivå %d: Gurda Ragescar i Splintertree Post. %s%s
+Page %d of %d for The Lost Pages (level %d, Splintertree Post): experience, and gloves for casters. %s%s	Sida %d av %d till The Lost Pages (nivå %d, Splintertree Post): erfarenhet, och handskar för trollkarlar. %s%s
 You lack %s	Du saknar %s
 You have them all: right-click them	Du har alla: högerklicka på dem
 . One is enough	. Det räcker med en
@@ -475,6 +475,7 @@ Learn	Lär dig
 Put on	Ta på
 Start	Starta
 Use	Använd
+You have a stronger one: %s	Du har en starkare: %s
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

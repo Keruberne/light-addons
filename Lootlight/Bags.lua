@@ -427,6 +427,24 @@ local function rough(n) -- a price from yesterday needs no copper
 	return ns.Coins(n >= 10000 and math.floor(n / 100 + 0.5) * 100 or n >= 1000 and math.floor(n / 100 + 0.5) * 100 or n)
 end
 local judge, whose
+-- A stronger one in the bags for the very same stats, that can be used already: its link.
+local function stronger(link, sub, raises, much, level)
+	local C, best, most = C_Container, nil, much
+	for bag = 0, C and C.GetContainerNumSlots and 4 or -1 do
+		for slot = 1, tonumber(readable(C.GetContainerNumSlots(bag))) or 0 do
+			local i = C.GetContainerItemInfo(bag, slot)
+			local other = i and readable(i.hyperlink)
+			if other and other:match("item:(%d+)") ~= link:match("item:(%d+)") then
+				local _, _, _, _, min, _, _, _, _, _, _, class, kind = C_Item.GetItemInfo(other)
+				if readable(class) == 0 and readable(kind) == sub and (tonumber(readable(min)) or 99) <= level then
+					local good, same, _, more = ns.Boost(other)
+					if good and same == raises and (more or 0) > (most or 0) then best, most = other, more end
+				end
+			end
+		end
+	end
+	return best
+end
 function ns.Keep(link, count, bound, opens, spare) -- spare: the others have theirs already
 	-- The player's own word comes first. Only a quest that needs it now comes before "always sell".
 	local id = tonumber(link:match("item:(%d+)"))
@@ -470,7 +488,11 @@ function ns.Keep(link, count, bound, opens, spare) -- spare: the others have the
 end
 function whose(link, count, bound, opens, spare)
 	local v, bind = judge(link, count, bound, opens)
-	if spare or not v or v.act ~= "go" and v.act ~= "ask" or bound or bind == 1 then return v end
+	local function mine() -- nobody to send it to
+		if v and v.orKeep then v.act, v.text, v.orKeep = "keep", "To use", nil end
+		return v
+	end
+	if spare or not v or v.act ~= "go" and v.act ~= "ask" or bound or bind == 1 then return mine() end
 	-- Not for this character: for another one of the player's?
 	local id = tonumber(link:match("item:(%d+)"))
 	local _, _, quality, _, min, _, _, _, _, _, _, class, sub = C_Item.GetItemInfo(link)
@@ -503,8 +525,8 @@ function whose(link, count, bound, opens, spare)
 		local price = kind == "gear" and ns.Price(link) or 0
 		return { act = "ask", unsure = true, text = why .. (v.tail or "") .. (price > 0 and ". The vendor pays " .. ns.Coins(price) or "") }
 	end
-	if c then return { act = "send", text = "Send it: " .. why .. (v.tail or "") .. (quality >= 2 and ". Or the Auction House" or ""), to = c, much = much } end
-	return v
+	if c then return { act = "send", text = "Send it: " .. why .. (v.orKeep and ". " .. v.text or "") .. (v.tail or "") .. (quality >= 2 and ". Or the Auction House" or ""), to = c, much = much } end
+	return mine()
 end
 function judge(link, count, bound, opens)
 	local id = tonumber(link:match("item:(%d+)"))
@@ -550,7 +572,7 @@ function judge(link, count, bound, opens)
 			local have = function(i) return (tonumber(readable((C_Item.GetItemCount or GetItemCount)(i, true))) or 0) > 0 end
 			if not have(16644 + n) and not have(16642 + math.floor((n - 1) / 4)) and n ~= page then lack[#lack + 1] = n end
 		end
-		return say("keep", ("Page %d of %d for The Lost Pages, from level %d: Gurda Ragescar in Splintertree Post. %s%s"):format(page, 12, 23,
+		return say(#lack <= 4 and "keep" or "ask", ("Page %d of %d for The Lost Pages (level %d, Splintertree Post): experience, and gloves for casters. %s%s"):format(page, 12, 23,
 			#lack == 0 and "You have them all: right-click them" or "You lack " .. table.concat(lack, ", "), (count or 1) > 1 and ". One is enough" or ""))
 	end
 	local w = wanted(id, level)
@@ -611,13 +633,19 @@ function judge(link, count, bound, opens)
 			if asked[id] <= 8 then return false end
 			return say("keep", "To use")
 		end
-		local good, raises, lowers = ns.Boost(link)
+		local good, raises, lowers, much = ns.Boost(link)
 		-- A healing potion far below the level is weak; an elixir that helps this very spec is used here before anybody else gets it.
 		if min > 0 and min < level - (good and 40 or 20) then return say("go", "Weak for your level: " .. vendor(price)) end
 		if good == false then
 			local two = ns.Second()
 			if two and ns.Boost(link, two) then return say("keep", "To use as " .. two.name) end
 			return say("go", ("%s, nothing for %s: %s%s"):format(lowers and ("More %s but less %s"):format(raises, lowers) or "Only " .. raises, ns.Spec().name, vendor(price), trade))
+		end
+		local other = good and stronger(link, sub, raises, much, level)
+		if other then -- the weaker one is for somebody else, if there is anybody; else it is used here after all
+			local r = say("go", "You have a stronger one: " .. (other:match("%[(.-)%]") or "the other"))
+			r.orKeep = true
+			return r, bind
 		end
 		return say("keep", min > level and "To use from level " .. min or "To use")
 	elseif class == 7 or class == 3 then
@@ -687,7 +715,7 @@ end
 ---------------------------------------------------------------- the list
 local GROUPS = { { "go", "Can go" }, { "send", "Send" }, { "use", "Use now" }, { "ask", "Not sure" }, { "keep", "Keep" } }
 local COLOR = { go = "ffffb84d", send = "ffd98cff", use = "ff4de06a", ask = "ffffd100", keep = "ff7fd4ff" }
-local PER, ROW, W, TOP, FOOT = 9, 44, 440, 76, 32 -- lines, their height, and what is above and below them
+local PER, ROW, W, TOP, FOOT = 9, 44, 560, 76, 32 -- lines, their height, and what is above and below them
 local box, tabs, rows, shown, page = nil, {}, {}, "go", 1
 local function open(frame) return frame and frame:IsShown() and true or false end
 local banking = false -- whether the bank is open: only then does the game say what lies in it
@@ -1294,8 +1322,8 @@ local function build()
 	ns.MoneyLine()
 	press(box, "Help", 50, function() ns.ToggleHelp() end):SetPoint("TOPRIGHT", -12, -24)
 	for i, g in ipairs(GROUPS) do
-		tabs[g[1]] = press(box, g[2], 84, function() shown, page, box.picked = g[1], 1, true; draw() end)
-		tabs[g[1]]:SetPoint("TOPLEFT", 9 + (i - 1) * 85, -47)
+		tabs[g[1]] = press(box, g[2], (W - 20) / 5, function() shown, page, box.picked = g[1], 1, true; draw() end)
+		tabs[g[1]]:SetPoint("TOPLEFT", 9 + (i - 1) * ((W - 18) / 5), -47)
 		local line = tabs[g[1]]:CreateTexture(nil, "OVERLAY") -- under the one that is open
 		line:SetPoint("BOTTOMLEFT", 6, -4)
 		line:SetPoint("BOTTOMRIGHT", -6, -4)

@@ -22,4 +22,14 @@ lua.execute('LootlightAccount={chars={'+S+D+K+'}}'); v=ns.Keep(g.LK(1),5,False,F
 go('DRUID',23,{2:'keep'}); go('DRUID',50,{2:'go'})
 go('HUNTER',20,{1:'go',2:'keep',3:'go',4:'keep',5:'go',8:'keep',9:'go'})
 go('MAGE',18,{2:'go',9:'go',8:'go',5:'keep',3:'keep',6:'keep',1:'keep'}); go('WARRIOR',18,{1:'go',5:'go',9:'keep',2:'keep'}); go('SHAMAN',18)
+# a stronger one of the same kind: the weaker goes to another character who can use it, and stays when there is none
+I.update({20:('Elixir of Agility','',0,2,18,'Use: Increases Agility by 15 for 1 hr.'),21:('Elixir of Strength','',0,2,18,'Use: Increases Strength by 15 for 1 hr.'),22:('Elixir of Greater Agility','',0,2,40,'Use: Increases Agility by 25 for 1 hr.')})
+lua,g,ns,fire=mk('DRUID',23,I,{})
+lua.execute('BG={} C_Container={GetContainerNumSlots=function(b) return b==0 and 16 or 0 end,GetContainerItemInfo=function(b,s) return BG[s] and {hyperlink=LK(BG[s])} end}')
+A=ch('Salvia','Hunter','HUNTER',12,'ranged')
+def see(who,*bag):
+    lua.execute('LootlightAccount={chars={'+who+'}}'); g.BG=lua.table(*bag); v=ns.Keep(g.LK(2),1,False,False); print('  ',bag,v.act,strip(v.text)); return v
+v=see(A,2,20); assert v.act=='send' and 'Salvia' in v.text and 'You have a stronger one: Elixir of Agility' in v.text
+assert see('',2,20).act=='keep' and see(A,2).act=='keep' and see(A,2,21).act=='keep' and see(A,2,22).act=='keep'
+g.BG=lua.table(2,20); assert ns.Keep(g.LK(20),1,False,False).act=='keep'
 print('boost ok')
