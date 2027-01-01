@@ -241,4 +241,9 @@ All of ours: %s CPU	Alla våra: %s CPU
 Debug: a small window that stays open and shows the work of each addon, now and at its highest. Below 1% you can't notice it.	Debug: ett litet fönster som är öppet hela tiden och visar varje tilläggs arbete, nu och som högst. Under 1% märks det inte.
 Other addons	Andra tillägg
 Start again	Börja om
+lowest %d	lägst %d
+The last times it went slowly	De senaste gångerna det gick trögt
+None yet.	Inga än.
+stood still %s s	stod still %s s
+Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
 ]==]

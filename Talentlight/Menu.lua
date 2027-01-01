@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 10
+local VERSION = 11
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -51,6 +51,22 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 	end
 	-- A small window that stays: every addon, now and at its highest since the window was opened.
 	local watch
+	local function open(v) if issecretvalue and issecretvalue(v) then return nil end return v end
+	local function spot() -- the zone, where in it, and the time
+		local zone = GetRealZoneText and open(GetRealZoneText()) or "?"
+		local ok, map = pcall(C_Map and C_Map.GetBestMapForUnit or tostring, "player")
+		local fine, p = pcall(C_Map and C_Map.GetPlayerMapPosition or tostring, ok and map, "player")
+		local x, y
+		if fine and type(p) == "table" and p.GetXY then x, y = p:GetXY() end
+		x, y = open(x), open(y)
+		return zone .. (type(x) == "number" and type(y) == "number" and (" %.1f, %.1f"):format(x * 100, y * 100) or "") .. (date and date(" (%H:%M)") or "")
+	end
+	local function drop(what, v) -- the last five times that it went slowly
+		local t = GetTime()
+		if watch.dropAt and t < watch.dropAt + 10 then return end
+		watch.dropAt = t
+		watch.pend[#watch.pend + 1] = { t = t, drop = { what, spot() .. (UnitAffectingCombat and open(UnitAffectingCombat("player")) and ", fight" or ""), v } }
+	end
 	local function look()
 		local n, all = 0, {}
 		for _, e in ipairs(M.list) do
@@ -97,14 +113,28 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		if not quiet then watch.most[2] = math.max(watch.most[2] or 0, rest) end
 		if not quiet and name and top > (watch.topmost or 0) then watch.topmost, watch.who = top, name end
 		local fps = GetFramerate and GetFramerate() or 0
-		if not quiet and fps > 0 then watch.low = math.min(watch.low or fps, fps) end
-		for i, l in ipairs({ { "Other addons", percent(rest), percent(watch.most[2] or 0) }, { "  most: " .. (watch.who or "-"), "", percent(watch.topmost or 0) }, { "FPS", ("%.0f"):format(fps), ("%.0f"):format(watch.low or fps) } }) do
+		-- In the background the game holds itself back to a number of its own (30): that is no drop, nor is the way there and back. So
+		-- whatever is found waits for three seconds, and is forgotten when the player turns out to have left the game.
+		local t, cvar = GetTime(), C_CVar and C_CVar.GetCVar
+		local back = cvar and cvar("useMaxFPSBk") == "1" and tonumber(cvar("maxFPSBk") or "")
+		if back and math.abs(fps - back) <= 1.5 then watch.away, watch.pend, watch.lowest = t, {}, watch.low end
+		if not quiet and fps > 0 and not (watch.away and t < watch.away + 3) then
+			if fps < (watch.lowest or 9999) - 0.5 then watch.lowest = fps; watch.pend[#watch.pend + 1] = { t = t, low = fps, at = spot() } end
+			if watch.mean and fps < watch.mean * 0.5 then drop(("%.0f FPS"):format(fps), v) end
+			watch.mean = (watch.mean or fps) * 0.9 + fps * 0.1
+		end
+		while watch.pend[1] and t >= watch.pend[1].t + 3 do
+			local p = table.remove(watch.pend, 1)
+			if p.low then watch.low, watch.at = p.low, p.at
+			else table.insert(watch.drops, 1, p.drop); watch.drops[6] = nil end
+		end
+		for i, l in ipairs({ { "Other addons", percent(rest), percent(watch.most[2] or 0) }, { "  most: " .. (watch.who or "-"), "", percent(watch.topmost or 0) }, { "FPS", ("%.0f"):format(fps), ("lowest %.0f"):format(watch.low or watch.lowest or fps) }, { "  " .. (watch.at or ""), "", "" } }) do
 			local t = watch.tail[i]
 			for k = 1, 3 do t[k]:ClearAllPoints(); t[k]:SetPoint("TOPLEFT", ({ 14, 150, 210 })[k], -50 - (n + i) * 15); t[k]:SetText(l[k]) end
 		end
-		watch:SetHeight(144 + n * 15)
+		watch:SetHeight(162 + n * 15)
 	end
-	local function begin() watch.most, watch.topmost, watch.who, watch.low = {}, nil, nil, nil end
+	local function begin() watch.most, watch.topmost, watch.who, watch.low, watch.at, watch.mean, watch.drops, watch.dropAt, watch.pend, watch.lowest, watch.away = {}, nil, nil, nil, nil, nil, {}, nil, {}, nil, nil end
 	function M.Watch()
 		if not watch then
 			watch = CreateFrame("Frame", "LightWatch", UIParent)
@@ -116,6 +146,16 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			watch:EnableMouse(true)
 			watch:RegisterForDrag("LeftButton")
 			watch:SetScript("OnDragStart", watch.StartMoving)
+			pcall(watch.RegisterEvent, watch, "PLAYER_ENTERING_WORLD") -- a loading screen is not a drop
+			watch:SetScript("OnEvent", function() busy = GetTime() + 8 end)
+			watch:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+				ns.TipText(GameTooltip, "The last times it went slowly")
+				for _, d in ipairs(watch.drops) do ns.AddTwo(GameTooltip, d[1], d[2] .. "  " .. percent(d[3]), 1, 0.82, 0, 1, 1, 1) end
+				if not watch.drops[1] then ns.AddLine(GameTooltip, "None yet.", 1, 1, 1) else ns.AddLine(GameTooltip, "Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.", 0.7, 0.7, 0.7, true) end
+				GameTooltip:Show()
+			end)
+			watch:SetScript("OnLeave", function() GameTooltip:Hide() end)
 			watch:SetScript("OnDragStop", function(self)
 				self:StopMovingOrSizing()
 				local x, y = self:GetCenter()
@@ -126,7 +166,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			local at = kept("watchAt")
 			if type(at) == "table" then watch:ClearAllPoints(); watch:SetPoint("CENTER", UIParent, "BOTTOMLEFT", at[1], at[2]) end
 			watch.lines, watch.sum, watch.tail = {}, {}, {}
-			for i = 1, 3 do
+			for i = 1, 4 do
 				watch.tail[i] = {}
 				for k = 1, 3 do watch.tail[i][k] = watch:CreateFontString(nil, "OVERLAY", i == 1 and "GameFontNormalSmall" or "GameFontHighlightSmall") end
 			end
@@ -147,6 +187,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			end
 			local wait = 0
 			watch:SetScript("OnUpdate", function(_, t) -- runs only while it is open
+				if t > 0.15 and t < 5 and not (busy and GetTime() < busy) then drop(("stood still %.2f s"):format(t), 0) end
 				wait = wait + t
 				if wait >= 0.5 then wait = 0; look() end
 			end)
