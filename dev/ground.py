@@ -2,14 +2,15 @@
 Each cell knows the way to four of its neighbours (north, west, north-west, south-west): free, slow or none."""
 import math,sys,os,pickle,time
 from multiprocessing import Pool
-S=32; RAW='/home/claude/cm/ground/'
+S=32; RAW='/home/claude/cm/ground2/' if 'fastest' not in sys.argv else '/home/claude/cm/ground/' # "all" and then "all fastest": two worlds, see lua below
 LUA=b'''local T,P,L=NS.Nav3DTileStore,NS.Nav3DSpatial,NS.Nav3DLocal
-local O={profile="Horde",style="fastest",indoors=false,reach=14}
+-- balanced: steep ground counts as slower, so that an ordinary path comes before a scramble over the rocks
+local O={profile="Horde",style="balanced",indoors=false,reach=14}
 local st,map,rep
 function START(m) map=m st=T.State(m) if T.EnsurePart then pcall(T.EnsurePart,m,PolestarPathData[m]) end rep={} return st~=nil end
 local S=32
 local OFF={{0,0},{10,0},{-10,0},{0,10},{0,-10},{10,10},{10,-10},{-10,10},{-10,-10}}
-local cands={}
+local cands={} -- t.p[p]%32>=24: so steep that one slides off, no place to stand
 local function all(i,j) -- the places in a cell, each on another piece of ground
   local k=i*100000+j
   local l=cands[k]
@@ -17,7 +18,7 @@ local function all(i,j) -- the places in a cell, each on another piece of ground
     l={} local seen={}
     for n=1,9 do
       local ok,t,p,X,Y,Z=pcall(P.SnapPoly,st,i*S+OFF[n][1],j*S+OFF[n][2],nil,O)
-      if ok and t and p and math.abs(X-i*S)<=16 and math.abs(Y-j*S)<=16 and not seen[t.key*4096+p] then
+      if ok and t and p and t.p[p]%32<24 and math.abs(X-i*S)<=16 and math.abs(Y-j*S)<=16 and not seen[t.key*4096+p] then
         seen[t.key*4096+p]=true
         l[#l+1]={t=t,p=p,x=X,y=Y,z=Z,cell=k,id=k*10+n,tileKey=t.key,poly=p,road=t.pa[p]%8==1}
       end
@@ -69,7 +70,7 @@ local function better(s,i,j)
     local seen={}
     for a=-12,12,8 do for b=-12,12,8 do
       local ok,t,p,X,Y,Z=pcall(P.SnapPoly,st,i*S+a,j*S+b,nil,O)
-      if ok and t and p and math.abs(X-i*S)<=17 and math.abs(Y-j*S)<=17 and not seen[t.key*4096+p] then
+      if ok and t and p and t.p[p]%32<24 and math.abs(X-i*S)<=17 and math.abs(Y-j*S)<=17 and not seen[t.key*4096+p] then
         seen[t.key*4096+p]=true
         local c={t=t,p=p,x=X,y=Y,z=Z,id=k,tileKey=t.key,poly=p}
         local n=reach(c,list)
@@ -106,7 +107,7 @@ def block(a):
     global C
     c,i0,i1,j0,j1=a
     if C is None or C[0]!=c:
-        import nav; lua,g=nav.engine(10); lua.execute(LUA); assert g[b'START'](c); C=(c,lua,g)
+        import nav; lua,g=nav.engine(10); lua.execute(LUA if 'fastest' not in sys.argv else LUA.replace(b'"balanced"',b'"fastest"').replace(b't.p[p]%32<24',b'true')); assert g[b'START'](c); C=(c,lua,g)
     g=C[2]; o={}
     for i in range(i0,i1):
         for j in range(j0,j1):
@@ -143,14 +144,20 @@ if __name__=='__main__' and 'all' in sys.argv:
 
 if __name__=='__main__' and 'lua' in sys.argv:
     import glob,collections
-    C=collections.defaultdict(dict)
-    for f in glob.glob(RAW+'*'):
-        a=tuple(map(int,os.path.basename(f).split('_'))); o=pickle.load(open(f,'rb')); o.pop('err',None); C[a[0]].update(o)
+    def world(d):
+        C=collections.defaultdict(dict)
+        for f in glob.glob(d+'*'):
+            a=tuple(map(int,os.path.basename(f).split('_'))); o=pickle.load(open(f,'rb')); o.pop('err',None); C[a[0]].update(o)
+        return C
+    C=world('/home/claude/cm/ground2/'); OLD=world('/home/claude/cm/ground/') # what only the less careful one finds (narrow passes) counts as slow
     s="-- Where one can walk, in cells of 32 yards, from the ground mesh of Polestar's router (ground.py). Copyright (C) 2026, GPL-3.0-only.\n-- Continent, then blocks of 16 x 16 cells: one sign a cell, how free the way is to the north, west, north-west and south-west.\nlocal _, ns = ...\nns.Ground = {}\n"
     for c,T in sorted(C.items()):
-        both=lambda i,j,n,i2,j2:0 if (i2,j2) not in T else min((level(T[i,j][n]),level(T[i2,j2][(n+4)%8]))) and max(level(T[i,j][n]),level(T[i2,j2][(n+4)%8]))
+        def one(T,i,j,n,i2,j2):
+            if (i,j) not in T or (i2,j2) not in T: return 0
+            a,b=level(T[i,j][n]),level(T[i2,j2][(n+4)%8]); return min(a,b) and max(a,b)
+        both=lambda i,j,n,i2,j2:one(T,i,j,n,i2,j2) or (2 if one(OLD[c],i,j,n,i2,j2) else 0)
         B=collections.defaultdict(lambda:['#']*256); n=0
-        for (i,j) in T:
+        for (i,j) in set(T)|set(OLD[c]):
             v=both(i,j,0,i+1,j)+3*both(i,j,2,i,j+1)+9*both(i,j,1,i+1,j+1)+27*both(i,j,3,i-1,j+1)
             if v: B[i//16,j//16][(i%16)*16+j%16]=chr(35+v); n+=1
         rows=[]
