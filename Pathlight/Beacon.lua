@@ -25,6 +25,7 @@ end
 
 -- The game writes the distance in yards. Under our own marker it stands in metres, as by the arrow.
 local hooked, told = false, nil
+local again = false -- after a reload our pin is still there, but dark and not followed
 local function metres()
 	if hooked or not hooksecurefunc or type(SuperTrackedFrame) ~= "table" or not SuperTrackedFrame.UpdateDistanceText then return end
 	hooked = pcall(hooksecurefunc, SuperTrackedFrame, "UpdateDistanceText", function(f)
@@ -47,13 +48,24 @@ local function clear()
 	light(false)
 end
 
+local function show()
+	again = false
+	local S = C_SuperTrack
+	if S and S.SetSuperTrackedUserWaypoint then pcall(S.SetSuperTrackedUserWaypoint, true) end
+	light(true)
+	metres()
+end
+
 -- to: where the arrow leads (world yards x, y), or nil for no marker.
 local function beacon(to, x, y)
 	if not (C_Map and C_Map.SetUserWaypoint and C_Map.GetUserWaypoint and UiMapPoint) then return end
 	local b = to and ns.db.beacon and to.map and ns.MapBounds(to.map)
 	if not b or b[1] ~= to.c then if at or lit then clear() end return end
 	local mx, my = (y - b[2]) / (b[3] - b[2]), (x - b[4]) / (b[5] - b[4])
-	if at and at[1] == to.map and math.abs(at[2] - mx) < 0.0001 and math.abs(at[3] - my) < 0.0001 then return end -- set, or taken away by the player
+	if at and at[1] == to.map and math.abs(at[2] - mx) < 0.0001 and math.abs(at[3] - my) < 0.0001 then -- set, or taken away by the player
+		if again and ours() then show() end
+		return
+	end
 	if mx < 0 or mx > 1 or my < 0 or my > 1 or C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(to.map) then return clear() end
 	if pin() and not ours() then at = nil; light(false); return end -- someone else's
 	local S = C_SuperTrack
@@ -65,13 +77,11 @@ local function beacon(to, x, y)
 	if not pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(to.map, mx, my, to.z and to.z + 2 or nil)) then return end
 	at = { to.map, mx, my }
 	ns.db.beaconAt = at -- to know it again after a reload
-	if S and S.SetSuperTrackedUserWaypoint then pcall(S.SetSuperTrackedUserWaypoint, true) end
-	light(true)
-	metres()
+	show()
 end
 
 -- After a login or reload: a pin left from before is ours to move.
-local function start() at = ns.db.beaconAt; if at and not ours() then at, ns.db.beaconAt = nil, nil end end
+local function start() at = ns.db.beaconAt; if at and not ours() then at, ns.db.beaconAt = nil, nil end again = at ~= nil end
 
 -- An extra: should the game ever answer in a way not foreseen, the marker stops and the guide goes on.
 local broken = false

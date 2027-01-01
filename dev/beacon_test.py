@@ -28,4 +28,11 @@ r=[(m,away(m)) for m in (300,100,55,48,55,59,65,55,45,2)]; print(r); assert [b f
 assert g.ZZ; print("height",g.ZZ)
 def says(d): g.DIST=d; lua.execute('SuperTrackedFrame:UpdateDistanceText()'); return g.SuperTrackedFrame.DistanceText.t
 assert p(); x=[says(50),says(50),says(5)]; ns.db.beacon=False; step(); x.append(says(20)); print(x); assert x==['45 m','45 m','4 m','20 yds']
+# a reload right beside him: everything of ours starts anew, the game's pin is still there but dark and not followed
+ns.db.beacon=True; away(300); away(20); saved=g.PIN; here=(W.x,W.y); assert saved and ns.db.beaconAt
+lua2,g2,W2,ns2=lua,g,W,ns
+src=open('Pathlight/Beacon.lua',encoding='utf8').read(); g.ALPHA=0; g.TRACK=False
+lua.execute('function AGAIN(src) assert(loadstring(src,"Beacon"))("Pathlight",NS) end'); g.AGAIN(src); ns.BeaconStart(); step()
+print('after a reload: lit',g.ALPHA,'followed',g.TRACK); assert p() and g.ALPHA==1 and g.TRACK
+g.TRACK=False; step(); step(); assert not g.TRACK # only once: what the player follows afterwards is his choice
 print("beacon ok")
