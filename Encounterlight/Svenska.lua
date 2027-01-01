@@ -230,4 +230,8 @@ The screen is gone for a few seconds. You stay in the game and nothing is lost.	
 All of ours: %s CPU, %s MB	Alla våra: %s CPU, %s MB
 What our addons cost	Vad våra tillägg kostar
 How much of the processor's work for each picture on the screen they take, over the last second or so. Below 1% you can't notice it. The memory does not slow the game.	Hur stor del av processorns arbete för varje bild på skärmen de tar, under ungefär den senaste sekunden. Under 1% märks det inte. Minnet gör inte spelet långsammare.
+ELITE	ELIT
+RARE ELITE	SÄLLSYNT ELIT
+RARE	SÄLLSYNT
+BOSS	BOSS
 ]==]

@@ -69,6 +69,18 @@ local function dress(bar)
 	d.value = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmallOutline", 2)
 	smooth(d.value)
 	d.value:SetPoint("RIGHT", d.part, "LEFT", -6, 0)
+	-- Elite and rare: a word past the level and an edge round the bar. On the plate itself, so that it is there without the face as well.
+	d.rank = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalOutline", 2)
+	smooth(d.rank)
+	d.edge = {}
+	for i, at in ipairs({ { "TOPLEFT", -3, 3, "TOPRIGHT", 3, 1 }, { "BOTTOMLEFT", -3, -3, "BOTTOMRIGHT", 3, -1 }, { "TOPLEFT", -3, 3, "BOTTOMLEFT", -1, -3 }, { "TOPRIGHT", 3, 3, "BOTTOMRIGHT", 1, -3 } }) do
+		local t = bar:CreateTexture(nil, "OVERLAY", nil, 1)
+		t:SetPoint(i == 2 and "BOTTOMLEFT" or i == 4 and "TOPRIGHT" or "TOPLEFT", bar, at[1], at[2], at[3])
+		t:SetPoint(i == 2 and "TOPRIGHT" or i == 4 and "BOTTOMLEFT" or "BOTTOMRIGHT", bar, at[4], at[5], at[6])
+		t:SetTexture("Interface\\Buttons\\WHITE8X8")
+		t:Hide()
+		d.edge[i] = t
+	end
 	dressed[bar] = d
 	return d
 end
@@ -80,6 +92,8 @@ local function strip(d)
 	d.quest:Hide()
 	d.word:SetText("")
 	d.aim:SetText("")
+	d.rank:SetText("")
+	for _, t in ipairs(d.edge) do t:Hide() end
 	d.part:SetText("")
 	d.value:SetText("")
 	if d.class then d.class:SetAlpha(1) end
@@ -215,11 +229,14 @@ local function face(unit)
 	local kind = ns.db.marks and readable(call(UnitClassification, unit)) or "normal"
 	local elite, rare = kind == "elite" or kind == "rareelite" or kind == "worldboss", kind == "rare" or kind == "rareelite"
 	local m = rare and SILVER or GOLD
-	d.quest:SetPoint("RIGHT", d.quest:GetParent(), "LEFT", not show and (elite or rare) and -24 or -3, 0) -- without a face the game's own mark is there
+	d.quest:SetPoint("RIGHT", d.quest:GetParent(), "LEFT", (elite or rare) and -7 or -3, 0)
 	d.crown:SetShown(elite)
 	d.crown:SetVertexColor(m[1], m[2], m[3])
 	d.star:SetShown(rare)
-	if d.class then d.class:SetAlpha(show and ns.db.marks and 0 or 1) end -- the game's own small mark lies under the face
+	d.rank:SetText(show and "" or ns.T(kind == "worldboss" and "BOSS" or elite and rare and "RARE ELITE" or elite and "ELITE" or rare and "RARE" or ""))
+	d.rank:SetTextColor(m[1], m[2], m[3])
+	for _, t in ipairs(d.edge) do t:SetVertexColor(m[1], m[2], m[3]); t:SetShown(elite or rare) end
+	if d.class then d.class:SetAlpha(ns.db.marks and (show or elite or rare) and 0 or 1) end -- the game's own small mark: ours is there
 	if show then call(SetPortraitTexture, d.face, unit) end
 end
 local dirty, waiting = {}, false
@@ -249,6 +266,8 @@ local function add(unit)
 	local level = u.PlayerLevelDiffFrame
 	d:ClearAllPoints()
 	if level and readable(call(level.IsShown, level)) then d:SetPoint("LEFT", level, "RIGHT", NEAR, 0) else d:SetPoint("LEFT", bar, "RIGHT", NEAR, 0) end
+	d.rank:ClearAllPoints()
+	if level and readable(call(level.IsShown, level)) then d.rank:SetPoint("LEFT", level, "RIGHT", 6, 0) else d.rank:SetPoint("LEFT", bar, "RIGHT", 7, 0) end
 	d.player = readable(call(UnitIsPlayer, unit)) == true
 	d.on = nil
 	units[unit] = d

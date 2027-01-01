@@ -1,4 +1,4 @@
-Threatlight 0.1.6 (World of Warcraft: Forever, English game client)
+Threatlight 0.1.7 (World of Warcraft: Forever, English game client)
 
 Colours the game's own name plates of enemies by threat. It does nothing until you turn it on in the menu by the minimap, for each character.
 A tank sees green for "on you", orange for "slipping away", red for "on a friend" and blue for "on another tank". Everybody else: red for "on you", orange for "careful", purple for a beast on a friend who is no tank, and green when all is well.
