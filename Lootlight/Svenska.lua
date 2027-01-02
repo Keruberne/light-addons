@@ -527,6 +527,20 @@ You found it:	Du hittade den:
 Copy notes	Kopiera anteckningar
 Notes	Anteckningar
 Nothing noted yet.	Inget antecknat än.
+Who rolled what	Vem slog vad
+Rolls	Slag
+Ask	Fråga
+Asked	Frågat
+Empty it	Töm
+Nothing rolled for yet.	Inga slag än.
+Won by	Vanns av
+Need:	Behov:
+Pass:	Avstår:
+can't wear it	kan inte bära det
+can't use it	kan inte använda det
+not its own kind of armor	inte sin egen sorts rustning
+"Ask" button at a roll: may I need it?	Knappen "Fråga" vid ett slag: får jag ta den?
+Remember who rolled what	Kom ihåg vem som slog vad
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

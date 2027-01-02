@@ -23,6 +23,11 @@ opt:SetSize(62, 18)
 opt:SetPoint("TOPRIGHT", -5, -4)
 opt:SetText("Options")
 opt:SetScript("OnClick", function() ns.ToggleOptions() end)
+local past = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+past:SetSize(50, 18)
+past:SetPoint("TOPRIGHT", -70, -4)
+past:SetText("Rolls")
+past:SetScript("OnClick", function() ns.ToggleRolls() end)
 
 -- Held by its top left corner, so it only grows downwards.
 local function hold()
@@ -43,6 +48,7 @@ function ns.Place(reset)
 end
 
 local rows = {}
+local asked = {} -- rolls the group was asked about
 local function row(i)
 	if rows[i] then return rows[i] end
 	local r = CreateFrame("Button", nil, panel)
@@ -63,6 +69,10 @@ local function row(i)
 		GameTooltip:Show()
 	end)
 	r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	r.ask = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
+	r.ask:SetSize(50, 18)
+	r.ask:SetPoint("RIGHT", -2, 0)
+	r.ask:SetScript("OnClick", function() if ns.Ask(r.link) then asked[r.key] = true; r.ask:SetText("Asked"); r.ask:Disable() end end)
 	rows[i] = r
 	return r
 end
@@ -136,7 +146,13 @@ local function draw()
 	local n = math.min(#list, MAX)
 	for i = 1, n do
 		local e, r = list[i], row(i)
-		r.link = e.link
+		r.link, r.key = e.link, e.key
+		local roll = ns.db.ask and rolls[e.key] and IsInGroup and readable(IsInGroup()) and true or false
+		r.ask:SetShown(roll)
+		r.ask:SetText(asked[e.key] and "Asked" or "Ask")
+		r.ask:SetEnabled(not asked[e.key])
+		r.name:SetWidth(W - (roll and 108 or 54))
+		r.say:SetWidth(W - (roll and 108 or 54))
 		r.icon:SetTexture(C_Item.GetItemIconByID(tonumber(e.link:match("item:(%d+)"))))
 		r.name:SetText(e.link)
 		r.say:SetText((e.greed and "|cffffd100Greed:|r " or "") .. "|c" .. ns.COLOR[e.v.kind] .. e.v.text .. "|r")
@@ -184,7 +200,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 		ns.class = select(2, UnitClass("player"))
 		LootlightDB = LootlightDB or {}
 		ns.db = LootlightDB
-		for k, v in pairs({ notes = true, rolls = true, quest = true, loot = true, tip = true, source = true, makes = true, keep = true, shop = true, beside = true, under = true, levels = true, marks = true, boe = true, bare = true, frame = true, sell = true, never = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, every = true, own = true }) do
+		for k, v in pairs({ history = true, ask = true, notes = true, rolls = true, quest = true, loot = true, tip = true, source = true, makes = true, keep = true, shop = true, beside = true, under = true, levels = true, marks = true, boe = true, bare = true, frame = true, sell = true, never = true, scrap = true, room = true, recipes = true, mini = true, post = true, noted = true, bank = true, auction = true, purse = true, junk = true, repair = true, learn = true, wear = true, drop = true, bless = true, market = true, chat = true, sound = true, lock = false, every = true, own = true }) do
 			if ns.db[k] == nil then ns.db[k] = v end
 		end
 		if not ns.Pad then
@@ -246,7 +262,7 @@ f:SetScript("OnEvent", function(_, e, a, b)
 		rolled[number(link) or 0] = GetTime()
 		draw()
 		C_Timer.After((tonumber(readable(b)) or 60000) / 1000 + 1, function() rolls[a] = nil; rang[a] = nil; draw() end)
-	elseif e == "CANCEL_LOOT_ROLL" then rolls[a] = nil; rang[a] = nil; draw()
+	elseif e == "CANCEL_LOOT_ROLL" then rolls[a] = nil; rang[a] = nil; asked[a] = nil; draw()
 	elseif e == "LOOT_READY" or e == "LOOT_OPENED" then
 		if not ns.db.loot then return end
 		local found = {} -- quick auto-loot empties the window between the two events

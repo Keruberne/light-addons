@@ -4,8 +4,8 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.12.13"
-local DEFAULTS = { ready = true, trash = true, way = true, target = true, mana = true, alert = true, kick = true, sound = true, alertMobs = true, record = true, mini = true, frame = true, lock = false, scale = 1 } 
+ns.VERSION = "0.13.0"
+local DEFAULTS = { stats = true, loot = false, ready = true, trash = true, way = true, target = true, mana = true, alert = true, kick = true, sound = true, alertMobs = true, record = true, mini = true, frame = true, lock = false, scale = 1 } 
 local W, PAD = 420, 14
 local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }
 
@@ -46,12 +46,14 @@ local function hold() -- by its top left corner, so that only the lower edge mov
 	ns.db.at = { x, y }
 end
 win:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); hold() end)
-local head = text(win, "GameFontNormalSmall", W - 2 * PAD - 134)
+local head = text(win, "GameFontNormalSmall", W - 2 * PAD - 186)
 head:SetPoint("TOPLEFT", PAD, -31)
 local title = text(win, "GameFontNormal", W - 2 * PAD)
 title:SetPoint("TOPLEFT", PAD, -54)
 local body = text(win, "GameFontHighlightSmall", W - 2 * PAD)
 body:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -5)
+local stat = text(win, "GameFontDisableSmall", W - 2 * PAD) -- the run so far (Run.lua)
+stat:SetPoint("TOPLEFT", body, "BOTTOMLEFT", 0, -6)
 local ready = text(win, "GameFontHighlightSmall", W - 2 * PAD)
 ready:SetPoint("BOTTOMLEFT", PAD, 35)
 local mana = text(win, "GameFontHighlightSmall", W - 2 * PAD) -- the healer's; never measured, for its text may be secret
@@ -60,6 +62,8 @@ mana:SetHeight(14)
 local manaOn = false
 press(win, "Options", 58, function() ns.ToggleOptions() end):SetPoint("TOPRIGHT", -PAD + 2, -28)
 press(win, "Dungeons", 66, function() ns.ToggleList() end):SetPoint("TOPRIGHT", -PAD - 60, -28)
+local toLoot = press(win, "Loot", 46, function() ns.db.loot = not ns.db.loot; ns.Refresh() end)
+toLoot:SetPoint("TOPRIGHT", -PAD - 130, -28)
 
 ---------------------------------------------------------------- what is on it
 -- Reading at home: ns.look = { part, page }. In a dungeon: ns.db.run.
@@ -122,7 +126,9 @@ function ns.Page(part, page, fight)
 		for i, o in ipairs(d) do if not ns.Dead(part, i) then local t = o.kind and o.kind ~= "opt" and maybe or left; t[#t + 1] = o.name end end
 		out[1] = ns.Role() == "Y" and "Well tanked!" or "Well done!"
 		if not ns.look and #left > 0 then out[1] = out[1] .. " Still standing: " .. table.concat(left, ", ") .. "." end
-		if not ns.look and #maybe > 0 then out[2] = "|cff999999Not always there, and I did not see it die: " .. table.concat(maybe, ", ") .. ".|r" end
+		local told = not ns.look and ns.db.stats and ns.RunLine()
+		if told then out[2] = "|cffffd100This run:|r " .. told .. "." end
+		if not ns.look and #maybe > 0 then out[#out + 1] = "|cff999999Not always there, and I did not see it die: " .. table.concat(maybe, ", ") .. ".|r" end
 		return "The end", out
 	end
 	if not fight then
@@ -146,8 +152,10 @@ local function drawReady()
 end
 local size = 0
 local function fit() -- the window as high as its words
+	local told = ns.inside and not ns.look and ns.db.stats and ns.RunLine()
+	stat:SetText(told and "This run: " .. told or "")
 	ready:SetPoint("BOTTOMLEFT", PAD, manaOn and 51 or 35)
-	local h = (manaOn and 16 or 0) + 56 + title:GetStringHeight() + 5 + body:GetStringHeight() + 40 + (ready:GetText() and ready:GetText() ~= "" and ready:GetStringHeight() + 6 or 0)
+	local h = (manaOn and 16 or 0) + 56 + title:GetStringHeight() + 5 + body:GetStringHeight() + (told and stat:GetStringHeight() + 6 or 0) + 40 + (ready:GetText() and ready:GetText() ~= "" and ready:GetStringHeight() + 6 or 0)
 	if math.abs(h - size) > 0.5 then size = h; win:SetHeight(h) end
 end
 function ns.DrawMana() -- twice a second
@@ -159,7 +167,7 @@ end
 local ticking = false
 local function tick() -- once a second, only in a dungeon with the window open
 	ticking = false
-	if not win:IsShown() or not ns.inside or not ns.db.ready then return end
+	if not win:IsShown() or not ns.inside or not (ns.db.ready or ns.db.stats) then return end
 	drawReady()
 	fit()
 	ticking = true
@@ -211,6 +219,8 @@ function ns.Refresh()
 		body:SetText("Pick it under Dungeons, or target the first boss: then it knows.")
 	end
 	drawWay(at.part and ns.All[at.part])
+	toLoot:SetShown(at.part ~= nil and ns.HasLoot())
+	ns.DrawLoot(win, at.part and ns.All[at.part], at.page or 0)
 	local raid = at.part and ns.All[at.part].raid
 	local role, auto = ns.Role(raid)
 	as:SetText((auto and "Auto: " or "") .. (raid and role == "Y" and "Main tank" or ns.RoleName[role]))
@@ -224,6 +234,10 @@ function ns.Refresh()
 	if not ticking then tick() end
 end
 
+function ns.GoTo(page) -- from the list of loot to the boss
+	local at = place()
+	if at and at.part then at.page = page; ns.Refresh() end
+end
 ---------------------------------------------------------------- the list of dungeons
 local list, options
 local rows = {}
@@ -279,9 +293,9 @@ function ns.ToggleOptions()
 	if options and options:IsShown() then return options:Hide() end
 	if list then list:Hide() end
 	if not options then
-		options = frame("EncounterlightOptions", UIParent, 326, 410, "Encounterlight options", function() options:Hide() end)
+		options = frame("EncounterlightOptions", UIParent, 326, 434, "Encounterlight options", function() options:Hide() end)
 		options:SetFrameStrata("HIGH")
-		for i, o in ipairs({ { "auto", "Open by itself in a dungeon" }, { "ready", "Say when the group is ready, or I need to drink" }, { "trash", "Tips for the enemies on the way" },
+		for i, o in ipairs({ { "auto", "Open by itself in a dungeon" }, { "ready", "Say when the group is ready, or I need to drink" }, { "stats", "Time, experience and money of this run" }, { "trash", "Tips for the enemies on the way" },
 			{ "target", "Jump to the boss I target" }, { "mana", "Healer's mana, and a warning when it is almost gone" }, { "alert", "Big warning when a boss casts" }, { "sound", "With a sound" }, { "alertMobs", "Also when other enemies cast (needs name plates)" }, { "kick", "Tell me whether I interrupted a cast" }, { "record", "Note when bosses cast, for later warnings" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" }, { "lock", "Lock the window in place" } }) do
 			local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
 			c:SetSize(22, 22)
@@ -335,8 +349,12 @@ end
 local function enter()
 	local was = ns.inside
 	if ns.Enter() then
+		ns.RunIn()
 		if not was then ns.hidden, ns.look = not ns.db.auto, nil end
-	elseif was then ns.look, ns.fight = nil, nil; win:Hide() end
+	else
+		ns.RunOut()
+		if was then ns.look, ns.fight = nil, nil; win:Hide() end
+	end
 	ns.Listen()
 	ns.Refresh()
 end

@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.41.0"
+ns.VERSION = "0.42.0"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -113,6 +113,8 @@ local function build()
 	check("rolls", "Show the list when loot is rolled for")
 	check("every", "At a roll, also say when it is not for me", ns.Draw)
 	check("own", "At a roll, Need only for my own kind of armor", ns.Draw)
+	check("ask", "\"Ask\" button at a roll: may I need it?", ns.Draw)
+	check("history", "Remember who rolled what")
 	check("quest", "Help me choose quest rewards")
 	check("loot", "Show upgrades I find in a loot window")
 	check("tip", "Line in item tooltips")
@@ -161,6 +163,7 @@ local function build()
 	button("Show an example", 130, 16, ns.Test)
 	button("Reset position", 110, 152, function() ns.Place(true) end)
 	button("Copy notes", 110, 268, function() LightNotes.Show() end)
+	button("Who rolled what", 130, 384, function() panel:Hide(); ns.ToggleRolls() end)
 	local v = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	v:SetPoint("BOTTOMRIGHT", -12, 12)
 	v:SetText("v" .. ns.VERSION)

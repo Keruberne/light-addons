@@ -607,6 +607,24 @@ end
 -- What a vendor pays, in copper; nil while the item is not loaded.
 -- For other addons (Pathlight asks it about quest rewards): the same verdict the tooltip gives.
 Lootlight = Lootlight or {}
+-- Whether a class can use a thing: nil when it is for it, else what is odd about it. Facts for the list of rolls.
+function ns.Odd(token, link)
+	local _, _, _, loc, _, class, sub = info(link)
+	local can = CAN[token]
+	if not can or not loc then return nil end
+	if class == 4 and not ANY[loc] and sub then
+		if sub >= 1 and sub <= 4 then
+			if sub > can.armor and sub ~= can.at40 then return "can't wear it" end
+			if sub < can.armor then return "not its own kind of armor" end
+		elseif sub == 6 and not can.shield then return "can't wear it" end
+	elseif class == 2 and not can.weapons[sub] then return "can't use it" end
+end
+-- What a thing brings: the Auction House price where it is known and the thing can be sold there, else what a vendor pays.
+Lootlight.Worth = function(link)
+	local bind = select(14, C_Item.GetItemInfo(link))
+	local m = bind ~= 1 and ns.Market and ns.Market(link) or nil
+	return math.max(tonumber(m) or 0, ns.Price(link) or 0)
+end
 Lootlight.Judge = function(link) return ns.Judge(link) end
 
 function ns.Price(link)

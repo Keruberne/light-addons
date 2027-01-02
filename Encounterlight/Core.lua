@@ -107,7 +107,10 @@ function ns.Enter()
 end
 function ns.StartOver()
 	local run = ns.db.run
-	if run then run.dead, run.page, run.left = {}, 0, ns.inside and nil or run.left end
+	if run then
+		run.dead, run.page, run.left = {}, 0, ns.inside and nil or run.left
+		run.spent, run.xp, run.money, run.loot, run.came = nil, nil, nil, nil, run.came and time() or nil
+	end
 end
 function ns.Dead(part, i) return ns.db.run and ns.db.run.dead[part .. ":" .. i] or false end
 

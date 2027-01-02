@@ -182,3 +182,16 @@ Not interrupted	Inte avbruten
 %s, by %s	%s, av %s
 by %s	av %s
 Tell me whether I interrupted a cast	Säg om jag avbröt en trollformel
+Loot	Byte
+This run: 	Den här rundan: 
+This run:	Den här rundan:
+this run: %s.	den här rundan: %s.
+%d min	%d min
+%d h %d min	%d tim %d min
+%s found	%s hittat
+loot worth %s	byte värt %s
+Who rolled what	Vem slog vad
+One moment ...	Ett ögonblick ...
+Nothing here is better than what you wear, as far as I know.	Inget här är bättre än det du bär, så vitt jag vet.
+I don't know what this boss drops yet.	Jag vet inte än vad den här bossen tappar.
+Time, experience and money of this run	Tid, erfarenhet och pengar för rundan
