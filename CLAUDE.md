@@ -22,6 +22,7 @@ Ten addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lo
 - Notes.lua in Pathlight and Lootlight is the notebook: what the game shows that our data lacks (PathlightNotes, LootlightNotes). Its head is the same in both (notes_test.py). To use it: the owner sends the saved files, or pastes "Copy notes". Check a note before it goes into the data.
 - Plates.lua is the same file in Threatlight and AnsheUI (threat_test.py checks it); where both are, Threatlight does the plates.
 - Auras (dots, buffs) of others can't be read in a fight. The game's own container shows them: `CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")`, see `row` in AnsheUI/Bars.lua. Call `UpdateAllAuras` when the target changes.
+- Also in Menu.lua: `ns.Tabs` (pages in an options window), `ns.Ring` and `ns.Bell` (a sound of the game, chosen and tested in the options; kept in `db.bells`). Lines too long for an options window are made smaller by themselves (`fit`).
 - Help windows: `ns.HELP` in each addon, drawn by `ns.ShowHelp` in Menu.lua; a "?" comes by itself on every window whose name ends in Options.
 - Baglight's items are the game's own buttons: never write a field on one (taint, and then nothing can be used in a fight); keep what you know in tables. It follows the game's bag windows, which stand out of sight.
 - Rare.lua in Pathlight asks only on events (name plate, mouse, target, the game's own marks), never in a loop.
