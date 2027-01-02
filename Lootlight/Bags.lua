@@ -897,6 +897,15 @@ local function collect()
 	return out, late
 end
 ns.Collect = collect
+-- For Baglight: what to do with the thing in each slot: bag * 1000 + slot -> go, send, use, ask or keep. And whether some aren't known yet.
+Lootlight.Signs = function()
+	local out, all, late = {}, collect()
+	for act, l in pairs(all) do
+		for _, e in ipairs(l) do for _, p in ipairs(e.piles or {}) do out[p.bag * 1000 + p.slot] = act end end
+	end
+	return out, late
+end
+Lootlight.List = function() ns.ToggleBags() end
 
 ---------------------------------------------------------------- selling what was replaced
 -- Gear this character has worn, or that is bound to it, and has something better for now. Never blue or better, never what has an effect

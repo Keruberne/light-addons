@@ -8,7 +8,7 @@ bad=$(ls *_test.py | xargs -P 5 -I{} sh -c 'timeout 280 python3 {} >/tmp/{}.log 
 [ -z "$bad" ] || { echo "FAILED: $bad"; exit 1; }
 git -C "$R" checkout -q test
 ! git -C "$R" ls-remote --exit-code origin test >/dev/null || git -C "$R" pull -q --ff-only origin test
-for n in Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI Friendlight Threatlight; do
+for n in Pathlight Lootlight Professionlight Talentlight Encounterlight Combolight AnsheUI Friendlight Threatlight Baglight; do
 	rm -rf "$R/$n"; cp -r "$B/$n" "$R/$n"; find "$R/$n" -name __pycache__ -prune -exec rm -rf {} +
 	grep -q "$(sed -n 's/^## Version: *//p' "$R/$n/$n.toc" | tr -d '\r')" <(grep -h "VERSION" "$R/$n"/*.lua) || { echo "$n: the version in the code differs from the .toc"; exit 1; }
 done

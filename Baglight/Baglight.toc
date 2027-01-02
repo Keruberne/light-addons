@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Baglight
+## Notes: All your bags in one window, with Lootlight's signs on the items.
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\Baglight\icon.tga
+## Category: Light addons
+## X-License: GPL-3.0-only
+## SavedVariables: LightLang, BaglightAccount
+## SavedVariablesPerCharacter: BaglightDB
+## AddonCompartmentFunc: Baglight_OnCompartment
+
+Menu.lua
+Svenska.lua
+UI.lua
+Bags.lua

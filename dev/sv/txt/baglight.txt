@@ -1,0 +1,51 @@
+Baglight on, for this character	Baglight på, för den här karaktären
+Sort the items into groups	Sortera sakerna i grupper
+Lootlight's signs: can go, send, use now	Lootlights tecken: kan säljas, skicka, använd nu
+Show what is new	Visa vad som är nytt
+Colour of the quality round the items	Kvalitetens färg runt sakerna
+Grey junk a little darker	Grått skräp lite mörkare
+Items in a row: %d	Saker i en rad: %d
+Bagnon does the same. Turn Bagnon off for this character, and reload?	Bagnon gör samma sak. Stänga av Bagnon för den här karaktären och ladda om?
+Yes	Ja
+No	Nej
+not during a fight.	inte under en strid.
+on. Open your bags as always.	på. Öppna väskorna som vanligt.
+off. The bags are the game's own again.	av. Väskorna är spelets egna igen.
+Bagnon is on and does the same, so Baglight rests. Turn it on in the menu to choose.	Bagnon är på och gör samma sak, så Baglight vilar. Slå på det i menyn för att välja.
+Baglight help	Hjälp för Baglight
+The buttons at the top	Knapparna högst upp
+Groups	Grupper
+All slots	Alla platser
+Tidy up	Städa
+A name	Ett namn
+Search	Sök
+List	Lista
+Sorts the items into groups: use now, can go, send, quests, food and so on. Once more: every slot in its place	Sorterar sakerna i grupper: använd nu, kan säljas, skicka, uppdrag, mat och så vidare. En gång till: varje plats för sig
+The game itself puts your bags in order	Spelet självt ställer i ordning dina väskor
+Look into the bags and the bank of another character. Log in there once first	Titta i en annan karaktärs väskor och bank. Logga in där en gång först
+Write a part of a name, or a kind: leather, potion, quest	Skriv en del av ett namn, eller en sort: leather, potion, quest
+Signs on the items, with Lootlight	Tecken på sakerna, med Lootlight
+You don't need it: sell it	Du behöver den inte: sälj den
+One of your other characters can use it	En av dina andra karaktärer kan använda den
+Use it now: put it on, learn it, open it or eat it	Använd den nu: ta på den, lär dig den, öppna den eller ät den
+Arrow	Pil
+Gear: see Lootlight's own help	Utrustning: se Lootlights egen hjälp
+Clicks work as in the game's own bags. Nothing is sold or moved without your click.	Klick fungerar som i spelets egna väskor. Inget säljs eller flyttas utan ditt klick.
+Use now	Använd nu
+Can go	Kan säljas
+Send	Skicka
+Not sure	Osäker
+Gear	Utrustning
+Quests	Uppdrag
+Food and potions	Mat och drycker
+Materials	Material
+Recipes	Recept
+Other	Annat
+Keys	Nycklar
+Free	Ledigt
+Bags	Väskor
+Bank	Bank
+My bags	Mina väskor
+My bank	Min bank
+My bank, as last seen	Min bank, som den sågs sist
+Nothing noted yet. Log in there once.	Inget antecknat än. Logga in där en gång.

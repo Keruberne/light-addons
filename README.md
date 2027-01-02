@@ -14,6 +14,7 @@ They speak English or Swedish: press the button by the minimap, then **Language*
 | **Combolight** | Combo points as five lights below your character, for rogues and druids in cat form; warns a druid when mana is too low to change form |
 | **Friendlight** | Shows who is a friend, a guild member or somebody you have played with before: over their head and in the tooltip |
 | **Threatlight** | A threat meter for groups, and colours on the name plates of enemies: who has the threat, which ones your quests want, elite and rare. Off until you turn it on |
+| **Baglight** | All bags in one window, sorted into groups if you like, with Lootlight's signs on the items, and the bags of your other characters. Off until you turn it on |
 | **An'she UI** (optional) | Bars for you and your target, threat colours, faces and marks on the plates of enemies, and clear signs when you are stunned or hidden |
 
 ## Install and update on Linux

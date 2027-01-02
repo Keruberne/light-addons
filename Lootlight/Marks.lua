@@ -98,6 +98,8 @@ function draw(button, link, where, judge, free, try)
 		C_Timer.After(0.5, function() if m.link == link then draw(button, link, where, judge, free, (try or 0) + 1) end end)
 	end
 end
+Lootlight = Lootlight or {}
+Lootlight.Mark = function(button, link, judge, free) draw(button, link, "marks", judge, free) end -- for Baglight
 local function all() for b, m in pairs(marks) do if m.last then draw(b, m.last, m.where, m.judge, m.free) end end end
 
 -- After a change in the options: what was never drawn on comes with the next look into the window.

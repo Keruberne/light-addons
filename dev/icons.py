@@ -27,9 +27,16 @@ def sun():
     c=32; r=[]
     for i in range(24): a=math.radians(15*i-90); q=23 if i%2==0 else 15; r.append((c+math.cos(a)*q,c+math.sin(a)*q))
     a=done(poly(r),(255,214,70),(240,120,10)); a.alpha_composite(done(mask(lambda d:d.ellipse([21*S,21*S,43*S,43*S],fill=255)),(255,240,140),(250,170,30))); return a
-ALL={'Pathlight':arrow,'Lootlight':purse,'Professionlight':hammer,'Talentlight':star,'Encounterlight':skull,'Combolight':lights,'Friendlight':friend.heart,'Threatlight':shield,'AnsheUI':sun}
+def bag():
+    L=((206,142,84),(112,66,32),(244,206,160)); rr=lambda x,y,X,Y,r:mask(lambda d:d.rounded_rectangle([x*S,y*S,X*S,Y*S],r*S,fill=255))
+    im=done(ImageChops.subtract(rr(26,8,38,24,6),rr(29.5,11.5,34.5,24,2.5)),*L)
+    for p in (rr(9,34,22,53,5),rr(42,34,55,53,5)): im.alpha_composite(done(p,(168,108,60),(92,54,26),(220,180,134))) # pockets at the sides
+    im.alpha_composite(done(rr(15,14,49,56,11),*L)); im.alpha_composite(done(rr(21,40,43,53,4),(186,124,72),(104,62,30),(236,196,148)))
+    im.alpha_composite(done(ImageChops.lighter(rr(14,13,50,29,11),poly([(14,22),(50,22),(47,33),(32,38),(17,33)])),(150,88,46),(84,46,20),(214,164,112))) # the flap
+    im.alpha_composite(done(rr(28.5,31,35.5,43,2),*GOLD)); return im
+ALL={'Pathlight':arrow,'Lootlight':purse,'Professionlight':hammer,'Talentlight':star,'Encounterlight':skull,'Combolight':lights,'Friendlight':friend.heart,'Threatlight':shield,'AnsheUI':sun,'Baglight':bag}
 if __name__=='__main__':
-    sheet=Image.new('RGBA',(9*132,180),(24,24,26,255))
+    sheet=Image.new('RGBA',(10*132,180),(24,24,26,255))
     for i,(n,f) in enumerate(ALL.items()):
         t=ground(); t.alpha_composite(f()); t.alpha_composite(frame()); t.save(n+'/icon.tga',compression=None)
         p=n+'/'+n+'.toc'; s=open(p).read()
