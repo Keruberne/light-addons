@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.5.0"
+ns.VERSION = "0.5.1"
 function Combolight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 local class = select(2, UnitClass("player"))
 if class ~= "ROGUE" and class ~= "DRUID" then return end -- nothing to count: no frame, no event
@@ -224,7 +224,7 @@ end
 ---------------------------------------------------------------- a cat's bleeds: a bar while one runs, and a reminder when it is time
 -- In a fight the game hides what lies on the enemy. So the time is counted from the own claw; where the game does tell, that counts.
 if class == "DRUID" then
-	local WARN, COMBO = 3, 4 -- seconds before the end; the game's number for combo points
+	local WARN = 3 -- seconds before the end
 	local RAKE = { id = 1822, ids = { 1822, 1823, 1824, 9904 }, usual = 9, key = "Rake", x = -44, color = { 0.85, 0.35, 0.19 } }
 	local RIP = { id = 1079, ids = { 1079, 9492, 9493, 9752, 9894, 9896 }, usual = 12, key = "Rip", x = 44, color = { 0.72, 0.22, 0.42 } }
 	local BITE = { 22568, 22827, 22828, 22829, 31018 } -- Ferocious Bite
@@ -283,11 +283,16 @@ if class == "DRUID" then
 			f.art:SetAllPoints()
 			f.art:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 		end
-		f.says = CreateFrame("Frame", nil, f)
-		f.says:SetAllPoints()
-		f.word = f.says:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-		f.word:SetPoint("BOTTOM", f, "TOP", 0, 3)
-		f.word:SetShadowOffset(1, -1)
+		if points then -- the word too, as a picture (words.py): the same trick
+			f.says = CreateFrame("StatusBar", nil, f)
+			f.says:SetSize(128, 16)
+			f.says:SetPoint("BOTTOM", f, "TOP", 0, 3)
+			f.says:SetMinMaxValues(MAX - 1, MAX)
+		else
+			f.word = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+			f.word:SetPoint("BOTTOM", f, "TOP", 0, 3)
+			f.word:SetShadowOffset(1, -1)
+		end
 		f.picture = picture
 		return f
 	end
@@ -305,6 +310,13 @@ if class == "DRUID" then
 
 	local function who() return readable(call(UnitGUID, "target")) or "?" end
 	local function spellName(id) return C_Spell and readable(call(C_Spell.GetSpellName, id)) or nil end
+	local function has(ids) -- also a rank with a number we don't know: the game answers for the name
+		if knows(ids) then return true end
+		local name = spellName(ids[1])
+		local i = name and C_Spell.GetSpellInfo and call(C_Spell.GetSpellInfo, name)
+		local id = type(i) == "table" and readable(i.spellID)
+		return id and knows({ id }) and true or false
+	end
 	local function nameOf(s)
 		s.name = s.name or spellName(s.id)
 		return s.name
@@ -340,22 +352,13 @@ if class == "DRUID" then
 		if type(v) ~= "number" then return below and 0 or 1 end
 		return v
 	end
-	local function full(points) -- 1 with five points, else 0: for the word, which no status bar can hold back
-		if readable(points) then return points >= MAX and 1 or 0 end
-		if not (C_CurveUtil and Enum and Enum.LuaCurveType and UnitPowerPercent) then return 0 end
-		if stairs.five == nil then
-			local ok, c = pcall(steps, 0, 0, 0.95, 1)
-			stairs.five = ok and c or false
-		end
-		local v = stairs.five and call(UnitPowerPercent, "player", COMBO, false, stairs.five)
-		return type(v) == "number" and v or 0
-	end
 	local function paint(f, word, id)
 		if not f.painted then
 			f.painted = call(C_Spell and C_Spell.GetSpellTexture or tostring, f.picture) or "Interface\\Icons\\Ability_GhoulFrenzy"
 			if f.art.SetStatusBarTexture then f.art:SetStatusBarTexture(f.painted) else f.art:SetTexture(f.painted) end
 		end
-		f.word:SetText(word)
+		if f.word then f.word:SetText(word)
+		elseif f.said ~= word then f.said = word; f.says:SetStatusBarTexture(PATH .. "word-" .. word) end
 	end
 	local function ping() if ns.db.bleedSound and PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.MAP_PING or 3175, "Master") end end
 	function wounds()
@@ -365,7 +368,7 @@ if class == "DRUID" then
 		local points = test and MAX or call(GetComboPoints, "player", "target")
 		if type(points) ~= "number" then points = 0 end
 		for _, s in ipairs({ RAKE, RIP }) do
-			local can = fight and knows(s.ids)
+			local can = fight and has(s.ids)
 			local left, whole = 0, s.usual
 			if can then left, whole = rest(s) end
 			if test then left, whole = s == RAKE and 2 or 8, s.usual end
@@ -385,19 +388,19 @@ if class == "DRUID" then
 			beat(s.box, now)
 			if now then
 				s.box:SetScale(ns.db.scale)
-				paint(s.main, (left > 0 and "Refresh %s" or "Apply %s"):format(nameOf(s) or s.key))
+				local swedish = ns.T and ns.T("Apply %s") ~= "Apply %s" and "-sv" or ""
+				paint(s.main, s == RIP and (left > 0 and "refresh" or "apply") .. swedish or (left > 0 and "Refresh %s" or "Apply %s"):format(nameOf(s) or s.key))
 				s.main:SetAlpha(test and 1 or health(worth(s == RAKE)))
 				if s == RIP then
-					local five = full(points)
 					s.main.art:SetValue(points)
-					s.main.says:SetAlpha(five)
-					local bite = not test and knows(BITE)
+					s.main.says:SetValue(points)
+					local bite = not test and has(BITE)
 					s.bite:SetShown(bite and true or false)
 					if bite then
-						paint(s.bite, spellName(BITE[1]) or "Ferocious Bite")
+						paint(s.bite, "bite")
 						s.bite:SetAlpha(health(worth(), true))
 						s.bite.art:SetValue(points)
-						s.bite.says:SetAlpha(five)
+						s.bite.says:SetValue(points)
 					end
 				end
 			end

@@ -9,15 +9,16 @@ HP=1 CLASSI="normal" Enum=Enum or {} Enum.LuaCurveType={Step=1} function UnitCla
 C_CurveUtil={CreateCurve=function() local p={} return {SetType=function() end,AddPoint=function(_,x,y) p[#p+1]={x,y} end,At=function(_,x) local r=p[1][2] for _,q in ipairs(p) do if x>=q[1] then r=q[2] end end return r end} end}
 function UnitHealthPercent(u,p,c) assert(u=="target") return c:At(HP) end PT=0 function UnitPowerPercent(u,k,m,c) if k==4 then return c:At(PT) end return 0 end PINGS=0 function PlaySound() PINGS=PINGS+1 end
 for _,n in ipairs({"CombolightRipNow","CombolightBite","CombolightRakeBar","CombolightRipBar"}) do local f=_G[n] rawset(f,"SetAlpha",function(s,v) s.alpha=v end) end
-for _,n in ipairs({"CombolightRipNow","CombolightBite"}) do local f=_G[n] rawset(f.says,"SetAlpha",function(s,v) s.alpha=v end) end""")
+for _,n in ipairs({"CombolightRipNow","CombolightBite"}) do local f=_G[n] f.says.tx="" end""")
 rake,rip,now,bite,bar,rbar=g.CombolightRake,g.CombolightRip,g.CombolightRipNow,g.CombolightBite,g.CombolightRakeBar,g.CombolightRipBar; g.TARGET=1
 def hit(i,res='WOUND'):
     lua.eval('function(i,r) for _,f in ipairs(frames) do if f.ev and f.ev.UNIT_SPELLCAST_SUCCEEDED then if r then f.onOnEvent(f,"UNIT_COMBAT","target",r,"",5,1) end f.onOnEvent(f,"UNIT_SPELLCAST_SUCCEEDED","player","x",i) end end end')(i,res); g.LATER()
 g.fire('PLAYER_TARGET_CHANGED'); assert not rake.shown and not g.TICK and not bar.shown # no fight yet
 g.FIGHT=True; g.fire('PLAYER_REGEN_DISABLED'); assert rake.shown and g.TICK and not bar.shown and g.CombolightRakeNow.word.text=='Apply Rake'
-hit(1823); assert not rake.shown and bar.shown and bar.v==9 and rip.shown and now.art.v==0 and now.says.alpha==0 and not rbar.shown
-g.CP=5; g.TICK(); assert now.art.v==5 and now.says.alpha==1 and now.word.text=='Apply Rip'
-g.CP=g.SECRET; g.PT=1; g.TICK(); assert now.says.alpha==1; g.PT=.8; g.TICK(); assert now.says.alpha==0; g.CP=5 # hidden: the game's own word
+hit(1823); assert not rake.shown and bar.shown and bar.v==9 and rip.shown and now.art.v==0 and now.says.v==0 and now.says.lo==4 and not rbar.shown
+g.CP=1; g.TICK(); assert now.says.v==1 and now.says.lo==4 # one point: the bar with the word stays empty
+g.CP=5; g.TICK(); assert now.art.v==5 and now.says.v==5 and now.says.tx.endswith('word-apply')
+g.CP=g.SECRET; g.TICK(); assert lua.eval('rawequal(CombolightRipNow.says.v,SECRET)'); g.CP=5 # hidden: only handed on
 g.NOW=107; g.TICK(); assert rake.shown and bar.shown and g.CombolightRakeNow.word.text=='Refresh Rake' # two seconds left
 hit(1823); assert not rake.shown; g.GUID='B'; g.fire('PLAYER_TARGET_CHANGED'); assert rake.shown and not bar.shown; g.GUID='A'; g.fire('PLAYER_TARGET_CHANGED'); assert not rake.shown and bar.shown
 hit(1079); assert rbar.shown and not rip.shown

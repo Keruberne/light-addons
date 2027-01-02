@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.5.0"
+ns.VERSION = "0.5.1"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -609,4 +609,4 @@ ns.HELP = { title = "Friendlight help",
 	{ head = "No signs over anybody?" },
 	{ mark = "", "They need name plates for other players: a tick in the options. In dungeons the game doesn't allow them." },
 }
-ns.Menu({ name = "Friendlight", order = 8, db = function() return ns.db end, { "My groups", function() ns.TogglePeople() end }, { "Options", function() ns.ToggleOptions() end }, { "Help", function() ns.ShowHelp() end } })
+ns.Menu({ name = "Friendlight", order = 8, db = function() return ns.db end, { "Groups", function() ns.TogglePeople() end }, { "Options", function() ns.ToggleOptions() end }, { "Help", function() ns.ShowHelp() end } })

@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Encounterlight
 ## Notes: The way, the dangers and the bosses of every dungeon and raid, in a few lines for your role: tank, healer or damage.
-## Version: 0.14.1
+## Version: 0.14.2
 ## Category: Light addons
 ## IconTexture: Interface\AddOns\Encounterlight\icon.tga
 ## X-License: GPL-3.0-only

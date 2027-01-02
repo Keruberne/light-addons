@@ -71,6 +71,7 @@ In the options: the same for players who have left	I valen: samma sak för spela
 Only you can see these notes. Nothing is sent to anybody.	Bara du kan se anteckningarna. Inget skickas till någon.
 No signs over anybody?	Inga tecken över någon?
 They need name plates for other players: a tick in the options. In dungeons the game doesn't allow them.	De behöver namnskyltar för andra spelare: en bock i valen. I dungeons tillåter spelet dem inte.
+Groups	Grupper
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

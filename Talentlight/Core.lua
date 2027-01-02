@@ -280,7 +280,7 @@ local function legacy()
 		if num(cfg) ~= 0 then t, total = readTree(cfg, tree) end
 		if t then
 			live, spent = true, spent + total
-			for id, n in pairs(t) do all[id] = n; if n.name then byName[n.name:lower()] = { id, n, cfg } end end
+			for id, n in pairs(t) do all[id] = n; if n.name then byName[n.name:lower()] = { id, n, cfg, tree } end end
 			free = math.max(free or 0, unspent(cfg, tree) or 0) -- all three draw on the same points
 		end
 	end
@@ -288,7 +288,7 @@ local function legacy()
 	for _, p in ipairs(plan) do
 		local hit = byName[p[1]:lower()]
 		local n = hit and hit[2]
-		rows[#rows + 1] = { name = n and n.name or p[1], rank = n and n.rank or 0, to = p[2], max = n and n.max > 0 and n.max or p[2], why = p[3], node = hit and hit[1] }
+		rows[#rows + 1] = { name = n and n.name or p[1], rank = n and n.rank or 0, to = p[2], max = n and n.max > 0 and n.max or p[2], why = p[3], node = hit and hit[1], tree = hit and hit[4] }
 		if n then inside = inside + math.min(n.rank, p[2]); configs[hit[3]] = true end
 	end
 	local s = check(follow(rows, free), all)

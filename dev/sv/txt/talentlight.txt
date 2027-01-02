@@ -242,3 +242,7 @@ Which ability to use when: one enemy, several enemies, in trouble	Vilken förmå
 Everything your trainer teaches. Grey: you don't have it yet	Allt din tränare lär ut. Grått: du har det inte än
 Talentlight never spends a point and never buys anything. It only shows.	Talentlight använder aldrig en poäng och köper aldrig något. Det bara visar.
 Journal	Bok
+Legacy plan	Legacy-plan
+chosen for your level	vald för din nivå
+Your plans for talents and Legacy points	Dina planer för talenter och Legacy-poäng
+Legacy points open at level 25.	Legacy-poäng öppnas på nivå 25.

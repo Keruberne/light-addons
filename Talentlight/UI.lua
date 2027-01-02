@@ -3,7 +3,7 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.10.0"
+ns.VERSION = "0.10.1"
 local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, banner = true, why = true, chat = true, mini = true, sound = false, frame = true, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
 local function frame(name, w, h, strata, title, close)
@@ -86,7 +86,9 @@ local function tell(out, s, what, plan)
 	elseif s.blocked then out[#out + 1] = head .. "\n" .. s.blocked .. " is not open yet. Take any talent you like in this tree first."
 	elseif s.live and #s.rows > 0 then out[#out + 1] = head .. "\nThis plan is complete: spend it as you like." end
 end
-local hooked, look, banner = false, nil, nil
+local hooked, look, banner, second = false, nil, nil, nil
+local eyes = {}
+local beside
 local function watch() -- hears when the game's talent window opens and closes
 	local f = PlayerSpellsFrame
 	if f and not hooked then
@@ -99,7 +101,20 @@ local function watch() -- hears when the game's talent window opens and closes
 	end
 	return f
 end
-local function inTheWay() -- the game's talent window is open, and the marks show the way there
+local function legacyWindow() -- the game's Legacy window, once it is there; hears when it opens and closes
+	local f = LegacySystemFrame
+	if type(f) ~= "table" or not f.IsShown then return nil end
+	if not eyes[f] then
+		eyes[f] = CreateFrame("Frame")
+		eyes[f]:SetParent(f)
+		eyes[f]:SetScript("OnShow", function() look(0.05) end)
+		eyes[f]:SetScript("OnHide", function() if second then second:Hide() end look(0.05) end)
+	end
+	return f
+end
+local function inTheWay() -- a window of the game is open where the same is shown on it and above it
+	local l = legacyWindow()
+	if l and l:IsShown() and (ns.db.marks or ns.db.banner) then return true end
 	local f = watch()
 	if not f then return false end
 	return ns.db.marks and f:IsShown()
@@ -236,6 +251,18 @@ local function mark()
 	if ns.db.legacy then add(ns.legacy) end
 	if not next(want) then return end
 	if PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame then frames[PlayerSpellsFrame.TalentsFrame] = true end
+	local page = legacyWindow()
+	page = page and page:IsShown() and page.TreePage
+	if page and page.LegacyTreeTraitPanel then
+		frames[page.LegacyTreeTraitPanel] = true
+		pcall(function() -- and on the left the tree that it is in, when another one is open
+			for _, e in ipairs(ns.db.legacy and ns.legacy and ns.legacy.take or {}) do
+				for _, b in ipairs(page.LegacyTreeSelectionPanel.treeButtons) do
+					if b.treeData and b.treeData.treeID == e.row.tree and not b:GetChecked() then ring(b):Show() end
+				end
+			end
+		end)
+	end
 	for f in pairs(frames) do
 		pcall(function()
 			if not f:IsShown() or f.IsInspecting and f:IsInspecting() then return end
@@ -287,6 +314,73 @@ local function plan()
 	elseif #T.take > 0 then banner.next:SetText("Take now: |cff7fd4ff" .. ns.TakeText(T) .. "|r")
 	else banner.next:SetText(("Next point: |cff7fd4ff%s |cffffffff%d/%d|r"):format(r.name, math.min(r.rank + 1, r.max), r.max)) end
 	banner:Show()
+end
+
+-- The same above the game's Legacy window, and a button of ours below its tabs.
+local function legacyPlan()
+	local f, L = legacyWindow(), ns.legacy
+	if not (f and f:IsShown() and L) or InCombatLockdown() then if second then second:Hide() end return end
+	if not beside and f.Tabs and f.Tabs[#f.Tabs] then
+		local b = CreateFrame("Button", "TalentlightLegacyTab") -- made on its own and then put there, as the marks
+		b:SetParent(f)
+		b:SetSize(44, 44)
+		b:SetPoint("TOP", f.Tabs[#f.Tabs], "BOTTOM", 0, -14)
+		b:SetFrameLevel((f:GetFrameLevel() or 1) + 5)
+		local edge = b:CreateTexture(nil, "BACKGROUND")
+		edge:SetAllPoints()
+		edge:SetColorTexture(0.42, 0.33, 0.18)
+		local icon = b:CreateTexture(nil, "ARTWORK")
+		icon:SetPoint("TOPLEFT", 2, -2)
+		icon:SetPoint("BOTTOMRIGHT", -2, 2)
+		icon:SetTexture("Interface\\AddOns\\Talentlight\\icon.tga")
+		local glow = b:CreateTexture(nil, "HIGHLIGHT")
+		glow:SetAllPoints()
+		glow:SetColorTexture(1, 1, 1, 0.15)
+		b:SetScript("OnClick", function() ns.Toggle() end)
+		b:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			ns.TipText(GameTooltip, "Talentlight")
+			ns.AddLine(GameTooltip, "Your plans for talents and Legacy points", 1, 1, 1)
+			GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		beside = b
+	end
+	if not ns.db.banner then if second then second:Hide() end return end
+	if not second then
+		local b = CreateFrame("Frame", "TalentlightLegacyBanner", UIParent)
+		b:SetSize(560, 62)
+		b:SetFrameStrata("HIGH")
+		b:EnableMouse(true)
+		b:Hide()
+		ns.GameFrame(b, "Talentlight", function() ns.db.banner = false; b:Hide(); print("|cffffd100Talentlight:|r the plan above the talent window is off. A tick in Talentlight's window brings it back.") end)
+		b.name = text(b, "GameFontNormal", 14, -25, 420)
+		b.name:SetWordWrap(false)
+		b.next = text(b, "GameFontHighlightSmall", 14, -42, 420)
+		b.next:SetWordWrap(false)
+		b.change = button(b, "Other plan", 100, 448, -30, function() ns.db.legacyPlan = turn(ns.Legacy, ns.db.legacyPlan); ns.Refresh() end)
+		second = b
+		ns.WearFrames()
+	end
+	local mine, theirs = UIParent:GetEffectiveScale() or 1, f:GetEffectiveScale() or 1
+	second:SetScale(mine > 0 and theirs / mine or 1)
+	second:ClearAllPoints()
+	local top, all = f:GetTop(), UIParent:GetHeight()
+	if top and all and top * theirs + 74 * theirs > all * mine then second:SetPoint("TOP", f, "BOTTOM", 0, -8)
+	else second:SetPoint("BOTTOM", f, "TOP", 0, 16) end -- the crown of the picture stands out at the top
+	second.name:SetText("Legacy plan: " .. L.plan.name .. (L.auto and " |cff9d9d9d(chosen for your level)|r" or ""))
+	local r = L.take[1] and L.take[1].row or L.next
+	local where = ""
+	pcall(function()
+		for _, b in ipairs(f.TreePage.LegacyTreeSelectionPanel.treeButtons) do
+			if r and b.treeData.treeID == r.tree and type(b.treeData.name) == "string" then where = " |cff9d9d9d(" .. b.treeData.name .. ")|r" end
+		end
+	end)
+	if not L.live then second.next:SetText("Legacy points open at level 25.")
+	elseif not r then second.next:SetText("|cff4de06aThis plan is complete.|r")
+	elseif #L.take > 0 then second.next:SetText("Take now: |cff7fd4ff" .. ns.TakeText(L) .. "|r" .. where)
+	else second.next:SetText(("Next point: |cff7fd4ff%s |cffffffff%d/%d|r"):format(r.name, math.min(r.rank + 1, r.max), r.max) .. where) end
+	second:Show()
 end
 
 ---------------------------------------------------------------- the window
@@ -458,7 +552,7 @@ end
 function ns.Refresh()
 	if not ns.db then return end
 	ns.Read(); ns.ReadTrain()
-	approach(); remind(); mark(); plan(); fill()
+	approach(); remind(); mark(); plan(); legacyPlan(); fill()
 end
 local waiting = false
 local function soon(delay) -- however many events come at once, one look
@@ -470,7 +564,7 @@ look = soon
 local reading = false
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function(_, e)
+events:SetScript("OnEvent", function(_, e, name)
 	if e == "PLAYER_LOGIN" then
 		TalentlightDB = TalentlightDB or {}
 		ns.db = TalentlightDB
@@ -489,9 +583,14 @@ events:SetScript("OnEvent", function(_, e)
 			pcall(EventRegistry.RegisterCallback, EventRegistry, "TalentFrameBase.ButtonsUpdated", seen, ns)
 			pcall(EventRegistry.RegisterCallback, EventRegistry, "TalentFrameBase.ConfigUpdated", function() soon(0.05) end, events)
 		end
+		if EventRegistry and EventRegistry.RegisterCallback then pcall(EventRegistry.RegisterCallback, EventRegistry, "Legacy.SelectPage", function() soon(0.05) end, body) end
+		pcall(events.RegisterEvent, events, "ADDON_LOADED") -- the game loads its Legacy window when it is first wanted
 		soon(2)
+	elseif e == "ADDON_LOADED" then
+		if name == "Blizzard_LegacySystem" then soon(0.05) end
 	elseif e == "PLAYER_REGEN_DISABLED" then
 		note:Hide()
+		if second then second:Hide() end
 		for _, m in pairs(marks) do m:Hide() end
 	elseif e:find("^ZONE") then -- a new place: only whether a trainer is near
 		local was = wide
