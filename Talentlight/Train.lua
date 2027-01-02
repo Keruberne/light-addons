@@ -21,7 +21,7 @@ function ns.StartTrain(class)
 			teachers[#teachers + 1] = { npc = tonumber(npc), name = name, zone = zone, c = tonumber(c), x = tonumber(x), y = tonumber(y), top = tonumber(top) }
 		end
 	end
-	ns.Spells, ns.Trainers = nil, nil -- the other classes are not needed
+	ns.Book, ns.Spells, ns.Trainers = ns.Spells, nil, nil -- the spells of all classes stay for the class journal
 	-- What the player's own trainer said: prices, and spells the list does not have.
 	local own = ns.db.trainer or {}
 	ns.db.trainer = own

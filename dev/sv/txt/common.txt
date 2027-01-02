@@ -64,3 +64,6 @@ The last times it went slowly	De senaste gångerna det gick trögt
 None yet.	Inga än.
 stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
+With a sound	Med ljud
+Help	Hjälp
+Good to know	Bra att veta

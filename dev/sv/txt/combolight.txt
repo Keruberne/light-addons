@@ -10,3 +10,21 @@ No mana for %s	Ingen mana för %s
 Mana to change back, but for no spell	Mana för att byta tillbaka, men inte för en trollformel
 Last mana for %s: change now	Sista manan för %s: byt nu
 Remind me of Rake, and of Rip at five points	Påminn mig om Rake, och om Rip vid fem poäng
+Refresh %s	Förnya %s
+Apply %s	Använd %s
+Combolight help	Hjälp för Combolight
+The lights	Lamporna
+One light for each combo point on your target	En lampa för varje combo-poäng på ditt mål
+All five burn: time for a finisher	Alla fem lyser: dags för en avslutare
+Your bleeds as a cat	Dina blödningar som katt
+Rake is on the enemy, for 7 more seconds. No bar: no bleed	Rake ligger på fienden i 7 sekunder till. Ingen mätare: ingen blödning
+Red and pulsing: nearly over	Röd och pulserar: snart slut
+A pulsing picture above the lights: use that now. Rip only shows at five points	En pulserande bild ovanför lamporna: använd den nu. Rip syns bara vid fem poäng
+Ferocious Bite instead of Rip: the enemy will die before Rip is done	Ferocious Bite i stället för Rip: fienden dör innan Rip är klar
+Mana and forms	Mana och former
+Last mana	Sista manan
+Just enough mana to change into the bear or the cat	Precis nog med mana för att bli björn eller katt
+No mana	Ingen mana
+You can't change back. Other spells don't take you out of the form then. The form's own button still does	Du kan inte byta tillbaka. Då tar andra trollformler dig inte ur formen. Formens egen knapp gör det fortfarande
+Keep me in form in a fight without mana to change back	Håll mig kvar i formen i strid utan mana att byta tillbaka
+Bars for Rake and Rip while they bleed	Mätare för Rake och Rip medan de blöder

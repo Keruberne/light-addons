@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.21.16"
+ns.VERSION = "0.21.17"
 local DEFAULTS = { beside = true, only = true, frame = true, go = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
 local W, PAD, TOP = 460, 14, 52 -- TOP: the title bar and the row of buttons
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
@@ -1223,6 +1223,17 @@ if not ns.Pad then
 end
 function Professionlight_OnCompartment() ns.Toggle() end -- the game's own addon list by the minimap
 local function opened(fn) return function() if not visible() then ns.Toggle(true) end fn() end end -- they hang on the window
+ns.HELP = { title = "Professionlight help",
+	{ head = "The window" },
+	{ mark = "|cffffd100Each profession|r", "What to make, gather or train next to get better" },
+	{ mark = "|cffffd100Click it|r", "A pin on the map shows where. Click again, and it is gone" },
+	{ mark = "|cffffd100Shopping|r", "What you still need for it, and what you have" },
+	{ head = "At the profession's own window" },
+	{ mark = "|cffff8040Orange|r", "Always makes you better" },
+	{ mark = "|cffffff00Yellow|r", "Nearly always" },
+	{ mark = "|cff40c040Green|r", "Now and then" },
+	{ mark = "|cff808080Grey|r", "Never again" },
+}
 ns.Menu({ name = "Professionlight", order = 2, db = function() return ns.db end,
 	{ function() return visible() and "Hide" or "Show" end, function() ns.Toggle(true) end },
 	{ "Shopping", opened(function() ns.ToggleList() end) }, { "Options", opened(function() ns.ToggleOptions() end) } })

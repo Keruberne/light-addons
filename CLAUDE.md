@@ -21,6 +21,8 @@ Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 - Notes.lua in Pathlight and Lootlight is the notebook: what the game shows that our data lacks (PathlightNotes, LootlightNotes). Its head is the same in both (notes_test.py). To use it: the owner sends the saved files, or pastes "Copy notes". Check a note before it goes into the data.
 - Plates.lua is the same file in Threatlight and AnsheUI (threat_test.py checks it); where both are, Threatlight does the plates.
 - Auras (dots, buffs) of others can't be read in a fight. The game's own container shows them: `CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")`, see `row` in AnsheUI/Bars.lua. Call `UpdateAllAuras` when the target changes.
+- Help windows: `ns.HELP` in each addon, drawn by `ns.ShowHelp` in Menu.lua; a "?" comes by itself on every window whose name ends in Options.
+- Rare.lua in Pathlight asks only on events (name plate, mouse, target, the game's own marks), never in a loop.
 - Whether a hidden number is above a limit: a curve of steps (`UnitPowerPercent(unit, type, false, curve)`) gives 1 or 0, also hidden, straight into `SetAlpha`: `mana` in Combolight/UI.lua.
 - A number that may be secret can still be shown: a status bar from n-1 to n lights up by itself (Combolight). The game's own interface code: https://github.com/Gethe/wow-ui-source, branch `forever`.
 
@@ -47,6 +49,7 @@ Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 | icons.py (uses button.py and friend.py) | icon.tga of every addon, for the game's addon list |
 | friend.py (uses button.py) | Friendlight/signs.tga |
 | ansheart.py | the pictures in AnsheUI |
+| guides.py (spellnames.py before it) | Talentlight/Guides.lua: how each class and plan fights, for the class journal. Every ability has one of few phrases (`SAY`), so that the Swedish stays small |
 | sv/build.py, from sv/txt/*.txt | Svenska.lua in every addon |
 | nav.py | Polestar's walking router, offline |
 

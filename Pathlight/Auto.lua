@@ -38,17 +38,21 @@ local function greeting()
 	end
 end
 
-local function detail()
-	local q = GetQuestID and readable(GetQuestID())
-	if ns.db.take and q and select(2, ns.Wants(q)) then -- an escort, or one against the clock
-		return ns.Say("this quest starts as soon as you take it, so the click is yours. Ready? Press Accept.")
-	end
-	if not wants(q) or (QuestFlagsPVP and QuestFlagsPVP()) then return end
+local function accept()
 	if QuestGetAutoAccept and QuestGetAutoAccept() then
 		if AcknowledgeAutoAcceptQuest then AcknowledgeAutoAcceptQuest() end
 	else
 		AcceptQuest()
 	end
+end
+local function detail()
+	local q = GetQuestID and readable(GetQuestID())
+	if q and q ~= 0 and not (QuestFlagsPVP and QuestFlagsPVP()) and ns.Shared and ns.Shared(q, accept) then return end
+	if ns.db.take and q and select(2, ns.Wants(q)) then -- an escort, or one against the clock
+		return ns.Say("this quest starts as soon as you take it, so the click is yours. Ready? Press Accept.")
+	end
+	if not wants(q) or (QuestFlagsPVP and QuestFlagsPVP()) then return end
+	accept()
 end
 
 local function progress()

@@ -10,7 +10,7 @@ RA={} C_RecentAllies={GetRecentAllyByGUID=function(i) return RA[i] end} ZONE="Th
 PL={} C_NamePlate={GetNamePlateForUnit=function(u) return PL[u] end,GetNamePlates=function() local l={} for u,p in pairs(PL) do p.namePlateUnitToken=u l[#l+1]=p end return l end}
 CV={nameplateShowFriendlyPlayers="0",nameplateShowOnlyNameForFriendlyPlayerUnits="0"} C_CVar={GetCVar=function(k) return CV[k] end,SetCVar=function(k,v) CV[k]=v end} FIGHT=false function InCombatLockdown() return FIGHT end
 Enum=Enum or {} Enum.TooltipDataType={Unit=2} TooltipDataProcessor={AddTooltipPostCall=function(t,f) TIP=f end} GameTooltip=CreateFrame("Frame","GameTooltip") TU=nil GameTooltip.GetUnit=function() return "x",TU end LINES={} GameTooltip.AddLine=function(s,t) LINES[#LINES+1]=t end GameTooltip.IsForbidden=function() return false end''')
-for f in('Menu','Svenska','UI'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Friendlight",NS) end')(open('Friendlight/%s.lua'%f,encoding='utf8').read(),f)
+for f in('Menu','Svenska','UI','Bad'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Friendlight",NS) end')(open('Friendlight/%s.lua'%f,encoding='utf8').read(),f)
 g.fire('PLAYER_LOGIN'); g.flush(); ns=g.NS
 def know(u): r=ns.Know(u); r=r if isinstance(r,tuple) else (r,); return list(r[0].values()) if r[0] else []
 def tip(u): g.LINES=lua.table(); g.TU=u; g.TIP(g.GameTooltip); return [strip(x) for x in g.LINES.values()]
@@ -70,3 +70,21 @@ g.READY=True; g.fire('RECENT_ALLIES_CACHE_UPDATE'); g.flush(); print(tip('g1'));
 for i in range(450): lua.execute('FriendlightAccount.people["X%d"]={n=1,at=%d}'%(i,i))
 lua.execute('U.party3={id="Z"}'); g.fire('GROUP_ROSTER_UPDATE'); assert len(list(g.FriendlightAccount.people.keys()))==400 and g.FriendlightAccount.people['Z'] and g.FriendlightAccount.people['D']
 print('friend ok')
+# bad experiences: noted by hand, seen in the tooltip, said when they join, taken back; nobody else hears of it
+lua,g,ns=None,None,None
+exec(open('friend_test.py').read().split("# the same last name by chance")[0].split('"""',2)[2])
+lua.execute('OUT={} NS.print=nil local p=print function print(t) OUT[#OUT+1]=t end')
+lua.eval('function(s) local f=assert(loadstring(s)) f("Friendlight",NS) end')(open('Friendlight/Bad.lua').read())
+lua.execute('NM={a={"Bo","Longfield"},b={"Cy","Short"}} function UnitName(u) if NM[u] then return NM[u][1],NM[u][2] end return "X" end')
+ns.Flag('A','Bo Longfield','Took loot unfairly'); print(tip('a')); assert tip('a')[0].startswith('Bad experience: Took loot unfairly, The Barrens, today') and know('a')==['bad','friend']
+assert ns.FullName('a')=='Bo Longfield'; lua.execute('U.party1=U.a NM.party1=NM.a'); n=len(g.OUT); g.fire('GROUP_ROSTER_UPDATE'); g.fire('GROUP_ROSTER_UPDATE'); said=[strip(x) for x in g.OUT.values()][n:]; print(said); assert len(said)==1 and 'is in your group' in said[0]
+ns.Flag(None,'Cy Short','Unfriendly'); assert know('b')==['bad','guild'] # known by name only
+ns.TogglePeople(); w=g.FriendlightPeople; assert w.shown; ns.Forgive(None,'Cy Short'); assert know('b')==['guild']; ns.Forgive('A','Bo Longfield'); assert know('a')[0]=='friend'
+ns.db.bad=False; ns.Flag('A','Bo','Unfriendly'); assert 'bad' not in know('a'); ns.db.bad=True; assert know('a')[0]=='bad'
+# the right-click menu
+lua.execute('''MODS={} Menu={ModifyMenu=function(t,f) MODS[t]=f end} NS.OfferMenus() L={} local function node() local n={} function n:CreateDivider() end function n:CreateTitle() end function n:CreateButton(t,f) L[#L+1]={t=t,f=f} return node() end return n end ROOT=node''')
+g.MODS['MENU_UNIT_PARTY'](None,g.ROOT(),lua.table_from({'unit':'b'})); l=list(g.L.values()); print([x.t for x in l]); assert len(l)==5; l[2].f(); assert know('b')[0]=='bad'
+g.L=lua.table(); g.MODS['MENU_UNIT_PARTY'](None,g.ROOT(),lua.table_from({'unit':'b'})); l=list(g.L.values()); assert len(l)==1; l[0].f(); assert know('b')==['guild']
+g.L=lua.table(); g.MODS['MENU_UNIT_FRIEND'](None,g.ROOT(),lua.table_from({'name':'Di Far'})); assert len(g.L)==5
+ns.ShowHelp(); assert g.FriendlightHelpWindow.shown
+print('bad ok')

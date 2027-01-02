@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.4.16"
+ns.VERSION = "0.5.0"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -11,9 +11,10 @@ local function ask(fn, ...) -- a question to the game that may not exist, or not
 	local ok, v = pcall(fn, ...)
 	if ok then return readable(v) end
 end
-local DEFAULTS = { friend = true, guild = true, met = true, plates = true, role = true, marks = false, word = true, tip = true, kin = true, names = false, city = true, size = 20, edge = true, last = true, clan = true, color = "class", mini = true, frame = true }
+local DEFAULTS = { friend = true, guild = true, met = true, plates = true, role = true, marks = false, word = true, tip = true, kin = true, bad = true, names = false, city = true, size = 20, edge = true, last = true, clan = true, color = "class", mini = true, frame = true }
 local SIGNS = "Interface\\AddOns\\Friendlight\\signs"
-local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" } }
+local KINDS = { friend = { 0, "Friend", "ffff8aa8" }, guild = { 1, "Guild", "ff78e070" }, met = { 2, "Played together", "ff86c4ff" }, bad = { 0, "Bad experience", "ffff6050" } }
+local WARNING = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew" -- the game's own warning sign
 local MOST, LONG = 400, 3600 -- people remembered; seconds until being in a group again counts as another time
 
 ---------------------------------------------------------------- what was played together
@@ -44,6 +45,7 @@ local function note() -- who is in the group now; not in a raid, where nobody kn
 			if not p then p = { n = 0, at = 0 }; people[id], added = p, true end
 			if not here[id] and t - p.at > LONG then p.n = p.n + 1 end
 			p.at, p.where = t, place() or p.where
+			p.name = ns.FullName(unit) or p.name
 			with[id] = true
 		end
 	end
@@ -77,7 +79,7 @@ function ns.Learn()
 		if id then
 			local p = people[id]
 			local at, where, found = latest(d, p and p.at, p and p.where)
-			if found then people[id] = { n = p and p.n or 1, at = at, where = where } end
+			if found then people[id] = { n = p and p.n or 1, at = at, where = where, name = p and p.name or readable(d.characterData.name) } end
 		end
 	end
 	tidy(people)
@@ -113,6 +115,7 @@ local function ago(at)
 	local d = math.floor((now() - at) / 86400)
 	return d < 1 and "today" or d == 1 and "yesterday" or d < 60 and ("%d days ago"):format(d) or ("%d months ago"):format(math.floor(d / 30))
 end
+ns.Ago = ago
 
 ---------------------------------------------------------------- who somebody is
 local function isFriend(id)
@@ -126,14 +129,16 @@ local function know(unit)
 	local id = ask(UnitGUID, unit)
 	if type(id) ~= "string" then return end
 	local out = {}
-	if ns.db.friend and isFriend(id) then out[1] = "friend" end
+	local bad = ns.Bad(id, ns.FullName(unit))
+	if bad then out[1] = "bad" end
+	if ns.db.friend and isFriend(id) then out[#out + 1] = "friend" end
 	if ns.db.guild and ask(UnitIsInMyGuild, unit) then out[#out + 1] = "guild" end
 	local at, where, n = nil, nil, nil
 	if ns.db.met then
 		at, where, n = together(id)
 		if at then out[#out + 1] = "met" end
 	end
-	if #out > 0 then return out, at, where, n end
+	if #out > 0 then return out, at, where, n, bad end
 end
 ns.Know = know
 
@@ -187,7 +192,7 @@ local function check(unit)
 			m = CreateFrame("Frame")
 			m:SetSize(20, 20)
 			m.icons = {}
-			for i = 1, 4 do
+			for i = 1, 5 do
 				m.icons[i] = smooth(m:CreateTexture(nil, "OVERLAY"))
 				m.icons[i]:SetSize(20, 20)
 				m.icons[i]:SetTexture(SIGNS)
@@ -211,8 +216,8 @@ local function check(unit)
 		if k then
 			local r = ROLES[k]
 			local at, wide = (r or KINDS[k])[1], r and 2 or 4
-			t:SetTexture(r and ART or SIGNS)
-			t:SetTexCoord(at / wide, (at + 1) / wide, 0, 1)
+			t:SetTexture(k == "bad" and WARNING or r and ART or SIGNS)
+			if k == "bad" then t:SetTexCoord(0, 1, 0, 1) else t:SetTexCoord(at / wide, (at + 1) / wide, 0, 1) end
 			t:ClearAllPoints()
 			t:SetPoint("CENTER", ((i - 1) - (#kinds - 1) / 2) * 20, 0) -- side by side round the middle
 		end
@@ -377,13 +382,16 @@ local function tooltip()
 		local ok, _, unit = pcall(tip.GetUnit, tip)
 		unit = ok and readable(unit)
 		if type(unit) ~= "string" then return end
-		local kinds, at, where, n = know(unit)
+		local kinds, at, where, n, bad = know(unit)
 		for _, k in ipairs(kinds or {}) do
 			local i, name, color = KINDS[k][1], KINDS[k][2], KINDS[k][3]
 			local icon = ("|T%s:14:14:0:0:256:64:%d:%d:0:64|t "):format(SIGNS, i * 64, i * 64 + 64)
 			local more = ""
 			if k == "met" then
 				more = ": " .. (where and where .. ", " or "") .. ago(at) .. (n and n > 1 and (" (%d times)"):format(n) or "")
+			end
+			if k == "bad" then
+				icon, more = ("|T%s:14:14|t "):format(WARNING), ": " .. bad.why .. (bad.where and ", " .. bad.where or "") .. ", " .. ago(bad.at or 0)
 			end
 			ns.AddLine(tip, ("%s|c%s%s%s|r"):format(icon, color, name, more))
 		end
@@ -393,7 +401,7 @@ local function tooltip()
 end
 
 ---------------------------------------------------------------- the options
-local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "tip", "Say it in the tooltip, with where and when" }, { "kin", "Say in the tooltip who shares my last name" },
+local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "bad", "People I had a bad experience with (a warning sign)" }, { "tip", "Say it in the tooltip, with where and when" }, { "kin", "Say in the tooltip who shares my last name" },
 	{ "plates", "Show the sign over their head" }, { "role", "Tank and healer of my group" }, { "marks", "In dungeons: a small button that marks them" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "last", "Last names too" }, { "clan", "Guild names below" }, { "edge", "Black edge round the letters" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local options
 local function make()
@@ -460,6 +468,11 @@ local function make()
 	end
 	set(0)
 	options.set = set
+	local who = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
+	who:SetSize(100, 20)
+	who:SetPoint("TOPLEFT", 284, -62 - (#LIST + 1) * 26 - 4)
+	who:SetText("My groups")
+	who:SetScript("OnClick", function() ns.TogglePeople() end)
 	local count = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	count:SetPoint("BOTTOMLEFT", 16, 16)
 	local v = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -564,6 +577,7 @@ f:SetScript("OnEvent", function(_, e, unit)
 			ns.db.hello = true
 			print("|cff86c4ffFriendlight:|r point at players to see whether you know them. For signs over their heads, turn on name plates in its options.")
 		end
+		ns.OfferMenus()
 		note()
 		ns.Learn()
 		C_Timer.After(8, ns.Learn) -- not always there at once
@@ -572,10 +586,27 @@ f:SetScript("OnEvent", function(_, e, unit)
 	elseif e == "NAME_PLATE_UNIT_REMOVED" then release(unit); ns.Erase(unit)
 	elseif e == "GROUP_ROSTER_UPDATE" or e == "PLAYER_ENTERING_WORLD" or e == "ZONE_CHANGED_NEW_AREA" then
 		note()
+		ns.Warn()
 		gates()
 		soon()
 	elseif e == "ZONE_CHANGED" or e == "ZONE_CHANGED_INDOORS" then gates()
 	elseif e == "PLAYER_REGEN_ENABLED" then if waiting then gates(true) end
 	else soon() end
 end)
-ns.Menu({ name = "Friendlight", order = 8, db = function() return ns.db end, { "Options", function() ns.ToggleOptions() end } })
+local function tex(i) return { i / 4, (i + 1) / 4, 0, 1 } end
+ns.HELP = { title = "Friendlight help",
+	{ head = "Signs over other players, and in their tooltip" },
+	{ icon = SIGNS, tex = tex(0), "On your friends list" },
+	{ icon = SIGNS, tex = tex(1), "In your guild" },
+	{ icon = SIGNS, tex = tex(2), "You have been in a group together. The tooltip says where and when" },
+	{ icon = WARNING, "You noted a bad experience with this player" },
+	{ icon = ART, tex = { 0, 0.5, 0, 1 }, "The tank of your group" },
+	{ icon = ART, tex = { 0.5, 1, 0, 1 }, "The healer of your group" },
+	{ head = "A bad experience" },
+	{ mark = "|cffffd100Right click|r", "On a player: note it, with a reason, or take it away again" },
+	{ mark = "|cffffd100My groups|r", "In the options: the same for players who have left" },
+	{ mark = "", "Only you can see these notes. Nothing is sent to anybody." },
+	{ head = "No signs over anybody?" },
+	{ mark = "", "They need name plates for other players: a tick in the options. In dungeons the game doesn't allow them." },
+}
+ns.Menu({ name = "Friendlight", order = 8, db = function() return ns.db end, { "My groups", function() ns.TogglePeople() end }, { "Options", function() ns.ToggleOptions() end }, { "Help", function() ns.ShowHelp() end } })

@@ -43,7 +43,7 @@ def new(cls,race,level,db=None):
     lua=L.LuaRuntime(unpack_returned_tuples=True)
     lua.execute(MOCK); g=lua.globals(); W=g.W; W['class']=cls; W['race']=race; W['level']=level
     lua.execute('NS={}')
-    for f in('Menu','Routes','Walk','Ways','Ground','Caves','Roam','Faces','Stand','Engine','Map','Travel','Auto','Item','Plates','Beacon','Notes','UI','Options'):
+    for f in('Menu','Routes','Walk','Ways','Ground','Caves','Roam','Faces','Stand','Engine','Map','Travel','Party','Auto','Item','Rare','Plates','Beacon','Notes','UI','Options'):
         lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Pathlight",NS) end')(open('Pathlight/%s.lua'%f,encoding='utf8').read(),f)
     if db: g.PathlightDB=lua.table_from(db)
     return lua,g,W,g.NS

@@ -27,6 +27,22 @@ Whom the enemy looks at, in a group	Vem fienden tittar på, i grupp
 %s dresses the plates too. Turn one of them off.	%s ändrar också skyltarna. Stäng av en av dem.
 on. Press V if you see no plates over your enemies.	på. Tryck V om du inte ser skyltar över fienderna.
 off. The plates are the game's own again.	av. Skyltarna är spelets egna igen.
+Threatlight help	Hjälp för Threatlight
+You are not the tank	Du är inte tanken
+The enemy is on somebody else. All is well	Fienden slår någon annan. Allt är bra
+Careful: you come close to the tank's threat. Hit less for a moment	Försiktig: du närmar dig tankens hot. Slå mindre en stund
+The enemy is on you. Go to the tank, don't run away	Fienden slår dig. Gå till tanken, spring inte iväg
+You are the tank	Du är tanken
+As it should be	Som det ska vara
+You are losing it: hit this one now	Du tappar den: slå den här nu
+It attacks somebody else: taunt	Den slår någon annan: använd taunt
+Another tank has it	En annan tank har den
+Signs	Tecken
+A gold edge: elite, much stronger than others of its level	Guldkant: elit, mycket starkare än andra på samma nivå
+A silver edge: a rare one	Silverkant: en sällsynt
+One of your quests needs it	Ett av dina uppdrag behöver den
+No plates over the enemies?	Inga skyltar över fienderna?
+Press V: the game turns them on and off	Tryck V: spelet slår på och av dem
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -93,4 +109,7 @@ The last times it went slowly	De senaste gångerna det gick trögt
 None yet.	Inga än.
 stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
+With a sound	Med ljud
+Help	Hjälp
+Good to know	Bra att veta
 ]==]

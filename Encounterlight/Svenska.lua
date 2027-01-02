@@ -213,6 +213,24 @@ Ready to hand in	Klar att lämna in
 In your log	I din logg
 From level %d	Från nivå %d
 Nothing here for you.	Inget här för dig.
+not during a fight.	inte under en strid.
+this game can't make macros.	det här spelet kan inte göra makron.
+could not make the macros: the macro list may be full.	kunde inte göra makrona: listan kan vara full.
+made four macros: PingAttack, PingWarning, PingHelp and PingOnMyWay. Drag them from the macro window (General) to an action bar.	gjorde fyra makron: PingAttack, PingWarning, PingHelp och PingOnMyWay. Dra dem från makrofönstret (General) till en knapprad.
+Ping macros	Ping-makron
+Encounterlight help	Hjälp för Encounterlight
+In a dungeon	I en dungeon
+Small window	Litet fönster
+The next boss: what you do as tank, healer or damage. It opens by itself	Nästa boss: vad du gör som tank, healer eller skada. Det öppnas av sig självt
+Dangerous enemies between the bosses	Farliga fiender mellan bossarna
+Healer's mana	Healerns mana
+In the small window, so that you wait before the next pull	I det lilla fönstret, så att du väntar innan nästa strid
+Big words	Stora ord
+A boss casts something now: do what they say	En boss gör något nu: gör som det står
+You stopped a spell	Du stoppade en trollformel
+At home	Hemma
+All dungeons with their bosses, tactics and loot. Green names fit your level	Alla dungeons med bossar, taktik och byte. Gröna namn passar din nivå
+In the options: buttons for the game's pings: attack, warning, help, on my way	I valen: knappar för spelets ping: attack, varning, hjälp, på väg
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -279,4 +297,6 @@ The last times it went slowly	De senaste gångerna det gick trögt
 None yet.	Inga än.
 stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
+Help	Hjälp
+Good to know	Bra att veta
 ]==]

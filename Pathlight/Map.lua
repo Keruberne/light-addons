@@ -131,12 +131,47 @@ local function makeBook(i)
 	return f
 end
 
+-- Where a rare enemy can turn up. Read once a map, only when wanted.
+local rares, lairs, lairMap = {}, nil, nil
+local function makeRare(i)
+	local f = CreateFrame("Frame")
+	f:SetParent(host)
+	f:SetFrameLevel(host:GetFrameLevel() + 4)
+	f:SetSize(14, 14)
+	f:EnableMouse(true)
+	local t = f:CreateTexture(nil, "OVERLAY")
+	t:SetAllPoints()
+	t:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+	f:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(self.rare.name)
+		ns.AddLine(GameTooltip, ("level %d, %s"):format(self.rare.level, self.rare.elite and "rare elite" or "rare"), 1, 1, 1)
+		if self.rare.n > 1 then ns.AddLine(GameTooltip, ("Turns up at one of %d places"):format(self.rare.n), 0.7, 0.7, 0.7) end
+		GameTooltip:Show()
+	end)
+	f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	rares[i] = f
+	return f
+end
+local function lair(map, b)
+	if lairMap == map then return lairs end
+	lairs, lairMap = {}, map
+	if math.abs(b[3] - b[2]) > 15000 then return lairs end -- a whole continent: too many
+	for c, level, name, elite, at in ns.RoamText:gmatch("(%d+)\t(%d+)\t([^\t]+)\t(%d)\tr\t%d+\t([^\n]+)\n") do
+		if tonumber(c) == b[1] then
+			local r = { name = name, level = tonumber(level), elite = elite == "1", n = 0 }
+			for x, y in at:gmatch("(%-?%d+),(%-?%d+)") do r.n = r.n + 1; lairs[#lairs + 1] = { r, tonumber(x), tonumber(y) } end
+		end
+	end
+	return lairs
+end
+
 -- Puts pin i at a world place on the shown map; false when that map does not show it.
 local function place(i, canvas, b, c, wx, wy, scale, cave)
 	if b[1] ~= c then return false end
 	local x, y = (wy - b[2]) / (b[3] - b[2]), (wx - b[4]) / (b[5] - b[4])
 	if x < 0 or x > 1 or y < 0 or y > 1 then return false end
-	local f = cave == "book" and (books[i] or makeBook(i)) or cave == "first" and (first or makeFirst()) or cave == "dot" and (dots[i] or makeDot(i)) or cave == "way" and (ways[i] or makeWay(i)) or cave == true and (caves[i] or makeCave(i)) or not cave and (pins[i] or makePin(i))
+	local f = cave == "rare" and (rares[i] or makeRare(i)) or cave == "book" and (books[i] or makeBook(i)) or cave == "first" and (first or makeFirst()) or cave == "dot" and (dots[i] or makeDot(i)) or cave == "way" and (ways[i] or makeWay(i)) or cave == true and (caves[i] or makeCave(i)) or not cave and (pins[i] or makePin(i))
 	f:SetScale(scale)
 	f:ClearAllPoints()
 	-- The big pin's tip, not its middle, marks the place.
@@ -152,10 +187,15 @@ local function draw(canvas, map, scale)
 	for i = 1, #ways do ways[i]:Hide() end
 	for i = 1, #dots do dots[i]:Hide() end
 	for i = 1, #books do books[i]:Hide() end
+	for i = 1, #rares do rares[i]:Hide() end
 	if first then first:Hide() end
 	local b = map and ns.MapBounds(map, false)
 	if b and ns.db.map and ns.Shown() then
 		for i, k in ipairs(ns.BooksOn(map)) do if place(i, canvas, b, k.c, k[1], k[2], scale, "book") then books[i].book = k end end
+	end
+	if b and ns.db.rarePins then
+		local k = 0
+		for _, l in ipairs(lair(map, b)) do if k < 120 and place(k + 1, canvas, b, b[1], l[2], l[3], scale, "rare") then k = k + 1; rares[k].rare = l[1] end end
 	end
 	if not b or #goals == 0 or not ns.db.map then return end
 	local ok, x, y, _, c = pcall(UnitPosition, "player")

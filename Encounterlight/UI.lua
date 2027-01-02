@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.14.0"
+ns.VERSION = "0.14.1"
 local DEFAULTS = { stats = true, ready = true, trash = true, way = true, target = true, mana = true, alert = true, kick = true, sound = true, alertMobs = true, record = true, mini = true, frame = true, lock = false, scale = 1 } 
 local W, PAD = 420, 14
 local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }
@@ -295,11 +295,23 @@ function ns.ToggleList()
 end
 
 ---------------------------------------------------------------- the options
+-- The game's own pings as macros, for an action bar or a mouse button. Used with a key they point at what is under the mouse.
+function ns.PingMacros()
+	if InCombatLockdown and InCombatLockdown() then return ns.Say("not during a fight.") end
+	if not (CreateMacro and GetMacroIndexByName) then return ns.Say("this game can't make macros.") end
+	for _, m in ipairs({ { "PingAttack", "attack", "Ability_DualWield" }, { "PingWarning", "warning", "Ability_Creature_Cursed_02" }, { "PingHelp", "assist", "Spell_Holy_PrayerOfHealing" }, { "PingOnMyWay", "onmyway", "Ability_Rogue_Sprint" } }) do
+		local at = readable(GetMacroIndexByName(m[1])) or 0
+		local ok, id = true, at
+		if at == 0 then ok, id = pcall(CreateMacro, m[1], m[3], "/ping " .. m[2]) end
+		if not (ok and id) then return ns.Say("could not make the macros: the macro list may be full.") end
+	end
+	ns.Say("made four macros: PingAttack, PingWarning, PingHelp and PingOnMyWay. Drag them from the macro window (General) to an action bar.")
+end
 function ns.ToggleOptions()
 	if options and options:IsShown() then return options:Hide() end
 	if list then list:Hide() end
 	if not options then
-		options = frame("EncounterlightOptions", UIParent, 326, 434, "Encounterlight options", function() options:Hide() end)
+		options = frame("EncounterlightOptions", UIParent, 326, 458, "Encounterlight options", function() options:Hide() end)
 		options:SetFrameStrata("HIGH")
 		for i, o in ipairs({ { "auto", "Open by itself in a dungeon" }, { "ready", "Say when the group is ready, or I need to drink" }, { "stats", "Time, experience and money of this run" }, { "trash", "Tips for the enemies on the way" },
 			{ "target", "Jump to the boss I target" }, { "mana", "Healer's mana, and a warning when it is almost gone" }, { "alert", "Big warning when a boss casts" }, { "sound", "With a sound" }, { "alertMobs", "Also when other enemies cast (needs name plates)" }, { "kick", "Tell me whether I interrupted a cast" }, { "record", "Note when bosses cast, for later warnings" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" }, { "lock", "Lock the window in place" } }) do
@@ -323,6 +335,7 @@ function ns.ToggleOptions()
 		press(options, "+", 24, function() set(0.1) end):SetPoint("BOTTOMLEFT", 42, 14)
 		press(options, "Reset position", 100, function() ns.db.at, ns.db.wayAt, ns.db.journalAt = nil, nil, nil; ns.Place(); ns.PlaceWay(); ns.Refresh() end):SetPoint("BOTTOMLEFT", 142, 14)
 		num:SetText(("Size %d%%"):format(ns.db.scale * 100 + 0.5))
+		press(options, "Ping macros", 100, function() ns.PingMacros() end):SetPoint("BOTTOMLEFT", 14, 62)
 		press(options, "Test and move the warning", 170, function() ns.TestAlert() end):SetPoint("BOTTOMLEFT", 14, 38)
 		press(options, "Copy boss times", 116, function() ns.ShowTimes() end):SetPoint("BOTTOMLEFT", 190, 38)
 		local v = text(options, "GameFontDisableSmall")
@@ -429,6 +442,17 @@ if not ns.Pad then
 	SlashCmdList.ENCOUNTERLIGHT = function() ns.Toggle() end
 end
 function Encounterlight_OnCompartment() ns.Toggle() end -- the game's own addon list by the minimap
+ns.HELP = { title = "Encounterlight help",
+	{ head = "In a dungeon" },
+	{ mark = "|cffffd100Small window|r", "The next boss: what you do as tank, healer or damage. It opens by itself" },
+	{ mark = "|cffffd100On the way|r", "Dangerous enemies between the bosses" },
+	{ mark = "|cff7fd4ffHealer's mana|r", "In the small window, so that you wait before the next pull" },
+	{ mark = "|cffff5040Big words|r", "A boss casts something now: do what they say" },
+	{ mark = "|cff5fe05fInterrupted!|r", "You stopped a spell" },
+	{ head = "At home" },
+	{ mark = "|cffffd100Journal|r", "All dungeons with their bosses, tactics and loot. Green names fit your level" },
+	{ mark = "|cffffd100Ping macros|r", "In the options: buttons for the game's pings: attack, warning, help, on my way" },
+}
 ns.Menu({ name = "Encounterlight", order = 5, db = function() return ns.db end,
 	{ function() return ns.inside and (win:IsShown() and "Hide" or "Show") end, function() ns.Toggle(true) end },
 	{ "Journal", function() ns.ToggleJournal() end }, { "Options", function() ns.ToggleOptions() end } })

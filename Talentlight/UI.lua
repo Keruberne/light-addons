@@ -3,7 +3,7 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.9.15"
+ns.VERSION = "0.10.0"
 local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, banner = true, why = true, chat = true, mini = true, sound = false, frame = true, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
 local function frame(name, w, h, strata, title, close)
@@ -164,7 +164,9 @@ local function speak(sum, T, L, lessons)
 	local where = ns.WhereText()
 	if where then print("   " .. where:gsub("\n", ". ")) end
 end
+local hush = 0 -- until then nothing is said
 local function remind()
+	if GetTime and GetTime() < hush then return end
 	local T, L = ns.db.talents and ns.talents, ns.db.legacy and ns.legacy
 	local sum = points(T) + points(L)
 	if closed and sum > closed then closed = nil end -- a new point: tell again
@@ -499,7 +501,9 @@ events:SetScript("OnEvent", function(_, e)
 		if reading then return end
 		reading = true
 		C_Timer.After(0.3, function() reading = false; ns.AtTrainer(); ns.Refresh() end)
-	elseif e == "PLAYER_LEVEL_UP" then soon(1) -- the game gives the point a moment later
+	elseif e == "PLAYER_LEVEL_UP" then
+		hush = GetTime() + 6 -- the game's own "You've reached level ..." stands there first
+		C_Timer.After(6, function() hush = 0; ns.Refresh() end)
 	else soon() end
 end)
 if not ns.Pad then
@@ -507,4 +511,15 @@ if not ns.Pad then
 	SlashCmdList.TALENTLIGHT = function() ns.Toggle() end
 end
 function Talentlight_OnCompartment() ns.Toggle() end -- the game's own addon list by the minimap
-ns.Menu({ name = "Talentlight", order = 4, db = function() return ns.db end, { "Plan", function() ns.Toggle() end } })
+ns.HELP = { title = "Talentlight help",
+	{ head = "Plan: what to take next" },
+	{ mark = "|cff7fd4ffTalents|r", "The next talents for the plan you chose. A click on the plan's name takes another one" },
+	{ mark = "|cff7fd4ffLegacy|r", "The next Legacy points. They open at level 25" },
+	{ mark = "|cff7fd4ffTrainer|r", "What you can learn now, what it costs, and what comes soon" },
+	{ head = "Journal: how to fight" },
+	{ mark = "|cffffd100Your plan|r", "Which ability to use when: one enemy, several enemies, in trouble" },
+	{ mark = "|cffffd100All abilities|r", "Everything your trainer teaches. Grey: you don't have it yet" },
+	{ head = "Good to know" },
+	{ mark = "", "Talentlight never spends a point and never buys anything. It only shows." },
+}
+ns.Menu({ name = "Talentlight", order = 4, db = function() return ns.db end, { "Plan", function() ns.Toggle() end }, { "Journal", function() ns.ToggleJournal() end }, { "Help", function() ns.ShowHelp() end } })

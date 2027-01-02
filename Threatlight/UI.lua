@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.1.18"
+ns.VERSION = "0.1.19"
 function Threatlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\Threatlight\\"
 local DEFAULTS = { on = false, plates = true, tank = "form", words = true, percent = true, aim = true, health = true, marks = true, quest = true, far = true, faces = false, faceTarget = false, mini = true, frame = true }
@@ -106,4 +106,21 @@ f:SetScript("OnEvent", function(_, e)
 	end
 	ns.Refresh()
 end)
-ns.Menu({ name = "Threatlight", order = 6.5, db = function() return ns.db end, { function() return ns.db.on and "Turn off" or "Turn on" end, function() switch() end }, { "Options", function() ns.ToggleOptions() end } })
+ns.HELP = { title = "Threatlight help",
+	{ head = "You are not the tank" },
+	{ bar = { 0.5, 0.17, 0.14 }, word = "calm", "The enemy is on somebody else. All is well" },
+	{ bar = { 0.96, 0.62, 0.16 }, word = "62%", "Careful: you come close to the tank's threat. Hit less for a moment" },
+	{ bar = { 1, 0.2, 0.16 }, word = "on you", "The enemy is on you. Go to the tank, don't run away" },
+	{ head = "You are the tank" },
+	{ bar = { 0.31, 0.77, 0.42 }, word = "on you", "As it should be" },
+	{ bar = { 0.96, 0.62, 0.16 }, word = "slipping away", "You are losing it: hit this one now" },
+	{ bar = { 1, 0.2, 0.16 }, word = "lost", "It attacks somebody else: taunt" },
+	{ bar = { 0.3, 0.6, 0.95 }, word = "other tank", "Another tank has it" },
+	{ head = "Signs" },
+	{ bar = { 1, 0.8, 0.3 }, word = "ELITE", "A gold edge: elite, much stronger than others of its level" },
+	{ bar = { 0.82, 0.88, 0.96 }, word = "RARE", "A silver edge: a rare one" },
+	{ icon = "Interface\\GossipFrame\\AvailableQuestIcon", "One of your quests needs it" },
+	{ head = "No plates over the enemies?" },
+	{ mark = "|cffffd100V|r", "Press V: the game turns them on and off" },
+}
+ns.Menu({ name = "Threatlight", order = 6.5, db = function() return ns.db end, { function() return ns.db.on and "Turn off" or "Turn on" end, function() switch() end }, { "Options", function() ns.ToggleOptions() end }, { "Help", function() ns.ShowHelp() end } })

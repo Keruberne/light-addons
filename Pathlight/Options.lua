@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.35.0"
+ns.VERSION = "0.36.0"
 local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
 local W = COL + GAP * 2
 local panel, host, x, y -- host: the page that is being filled
@@ -88,6 +88,25 @@ local function stepper(key, str, low, high, step, show, after)
 end
 
 local memory
+ns.HELP = { title = "Pathlight help",
+	{ head = "The arrow" },
+	{ icon = "Interface\\AddOns\\Pathlight\\arrow", "Points to the next place, with the distance in metres" },
+	{ mark = "|cffffd100Ring|r", "You are in the right area: look around there" },
+	{ mark = "|cff7fd4ffText below|r", "Who or what it is, and when you go by way of a cave, a pass or a flight master" },
+	{ head = "The window" },
+	{ icon = "Interface\\GossipFrame\\AvailableQuestIcon", "A quest to take" },
+	{ icon = "Interface\\GossipFrame\\ActiveQuestIcon", "A quest to hand in" },
+	{ mark = "|cffffd100Back, Skip|r", "One step back, or leave this one out" },
+	{ mark = "|cffffd100Scan|r", "You are lost, or did other quests: finds the right step again" },
+	{ mark = "|cffffd100Sections|r", "All zones, dungeons and class quests to choose from" },
+	{ head = "The buttons" },
+	{ mark = "|cffffffffA face|r", "Click it: targets the person to talk to" },
+	{ mark = "|cff8cff73Green edge|r", "Click it: targets the nearest animal or enemy you hunt" },
+	{ mark = "|cffd1e0f5Silver edge|r", "A rare enemy is close by. Click it to target it" },
+	{ head = "On the map" },
+	{ icon = "Interface\\Icons\\INV_Misc_Book_09", "A library book you don't have yet. Click it: the arrow leads there" },
+	{ icon = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull", "A place where a rare enemy can turn up. Off until you turn it on" },
+}
 local TABS = { "Quests", "Travel", "The way", "Buttons", "Window" }
 local pages, tabs, at = {}, {}, 1
 local function turn(i)
@@ -139,6 +158,8 @@ local function build()
 		function(v) return v == 1 and "1 level" or v .. " levels" end, ns.Rescan)
 	part("Groups and dungeons")
 	check("groups", "Include group quests", nil, ns.Rescan)
+	check("shared", "Take shared quests that belong to my routes", "And say what the others are good for.")
+	check("announce", "Tell my group when a quest is done", "Only quests that somebody else in the group has too.")
 	check("groupLog", "Show group quests I took myself", "Marked (group). Turned off, they are left out.", ns.Refresh)
 	check("dungeons", "Put dungeon quests on the levelling path", nil, ns.Rescan)
 	check("prequests", "Grey quests that open dungeon quests", "Only in a dungeon's own list, under Sections.")
@@ -193,6 +214,10 @@ local function build()
 	check("findButton", "Button that targets the animals I hunt", "The nearest one that is alive.", ns.Refresh)
 	check("chance", "And one that may carry the start of a quest", "Only when I pass its places. No arrow.", ns.Refresh)
 	check("findSound", "Ping when it finds one of few in a wide area", "Once for each animal.")
+	part("Rare enemies")
+	check("rare", "A small window when one is close by", "Click it to target the enemy.")
+	check("rareSound", "With a sound")
+	check("rarePins", "Where they can turn up, on the map", nil, ns.Refresh)
 	part("Who to talk to")
 	check("npcButton", "Button that targets them")
 	check("npcPlate", "Symbol over their nameplate")

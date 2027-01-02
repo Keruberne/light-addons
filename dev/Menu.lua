@@ -1,21 +1,227 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 5
+local VERSION = 16
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
 	M.version = VERSION
 	LightMenu = M
-	local W, ROW = 330, 26
+	local W, ROW = 336, 26
 	local CreateFrame = function(...) return ns.CreateFrame(...) end
 	local button, menu
 	local rows = {}
 
 	-- The place and whether it shows are kept by every one of them, so that any may be removed.
 	local function each(fn) for _, e in ipairs(M.list) do local db = e.db(); if db then fn(db) end end end
+	function M.plain() local off = false; each(function(db) if db.frame == false then off = true end end); return off end
 	local function kept(key) local v; each(function(db) if v == nil then v = db[key] end end) return v end
 	function M.Set(key, value) each(function(db) db[key] = value end); M.Place() end
+
+	-- What all of ours cost, as the game itself measures it. Only looked at while the menu is open.
+	-- This window's own work would count for the addon whose copy of this file is in use: it is measured and taken off.
+	local spent, tickNo, own = {}, 0, 0
+	local function paid(ms) -- once a picture, as long as the window is open: the mean of the last sixty
+		tickNo = tickNo % 60 + 1
+		own = own + (ms - (spent[tickNo] or 0)) / 60
+		spent[tickNo] = ms
+	end
+	local function work(name, now) return math.max(0, (C_AddOnProfiler.GetAddOnMetric(name, now) or 0) - (name == addon and own or 0)) end
+	local function share(names) -- percent of the time of a frame, over the last 60 frames
+		local P, now = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric and Enum.AddOnProfilerMetric.RecentAverageTime
+		if not (P and now and P.GetAddOnMetric and P.IsEnabled and P.IsEnabled()) then return end
+		local ours = 0
+		for _, name in ipairs(names) do ours = ours + work(name, now) end
+		local all = P.GetApplicationMetric(now) - P.GetOverallMetric(now) + ours -- counted as in the game's own list
+		return all > 0 and ours / all * 100 or 0
+	end
+	local function percent(v) return v >= 10 and ("%.0f%%"):format(v) or v >= 0.1 and ("%.1f%%"):format(v) or v >= 0.01 and ("%.2f%%"):format(v) or "0%" end
+	local function megs(names)
+		local kb = 0
+		for _, name in ipairs(names) do kb = kb + (GetAddOnMemoryUsage and GetAddOnMemoryUsage(name) or 0) end
+		return ("%.1f"):format(kb / 1024)
+	end
+	local function ours()
+		local names = {}
+		for _, e in ipairs(M.list) do if e.addon and e.db() then names[#names + 1] = e.addon end end
+		return names
+	end
+	local counted, busy -- when the memory was asked for; until when that work still stands in the numbers of the processor
+	local function cost()
+		if busy and GetTime() < busy then return end
+		local v = share(ours())
+		menu.cost:SetText(v and ("All of ours: %s CPU"):format(percent(v)) or "")
+	end
+	-- Asking for the memory of all addons is slow, and would count as our own work: only when the line is pointed at, once a minute.
+	local function remember()
+		local t = GetTime()
+		if UpdateAddOnMemoryUsage and (not counted or t > counted + 60) then counted, busy = t, t + 2.5; UpdateAddOnMemoryUsage() end
+	end
+	-- A small window that stays: every addon, now and at its highest since the window was opened.
+	local watch
+	local function open(v) if issecretvalue and issecretvalue(v) then return nil end return v end
+	local function spot() -- the zone, where in it, and the time
+		local zone = GetRealZoneText and open(GetRealZoneText()) or "?"
+		local ok, map = pcall(C_Map and C_Map.GetBestMapForUnit or tostring, "player")
+		local fine, p = pcall(C_Map and C_Map.GetPlayerMapPosition or tostring, ok and map, "player")
+		local x, y
+		if fine and type(p) == "table" and p.GetXY then x, y = p:GetXY() end
+		x, y = open(x), open(y)
+		return zone .. (type(x) == "number" and type(y) == "number" and (" %.1f, %.1f"):format(x * 100, y * 100) or "") .. (date and date(" (%H:%M)") or "")
+	end
+	local function drop(what, v) -- the last five times that it went slowly
+		local t = GetTime()
+		if watch.dropAt and t < watch.dropAt + 10 then return end
+		watch.dropAt = t
+		watch.pend[#watch.pend + 1] = { t = t, drop = { what, spot() .. (UnitAffectingCombat and open(UnitAffectingCombat("player")) and ", fight" or ""), v } }
+	end
+	-- The highest waits for three seconds, as the lowest FPS does: in the background and on the way there nothing counts.
+	local function most(key, v, who)
+		local t = GetTime()
+		if busy and t < busy or watch.away and t < watch.away + 3 then return end
+		if v > (watch.top[key] or 0) then watch.top[key] = v; watch.pend[#watch.pend + 1] = { t = t, most = key, v = v, who = who } end
+	end
+	local function look()
+		local n, all = 0, {}
+		for _, e in ipairs(M.list) do
+			if e.addon and e.db() then
+				n = n + 1
+				all[n] = e.addon
+				local l = watch.lines[n]
+				if not l then
+					l = {}
+					for i, at in ipairs({ 14, 150, 210 }) do
+						l[i] = watch:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+						l[i]:SetPoint("TOPLEFT", at, -42 - n * 15)
+					end
+					watch.lines[n] = l
+				end
+				local v = share({ e.addon }) or 0
+				most(e.addon, v)
+				l[1]:SetText(e.name)
+				l[2]:SetText(percent(v))
+				l[3]:SetText(percent(watch.most[e.addon] or 0))
+			end
+		end
+		local v = share(all) or 0
+		most(1, v)
+		watch.sum[2]:SetText(percent(v))
+		watch.sum[3]:SetText(percent(watch.most[1] or 0))
+		-- The others, for comparing: all together, and the one that works most.
+		local P, now, top, name = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric and Enum.AddOnProfilerMetric.RecentAverageTime, 0, nil
+		local rest = 0
+		if P and now and P.GetAddOnMetric and P.GetOverallMetric and P.IsEnabled and P.IsEnabled() and C_AddOns and C_AddOns.GetNumAddOns then
+			local mine, whole = {}, P.GetApplicationMetric(now)
+			for _, a in ipairs(all) do mine[a] = true end
+			for i = 1, C_AddOns.GetNumAddOns() do
+				local a = C_AddOns.GetAddOnInfo(i)
+				if a and not mine[a] and C_AddOns.IsAddOnLoaded(i) then
+					local w = P.GetAddOnMetric(a, now) or 0
+					rest = rest + w
+					if w > top then top, name = w, a end
+				end
+			end
+			rest, top = whole > 0 and rest / whole * 100 or 0, whole > 0 and top / whole * 100 or 0
+		end
+		local quiet = busy and GetTime() < busy
+		most(2, rest)
+		if name then most(3, top, name) end
+		local fps = GetFramerate and GetFramerate() or 0
+		-- In the background the game holds itself back to a number of its own (30, seen as 32): that is no drop, nor is the way there and back. So
+		-- whatever is found waits for three seconds, and is forgotten when the player turns out to have left the game.
+		local t, cvar = GetTime(), C_CVar and C_CVar.GetCVar
+		local back = cvar and cvar("useMaxFPSBk") == "1" and tonumber(cvar("maxFPSBk") or "")
+		if back and math.abs(fps - back) <= 4 then watch.away, watch.pend, watch.lowest, watch.top = t, {}, watch.low, {}; for k, v in pairs(watch.most) do watch.top[k] = v end end
+		if not quiet and fps > 0 and not (watch.away and t < watch.away + 3) then
+			if fps < (watch.lowest or 9999) - 0.5 then watch.lowest = fps; watch.pend[#watch.pend + 1] = { t = t, low = fps, at = spot() } end
+			if watch.mean and fps < watch.mean * 0.5 then drop(("%.0f FPS"):format(fps), v) end
+			watch.mean = (watch.mean or fps) * 0.9 + fps * 0.1
+		end
+		while watch.pend[1] and t >= watch.pend[1].t + 3 do
+			local p = table.remove(watch.pend, 1)
+			if p.most then watch.most[p.most] = p.v; if p.who then watch.topmost, watch.who = p.v, p.who end
+			elseif p.low then watch.low, watch.at = p.low, p.at
+			else table.insert(watch.drops, 1, p.drop); watch.drops[6] = nil end
+		end
+		for i, l in ipairs({ { "Other addons", percent(rest), percent(watch.most[2] or 0) }, { "  most: " .. (watch.who or "-"), "", percent(watch.topmost or 0) }, { "FPS", ("%.0f"):format(fps), ("lowest %.0f"):format(watch.low or watch.lowest or fps) }, { "  " .. (watch.at or ""), "", "" } }) do
+			local t = watch.tail[i]
+			for k = 1, 3 do t[k]:ClearAllPoints(); t[k]:SetPoint("TOPLEFT", ({ 14, 150, 210 })[k], -50 - (n + i) * 15); t[k]:SetText(l[k]) end
+		end
+		watch:SetHeight(162 + n * 15)
+	end
+	local function begin() watch.most, watch.topmost, watch.who, watch.low, watch.at, watch.mean, watch.drops, watch.dropAt, watch.pend, watch.lowest, watch.away, watch.top = {}, nil, nil, nil, nil, nil, {}, nil, {}, nil, nil, {} end
+	function M.Watch()
+		if not watch then
+			watch = CreateFrame("Frame", "LightWatch", UIParent)
+			watch:SetWidth(300)
+			watch:SetPoint("TOP", 0, -120)
+			watch:SetFrameStrata("HIGH")
+			watch:SetClampedToScreen(true)
+			watch:SetMovable(true)
+			watch:EnableMouse(true)
+			watch:RegisterForDrag("LeftButton")
+			watch:SetScript("OnDragStart", watch.StartMoving)
+			pcall(watch.RegisterEvent, watch, "PLAYER_ENTERING_WORLD") -- a loading screen is not a drop
+			watch:SetScript("OnEvent", function() busy = GetTime() + 8 end)
+			watch:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+				ns.TipText(GameTooltip, "The last times it went slowly")
+				for _, d in ipairs(watch.drops) do ns.AddTwo(GameTooltip, d[1], d[2] .. "  " .. percent(d[3]), 1, 0.82, 0, 1, 1, 1) end
+				if not watch.drops[1] then ns.AddLine(GameTooltip, "None yet.", 1, 1, 1) else ns.AddLine(GameTooltip, "Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.", 0.7, 0.7, 0.7, true) end
+				GameTooltip:Show()
+			end)
+			watch:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			watch:SetScript("OnDragStop", function(self)
+				self:StopMovingOrSizing()
+				local x, y = self:GetCenter()
+				if x then each(function(db) db.watchAt = { x, y } end) end
+			end)
+			watch:Hide()
+			ns.GameFrame(watch, "Debug", function() watch:Hide(); each(function(db) db.watch = nil end) end, function() return not M.plain() end)
+			local at = kept("watchAt")
+			if type(at) == "table" then watch:ClearAllPoints(); watch:SetPoint("CENTER", UIParent, "BOTTOMLEFT", at[1], at[2]) end
+			watch.lines, watch.sum, watch.tail = {}, {}, {}
+			for i = 1, 4 do
+				watch.tail[i] = {}
+				for k = 1, 3 do watch.tail[i][k] = watch:CreateFontString(nil, "OVERLAY", i == 1 and "GameFontNormalSmall" or "GameFontHighlightSmall") end
+			end
+			local zero = CreateFrame("Button", nil, watch, "UIPanelButtonTemplate")
+			zero:SetSize(90, 18)
+			zero:SetPoint("BOTTOMRIGHT", -12, 8)
+			zero:SetText("Start again")
+			zero:SetScript("OnClick", function() begin(); look() end)
+			for i, at in ipairs({ { 14, "All of ours" }, { 150, "" }, { 210, "" } }) do
+				watch.sum[i] = watch:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+				watch.sum[i]:SetPoint("TOPLEFT", at[1], -42)
+				watch.sum[i]:SetText(at[2])
+			end
+			for i, at in ipairs({ { 150, "Now" }, { 210, "Highest" } }) do
+				local h = watch:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+				h:SetPoint("TOPLEFT", at[1], -27)
+				h:SetText(at[2])
+			end
+			local wait = 0
+			watch:SetScript("OnUpdate", function(_, t) -- runs only while it is open
+				if t > 0.15 and t < 5 and not (busy and GetTime() < busy) then drop(("stood still %.2f s"):format(t), 0) end
+				wait = wait + t
+				local from = wait >= 0.5 and debugprofilestop and debugprofilestop()
+				if wait >= 0.5 then wait = 0; look() end
+				paid(from and debugprofilestop() - from or 0)
+			end)
+		end
+		if watch:IsShown() then each(function(db) db.watch = nil end); return watch:Hide() end
+		each(function(db) db.watch = true end)
+		begin()
+		busy = GetTime() + 2 -- opening windows is work too
+		look()
+		ns.WearFrames()
+		watch:Show()
+	end
+
+	function M.Again() -- it was open before the reload
+		M.Again = nil
+		if kept("watch") and not (watch and watch:IsShown()) then M.Watch() end
+	end
 
 	local function fill()
 		local n = 0
@@ -25,11 +231,11 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 				local r = rows[n]
 				if not r then
 					r = { name = menu:CreateFontString(nil, "OVERLAY", "GameFontHighlight") }
-					r.name:SetPoint("TOPLEFT", 12, -34 - (n - 1) * ROW)
+					r.name:SetPoint("TOPLEFT", 14, -38 - (n - 1) * ROW)
 					for i = 1, 3 do
 						local b = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
 						b:SetSize(66, 20)
-						b:SetPoint("TOPLEFT", 116 + (i - 1) * 69, -31 - (n - 1) * ROW)
+						b:SetPoint("TOPLEFT", 116 + (i - 1) * 69, -35 - (n - 1) * ROW)
 						b:SetScript("OnClick", function(self) menu:Hide(); self.act() end)
 						r[i] = b
 					end
@@ -51,7 +257,7 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			end
 		end
 		menu.lang:SetText(M.sv and "Svenska" or "English")
-		menu:SetHeight(72 + n * ROW)
+		menu:SetHeight(106 + n * ROW)
 	end
 	function M.Toggle()
 		if not menu then
@@ -61,26 +267,18 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 			menu:SetClampedToScreen(true)
 			menu:EnableMouse(true)
 			menu:Hide()
-			local bg = menu:CreateTexture(nil, "BACKGROUND")
-			bg:SetAllPoints()
-			bg:SetColorTexture(0.04, 0.05, 0.07, 0.96)
-			local t = menu:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-			t:SetPoint("TOPLEFT", 12, -10)
-			t:SetText("Light addons")
-			local x = CreateFrame("Button", nil, menu, "UIPanelCloseButton")
-			x:SetSize(22, 22)
-			x:SetPoint("TOPRIGHT", -3, -4)
-			x:SetScript("OnClick", function() menu:Hide() end)
+			-- Plain as soon as one of them has the game's frame turned off.
+			ns.GameFrame(menu, "Light addons", function() menu:Hide() end, function() return not M.plain() end)
 			local l = menu:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-			l:SetPoint("BOTTOMLEFT", 12, 13)
+			l:SetPoint("BOTTOMLEFT", 14, 18)
 			l:SetText("Language")
 			menu.lang = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
 			menu.lang:SetSize(90, 20)
-			menu.lang:SetPoint("BOTTOMLEFT", 116, 9)
+			menu.lang:SetPoint("BOTTOMLEFT", 116, 14)
 			menu.lang:SetScript("OnClick", function() M.Speak(not M.sv); fill() end)
 			local again = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate") -- the same as /reload
 			again:SetSize(90, 20)
-			again:SetPoint("BOTTOMRIGHT", -12, 9)
+			again:SetPoint("BOTTOMRIGHT", -15, 14)
 			again:SetText("Reload")
 			again:SetScript("OnClick", function() if C_UI and C_UI.Reload then C_UI.Reload() else ReloadUI() end end)
 			again:SetScript("OnEnter", function(self)
@@ -90,6 +288,35 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 				GameTooltip:Show()
 			end)
 			again:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			local c = CreateFrame("Button", nil, menu)
+			c:SetSize(W - 130, 18)
+			c:SetPoint("BOTTOMLEFT", 14, 38)
+			local b = CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
+			b:SetSize(90, 20)
+			b:SetPoint("BOTTOMRIGHT", -15, 37)
+			b:SetText("Debug")
+			b:SetScript("OnClick", function() menu:Hide(); M.Watch() end)
+			menu.cost = c:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+			menu.cost:SetPoint("LEFT")
+			c:SetScript("OnEnter", function(self)
+				remember()
+				GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+				ns.TipText(GameTooltip, "What our addons cost")
+				for _, e in ipairs(M.list) do
+					if e.addon and e.db() then
+						local one = { e.addon }
+						ns.AddTwo(GameTooltip, e.name, megs(one) .. " MB", 1, 1, 1, 1, 0.82, 0)
+					end
+				end
+				ns.AddLine(GameTooltip, "The memory they use. It does not slow the game.\nDebug: a small window that stays open and shows the work of each addon, now and at its highest. Below 1% you can't notice it.", 1, 1, 1, true)
+				GameTooltip:Show()
+			end)
+			c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			local wait = 0
+			menu:SetScript("OnUpdate", function(_, t) -- runs only while the menu is open
+				wait = wait + t
+				if wait >= 1 then wait = 0; cost() end
+			end)
 			-- A click anywhere else closes it. It listens only while it is open.
 			menu:SetScript("OnShow", function() pcall(menu.RegisterEvent, menu, "GLOBAL_MOUSE_DOWN") end)
 			menu:SetScript("OnHide", function() menu:UnregisterAllEvents() end)
@@ -97,6 +324,9 @@ if type(M) ~= "table" or (M.version or 0) < VERSION then
 		end
 		if menu:IsShown() then return menu:Hide() end
 		fill()
+		busy = math.max(busy or 0, GetTime() + 2) -- opening the menu is work too: not shown as what the addons cost
+		menu.cost:SetText("All of ours: measuring...")
+		ns.WearFrames()
 		menu:ClearAllPoints()
 		menu:SetPoint("TOPRIGHT", button, "BOTTOMLEFT", 6, 6)
 		menu:Show()
@@ -296,7 +526,10 @@ do -- each of them keeps the choice: the latest counts
 			M.lang = LightLang
 			if M.lang.sv ~= (M.sv or false) then M.Speak(M.lang.sv, true) end
 		elseif M.lang then LightLang = M.lang end
-		if e == "PLAYER_LOGIN" then f:UnregisterAllEvents() end
+		if e == "PLAYER_LOGIN" then
+			f:UnregisterAllEvents()
+			C_Timer.After(3, function() if M.Again then M.Again() end end)
+		end
 	end)
 end
 function ns.Language() return M.sv and "Language: Svenska" or "Language: English" end
@@ -304,8 +537,36 @@ function ns.SwapLanguage() M.Speak(not M.sv) end
 -- The looks of the game's own windows: its metal frame and title bar, and the dark ground of its recipe list. Without it a plain one.
 local panels = {}
 local function atlas(name) return C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(name) and true or false end
+-- The corners of the metal are about 95 high. In a lower window their ends stuck out above and below: there they are cut, each
+-- to its share of the height. ("frame" stands 16 above the window and 3 below it: NineSliceLayouts.lua of the game.)
+local CORNERS = { TopLeftCorner = true, TopRightCorner = true, BottomLeftCorner = false, BottomRightCorner = false } -- true: at the top
+local function trim(p)
+	local nine, high = p.skin.NineSlice, p.f:GetHeight()
+	if type(high) ~= "number" or high <= 0 then return end
+	p.cut = p.cut or {}
+	for name, top in pairs(CORNERS) do
+		local t = nine[name]
+		if type(t) == "table" and t.GetTexCoord and t.SetTexCoord and t.GetHeight then
+			local c = p.cut[name]
+			if not c then
+				c = { h = t:GetHeight(), t:GetTexCoord() }
+				p.cut[name] = c
+			end
+			if type(c.h) == "number" and c.h > 0 and #c == 8 then
+				local half = math.floor((high + 19) / 2)
+				local h = math.min(c.h, top and half or high + 19 - half)
+				local k = h / c.h
+				local ulx, uly, llx, lly, urx, ury, lrx, lry = unpack(c, 1, 8)
+				if top then lly, lry = uly + (lly - uly) * k, ury + (lry - ury) * k else uly, ury = lly + (uly - lly) * k, lry + (ury - lry) * k end
+				t:SetHeight(h)
+				t:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
+			end
+		end
+	end
+end
 local function wear(p)
 	local on = ns.db and ns.db.frame ~= false
+	if p.on then on = p.on() end
 	if on and not p.skin and not p.failed then
 		local ok, skin = pcall(CreateFrame, "Frame", nil, p.f, "DefaultPanelTemplate")
 		if ok and skin and skin.NineSlice and skin.Bg then
@@ -319,13 +580,17 @@ local function wear(p)
 				if skin.TopTileStreaks then skin.TopTileStreaks:Hide() end
 			end
 			p.skin = skin
+			pcall(trim, p)
+			if skin.HookScript then skin:HookScript("OnSizeChanged", function() pcall(trim, p) end) end
 		else p.failed = true end
 	end
 	if p.skin then p.skin:SetShown(on) end
 	p.plain:SetAlpha(on and p.skin and 0 or 1)
 end
-function ns.GameFrame(f, title, close)
-	local p = { f = f, plain = f:CreateTexture(nil, "BACKGROUND") }
+local sheet
+function ns.GameFrame(f, title, close, on) -- on: who says whether, when it is not this addon alone
+	if f.SetClampRectInsets then f:SetClampRectInsets(-7, 5, 6, -6) end -- the metal lies outside: it has to stay on the screen too
+	local p = { f = f, on = on, plain = f:CreateTexture(nil, "BACKGROUND") }
 	p.plain:SetAllPoints()
 	p.plain:SetColorTexture(0.04, 0.05, 0.07, 0.92)
 	local top = CreateFrame("Frame", nil, f) -- above the metal
@@ -341,11 +606,84 @@ function ns.GameFrame(f, title, close)
 	x:ClearAllPoints()
 	x:SetPoint("TOPRIGHT", f, "TOPRIGHT", 1, 0)
 	x:SetScript("OnClick", close)
+	local called = f.GetName and f:GetName()
+	if ns.HELP and f ~= sheet and type(called) == "string" and called:find("Options$") then -- "?" in the corner of the options
+		local q = CreateFrame("Button", nil, top, "UIPanelButtonTemplate")
+		q:SetFrameLevel(512)
+		q:SetSize(22, 18)
+		q:SetPoint("TOPLEFT", 6, -2)
+		q:SetText("?")
+		q:SetScript("OnClick", function() ns.ShowHelp() end)
+	end
 	panels[#panels + 1] = p
 	wear(p)
 end
+-- A help window for every one of them: ns.HELP = { title, { head }, { mark = "text", "what it means" }, { icon = picture, tex = { .. },
+-- "what it means" }, { bar = { r, g, b }, word = "on the bar", "what it means" } }. Opened by a button, never on its own.
+local function lay()
+	local y = -34
+	for _, r in ipairs(sheet.rows) do
+		if r.head then y = y - 8; r.text:SetPoint("TOPLEFT", 16, y); y = y - 20
+		else
+			r.text:SetPoint("TOPLEFT", 128, y)
+			if r.sign then r.sign:SetPoint("TOPLEFT", 18, y + (r.up or 0)) end
+			local high = ns.readable and ns.readable(r.text:GetStringHeight()) or nil
+			y = y - math.max(r.high or 19, (tonumber(high) or 12) + 7)
+		end
+	end
+	sheet:SetHeight(-y + 14)
+end
+function ns.ShowHelp()
+	local H = ns.HELP
+	if not H then return end
+	if sheet and sheet:IsShown() then return sheet:Hide() end
+	if not sheet then
+		local CreateFrame = ns.CreateFrame
+		sheet = CreateFrame("Frame", addon .. "HelpWindow", UIParent)
+		sheet:SetPoint("CENTER")
+		sheet:SetWidth(500)
+		sheet:SetFrameStrata("DIALOG")
+		sheet:SetClampedToScreen(true)
+		sheet:EnableMouse(true)
+		sheet:SetMovable(true)
+		sheet:RegisterForDrag("LeftButton")
+		sheet:SetScript("OnDragStart", sheet.StartMoving)
+		sheet:SetScript("OnDragStop", sheet.StopMovingOrSizing)
+		ns.GameFrame(sheet, H.title, function() sheet:Hide() end)
+		sheet.rows = {}
+		for i, e in ipairs(H) do
+			local r = { head = e.head, text = sheet:CreateFontString(nil, "OVERLAY", e.head and "GameFontNormal" or "GameFontHighlightSmall") }
+			r.text:SetJustifyH("LEFT")
+			r.text:SetWidth(e.head and 468 or 356)
+			r.text:SetText(e.head or e[1])
+			if e.icon then
+				r.sign, r.up, r.high = sheet:CreateTexture(nil, "ARTWORK"), 4, 26
+				r.sign:SetSize((e.wide or 1) * 22, 22)
+				r.sign:SetTexture(e.icon)
+				if e.tex then r.sign:SetTexCoord(e.tex[1], e.tex[2], e.tex[3], e.tex[4]) end
+				if e.color then r.sign:SetVertexColor(e.color[1], e.color[2], e.color[3]) end
+			elseif e.bar then
+				r.sign, r.up, r.high = sheet:CreateTexture(nil, "ARTWORK"), 2, 24
+				r.sign:SetSize(96, 15)
+				r.sign:SetColorTexture(e.bar[1], e.bar[2], e.bar[3])
+				local w = sheet:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+				w:SetPoint("CENTER", r.sign, "CENTER")
+				w:SetText(e.word or "")
+			elseif e.mark then
+				r.sign = sheet:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+				r.sign:SetText(e.mark)
+			end
+			sheet.rows[i] = r
+		end
+		if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, addon .. "HelpWindow") end
+	end
+	lay()
+	sheet:Show()
+	if sheet.Raise then sheet:Raise() end
+end
 function ns.WearFrames() for _, p in ipairs(panels) do wear(p) end end
 function ns.Menu(e)
+	e.addon = addon -- the name of its folder
 	M.list[#M.list + 1] = e
 	table.sort(M.list, function(a, b) return a.order < b.order end)
 end

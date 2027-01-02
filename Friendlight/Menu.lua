@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 15
+local VERSION = 16
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -587,6 +587,7 @@ local function wear(p)
 	if p.skin then p.skin:SetShown(on) end
 	p.plain:SetAlpha(on and p.skin and 0 or 1)
 end
+local sheet
 function ns.GameFrame(f, title, close, on) -- on: who says whether, when it is not this addon alone
 	if f.SetClampRectInsets then f:SetClampRectInsets(-7, 5, 6, -6) end -- the metal lies outside: it has to stay on the screen too
 	local p = { f = f, on = on, plain = f:CreateTexture(nil, "BACKGROUND") }
@@ -605,8 +606,80 @@ function ns.GameFrame(f, title, close, on) -- on: who says whether, when it is n
 	x:ClearAllPoints()
 	x:SetPoint("TOPRIGHT", f, "TOPRIGHT", 1, 0)
 	x:SetScript("OnClick", close)
+	local called = f.GetName and f:GetName()
+	if ns.HELP and f ~= sheet and type(called) == "string" and called:find("Options$") then -- "?" in the corner of the options
+		local q = CreateFrame("Button", nil, top, "UIPanelButtonTemplate")
+		q:SetFrameLevel(512)
+		q:SetSize(22, 18)
+		q:SetPoint("TOPLEFT", 6, -2)
+		q:SetText("?")
+		q:SetScript("OnClick", function() ns.ShowHelp() end)
+	end
 	panels[#panels + 1] = p
 	wear(p)
+end
+-- A help window for every one of them: ns.HELP = { title, { head }, { mark = "text", "what it means" }, { icon = picture, tex = { .. },
+-- "what it means" }, { bar = { r, g, b }, word = "on the bar", "what it means" } }. Opened by a button, never on its own.
+local function lay()
+	local y = -34
+	for _, r in ipairs(sheet.rows) do
+		if r.head then y = y - 8; r.text:SetPoint("TOPLEFT", 16, y); y = y - 20
+		else
+			r.text:SetPoint("TOPLEFT", 128, y)
+			if r.sign then r.sign:SetPoint("TOPLEFT", 18, y + (r.up or 0)) end
+			local high = ns.readable and ns.readable(r.text:GetStringHeight()) or nil
+			y = y - math.max(r.high or 19, (tonumber(high) or 12) + 7)
+		end
+	end
+	sheet:SetHeight(-y + 14)
+end
+function ns.ShowHelp()
+	local H = ns.HELP
+	if not H then return end
+	if sheet and sheet:IsShown() then return sheet:Hide() end
+	if not sheet then
+		local CreateFrame = ns.CreateFrame
+		sheet = CreateFrame("Frame", addon .. "HelpWindow", UIParent)
+		sheet:SetPoint("CENTER")
+		sheet:SetWidth(500)
+		sheet:SetFrameStrata("DIALOG")
+		sheet:SetClampedToScreen(true)
+		sheet:EnableMouse(true)
+		sheet:SetMovable(true)
+		sheet:RegisterForDrag("LeftButton")
+		sheet:SetScript("OnDragStart", sheet.StartMoving)
+		sheet:SetScript("OnDragStop", sheet.StopMovingOrSizing)
+		ns.GameFrame(sheet, H.title, function() sheet:Hide() end)
+		sheet.rows = {}
+		for i, e in ipairs(H) do
+			local r = { head = e.head, text = sheet:CreateFontString(nil, "OVERLAY", e.head and "GameFontNormal" or "GameFontHighlightSmall") }
+			r.text:SetJustifyH("LEFT")
+			r.text:SetWidth(e.head and 468 or 356)
+			r.text:SetText(e.head or e[1])
+			if e.icon then
+				r.sign, r.up, r.high = sheet:CreateTexture(nil, "ARTWORK"), 4, 26
+				r.sign:SetSize((e.wide or 1) * 22, 22)
+				r.sign:SetTexture(e.icon)
+				if e.tex then r.sign:SetTexCoord(e.tex[1], e.tex[2], e.tex[3], e.tex[4]) end
+				if e.color then r.sign:SetVertexColor(e.color[1], e.color[2], e.color[3]) end
+			elseif e.bar then
+				r.sign, r.up, r.high = sheet:CreateTexture(nil, "ARTWORK"), 2, 24
+				r.sign:SetSize(96, 15)
+				r.sign:SetColorTexture(e.bar[1], e.bar[2], e.bar[3])
+				local w = sheet:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+				w:SetPoint("CENTER", r.sign, "CENTER")
+				w:SetText(e.word or "")
+			elseif e.mark then
+				r.sign = sheet:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+				r.sign:SetText(e.mark)
+			end
+			sheet.rows[i] = r
+		end
+		if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, addon .. "HelpWindow") end
+	end
+	lay()
+	sheet:Show()
+	if sheet.Raise then sheet:Raise() end
 end
 function ns.WearFrames() for _, p in ipairs(panels) do wear(p) end end
 function ns.Menu(e)

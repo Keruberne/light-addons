@@ -507,6 +507,10 @@ function ns.Judge(link)
 	elseif not v.pct then v.kind, v.text = "up", "Upgrade" .. tail
 	elseif v.pct >= 3 and delta < small(spec, level) then
 		v.kind, v.slight, v.text = "up", true, "Slightly better" .. tail
+		-- Lighter armour for a little more of something else: no bargain for somebody who is hit. Healers and casters stand behind.
+		if class == 4 and not ANY[loc] and sub and sub >= 1 and sub < can.armor and loc ~= "INVTYPE_CLOAK" and (spec.armor or 0) > 0 and not ((spec.sp or 0) > 0 or (spec.heal or 0) > 0) then
+			v.kind, v.slight, v.text = "same", nil, "About as good as yours, but " .. KIND[sub]
+		end
 	elseif v.pct >= 3 then v.kind, v.text = "up", (v.pct > 200 and "Big upgrade" or ("Upgrade +%d%%"):format(v.pct + 0.5)) .. tail
 	elseif v.pct > -3 then v.kind, v.text = "same", "About as good as yours"
 		if class == 4 and not ANY[loc] and sub and sub >= 1 and sub < can.armor and loc ~= "INVTYPE_CLOAK" then v.text = v.text .. ", but " .. KIND[sub] end

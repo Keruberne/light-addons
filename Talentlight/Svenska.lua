@@ -132,6 +132,119 @@ Take now:	Ta nu:
 Next point:	Nästa poäng:
 the plan above the talent window is off. A tick in Talentlight's window brings it back.	planen ovanför talangfönstret är av. Kryssa i den i Talentlights fönster så kommer den tillbaka.
 Legacy	Legacy
+Before the fight	Före striden
+Keep it on the whole group	Ha den på hela gruppen
+Keep it on yourself	Ha den på dig själv
+Before the fight, to get close	Före striden, för att komma nära
+One enemy	En fiende
+From stealth, to start the fight	Från smygläge, för att börja striden
+Keep it on a strong enemy	Ha den på en stark fiende
+When you are low on energy	När du har lite energi
+Keep it running on the enemy	Ha den igång på fienden
+At four or five combo points	Vid fyra eller fem combo-poäng
+When the enemy is almost dead	När fienden nästan är död
+Instead of Claw, when you are behind the enemy	I stället för Claw, när du står bakom fienden
+To build combo points	För att bygga combo-poäng
+Several enemies	Flera fiender
+With two or more enemies	Med två eller fler fiender
+In between, to fill the time	Däremellan, för att fylla tiden
+Rip needs about 12 seconds. If the enemy dies sooner, use Ferocious Bite, or just Claw on.	Rip behöver cirka 12 sekunder. Dör fienden tidigare, använd Ferocious Bite, eller fortsätt med Claw.
+To start the fight	För att börja striden
+From far away, to start the fight	Långt ifrån, för att börja striden
+Whenever it is ready	Så fort den är redo
+Until it is there five times, then keep it there	Tills den ligger där fem gånger, håll den sedan kvar
+Keep it on them: they hit less hard	Ha den på dem: de slår svagare
+Only with rage to spare	Bara när du har rage över
+In trouble	När det är farligt
+When an enemy runs to somebody else	När en fiende springer till någon annan
+To stop a spell	För att stoppa en trollformel
+When you are in trouble	När du ligger illa till
+Hit every enemy once at the start, so that none runs to the healer. Before you learn Lacerate, use Swipe in its place.	Slå varje fiende en gång i början, så att ingen springer till healern. Innan du lär dig Lacerate, använd Swipe i stället.
+Which form?	Vilken form?
+Cat for one enemy. Bear for two or more, for an elite, and when your health is low.	Katt för en fiende. Björn för två eller fler, för en elit, och när du har lite hälsa.
+As a cat	Som katt
+As a bear, one enemy	Som björn, en fiende
+As a bear, several	Som björn, flera
+Bash the enemy, leave the form, heal, and change back. Keep enough mana to change back first.	Använd Bash på fienden, lämna formen, hela dig och byt tillbaka. Spara först nog med mana för att byta tillbaka.
+When it is free or faster	När den är gratis eller snabbare
+Takes one enemy out of the fight	Tar en fiende ur striden
+With three or more enemies close together	Med tre eller fler fiender tätt ihop
+Healing	Helning
+On the tank, before the damage comes	På tanken, innan skadan kommer
+When it has to be fast	När det måste gå fort
+When somebody is badly hurt	När någon är svårt skadad
+When several are hurt	När flera är skadade
+Help for the group	Hjälp för gruppen
+When you are low on mana	När du har lite mana
+When somebody is poisoned or ill	När någon är förgiftad eller sjuk
+Brings a dead player back during a fight	Väcker en död spelare under en strid
+Alone	Ensam
+Heals your pet	Helar ditt djur
+For strong enemies and bosses	För starka fiender och bossar
+When enemies leave your pet and come to you	När fiender lämnar ditt djur och kommer till dig
+When an enemy gets too close	När en fiende kommer för nära
+Send your pet first and count to two before you shoot. Keep your pet fed and happy: it hits harder.	Skicka djuret först och räkna till två innan du skjuter. Håll djuret mätt och glatt: då slår det hårdare.
+Whenever it lights up	Så fort den lyser upp
+So that he can't run away	Så att han inte kan springa iväg
+On frozen enemies	På frusna fiender
+Freeze the enemy, step back, and shoot again: most enemies never reach you.	Frys fienden, gå bakåt och skjut igen: de flesta når aldrig fram till dig.
+With three stacks of Heating Up	Med tre lager av Heating Up
+For a boss: keep it on him	För en boss: ha den på honom
+After three or four Arcane Blasts	Efter tre eller fyra Arcane Blast
+Each Arcane Blast costs more mana than the one before. After four of them use something else.	Varje Arcane Blast kostar mer mana än den förra. Efter fyra, använd något annat.
+Before the fight, and again when it is gone	Före striden, och igen när den är borta
+While you run to the enemy	Medan du springer till fienden
+Judgement uses up your seal: put it on again at once.	Judgement förbrukar ditt seal: sätt på det igen direkt.
+When somebody is a little hurt	När någon är lite skadad
+To save mana, or to finish the enemy	För att spara mana, eller för att avsluta fienden
+Spirit Tap gives mana back after a kill. Finish with the wand while your spells still burn on the enemy.	Spirit Tap ger tillbaka mana när en fiende dör. Avsluta med trollstaven medan dina trollformler fortfarande skadar fienden.
+Let your mana come back: after five seconds without a spell it grows much faster.	Låt din mana komma tillbaka: efter fem sekunder utan trollformel växer den mycket fortare.
+Keep it on your weapon	Ha den på ditt vapen
+Keep it up in every fight	Ha den igång i varje strid
+Ambush, Backstab and Mutilate need daggers.	Ambush, Backstab och Mutilate kräver dolkar.
+With five stacks of Maelstrom Weapon	Med fem lager av Maelstrom Weapon
+All shocks share one wait. Keep Earth Shock ready when the enemy casts spells.	Alla shocks delar samma väntan. Spara Earth Shock när fienden använder trollformler.
+Your demon	Din demon
+Takes the hits for you	Tar slagen åt dig
+Heals your demon	Helar din demon
+Keep it running, if the enemy lives long enough	Ha den igång, om fienden lever länge nog
+Mana and trouble	Mana och fara
+When you have more health than mana	När du har mer hälsa än mana
+Let your demon hit first. Put your curses on, and heal yourself with Drain Life while they work. Use Drain Soul at the end when you need shards.	Låt demonen slå först. Lägg dina förbannelser, och hela dig med Drain Life medan de verkar. Använd Drain Soul på slutet när du behöver shards.
+On your demon's target, and again when it ends	På din demons mål, och igen när den tar slut
+Before you have Demonic Brand leave Searing Pain alone: it pulls the enemy to you.	Låt bli Searing Pain innan du har Demonic Brand: den drar fienden till dig.
+In a dungeon: more health for the group	I en dungeon: mer hälsa för gruppen
+Just before Immolate ends	Precis innan Immolate tar slut
+In a dungeon give the tank a few seconds first: you hit hard, and the enemies notice.	Ge tanken några sekunder först i en dungeon: du slår hårt, och fienderna märker det.
+To get to the enemy	För att komma fram till fienden
+Right after the enemy dodges	Direkt när fienden duckar
+With two enemies	Med två fiender
+Hamstring keeps enemies from running for help.	Hamstring hindrar fiender från att springa efter hjälp.
+Needs Berserker Stance	Kräver Berserker Stance
+Right after you block, dodge or parry	Direkt när du blockerar, duckar eller parerar
+All abilities	Alla förmågor
+Choose a class	Välj en klass
+a talent	en talent
+from level %d	från nivå %d
+at your trainer	hos din tränare
+yours	din
+How each class fights: which ability to use when, for every talent plan. Choose one on the left.	Hur varje klass slåss: vilken förmåga du använder när, för varje talentplan. Välj en till vänster.
+What the class trainer teaches, by level. Point at one to read what it does.	Vad klasstränaren lär ut, efter nivå. Peka på en för att läsa vad den gör.
+The list goes from the most important to the least: use the first one that is ready.	Listan går från viktigast till minst viktig: använd den första som är redo.
+Class journal	Klassbok
+Classes	Klasser
+Talentlight help	Hjälp för Talentlight
+Plan: what to take next	Plan: vad du tar härnäst
+The next talents for the plan you chose. A click on the plan's name takes another one	Nästa talenter för planen du valde. Klicka på planens namn för en annan
+The next Legacy points. They open at level 25	Nästa Legacy-poäng. De öppnas på nivå 25
+Trainer	Tränare
+What you can learn now, what it costs, and what comes soon	Vad du kan lära dig nu, vad det kostar, och vad som kommer snart
+Journal: how to fight	Bok: hur du slåss
+Your plan	Din plan
+Which ability to use when: one enemy, several enemies, in trouble	Vilken förmåga du använder när: en fiende, flera fiender, fara
+Everything your trainer teaches. Grey: you don't have it yet	Allt din tränare lär ut. Grått: du har det inte än
+Talentlight never spends a point and never buys anything. It only shows.	Talentlight använder aldrig en poäng och köper aldrig något. Det bara visar.
+Journal	Bok
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -197,4 +310,7 @@ The last times it went slowly	De senaste gångerna det gick trögt
 None yet.	Inga än.
 stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
+With a sound	Med ljud
+Help	Hjälp
+Good to know	Bra att veta
 ]==]

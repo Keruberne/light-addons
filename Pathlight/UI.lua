@@ -724,6 +724,9 @@ function ns.DrawText()
 			if not said[line] then said[line] = true; out[#out + 1] = line end
 			local where = r.state == "open" and db.tips and (r.goal.k == "T" or r.goal.k == "A") and r.goal.who and ns.Where[r.goal.who]
 			if where then out[#out + 1] = "   |cffbbbbbb" .. where .. "|r" end
+			if r.state == "open" and (r.goal.k == "T" or r.goal.k == "A") and r.goal.who and not where and ns.WayOf(r.goal.who) then
+				out[#out + 1] = "   |cffbbbbbb" .. ("%s walks up and down here. The arrow leads to the nearest part of the way: follow it from there."):format(r.goal.who) .. "|r"
+			end
 			local good = r.state == "open" and r.goal.k == "A" and ns.Worth(r.goal.q)
 			if good then out[#out + 1] = "   |cff4de06a" .. good .. "|r" end
 		end
@@ -989,7 +992,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ chance = true, notes = true, bookPins = true, low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ rare = true, rareSound = true, rarePins = false, announce = true, shared = true, chance = true, notes = true, bookPins = true, low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0

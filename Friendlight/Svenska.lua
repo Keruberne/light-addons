@@ -42,6 +42,35 @@ A blue square over the tank, a green triangle over the healer. Everybody in the 
 Right click: not in this dungeon	Högerklick: inte i den här dungeon
 Another %s, like you	En till %s, precis som du
 Say in the tooltip who shares my last name	Säg i rutan vem som har samma efternamn som jag
+Unfriendly	Otrevlig
+Took loot unfairly	Tog byte orättvist
+Left the group	Lämnade gruppen
+Bad experience	Dålig erfarenhet
+noted for %s: %s. Only you can see this.	antecknat för %s: %s. Bara du kan se det.
+%s is in your group. Your note: %s.	%s är i din grupp. Din anteckning: %s.
+Take the bad note away	Ta bort anteckningen
+Note a bad experience	Anteckna en dålig erfarenhet
+Bad note	Anteckna
+People from my groups	Folk från mina grupper
+Click the button to note a bad experience, and again for another reason. Only you can see it, on this computer.	Klicka på knappen för att anteckna en dålig erfarenhet, och igen för en annan orsak. Bara du kan se det, på den här datorn.
+Nobody yet. Names are kept from now on.	Ingen än. Namn sparas från och med nu.
+People I had a bad experience with (a warning sign)	Folk jag har dålig erfarenhet av (en varningsskylt)
+My groups	Mina grupper
+Friendlight help	Hjälp för Friendlight
+Signs over other players, and in their tooltip	Tecken över andra spelare, och i deras ruta
+On your friends list	På din vänlista
+In your guild	I ditt guild
+You have been in a group together. The tooltip says where and when	Ni har varit i en grupp ihop. Rutan säger var och när
+You noted a bad experience with this player	Du har antecknat en dålig erfarenhet av spelaren
+The tank of your group	Gruppens tank
+The healer of your group	Gruppens healer
+A bad experience	En dålig erfarenhet
+Right click	Högerklicka
+On a player: note it, with a reason, or take it away again	På en spelare: anteckna den, med en orsak, eller ta bort den igen
+In the options: the same for players who have left	I valen: samma sak för spelare som har gått
+Only you can see these notes. Nothing is sent to anybody.	Bara du kan se anteckningarna. Inget skickas till någon.
+No signs over anybody?	Inga tecken över någon?
+They need name plates for other players: a tick in the options. In dungeons the game doesn't allow them.	De behöver namnskyltar för andra spelare: en bock i valen. I dungeons tillåter spelet dem inte.
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -108,4 +137,7 @@ The last times it went slowly	De senaste gångerna det gick trögt
 None yet.	Inga än.
 stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
+With a sound	Med ljud
+Help	Hjälp
+Good to know	Bra att veta
 ]==]

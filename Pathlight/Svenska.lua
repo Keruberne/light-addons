@@ -534,6 +534,51 @@ Walks along here	Går längs här
 Maybe around here: %s. It carries the start of a quest. Don't search for it.	Kanske här omkring: %s. Den har början på ett uppdrag. Leta inte efter den.
 And one that may carry the start of a quest	Och ett som kan ha början på ett uppdrag
 Only when I pass its places. No arrow.	Bara när jag går förbi dess platser. Ingen pil.
+level %d, %s	nivå %d, %s
+rare elite	sällsynt elit
+Turns up at one of %d places	Dyker upp på en av %d platser
+Pathlight help	Hjälp för Pathlight
+The arrow	Pilen
+Points to the next place, with the distance in metres	Pekar mot nästa plats, med avståndet i meter
+You are in the right area: look around there	Du är på rätt område: se dig omkring där
+Text below	Texten under
+Who or what it is, and when you go by way of a cave, a pass or a flight master	Vem eller vad det är, och när du ska gå genom en grotta, ett pass eller till en flygmästare
+The window	Fönstret
+A quest to take	Ett uppdrag att ta
+A quest to hand in	Ett uppdrag att lämna in
+One step back, or leave this one out	Ett steg tillbaka, eller hoppa över det här
+You are lost, or did other quests: finds the right step again	Du är vilse, eller gjorde andra uppdrag: hittar rätt steg igen
+All zones, dungeons and class quests to choose from	Alla zoner, dungeons och klassuppdrag att välja mellan
+The buttons	Knapparna
+A face	Ett ansikte
+Click it: targets the person to talk to	Klicka: väljer den du ska prata med
+Green edge	Grön kant
+Click it: targets the nearest animal or enemy you hunt	Klicka: väljer närmaste djur eller fiende du jagar
+Silver edge	Silverkant
+A rare enemy is close by. Click it to target it	En sällsynt fiende är nära. Klicka för att välja den
+A library book you don't have yet. Click it: the arrow leads there	En biblioteksbok du inte har än. Klicka: pilen leder dit
+A place where a rare enemy can turn up. Off until you turn it on	En plats där en sällsynt fiende kan dyka upp. Av tills du slår på det
+Take shared quests that belong to my routes	Ta delade uppdrag som hör till mina vägar
+And say what the others are good for.	Och säg vad de andra är bra för.
+Tell my group when a quest is done	Säg till min grupp när ett uppdrag är klart
+Only quests that somebody else in the group has too.	Bara uppdrag som någon annan i gruppen också har.
+Rare enemies	Sällsynta fiender
+A small window when one is close by	Ett litet fönster när en är nära
+Click it to target the enemy.	Klicka på det för att välja fienden.
+Where they can turn up, on the map	Var de kan dyka upp, på kartan
+It is grey for you: almost no experience.	Det är grått för dig: nästan ingen erfarenhet.
+It is not in Pathlight's routes. Take it if you do it together.	Det finns inte i Pathlights vägar. Ta det om ni gör det ihop.
+It belongs to your path.	Det hör till din väg.
+It is for the dungeon %s. Take it if you go there together.	Det är för dungeon %s. Ta det om ni går dit ihop.
+It belongs to your path: %s (%d-%d).	Det hör till din väg: %s (%d-%d).
+It starts at once when you accept it: press Accept when you are ready.	Det börjar direkt när du tar det: tryck Accept när du är redo.
+took the shared quest	tog det delade uppdraget
+shared quest	delat uppdrag
+It is the next one on your path.	Det är nästa på din väg.
+Click: target it, and put a star over it	Klicka: välj den, och sätt en stjärna över den
+a rare one is close by: %s.	en sällsynt fiende är nära: %s.
+Careful, it is strong.	Var försiktig, den är stark.
+%s walks up and down here. The arrow leads to the nearest part of the way: follow it from there.	%s går fram och tillbaka här. Pilen leder till närmaste delen av vägen: följ den därifrån.
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.
@@ -1058,4 +1103,6 @@ The last times it went slowly	De senaste gångerna det gick trögt
 None yet.	Inga än.
 stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
+With a sound	Med ljud
+Help	Hjälp
 ]==]

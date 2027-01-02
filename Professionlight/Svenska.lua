@@ -171,6 +171,20 @@ healing potions and anti-venom	helande drycker och motgift
 lures and uncommon fish	beten och ovanlig fisk
 more armor and all stats	mer rustning och mer av allt
 sell and repair at your camp	sälj och laga i ditt läger
+Professionlight help	Hjälp för Professionlight
+The window	Fönstret
+Each profession	Varje yrke
+What to make, gather or train next to get better	Vad du ska göra, samla eller lära dig härnäst för att bli bättre
+Click it	Klicka på det
+A pin on the map shows where. Click again, and it is gone	En nål på kartan visar var. Klicka igen, så är den borta
+What you still need for it, and what you have	Vad du behöver till det, och vad du har
+At the profession's own window	I yrkets eget fönster
+Always makes you better	Gör dig alltid bättre
+Nearly always	Nästan alltid
+Green	Grönt
+Now and then	Då och då
+Grey	Grått
+Never again	Aldrig mer
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -237,4 +251,7 @@ The last times it went slowly	De senaste gångerna det gick trögt
 None yet.	Inga än.
 stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
+With a sound	Med ljud
+Help	Hjälp
+Good to know	Bra att veta
 ]==]
