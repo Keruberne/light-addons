@@ -832,7 +832,8 @@ local function outpost(x, y, goal, now)
 			for k, v in pairs(goal) do if goal.key then leg[k] = v end end
 			leg.c, leg.map, leg[1], leg[2], leg.key, leg.up, leg.npc = goal.c, goal.map, p[aim][1], p[aim][2], key, false, nil
 			leg.line, leg.from, leg.step, leg.rest = p, aim, 1, rest(p, aim, goal[1], goal[2])
-			leg.text = goal.key and goal.text or ("Way to %s\n|cff999999%s|r"):format(n[5], "round the mountain")
+			local all = leg.rest + far(x, y, leg[1], leg[2])
+			leg.text = goal.key and goal.text or (all > d * 1.5 and all - d > 250 and "Way to %s\n|cff999999round the mountain|r" or "Way to %s"):format(n[5])
 			return leg
 		end
 	end
@@ -1033,7 +1034,11 @@ local function hill(x, y, goal, now)
 	local left = 0
 	for n = aim, #p - 1 do left = left + far(p[n][1], p[n][2], p[n + 1][1], p[n + 1][2]) end
 	left = left * 0.95 -- the corners of the cells
-	return { c = c, map = goal.map, p[aim][1], p[aim][2], key = "hill" .. p[aim][1] .. "," .. p[aim][2], up = false, hill = true, field = f, line = p, from = aim, step = 1, rest = left, left = left, text = "" }
+	if f.big == nil then -- worth saying only when it is far round
+		local all = left + far(x, y, p[aim][1], p[aim][2])
+		f.big = all > near * 1.5 and all - near > 250
+	end
+	return { c = c, map = goal.map, p[aim][1], p[aim][2], key = "hill" .. p[aim][1] .. "," .. p[aim][2], up = false, hill = true, big = f.big, field = f, line = p, from = aim, step = 1, rest = left, left = left, text = "" }
 end
 local function approach(x, y, leg, now, target)
 	if not (leg and leg.pass and leg.over) then return outpost(x, y, leg or target, now) or not leg and hill(x, y, target, now) or nil end

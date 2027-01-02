@@ -39,6 +39,14 @@ function ns.DrawLoot(win, d, page) -- with every change of the page
 		box:SetSize(W, 80)
 		box:SetClampedToScreen(true)
 		box:EnableMouse(true)
+		box:SetMovable(true)
+		box:RegisterForDrag("LeftButton")
+		box:SetScript("OnDragStart", function(self) if not ns.db.lock then self:StartMoving() end end)
+		box:SetScript("OnDragStop", function(self)
+			self:StopMovingOrSizing()
+			local x, y = self:GetLeft(), self:GetTop()
+			if x and y then ns.db.lootAt = { x, y } end
+		end)
 		ns.GameFrame(box, "Loot", function() ns.db.loot = false; ns.Refresh() end)
 		box.none = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		box.none:SetPoint("TOPLEFT", 14, -34)
@@ -50,8 +58,7 @@ function ns.DrawLoot(win, d, page) -- with every change of the page
 		box.rolls:SetText("Who rolled what")
 		box.rolls:SetScript("OnClick", function() if Lootlight.Rolls then Lootlight.Rolls() end end)
 	end
-	box:ClearAllPoints()
-	box:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0)
+	ns.Beside(box, W, ns.db.lootAt)
 	local list, late = {}, false
 	for i, b in ipairs(d) do
 		if i == page or page < 1 or page > #d then

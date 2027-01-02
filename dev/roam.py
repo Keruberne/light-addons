@@ -49,3 +49,30 @@ if __name__=='__main__' and '-look' not in sys.argv:
     s="-- Strong named enemies out in the world and where they walk. From CMaNGOS classic-db (GPL), made by roam.py. GPL-3.0-only.\n-- Continent, level, name, elite, r: a rare one, w: walks about, s: stays; how far it strays, places (north, west).\nlocal _, ns = ...\nns.RoamText = [==[\n"+'\n'.join(o[3] for o in out)+'\n]==]\n'
     open('Pathlight/Roam.lua','w').write(s); print(len(out),'enemies',len(s),'bytes',collections.Counter(o[3].split('\t')[4] for o in out))
     print([o[1:3] for o in out if o[0]==1 and 10<=o[1]<=32])
+# People and animals of the routes who walk about: the way they take. And the quests whose start a wandering animal carries, when they
+# give nothing but experience: no reason to search for it (ns.Chance).
+if __name__=='__main__' and '-look' not in sys.argv:
+    R=open('Pathlight/Routes.lua').read(); names=set(re.findall(r'^[ATO]\t\d+\t.*?\|([^\t|]+)\t[^\n]*\tn(?:\t|$|\])',R,re.M))
+    B={int(q):re.findall(r'"([^"]+)"',n) for q,n in re.findall(r'\[(\d+)\]=\{([^}]*)\}',re.search(r'ns.Bearer = \{(.*)\}\n',R)[1])}
+    names|={n for l in B.values() for n in l}; by=collections.defaultdict(list)
+    for n,r in N.items():
+        if r.get('name') in names: by[r['name']].append(n)
+    W={}
+    for name,ids in sorted(by.items()):
+        pts=collections.defaultdict(list); count=0
+        for n in ids:
+            for x in sp.get(n,[]):
+                count+=1; m=int(x['map']); w=sorted(way.get(int(x['guid']),[])) if int(x['MovementType'])>=2 else []
+                if int(x['MovementType'])>=2 and not w: w=sorted(wayT.get(n,[]))
+                pts[m]+=[(float(x['position_x']),float(x['position_y']))]+[(a,b) for _,a,b in w]
+        for m,p in pts.items():
+            if m not in(0,1) or count>(6 if any(name in l for l in B.values()) else 2): continue # such an animal turns up at one of a few places
+            p=thin(p,60); span=max(math.dist(a,b) for a in p for b in p)
+            if span>90: W[name]=(m,p)
+    import json
+    P='/home/claude/src/polestar/forever-db/data/'; L=lambda f:[json.loads(l) for l in open(P+f+'.jsonl') if l.strip()]
+    gives={x['quest'] for x in L('quest_reward') if x['kind'] in('item','choice')}; good=gives|{x['pre'] for x in L('quest_prereq') if x['quest'] in gives}
+    chance={q:n for q,n in B.items() if q not in good and len(n)==1 and n[0] in W}
+    s=open('Pathlight/Roam.lua').read()
+    s+='-- Who of the routes walks about, and where: name, continent, places.\nns.WalkText = [==[\n'+'\n'.join('%s\t%d\t%s'%(n,m,' '.join('%d,%d'%(round(a),round(b)) for a,b in p)) for n,(m,p) in sorted(W.items()))+'\n]==]\n-- Quests from a wandering animal that give only experience: not searched for.\nns.Chance = {'+','.join('[%d]="%s"'%(q,n[0]) for q,n in sorted(chance.items()))+'}\n'
+    open('Pathlight/Roam.lua','w').write(s); print('walkers',len(W),{n:len(p) for n,(m,p) in W.items()},chance)

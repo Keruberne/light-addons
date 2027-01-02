@@ -11,7 +11,8 @@ def look(h,l):
     rows=[(r.goal.text,r.state,bool(r.along)) for r in ns.rows.values()]; print(h,ns.steps[ns.cur].title,rows,[strip(x) for x in ns.hints.values()] if ns.hints else None,'| arrow',strip(g.PathlightArrow.text.text) if g.PathlightArrow and hasattr(g.PathlightArrow.text,'text') else ''); return rows
 W.prog[907]=lua.table(False)
 r=look('21:',21); assert not any('Owatanka'==t and st=='open' for t,st,_ in r) and any('Blood' in t and st=='open' for t,st,_ in r)
-q=look('23:',23); assert any('Owatanka'==t and st=='open' for t,st,_ in q)
+q=look('23:',23); assert not any('Owatanka' in t for t,st,_ in q) # only by chance, never searched for
+W.c,W.x,W.y=1,-2600,-1900; c=ns.ByChance(-2600,-1900,1); assert c and c[1]=='Owatanka'; assert ns.ByChance(-1000,-2600,1) is None; ns.db.chance=False; assert ns.ByChance(-2600,-1900,1) is None; ns.db.chance=True
 # blood in hand at 21: on to the next, not waiting for him
 W.prog[907]='all'; r=look('21, blood in hand:',21); assert ns.steps[ns.cur].title!='Enraged Thunder Lizards'
 print('owa ok')

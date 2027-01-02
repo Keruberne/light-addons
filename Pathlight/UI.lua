@@ -296,12 +296,14 @@ local function tick(_, dt)
 			if ex then leg[1], leg[2], leg.z = ex, ey, ez end
 			if up then leg.text = leg.text:gsub("\n", HIGHER .. "\n", 1) end
 		end
-		dest:SetText(leg and leg.hill and not (leg.under and leg.under.mouth) and goalText:gsub("\n.*", "") .. (leg.cave and "\n|cff999999through the cave|r" or leg.door and "\n|cff999999to the way in|r" or "\n|cff999999round the mountain|r") or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
+		dest:SetText(leg and leg.hill and not (leg.under and leg.under.mouth) and goalText:gsub("\n.*", "") .. (leg.cave and "\n|cff999999through the cave|r" or leg.door and "\n|cff999999to the way in|r" or leg.big and "\n|cff999999round the mountain|r" or goalText:match("\n.*") or "") or leg and ns.LegText(leg) or ns.flying and select(2, ns.InAir()) or goalText)
 		if ns.leg ~= leg then ns.MapStale() end
 		local other = (ns.leg and ns.leg.road) ~= (leg and leg.road)
 		ns.leg = leg
-		local danger = ns.Danger()
-		if travel ~= ns.travel or other or danger ~= ns.dangerNow then ns.travel = travel; ns.DrawText(); ns.ItemButton(ns.rows) end
+		local danger, maybe = ns.Danger(), ns.ByChance(x, y, c)
+		local came = maybe ~= ns.chance
+		ns.chance = maybe
+		if came or travel ~= ns.travel or other or danger ~= ns.dangerNow then ns.travel = travel; ns.DrawText(); ns.ItemButton(ns.rows) end
 	end
 	if leg and leg.ship then -- its time runs on while the player stands still
 		sailAt = sailAt + dt
@@ -357,7 +359,8 @@ local function tick(_, dt)
 				for i = 1, #to, 2 do if not old or gone[i] < old then old, at, px, py = gone[i], i, to[i], to[i + 1] end end
 				best = (px - x) ^ 2 + (py - y) ^ 2
 			end
-			if best < 64 then to.at, to.ax, to.ay = at, px, py
+			if to.walks and best < 900 then gone[at] = now + 240; slow = 1 -- on along his way
+			elseif best < 64 then to.at, to.ax, to.ay = at, px, py
 			elseif to.at and (to.ax - x) ^ 2 + (to.ay - y) ^ 2 > 196 then gone[to.at], to.at = now + 240, nil; slow = 1 end
 			local say = from == 1 and "The ones close by are empty: on to the next place." or from == 2 and "Careful: " .. to.who .. " walks about there." or nil
 			if say ~= ns.elsewhere then ns.elsewhere = say; ns.DrawText() end
@@ -388,10 +391,12 @@ local function tick(_, dt)
 		setRing(among and ns.db.ring or false)
 		-- The button that targets them: among them, or close to the one that is wanted.
 		local bearer = to == target and not up and best < 250 and target.bearer or nil
-		ns.FindButton(hunt and not up and (among or best < 130) and hunt.names or bearer)
+		ns.FindButton(hunt and not up and (among or best < 130) and hunt.names or bearer or not up and ns.chance or nil)
 		if ring or best < (to.corpse and 38 or 12) then tex:SetVertexColor(0.4, 1, 0.4) else tex:SetVertexColor(1, 0.82, 0.2) end
 		-- The person to talk to, once they are close enough to be targeted.
-		local npc = not (UnitOnTaxi and readable(UnitOnTaxi("player"))) and best < (ns.near and 130 or 100) and (leg and leg.npc or not leg and goalNpc) or nil
+		local road = false -- one who walks about may be anywhere on his way: the button stays all along it
+		for i = 1, to.walks and #to or 0, 2 do if (to[i] - x) ^ 2 + (to[i + 1] - y) ^ 2 < 16900 then road = true break end end
+		local npc = not (UnitOnTaxi and readable(UnitOnTaxi("player"))) and (best < (ns.near and 130 or 100) or road) and (leg and leg.npc or not leg and goalNpc) or nil
 		if npc ~= ns.near then ns.near = npc; ns.ItemButton(ns.rows); ns.MarkPlates() end
 		-- The game's marker from 50 m on; once shown it stays to 60 m, so that it does not flicker at the edge.
 		beacon = (leg and leg.npc or not leg and goalNpc) and not to.corpse and best < (beacon == to and 66 or 55) and to or nil
@@ -401,6 +406,7 @@ local function tick(_, dt)
 			ns.Beacon(tome, tome[1], tome[2])
 		else ns.Beacon(beacon, px, py) end
 		if ring then dist:SetText("|cff66ff66You are in the quest area|r")
+		elseif to == target and target.walks and best < 50 then dist:SetText(target.bearer and "|cff66ff66Look around here|r" or "|cff66ff66Walks along here|r")
 		elseif bearer and best < 50 then dist:SetText("|cff66ff66Look around here|r")
 		elseif up and ns.InAir() then
 			local left, place = ns.InAir()
@@ -519,6 +525,8 @@ local function aim(rows)
 				if r.goal.k == "A" and ns.Starter(r.goal.q) then break end -- it is in the bag: nowhere to go
 				local w = ns.Points(r.goal)
 				if w and w[1] then
+					local walk = ns.WayOf(r.goal.k == "A" and ns.Bearer[r.goal.q] and ns.Bearer[r.goal.q][1] or (r.goal.k ~= "C" and (r.goal.npc or r.goal.who)) or "")
+					if walk and walk.c == w.c then walk.map, w = w.map, walk end
 					target, prey = w, (r.goal.k == "O" or r.goal.k == "C" and not r.goal.who) and r.goal or nil
 					local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(w.map)
 					w.doors = r.goal.mouths and #r.goal.mouths > 0 and (#w == 2 or r.goal.deep or r.goal.mapf:sub(1, 1) == "w") and r.goal.mouths or nil
@@ -552,7 +560,7 @@ local function aim(rows)
 	lastX, slow = nil, 1
 	arrow:SetShown(target ~= nil and ns.Shown())
 	if not target or not ns.Shown() then beacon = nil; ns.Beacon(nil) end
-	if not ((prey or target and target.bearer) and ns.Shown()) then ns.FindButton(nil) end
+	if not ((prey or target and target.bearer or ns.chance) and ns.Shown()) then ns.FindButton(nil) end
 	ns.MapGoals(rows)
 end
 
@@ -701,6 +709,7 @@ function ns.DrawText()
 			if name then out[#out + 1] = "|cffff9040" .. (ns.db.item and "%s is in your bag. Click the button to start the quest." or "%s is in your bag. Right-click it there to start the quest."):format(name) .. "|r" end
 		end
 		if danger then out[#out + 1] = "|cffff5040" .. danger .. "|r" end
+		if ns.chance then out[#out + 1] = "|cffb0b0b0" .. ("Maybe around here: %s. It carries the start of a quest. Don't search for it."):format(ns.chance[1]) .. "|r" end
 		-- First what to do now, the arrow's own line on top; then what is done; what comes later last.
 		local later = {}
 		for i = math.max(1, #ns.hints - 3), #ns.hints do
@@ -980,7 +989,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ notes = true, bookPins = true, low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ chance = true, notes = true, bookPins = true, low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0

@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.33.0"
+ns.VERSION = "0.34.0"
 local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
 local W = COL + GAP * 2
 local panel, host, x, y -- host: the page that is being filled
@@ -191,6 +191,7 @@ local function build()
 	local function faces() ns.NewFace(); ns.FindButton(nil); ns.Refresh() end
 	check("item", "Button for quest items to use")
 	check("findButton", "Button that targets the animals I hunt", "The nearest one that is alive.", ns.Refresh)
+	check("chance", "And one that may carry the start of a quest", "Only when I pass its places. No arrow.", ns.Refresh)
 	check("findSound", "Ping when it finds one of few in a wide area", "Once for each animal.")
 	part("Who to talk to")
 	check("npcButton", "Button that targets them")

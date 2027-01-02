@@ -280,6 +280,7 @@ local function state(goal, step, taking, giving)
 		-- Too far below the character to be worth the walk (class quests always count).
 		if greySkip(goal) then return "low" end
 		if below(goal) then return "low" end
+		if ns.Chance[q] then return "low" end -- only if it crosses the way (UI.lua looks out for it)
 		if goal.shut and any(goal.shut, function(p) return completed(p) or onQuest(p) end) then return nil end
 		local function had(p) return completed(p) or giving[p] end
 		if goal.pre and not any(goal.pre, had) then return nil end
@@ -309,6 +310,7 @@ local function state(goal, step, taking, giving)
 		taking["work" .. q] = true
 		return "open", o
 	end
+	for _, a in ipairs(k == "N" and step or {}) do if a.k == "A" and ns.Chance[a.q] and a.who and goal.text:find(a.who, 1, true) then return nil end end
 	if k == "N" and goal.num and goal.text:find("^If it drops") and (completed(goal.num) or onQuest(goal.num)) then return nil end -- it did
 	local path = k == "N" and goal.text:match("^Learn the flight path: (.+)$")
 	if path then
@@ -2024,6 +2026,34 @@ function ns.Below(w)
 	end
 end
 
+-- Somebody who walks about: the places along his way, or nil. Each is empty for a while once the player has been there.
+local ways = {}
+function ns.WayOf(name)
+	if ways[name] == nil then
+		local c, at = ns.WalkText:match("\n" .. name:gsub("%p", "%%%0") .. "\t(%d)\t([^\n]+)")
+		ways[name] = c and { c = tonumber(c), gone = {}, walks = true } or false
+		for x, y in (at or ""):gmatch("(%-?%d+),(%-?%d+)") do local w = ways[name]; w[#w + 1], w[#w + 2] = tonumber(x), tonumber(y) end
+	end
+	return ways[name] or nil
+end
+-- A wandering animal that carries the start of a quest and may be close by: its names for the button, or nil.
+local chance = {}
+function ns.ByChance(x, y, c)
+	if not ns.db.chance then return nil end
+	local best, who
+	for q, name in pairs(ns.Chance) do
+		local w = ns.WayOf(name)
+		local level = ns.Q[q] or 99
+		if w and w.c == c and ns.level >= level - 1 and not ns.grey(q) and not onQuest(q) and not completed(q) and not ns.Starter(q) then
+			for i = 1, #w, 2 do
+				local d = (w[i] - x) ^ 2 + (w[i + 1] - y) ^ 2
+				if d < 62500 and (not best or d < best) then best, who = d, name end
+			end
+		end
+	end
+	if who and not chance[who] then chance[who] = { who, rare = true } end
+	return who and chance[who] or nil
+end
 function ns.Points(goal)
 	if goal.world ~= nil then return goal.world or nil end
 	goal.world = false

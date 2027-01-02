@@ -530,6 +530,10 @@ Quests, people, flights. Kept on this computer only. Send them with the button b
 Copy notes	Kopiera anteckningar
 Notes	Anteckningar
 Nothing noted yet.	Inget antecknat än.
+Walks along here	Går längs här
+Maybe around here: %s. It carries the start of a quest. Don't search for it.	Kanske här omkring: %s. Den har början på ett uppdrag. Leta inte efter den.
+And one that may carry the start of a quest	Och ett som kan ha början på ett uppdrag
+Only when I pass its places. No arrow.	Bara när jag går förbi dess platser. Ingen pil.
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

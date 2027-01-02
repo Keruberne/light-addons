@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.13.0"
+ns.VERSION = "0.13.1"
 local DEFAULTS = { stats = true, loot = false, ready = true, trash = true, way = true, target = true, mana = true, alert = true, kick = true, sound = true, alertMobs = true, record = true, mini = true, frame = true, lock = false, scale = 1 } 
 local W, PAD = 420, 14
 local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }
@@ -45,7 +45,7 @@ local function hold() -- by its top left corner, so that only the lower edge mov
 	win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
 	ns.db.at = { x, y }
 end
-win:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); hold() end)
+win:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); hold(); ns.Refresh() end)
 local head = text(win, "GameFontNormalSmall", W - 2 * PAD - 186)
 head:SetPoint("TOPLEFT", PAD, -31)
 local title = text(win, "GameFontNormal", W - 2 * PAD)
@@ -191,6 +191,17 @@ way:SetScript("OnDragStop", function(self)
 	local x, y = self:GetLeft(), self:GetTop()
 	if x and y then ns.db.wayAt = { x, y }; put() end
 end)
+-- A window beside the big one, on the side with room: where it was dragged to, else right, else left (past the enemies on the way).
+function ns.Beside(f, w, at)
+	f:ClearAllPoints()
+	if at then return f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", at[1], at[2]) end
+	if not win:IsShown() then return f:SetPoint("CENTER", UIParent, "CENTER") end
+	local left, right = win:GetLeft(), win:GetRight()
+	local wide = left and right and UIParent:GetWidth() * UIParent:GetEffectiveScale() / win:GetEffectiveScale()
+	if wide and wide - right < w + 6 and left > wide - right then
+		f:SetPoint("TOPRIGHT", way:IsShown() and not ns.db.wayAt and left > WW + w + 10 and way or win, "TOPLEFT", -4, 0)
+	else f:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0) end
+end
 local wayText = text(way, "GameFontHighlightSmall", WW - 2 * PAD)
 wayText:SetPoint("TOPLEFT", PAD, -31)
 local function drawWay(d)
@@ -274,8 +285,7 @@ function ns.ToggleList()
 			rows[i] = b
 		end
 	end
-	list:ClearAllPoints()
-	if win:IsShown() then list:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0) else list:SetPoint("CENTER", UIParent, "CENTER") end
+	ns.Beside(list, 490)
 	list:SetScale(ns.db.scale)
 	local level = readable(UnitLevel("player")) or 1
 	for i, d in ipairs(ns.All) do
@@ -315,7 +325,7 @@ function ns.ToggleOptions()
 		end
 		press(options, "-", 24, function() set(-0.1) end):SetPoint("BOTTOMLEFT", 14, 14)
 		press(options, "+", 24, function() set(0.1) end):SetPoint("BOTTOMLEFT", 42, 14)
-		press(options, "Reset position", 100, function() ns.db.at, ns.db.wayAt = nil, nil; ns.Place(); ns.PlaceWay() end):SetPoint("BOTTOMLEFT", 142, 14)
+		press(options, "Reset position", 100, function() ns.db.at, ns.db.wayAt, ns.db.lootAt = nil, nil, nil; ns.Place(); ns.PlaceWay(); ns.Refresh() end):SetPoint("BOTTOMLEFT", 142, 14)
 		num:SetText(("Size %d%%"):format(ns.db.scale * 100 + 0.5))
 		press(options, "Test and move the warning", 170, function() ns.TestAlert() end):SetPoint("BOTTOMLEFT", 14, 38)
 		press(options, "Copy boss times", 116, function() ns.ShowTimes() end):SetPoint("BOTTOMLEFT", 190, 38)
@@ -323,8 +333,7 @@ function ns.ToggleOptions()
 		v:SetPoint("BOTTOMRIGHT", -12, 17)
 		v:SetText("v" .. ns.VERSION)
 	end
-	options:ClearAllPoints()
-	if win:IsShown() then options:SetPoint("TOPLEFT", win, "TOPRIGHT", 4, 0) else options:SetPoint("CENTER", UIParent, "CENTER") end
+	ns.Beside(options, 326)
 	options:Show()
 end
 function ns.Place()
