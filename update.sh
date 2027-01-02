@@ -212,6 +212,8 @@ if [ -f "$WANT" ]; then
 fi
 
 # ---- this updater itself, and its icon
+# A new updater may know of an addon that this one does not: then the next run by itself must not think that nothing is new
+if [ -s "$tmp/new/update.sh" ] && ! cmp -s "$tmp/new/update.sh" "$SELF"; then rev=""; rm -f "$SEENREV"; fi
 if [ -s "$tmp/new/update.sh" ]; then cp "$tmp/new/update.sh" "$SELF.new" && mv "$SELF.new" "$SELF"; fi
 icon="system-software-update"
 if [ -s "$tmp/new/art/updater.png" ]; then cp "$tmp/new/art/updater.png" "$DATA/updater.png" && icon="$DATA/updater.png"; fi
