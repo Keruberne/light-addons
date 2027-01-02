@@ -217,6 +217,21 @@ local function colour(unit)
 	d.word:SetTextColor(w[1], w[2], w[3])
 	d.ring:SetVertexColor(ring[1], ring[2], ring[3])
 end
+-- The game's own marks (a star, a skull) stand where our quest sign is: above the name instead. The game puts them back now and then.
+local function above(u)
+	local m, name = u.RaidTargetFrame, u.name
+	if not (m and name and m.SetPoint) or u.IsShowOnlyName and readable(call(u.IsShowOnlyName, u)) == true then return end
+	m:ClearAllPoints()
+	m:SetPoint("BOTTOM", name, "TOP", 0, 2)
+end
+local lifted, ours = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+local function lift(u)
+	ours[u] = true
+	call(above, u)
+	if lifted[u] or not (hooksecurefunc and u.UpdateAnchors) then return end
+	lifted[u] = true
+	call(hooksecurefunc, u, "UpdateAnchors", function(self) if ours[self] then call(above, self) end end)
+end
 local function quest(unit)
 	local d = units[unit]
 	if not d then return end
@@ -293,11 +308,13 @@ local function add(unit)
 	local bar = u.HealthBarsContainer and u.HealthBarsContainer.healthBar or u.healthBar
 	if not bar then return end
 	strip(dressed[bar])
+	ours[u] = nil
 	-- The number of the level jumps about in its box: the only text of the plate that the game forgot to set smooth.
 	local number = u.PlayerLevelDiffFrame and u.PlayerLevelDiffFrame.playerLevelDiffText
 	if number and number.SetSmoothScaling then call(number.SetSmoothScaling, number, true) end
 	if readable(call(UnitCanAttack, "player", unit)) ~= true then return end
 	local d = dress(bar)
+	if ns.db.quest then lift(u) end
 	d.class = u.ClassificationFrame
 	d.theirs = {}
 	for _, t in ipairs({ bar.bgTexture or false, bar.selectedBorder or false, u.PlayerLevelDiffFrame and u.PlayerLevelDiffFrame.selectedBorder or false }) do

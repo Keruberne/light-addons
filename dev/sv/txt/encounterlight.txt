@@ -195,3 +195,19 @@ One moment ...	Ett ögonblick ...
 Nothing here is better than what you wear, as far as I know.	Inget här är bättre än det du bär, så vitt jag vet.
 I don't know what this boss drops yet.	Jag vet inte än vad den här bossen tappar.
 Time, experience and money of this run	Tid, erfarenhet och pengar för rundan
+Journal	Journal
+Dungeon journal	Dungeonjournal
+Click: go to this boss	Klicka: gå till den här bossen
+The whole dungeon	Hela dungeonen
+Choose a dungeon	Välj en dungeon
+Level %s	Nivå %s
+Quests	Uppdrag
+Quests for this dungeon	Uppdrag för den här dungeonen
+Show me the way	Visa mig vägen
+Better than what you wear	Bättre än det du bär
+With Lootlight you see here what drops.	Med Lootlight ser du här vad som tappas.
+Green: right for your level. Red: too hard for now. Grey: below you.	Grönt: passar din nivå. Rött: för svårt än. Grått: under din nivå.
+Ready to hand in	Klar att lämna in
+In your log	I din logg
+From level %d	Från nivå %d
+Nothing here for you.	Inget här för dig.

@@ -563,7 +563,9 @@ local function ride(x, y, c, target, now)
 	end
 	if leg then
 		-- Worth it only when it saves a good part of the walk.
-		if walk and best > (now and 0.95 or 0.8) * walk / RUN then return nil, nil, walk / RUN end
+		-- A very long walk: then also when it is no quicker, as one can lean back.
+		local lazy = walk and walk > 1800 and 0.3 or 0
+		if walk and best > ((now and 0.95 or 0.8) + lazy) * walk / RUN then return nil, nil, walk / RUN end
 		if now and now.key == leg.key then return now, now.say, best end
 		return leg, leg.say, best
 	end

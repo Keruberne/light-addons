@@ -16,7 +16,7 @@ def mk(cls='DRUID',lvl=17,inst=None,db=None):
     W=g.W; W['class']=cls; W.level=lvl
     if db: g.EncounterlightDB=lua.eval(db)
     if inst: g.INST=lua.table(*inst)
-    for f in ('Menu','Data','Core','Alert','Record','Run','Loot','UI'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Encounterlight",NS) end')(open(f'Encounterlight/{f}.lua').read(),'@'+f)
+    for f in ('Menu','Data','Core','Alert','Record','Run','Faces','Journal','UI'): lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Encounterlight",NS) end')(open(f'Encounterlight/{f}.lua').read(),'@'+f)
     fire('PLAYER_LOGIN'); flush()
 def fire(*a): lua.eval('function(e,...) for _,f in ipairs(frames) do if f.ev and f.ev[e] and (not f.units or f.units[(...)]) then f:onOnEvent(e,...) end end end')(*a)
 def flush(): lua.execute('for i=1,5 do local t=W.timers W.timers={} for _,f in ipairs(t) do f() end end')
@@ -34,7 +34,7 @@ for i in range(1,n+1):
         if 1<=p<=m: assert (d[p].W or d.raid) and d[p].A and d[p].Y,(d.name,d[p].name)
 print('longest:',sorted(long)[-3:])
 # reading at home
-ns.Toggle(); f=g.EncounterlightList; assert f.shown; b=next(x for x in g.frames.values() if lua.eval('function(f) return rawget(f,"str")~=nil end')(x) and 'Shadowfang' in strip(x.str.text)); print(strip(b.str.text)); b.onOnClick(b); print(txt()); assert win().shown and 'Shadowfang' in txt()
+ns.ToggleList(); f=g.EncounterlightList; assert f.shown; b=next(x for x in g.frames.values() if lua.eval('function(f) return rawget(f,"str")~=nil end')(x) and 'Shadowfang' in strip(x.str.text)); print(strip(b.str.text)); b.onOnClick(b); print(txt()); assert win().shown and 'Shadowfang' in txt()
 ns.Toggle(); assert not win().shown
 # a whole run
 mk(inst=('Wailing Caverns',43)); print(txt()); assert win().shown and 'Before you start' in txt()

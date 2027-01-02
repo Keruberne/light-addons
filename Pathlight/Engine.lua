@@ -2083,3 +2083,38 @@ function ns.Points(goal)
 	goal.world = exact(goal, w)
 	return w
 end
+
+-- For Encounterlight's journal: the quests of a dungeon for this character, by its name; go: open that section and follow it.
+function PathlightDungeon(name, go)
+	local function plain(s) return (s:lower():gsub(":.*", ""):gsub("^the ", ""):gsub("upper ", ""):gsub("lower ", ""):gsub("[^%a]", "")) end
+	local key, full
+	for k, g in pairs(ns.G or {}) do
+		if g.cat == "Dungeon" and (g.t == name or plain(g.t) == plain(name)) then key = k; if g.t == name then break end end
+	end
+	if not (key and ns.db and ns.level) then return nil end
+	if go then ns.Open(key); if not ns.Shown() then ns.db.shown = true end ns.Refresh(); return true end
+	local out, had = {}, {}
+	local class, race = select(2, UnitClass("player")), UnitRace and readable((select(2, UnitRace("player"))))
+	for kind, rest in ns.G[key].s:gmatch("([^\n\t]+)\t([^\n]*)") do
+		if kind == "A" or kind == "T" then
+			local f = {}
+			for v in (rest .. "\t"):gmatch("([^\t]*)\t") do f[#f + 1] = v end
+			local q = tonumber(f[1])
+			local title, who = (f[11] or ""):match("^([^|]*)|?(.*)$")
+			local map = tonumber((f[7] or ""):match(":(%d+)$") or (f[7] or ""):match("^(%d+)"))
+			local info = map and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+			local zone = info and readable(info.name) or nil
+			if q and (f[9] == "" or ("," .. f[9] .. ","):find("," .. class .. ",", 1, true)) and ((f[10] or "") == "" or not race or ("," .. f[10] .. ","):find("," .. race .. ",", 1, true)) then
+				local e = had[q]
+				if kind == "A" and not e then
+					local from = tonumber(f[3])
+					local state = completed(q) and "done" or ready(q) and "ready" or onQuest(q) and "log" or from and ns.level < from and "later" or "open"
+					local ok, good = pcall(ns.Worth, q)
+					e = { title = title, level = tonumber(f[2]), from = from, state = state, who = who ~= "" and who or nil, zone = zone, good = ok and type(good) == "string" and good or nil }
+					had[q], out[#out + 1] = e, e
+				elseif kind == "T" and e and e.state == "ready" then e.who, e.zone = who, zone end
+			end
+		end
+	end
+	return out
+end

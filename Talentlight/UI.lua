@@ -3,7 +3,7 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.9.14"
+ns.VERSION = "0.9.15"
 local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, banner = true, why = true, chat = true, mini = true, sound = false, frame = true, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
 local function frame(name, w, h, strata, title, close)
@@ -51,6 +51,13 @@ open:RegisterForClicks("AnyUp")
 open:SetAttribute("useOnKeyDown", false) -- once a press, or it would open and close
 open:SetAttribute("type", "click")
 open:Hide()
+local legacy = CreateFrame("Button", "TalentlightLegacy", note, "UIPanelButtonTemplate,SecureActionButtonTemplate") -- the same for the Legacy window
+legacy:SetSize(74, 20)
+legacy:SetText("Legacy")
+legacy:RegisterForClicks("AnyUp")
+legacy:SetAttribute("useOnKeyDown", false)
+legacy:SetAttribute("type", "click")
+legacy:Hide()
 
 function ns.Place(reset)
 	if reset then ns.db.at = nil end
@@ -177,7 +184,12 @@ local function remind()
 	local spend = game and T and not closed and points(T) > 0 or false
 	if spend then open:SetAttribute("clickbutton", game) end
 	open:SetShown(spend)
-	note:SetHeight(math.max(spend and 82 or 58, body:GetStringHeight() + 42))
+	local old = LegacyMicroButton and L and not closed and points(L) > 0 or false
+	if old then legacy:SetAttribute("clickbutton", LegacyMicroButton) end
+	legacy:ClearAllPoints()
+	legacy:SetPoint("TOPLEFT", W - 86, spend and -76 or -52)
+	legacy:SetShown(old)
+	note:SetHeight(math.max(spend and old and 106 or (spend or old) and 82 or 58, body:GetStringHeight() + 42))
 	note:Show()
 	speak(sum, T, L, lessons)
 	if ns.db.sound and (not shown or sum > shown) then PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_OPEN or 875) end

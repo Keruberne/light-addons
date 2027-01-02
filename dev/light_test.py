@@ -27,7 +27,7 @@ def click(a,l):
 click('Pathlight','Hide'); assert g.NSS.Pathlight.db.shown is False; click('Pathlight','Sections'); assert g.NSS.Pathlight.db.shown; click('Pathlight','Options')
 click('Professionlight','Hide'); assert not g.NSS.Professionlight.db.shown; click('Professionlight','Options'); assert g.NSS.Professionlight.db.shown and g.ProfessionlightOptions.shown; click('Professionlight','Shopping'); assert g.ProfessionlightList.shown
 click('Lootlight','My bags'); assert g.LootlightBags.shown; click('Lootlight','Options'); assert g.LootlightOptions.shown
-click('Talentlight','Plan'); assert g.TalentlightWindow.shown; click('Encounterlight','Dungeons'); assert g.EncounterlightList.shown; click('Encounterlight','Options'); assert g.EncounterlightOptions.shown
+click('Talentlight','Plan'); assert g.TalentlightWindow.shown; click('Encounterlight','Journal'); assert g.EncounterlightJournal.shown; click('Encounterlight','Options'); assert g.EncounterlightOptions.shown
 # the button that loads the interface again
 b.onOnClick(b); lua.execute('RELOADED=0 function ReloadUI() RELOADED=RELOADED+1 end C_UI=nil for _,f in ipairs(frames) do if rawget(f,"par")==LightMenuFrame and f.text=="Reload" then AGAIN=f end end'); g.AGAIN.onOnClick(g.AGAIN); assert g.RELOADED==1
 g.AGAIN.onOnEnter(g.AGAIN); g.AGAIN.onOnLeave(g.AGAIN)

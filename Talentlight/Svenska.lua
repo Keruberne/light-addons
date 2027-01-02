@@ -131,6 +131,7 @@ This plan is complete.	Den här planen är klar.
 Take now:	Ta nu:
 Next point:	Nästa poäng:
 the plan above the talent window is off. A tick in Talentlight's window brings it back.	planen ovanför talangfönstret är av. Kryssa i den i Talentlights fönster så kommer den tillbaka.
+Legacy	Legacy
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen

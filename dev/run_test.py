@@ -13,12 +13,21 @@ NOW(2520); s=ns.RunLine(); print(s); assert s.startswith('42 min') and '950 XP' 
 ns.RunOut(True); NOW(600); ns.RunIn(); NOW(60); assert ns.RunLine().startswith('43 min')
 ns.Refresh(); 
 g.INST=None; fire('PLAYER_ENTERING_WORLD'); flush(); o=[strip(x) for x in g.SAID.values()]; print(o); assert any('this run: 43 min' in x for x in o)
-# the loot beside the page
-mk(inst=('Wailing Caverns',43)); assert not ns.HasLoot()
-lua.execute('''ASKED=nil function CreateTip() end Lootlight={Boss=function(npc,enc) local o={} for id in pairs(npc) do o[#o+1]={id=id,link="[Thing"..id.."]",icon=1,text="Upgrade +9%",kind=id%2==1 and "up" or "down",pct=id%7,color="ff00ff00",odds="20%"} end return o,false end}''')
-ns.Refresh(); assert not g.EncounterlightLoot; ns.db.loot=True; ns.Refresh(); b=g.EncounterlightLoot; assert b and b.shown
-R=[v for v in lua.eval('(function() for i=1,30 do local n,v=debug.getupvalue(NS.DrawLoot,i) if n=="rows" then return v end end end)()') .values()] if False else None
-ns.look=lua.table(part=next(i for i,d in ns.All.items() if d.name=='Wailing Caverns'),page=2); ns.Refresh(); assert b.shown; ns.GoTo(3); assert ns.look.page==3; ns.db.loot=False; ns.Refresh(); assert not b.shown
+# the journal: dungeons, bosses, what they drop, the quests
+mk(inst=('Wailing Caverns',43)); lua.execute("""GameTooltip=setmetatable({},{__index=function() return function() end end})
+Lootlight={Boss=function(npc,enc) local o={} for id in pairs(npc) do o[#o+1]={id=id,link="[Thing"..id.."]",icon=1,text="Upgrade +9%",kind=id%2==1 and "up" or "down",pct=id%7,color="ff00ff00",odds="20%"} end return o,false end}
+function PathlightDungeon(n,go) if go then WENT=n return true end return {{title="Deviate Hides",level=17,state="ready",who="Nalpak",zone="The Barrens"},{title="Later one",level=30,from=28,state="later",who="X"}} end""")
+U=lambda fn,name:lua.eval('function(f,n) for i=1,60 do local k,v=debug.getupvalue(f,i) if k==n then return v end end end')(fn,name)
+ns.ToggleJournal(); j=g.EncounterlightJournal; assert j.shown and strip(j.head.text)=='Wailing Caverns'; draw=U(ns.DrawJournal,'draw'); left=U(draw,'left'); item=U(draw,'item'); left=U(item,'left'); things=U(U(draw,'thing'),'things')
+L_=[strip(r.name.text) for r in left.values() if r.shown]; print(L_); assert L_[0]=='The whole dungeon' and 'Lord Serpentis' in L_ and len(L_)==10
+t=[x for x in things.values() if x.shown]; print([(x.link,x.boss) for x in t]); assert t and all(x.boss for x in t); t[0].onOnClick(t[0]); assert strip(j.title.text)!='Before you start' and not any(x.boss for x in things.values() if x.shown)
+b=next(r for r in left.values() if strip(r.name.text)=='Lord Serpentis'); b.onOnClick(b); print(strip(j.title.text),'|',strip(j.body.text)[:120]); assert strip(j.title.text)=='Lord Serpentis' and 'Interrupt' in j.body.text
+j.quests.onOnClick(j.quests); q=strip(j.body.text); print(q); assert 'Ready to hand in' in q and 'Hand in: Nalpak, The Barrens' in q and 'From level 28' in q; j.follow.onOnClick(j.follow); assert g.WENT=='Wailing Caverns' and not j.shown
+ns.ToggleJournal(); j.back.onOnClick(j.back); n=len([1 for r in left.values() if r.shown]); print('dungeons',n); assert n==len(ns.All) and strip(j.head.text)=='Choose a dungeon'
+for i in range(1,len(ns.All)+1):
+    ns.OpenJournal(i,0)
+    for k in range(1,sum(1 for k in ns.All[i].keys() if isinstance(k,int))+1): ns.OpenJournal(i,k); assert j.title.text
+ns.ToggleJournal(); assert not j.shown
 # Lootlight
 import keep_test as K
 lua,g,ns,fire2=K.mk('DRUID',20,dict(K.I),{},('Staves',))

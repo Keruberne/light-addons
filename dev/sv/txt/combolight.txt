@@ -9,3 +9,4 @@ No mana to change back	Ingen mana för att byta tillbaka
 No mana for %s	Ingen mana för %s
 Mana to change back, but for no spell	Mana för att byta tillbaka, men inte för en trollformel
 Last mana for %s: change now	Sista manan för %s: byt nu
+Remind me of Rake, and of Rip at five points	Påminn mig om Rake, och om Rip vid fem poäng

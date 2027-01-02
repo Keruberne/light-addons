@@ -4,8 +4,8 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.13.1"
-local DEFAULTS = { stats = true, loot = false, ready = true, trash = true, way = true, target = true, mana = true, alert = true, kick = true, sound = true, alertMobs = true, record = true, mini = true, frame = true, lock = false, scale = 1 } 
+ns.VERSION = "0.14.0"
+local DEFAULTS = { stats = true, ready = true, trash = true, way = true, target = true, mana = true, alert = true, kick = true, sound = true, alertMobs = true, record = true, mini = true, frame = true, lock = false, scale = 1 } 
 local W, PAD = 420, 14
 local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }
 
@@ -46,7 +46,7 @@ local function hold() -- by its top left corner, so that only the lower edge mov
 	ns.db.at = { x, y }
 end
 win:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); hold(); ns.Refresh() end)
-local head = text(win, "GameFontNormalSmall", W - 2 * PAD - 186)
+local head = text(win, "GameFontNormalSmall", W - 2 * PAD - 196)
 head:SetPoint("TOPLEFT", PAD, -31)
 local title = text(win, "GameFontNormal", W - 2 * PAD)
 title:SetPoint("TOPLEFT", PAD, -54)
@@ -62,7 +62,7 @@ mana:SetHeight(14)
 local manaOn = false
 press(win, "Options", 58, function() ns.ToggleOptions() end):SetPoint("TOPRIGHT", -PAD + 2, -28)
 press(win, "Dungeons", 66, function() ns.ToggleList() end):SetPoint("TOPRIGHT", -PAD - 60, -28)
-local toLoot = press(win, "Loot", 46, function() ns.db.loot = not ns.db.loot; ns.Refresh() end)
+local toLoot = press(win, "Journal", 56, function() local at = ns.look or ns.db.run; ns.OpenJournal(at.part, math.min(at.page, #ns.All[at.part])) end)
 toLoot:SetPoint("TOPRIGHT", -PAD - 130, -28)
 
 ---------------------------------------------------------------- what is on it
@@ -230,8 +230,8 @@ function ns.Refresh()
 		body:SetText("Pick it under Dungeons, or target the first boss: then it knows.")
 	end
 	drawWay(at.part and ns.All[at.part])
-	toLoot:SetShown(at.part ~= nil and ns.HasLoot())
-	ns.DrawLoot(win, at.part and ns.All[at.part], at.page or 0)
+	toLoot:SetShown(at.part ~= nil)
+	ns.DrawJournal()
 	local raid = at.part and ns.All[at.part].raid
 	local role, auto = ns.Role(raid)
 	as:SetText((auto and "Auto: " or "") .. (raid and role == "Y" and "Main tank" or ns.RoleName[role]))
@@ -245,10 +245,6 @@ function ns.Refresh()
 	if not ticking then tick() end
 end
 
-function ns.GoTo(page) -- from the list of loot to the boss
-	local at = place()
-	if at and at.part then at.page = page; ns.Refresh() end
-end
 ---------------------------------------------------------------- the list of dungeons
 local list, options
 local rows = {}
@@ -325,7 +321,7 @@ function ns.ToggleOptions()
 		end
 		press(options, "-", 24, function() set(-0.1) end):SetPoint("BOTTOMLEFT", 14, 14)
 		press(options, "+", 24, function() set(0.1) end):SetPoint("BOTTOMLEFT", 42, 14)
-		press(options, "Reset position", 100, function() ns.db.at, ns.db.wayAt, ns.db.lootAt = nil, nil, nil; ns.Place(); ns.PlaceWay(); ns.Refresh() end):SetPoint("BOTTOMLEFT", 142, 14)
+		press(options, "Reset position", 100, function() ns.db.at, ns.db.wayAt, ns.db.journalAt = nil, nil, nil; ns.Place(); ns.PlaceWay(); ns.Refresh() end):SetPoint("BOTTOMLEFT", 142, 14)
 		num:SetText(("Size %d%%"):format(ns.db.scale * 100 + 0.5))
 		press(options, "Test and move the warning", 170, function() ns.TestAlert() end):SetPoint("BOTTOMLEFT", 14, 38)
 		press(options, "Copy boss times", 116, function() ns.ShowTimes() end):SetPoint("BOTTOMLEFT", 190, 38)
@@ -351,7 +347,7 @@ function ns.Toggle(quiet)
 		if options then options:Hide() end
 		if not quiet then ns.Say(ns.Pad and "hidden. The addon list by the minimap brings it back." or ns.db.mini and Minimap and "hidden. The minimap button brings it back." or "hidden. /encounterlight brings it back.") end
 	elseif ns.inside then ns.hidden = false; ns.Refresh()
-	else ns.ToggleList() end -- outside: pick one to read about
+	else ns.ToggleJournal() end -- outside: to read
 end
 
 ---------------------------------------------------------------- when to look
@@ -435,4 +431,4 @@ end
 function Encounterlight_OnCompartment() ns.Toggle() end -- the game's own addon list by the minimap
 ns.Menu({ name = "Encounterlight", order = 5, db = function() return ns.db end,
 	{ function() return ns.inside and (win:IsShown() and "Hide" or "Show") end, function() ns.Toggle(true) end },
-	{ "Dungeons", function() ns.ToggleList() end }, { "Options", function() ns.ToggleOptions() end } })
+	{ "Journal", function() ns.ToggleJournal() end }, { "Options", function() ns.ToggleOptions() end } })

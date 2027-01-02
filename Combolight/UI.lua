@@ -2,12 +2,12 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.3.12"
+ns.VERSION = "0.4.0"
 function Combolight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 local class = select(2, UnitClass("player"))
 if class ~= "ROGUE" and class ~= "DRUID" then return end -- nothing to count: no frame, no event
 
-local DEFAULTS = { energy = false, number = false, always = false, forms = true, mini = true, frame = true, lock = true, scale = 1 }
+local DEFAULTS = { bleeds = true, energy = false, number = false, always = false, forms = true, mini = true, frame = true, lock = true, scale = 1 }
 local PATH = "Interface\\AddOns\\Combolight\\"
 local SIZE, GAP, MAX, ENERGY, CAT = 30, 4, 5, 3, 1
 local function readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
@@ -143,6 +143,7 @@ local function mana()
 	low:SetAlpha(ok and readable(short) == true and 1 or 0)
 	near:SetAlpha(0)
 end
+local wounds
 local function forms()
 	if not hold then return end
 	local now = readable(call(GetShapeshiftFormID))
@@ -190,6 +191,7 @@ function ns.Refresh(lights) -- lights: only them, as when the target changes
 	power:SetShown(ns.db.energy)
 	count:SetShown(ns.db.number)
 	fill()
+	if wounds then wounds() end
 end
 function ns.Place(reset)
 	if reset then ns.db.at, ns.db.manaAt = nil, nil end
@@ -216,10 +218,98 @@ function ns.Lock() -- locked, clicks go through to the game
 	if hold then hold:EnableMouse(not ns.db.lock) end
 end
 
+---------------------------------------------------------------- a cat's bleeds: a picture above the lights when one is missing or nearly over
+-- In a fight the game hides what lies on the enemy. So the time is counted from the own claw; where the game does tell, that counts.
+if class == "DRUID" then
+	local WARN = 2.5 -- seconds before the end
+	local RAKE, RIP = { id = 1822, ids = { 1822, 1823, 1824, 9904 }, usual = 9 }, { id = 1079, ids = { 1079, 9492, 9493, 9752, 9894, 9896 }, usual = 12 }
+	local over = {} -- enemy -> spell -> when it ends
+	local BLOODLESS = { Elemental = true, Mechanical = true }
+	local ticker
+	local function picture(make, x)
+		local b = make()
+		b:SetSize(28, 28)
+		b:SetPoint("BOTTOM", bar, "TOP", x, 8)
+		b:Hide()
+		return b
+	end
+	RAKE.box = picture(function() return CreateFrame("Frame", "CombolightRake", UIParent) end, -18)
+	RAKE.icon = RAKE.box:CreateTexture(nil, "ARTWORK")
+	RAKE.icon:SetAllPoints()
+	RAKE.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+	RAKE.left = RAKE.box:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	RAKE.left:SetPoint("CENTER")
+	-- Rip only with five points, and that number is hidden: a status bar from four to five with the picture as its filling shows itself.
+	RIP.box = picture(function() return CreateFrame("StatusBar", "CombolightRip", UIParent) end, 18)
+	RIP.box:SetMinMaxValues(MAX - 1, MAX)
+	for _, s in ipairs({ RAKE, RIP }) do s.box:SetFrameStrata("MEDIUM"); s.box:EnableMouse(false) end
+	local function who() return readable(call(UnitGUID, "target")) or "?" end
+	local function nameOf(s)
+		s.name = s.name or C_Spell and readable(call(C_Spell.GetSpellName, s.id)) or nil
+		return s.name
+	end
+	local function length(id, s)
+		local text = readable(call(C_Spell and C_Spell.GetSpellDescription or tostring, id))
+		return tonumber(type(text) == "string" and text:match("over (%d+) sec")) or s.usual
+	end
+	local function rest(s) -- how long it still bleeds
+		local a = C_UnitAuras and nameOf(s) and call(C_UnitAuras.GetAuraDataBySpellName, "target", s.name, "HARMFUL|PLAYER")
+		local e = type(a) == "table" and readable(a.expirationTime)
+		local t = over[who()]
+		if type(e) == "number" and e > 0 then return e - GetTime() end
+		return (t and t[s.id] or 0) - GetTime()
+	end
+	local function show(s, on)
+		if on and not s.art then
+			s.art = call(C_Spell and C_Spell.GetSpellTexture or tostring, s.id)
+			if s.icon then s.icon:SetTexture(s.art) else s.box:SetStatusBarTexture(s.art or "Interface\\Icons\\Ability_GhoulFrenzy") end
+		end
+		s.box:SetShown(on)
+	end
+	function wounds()
+		local test = placing() and ns.db.bleeds
+		local fight = ns.db.bleeds and readable(call(UnitAffectingCombat, "player")) == true and fits() and enemy() and not BLOODLESS[readable(call(UnitCreatureType, "target")) or ""]
+		for _, s in ipairs({ RAKE, RIP }) do
+			local left = fight and knows(s.ids) and rest(s) or 99
+			show(s, test or fight and left <= WARN or false)
+			if s.box:IsShown() then
+				s.box:SetScale(ns.db.scale)
+				if s.left then s.left:SetText(not test and left > 0 and ("%d"):format(math.ceil(left)) or "") end
+				if s == RIP then
+					local v = test and MAX or call(GetComboPoints, "player", "target")
+					s.box:SetValue(type(v) == "number" and v or 0)
+				end
+			end
+		end
+		if fight and not ticker then ticker = C_Timer.NewTicker(0.25, function() wounds() end)
+		elseif not fight and ticker then ticker:Cancel(); ticker = nil end
+	end
+	local g = CreateFrame("Frame")
+	pcall(g.RegisterUnitEvent, g, "UNIT_SPELLCAST_SUCCEEDED", "player")
+	g:RegisterEvent("PLAYER_TARGET_CHANGED")
+	g:RegisterEvent("PLAYER_REGEN_ENABLED")
+	g:SetScript("OnEvent", function(_, e, _, _, id)
+		if not ns.db then return end
+		if e == "PLAYER_REGEN_ENABLED" then over = {}
+		elseif e == "PLAYER_TARGET_CHANGED" then over["?"] = nil -- who it is isn't told: then it counts as somebody new
+		else
+			id = readable(id)
+			local name = id and readable(call(C_Spell and C_Spell.GetSpellName or tostring, id))
+			for _, s in ipairs({ RAKE, RIP }) do
+				if name and name == nameOf(s) then
+					local t = over[who()] or {}
+					over[who()] = t
+					t[s.id] = GetTime() + length(id, s)
+				end
+			end
+		end
+		wounds()
+	end)
+end
 ---------------------------------------------------------------- the options
 local LIST = { { "lock", "Lock it in place" }, { "energy", "Energy bar below" }, { "number", "Show the number too" }, { "always", "Show without an enemy too" }, { "forms", "Warn when mana is too low to change form" }, { "mini", "Menu button by the minimap" },
-	{ "frame", "Frame like the game's own windows" } }
-if class ~= "DRUID" then table.remove(LIST, 5) end
+	{ "bleeds", "Remind me of Rake, and of Rip at five points" }, { "frame", "Frame like the game's own windows" } }
+if class ~= "DRUID" then for i = #LIST, 1, -1 do if LIST[i][1] == "forms" or LIST[i][1] == "bleeds" then table.remove(LIST, i) end end end
 local function make()
 	options = CreateFrame("Frame", "CombolightOptions", UIParent)
 	options:SetSize(350, 84 + #LIST * 26 + 34)
