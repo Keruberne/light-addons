@@ -2,19 +2,26 @@
 #   -Install            also makes an "Update Light addons" icon on the desktop
 #   -Anshe              also gets An'she UI, the new look; -NoAnshe takes it away again. Without either it asks once
 #   -Voice              also gets the voice that reads Pathlight's tips aloud (English); from then on it is kept up to date
+#   -Admin              the test version, before it is released to the others; -NoAdmin: back to the released one
+#   -Auto               updates by itself from now on, every four hours, with a message when there was something; -NoAuto: no longer
 #   -Folder "C:\...\Interface\AddOns"   uses this folder from now on
 # The folders it replaces are kept in %LOCALAPPDATA%\LightAddons\before. Settings in the game are never touched.
-param([switch]$Install, [switch]$Voice, [switch]$Anshe, [switch]$NoAnshe, [string]$Folder = "", [switch]$Wait)
+param([switch]$Install, [switch]$Voice, [switch]$Anshe, [switch]$NoAnshe, [switch]$Admin, [switch]$NoAdmin, [switch]$Auto, [switch]$NoAuto, [switch]$Quiet, [string]$Folder = "", [switch]$Wait)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
-$url = "https://github.com/Keruberne/light-addons/archive/refs/heads/main.zip"
-if ($env:LIGHT_ZIP) { $url = $env:LIGHT_ZIP }
 $voiceUrl = "https://github.com/Keruberne/light-addons/archive/refs/heads/voice.zip"
 $voiceToc = "https://raw.githubusercontent.com/Keruberne/light-addons/voice/Pathlight_Voice/Pathlight_Voice.toc"
 if ($env:LIGHT_VOICE) { $voiceUrl = $env:LIGHT_VOICE; $voiceToc = $env:LIGHT_VOICETOC }
 $addons = "Pathlight", "Lootlight", "Professionlight", "Talentlight", "Encounterlight", "Combolight", "Friendlight", "Threatlight" # An'she UI is a choice: see below
 $data = Join-Path $env:LOCALAPPDATA "LightAddons"
 $conf = Join-Path $data "folder.txt"
+# two versions: "main" is released, "test" is tried by the admin first
+$adminFile = Join-Path $data "admin.txt"; $revFile = Join-Path $data "rev.txt"; $branch = "main"
+New-Item -ItemType Directory -Force -Path $data | Out-Null
+if ($Admin) { [IO.File]::WriteAllText($adminFile, "") } elseif ($NoAdmin -and (Test-Path -LiteralPath $adminFile)) { Remove-Item -LiteralPath $adminFile }
+if (Test-Path -LiteralPath $adminFile) { $branch = "test"; Write-Host "Admin: this is the test version." }
+$url = "https://github.com/Keruberne/light-addons/archive/refs/heads/$branch.zip"
+if ($env:LIGHT_ZIP) { $url = $env:LIGHT_ZIP }
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("light-" + [guid]::NewGuid().ToString("N"))
 
 function Get-File($from, $to) { if (Test-Path -LiteralPath $from) { Copy-Item -LiteralPath $from $to } else { Invoke-WebRequest -UseBasicParsing -Uri $from -OutFile $to } }
@@ -53,6 +60,13 @@ function Find-AddOns {
 	}
 	return @($found | Sort-Object -Unique)
 }
+function Show-Note($text) { # a message in the corner of the screen
+	Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing
+	$n = New-Object System.Windows.Forms.NotifyIcon
+	$n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true
+	$n.ShowBalloonTip(10000, "Light addons are updated", $text, "Info")
+	Start-Sleep -Seconds 11; $n.Dispose()
+}
 function Update-All {
 	New-Item -ItemType Directory -Force -Path $data | Out-Null
 	if (-not $Folder -and (Test-Path -LiteralPath $conf)) { $Folder = ([IO.File]::ReadAllText($conf)).Trim() }
@@ -66,6 +80,7 @@ function Update-All {
 			Write-Host "There is more than one:"
 			for ($i = 0; $i -lt $all.Count; $i++) { Write-Host ("  {0}) {1}" -f ($i + 1), $all[$i]) }
 			$n = 0
+			if ($Quiet) { throw "there is more than one folder." }
 			if (-not [int]::TryParse((Read-Host "Which number?"), [ref]$n) -or $n -lt 1 -or $n -gt $all.Count) { throw "no folder was chosen." }
 			$Folder = $all[$n - 1]
 		}
@@ -83,7 +98,7 @@ function Update-All {
 	if ($NoAnshe) { $want = "no" }
 	elseif ($Anshe -or (Test-Path -LiteralPath $extra)) { $want = "yes" }
 	elseif ((Test-Path -LiteralPath $no) -or (Test-Path -LiteralPath (Join-Path (Join-Path $data "before") "AnsheUI"))) { $want = "later" }
-	elseif (-not [Console]::IsInputRedirected) {
+	elseif (-not $Quiet -and -not [Console]::IsInputRedirected) {
 		Write-Host ""
 		Write-Host "An'she UI is an extra: a new look with threat colours on the plates of enemies, and signs when you are stunned or hidden."
 		$a = Read-Host "Do you want it? (y/n)"
@@ -92,6 +107,15 @@ function Update-All {
 	if ($want -eq "yes") { $addons = @($addons) + "AnsheUI" }
 
 	# everything is checked before anything is replaced
+	[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+	# By itself it first asks for the number of the newest change, and downloads only when that is new.
+	$rev = ""
+	if ($env:LIGHT_REV) { $rev = $env:LIGHT_REV } else { try { $rev = [string](Invoke-RestMethod -UseBasicParsing -TimeoutSec 20 -Uri "https://api.github.com/repos/Keruberne/light-addons/commits/$branch").sha } catch { } }
+	if ($Quiet) {
+		$seen = ""
+		if (Test-Path -LiteralPath $revFile) { $seen = ([IO.File]::ReadAllText($revFile)).Trim() }
+		if (-not $rev -or $rev -eq $seen) { Write-Host "Nothing new."; return }
+	}
 	Write-Host "Getting the newest version..."
 	New-Item -ItemType Directory -Path $tmp | Out-Null
 	$zip = Join-Path $tmp "new.zip"
@@ -190,6 +214,23 @@ function Update-All {
 		$link.Save()
 		Write-Host "The icon `"Update Light addons`" is on the desktop."
 	} catch { Write-Host "The addons are in place, but the icon could not be made." } }
+	if ($rev) { [IO.File]::WriteAllText($revFile, $rev) }
+	# by itself: a planned task of this user, nothing for the whole computer
+	$task = "Light addons"
+	if ($Auto) { try {
+		$act = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe") -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$self`" -Quiet"
+		$me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+		$when = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Hours 4) -RepetitionDuration (New-TimeSpan -Days 3650)
+		$set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+		Register-ScheduledTask -TaskName $task -Action $act -Trigger $when -Settings $set -User $me -Force | Out-Null
+		Write-Host "It updates by itself from now on."
+	} catch { Write-Host "Updating by itself could not be turned on. The icon still works." } }
+	elseif ($NoAuto) { try { Unregister-ScheduledTask -TaskName $task -Confirm:$false } catch { }; Write-Host "It no longer updates by itself." }
+	if ($Quiet -and $changed -gt 0) {
+		$t = "Is the game running? Click the sun button by the minimap, then Reload."
+		if ($restart) { $t = "Is the game running? Close it and start it again." }
+		try { Show-Note $t } catch { }
+	}
 	Write-Host ""
 	if ($changed -eq 0) { Write-Host "You already have the newest of everything." }
 	elseif ($restart) { Write-Host "Done. If the game is running, close it and start it again: there are new files." }

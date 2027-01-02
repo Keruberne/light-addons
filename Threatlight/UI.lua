@@ -2,10 +2,10 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.1.19"
+ns.VERSION = "0.2.0"
 function Threatlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\Threatlight\\"
-local DEFAULTS = { on = false, plates = true, tank = "form", words = true, percent = true, aim = true, health = true, marks = true, quest = true, far = true, faces = false, faceTarget = false, mini = true, frame = true }
+local DEFAULTS = { on = false, meter = true, meterLock = false, meterSay = true, meterSound = false, plates = true, tank = "form", words = true, percent = true, aim = true, health = true, marks = true, quest = true, far = true, faces = false, faceTarget = false, mini = true, frame = true }
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 function ns.call(fn, ...) -- what the game answers, hidden or not; nil when it refuses
 	if not fn then return end
@@ -14,7 +14,10 @@ function ns.call(fn, ...) -- what the game answers, hidden or not; nil when it r
 end
 local readable, call = ns.readable, ns.call
 function ns.Resting() return not ns.db.on end
-function ns.Refresh() if ns.db and ns.Plates then ns.Plates() end end
+function ns.Refresh()
+	if ns.db and ns.Plates then ns.Plates() end
+	if ns.db and ns.Meter then ns.Meter() end
+end
 -- Two addons on the same plates fight over them.
 local OTHERS = { "BlizzThreatPlates-Forever", "BlizzThreatPlates", "ForeverThreatPlates", "ForeverThreatPlate", "LightThreatPlates", "TidyPlates_ThreatPlates", "Plater", "Platynator" }
 local function rival()
@@ -34,11 +37,13 @@ end
 ns.Switch = switch
 
 local LIST = { { "on", "Threatlight on, for this character" }, { "plates", "Colour of the threat on the plates" }, { "words", "Words below the bar" }, { "percent", "My threat in percent" }, { "aim", "Whom the enemy looks at, in a group" }, { "health", "Health on the plates" },
-	{ "marks", "Mark elite and rare" }, { "quest", "Mark enemies for my quests" }, { "far", "Plates from farther away" }, { "faces", "Faces beside the plates" }, { "faceTarget", "Face only on my target" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
+	{ "marks", "Mark elite and rare" }, { "quest", "Mark enemies for my quests" }, { "far", "Plates from farther away" }, { "faces", "Faces beside the plates" }, { "faceTarget", "Face only on my target" }, { "meter", "Threat meter: a bar for everybody in the group" }, { "meterLock", "Lock the meter in place" }, { "meterSay", "Tell me when I get too much threat" }, { "meterSound", "With a sound" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local NEXT, SAYS = { form = "always", always = "never", never = "form" }, { form = "I am the tank: by my form", always = "I am the tank: always", never = "I am the tank: never" }
 local function make()
 	options = CreateFrame("Frame", "ThreatlightOptions", UIParent)
 	options:SetSize(340, 50 + #LIST * 26 + 62)
+	options:SetScript("OnShow", function() if ns.DrawMeter then ns.DrawMeter() end end)
+	options:SetScript("OnHide", function() if ns.DrawMeter then ns.DrawMeter() end end)
 	options:SetPoint("CENTER", -300, 60)
 	options:SetFrameStrata("DIALOG")
 	options:SetClampedToScreen(true)
@@ -116,6 +121,10 @@ ns.HELP = { title = "Threatlight help",
 	{ bar = { 0.96, 0.62, 0.16 }, word = "slipping away", "You are losing it: hit this one now" },
 	{ bar = { 1, 0.2, 0.16 }, word = "lost", "It attacks somebody else: taunt" },
 	{ bar = { 0.3, 0.6, 0.95 }, word = "other tank", "Another tank has it" },
+	{ head = "The meter" },
+	{ mark = "|cffffffff84%|r", "How close each one is to pulling the enemy. At 100% it turns round" },
+	{ mark = "|cfff58020Orange bar|r", "Close to the tank: hit less for a moment" },
+	{ mark = "|cffffffffWhite line|r", "That is you. Drag the meter to where you want it, then lock it in the options" },
 	{ head = "Signs" },
 	{ bar = { 1, 0.8, 0.3 }, word = "ELITE", "A gold edge: elite, much stronger than others of its level" },
 	{ bar = { 0.82, 0.88, 0.96 }, word = "RARE", "A silver edge: a rare one" },

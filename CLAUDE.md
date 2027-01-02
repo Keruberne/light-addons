@@ -3,11 +3,12 @@
 Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, Lootlight, Professionlight, Talentlight, Encounterlight, Combolight, An'she UI (folder AnsheUI), Friendlight, Threatlight. This repository is public: no names of people, characters or places from the owner's life in code, tests, comments or commits.
 
 ## Start
+0. New work is on the branch `test`, released work on `main`: `git checkout test` before anything else.
 0. The to-do list and what was agreed are in the owner's project, doc `claude/start-here.md`. Read only that one; `claude/handover.md` is the long history, to be searched.
 1. `bash dev/setup.sh` lays out `/home/claude/build`, where the work is done. Polestar goes to `/home/claude/src/polestar` (setup says how).
 2. Edit there. Never edit data files by hand when a script builds them.
 3. Raise the version in the `.toc`, in the code (`ns.VERSION`: Options.lua in Pathlight and Lootlight, UI.lua in the others) and in README.txt (all but Pathlight).
-4. `bash publish.sh "what changed"` runs every test and pushes to `main`. The updaters (`update.sh` for Linux, `update.ps1` for Windows PowerShell 5.1 and newer) take `main` as it is, so only finished work goes there. An'she UI is optional in them: asked once, `--anshe` / `--no-anshe`, and kept up to date where the folder is.
+4. `bash publish.sh "what changed"` runs every test and pushes to `test`, which only the owner's own updater takes (`--admin` / `-Admin`). `bash release.sh yes` moves `main` up to `test`, and then everybody gets it: only when the owner has said so in his own words, never because tests are good. `bash release.sh` alone shows what would go out. The updaters (`update.sh` for Linux, `update.ps1` for Windows PowerShell 5.1 and newer) can run by themselves (`--auto` / `-Auto`). An'she UI is optional in them: asked once, `--anshe` / `--no-anshe`, and kept up to date where the folder is.
 5. Tell the owner whether `/reload` is enough. A new file or a changed `.toc` list needs a restart of the game.
 
 ## The game client

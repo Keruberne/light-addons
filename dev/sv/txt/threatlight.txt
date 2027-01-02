@@ -40,3 +40,15 @@ A silver edge: a rare one	Silverkant: en sällsynt
 One of your quests needs it	Ett av dina uppdrag behöver den
 No plates over the enemies?	Inga skyltar över fienderna?
 Press V: the game turns them on and off	Tryck V: spelet slår på och av dem
+Threat meter: a bar for everybody in the group	Hotmätare: en mätare för alla i gruppen
+Lock the meter in place	Lås mätaren på plats
+Tell me when I get too much threat	Säg till när jag får för mycket hot
+Careful: too much threat. Hit less for a moment	Försiktig: för mycket hot. Slå mindre en stund
+The meter	Mätaren
+How close each one is to pulling the enemy. At 100% it turns round	Hur nära var och en är att dra till sig fienden. Vid 100% vänder den sig
+Orange bar	Orange mätare
+Close to the tank: hit less for a moment	Nära tanken: slå mindre en stund
+White line	Vitt streck
+That is you. Drag the meter to where you want it, then lock it in the options	Det är du. Dra mätaren dit du vill ha den, och lås den sedan i valen
+Threat	Hot
+You	Du

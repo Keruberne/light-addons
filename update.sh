@@ -5,11 +5,12 @@
 #   bash update.sh --anshe    also get An'she UI, the new look; --no-anshe: take it away again. Without either it asks once
 #   bash update.sh --voice    also get the voice that reads Pathlight's tips aloud (English); from then on it is kept up to date
 #   bash update.sh --data     also say each time whether there is newer game data than the addons are built from; --no-data: no longer
+#   bash update.sh --admin    the test version, before it is released to the others; --no-admin: back to the released one
+#   bash update.sh --auto     update by itself from now on, at login and every four hours, with a message when there was something; --no-auto: no longer
 #   bash update.sh --folder "/path/to/Interface/AddOns"   use this folder from now on
 # The folders it replaces are kept in ~/.local/share/light-addons/before. Settings in the game are never touched.
 set -euo pipefail
 REPO="Keruberne/light-addons"
-URL="${LIGHT_URL:-https://github.com/$REPO/archive/refs/heads/main.tar.gz}"
 VOICE="${LIGHT_VOICE:-https://github.com/$REPO/archive/refs/heads/voice.tar.gz}"
 API="${LIGHT_API:-https://api.github.com/repos/Polestar-Guides/polestar/commits}"
 VOICETOC="${LIGHT_VOICETOC:-https://raw.githubusercontent.com/$REPO/voice/Pathlight_Voice/Pathlight_Voice.toc}"
@@ -18,6 +19,9 @@ CONF="${XDG_CONFIG_HOME:-$HOME/.config}/light-addons/folder"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/light-addons"
 SELF="$DATA/update.sh"
 install=no
+admin=""
+auto=""
+quiet=no
 voice=no
 anshe=""
 data=""
@@ -30,12 +34,24 @@ while [ $# -gt 0 ]; do
 		--no-anshe) anshe=no ;;
 		--data) data=yes ;;
 		--no-data) data=no ;;
+		--admin) admin=yes ;;
+		--no-admin) admin=no ;;
+		--auto) auto=yes ;;
+		--no-auto) auto=no ;;
+		--quiet) quiet=yes ;; # what the timer uses
 		--folder) folder="${2:-}"; shift ;;
 		*) echo "I don't know \"$1\"."; exit 2 ;;
 	esac
 	shift
 done
 fail() { echo; echo "Not updated: $1"; exit 1; }
+# ---- two versions: "main" is released, "test" is tried by the admin first
+ADMIN="$(dirname "$CONF")/admin"
+mkdir -p "$(dirname "$CONF")" "$DATA"
+if [ "$admin" = yes ]; then : > "$ADMIN"; elif [ "$admin" = no ]; then rm -f "$ADMIN"; fi
+BRANCH=main
+if [ -f "$ADMIN" ]; then BRANCH=test; echo "Admin: this is the test version."; fi
+URL="${LIGHT_URL:-https://github.com/$REPO/archive/refs/heads/$BRANCH.tar.gz}"
 for c in curl tar find; do command -v "$c" >/dev/null || fail "the program $c is missing."; done
 
 # ---- where the addons live
@@ -80,6 +96,11 @@ if [ "$anshe" = yes ]; then ADDONS+=(AnsheUI); fi
 # ---- the newest version: everything is checked before anything is replaced
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+# By itself it first asks for the number of the newest change, which is a few letters, and downloads only when that is new.
+SEENREV="$DATA/rev"
+rev="$(curl -fsSL --max-time 20 -H 'Accept: application/vnd.github.sha' "${LIGHT_REV:-https://api.github.com/repos/$REPO/commits/$BRANCH}" 2>/dev/null || true)"
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]] || rev=""
+if [ "$quiet" = yes ] && { [ -z "$rev" ] || [ "$rev" = "$(cat "$SEENREV" 2>/dev/null || true)" ]; }; then echo "Nothing new."; exit 0; fi
 echo "Getting the newest version..."
 curl -fsSL --retry 2 --max-time 120 -o "$tmp/new.tar.gz" "$URL" || fail "GitHub can't be reached. Is the internet on?"
 mkdir "$tmp/new"
@@ -213,6 +234,27 @@ Categories=Game;
 EOF
 	if [ -d "$desk" ] && [ "$desk" != "$HOME" ]; then cp "$apps/light-addons.desktop" "$desk/"; chmod +x "$desk/light-addons.desktop"; fi
 	echo "The icon \"Update Light addons\" is ready."
+fi
+
+if [ -n "$rev" ]; then printf '%s\n' "$rev" > "$SEENREV"; fi
+# ---- by itself: a timer of the desktop's own user, nothing for the whole computer
+units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+if [ "$auto" = yes ]; then
+	if command -v systemctl >/dev/null; then
+		mkdir -p "$units"
+		printf '[Unit]\nDescription=Update Light addons\n\n[Service]\nType=oneshot\nExecStart=/usr/bin/env bash "%s" --quiet\n' "$SELF" > "$units/light-addons.service"
+		printf '[Unit]\nDescription=Update Light addons now and then\n\n[Timer]\nOnStartupSec=2min\nOnUnitActiveSec=4h\n\n[Install]\nWantedBy=timers.target\n' > "$units/light-addons.timer"
+		if systemctl --user daemon-reload && systemctl --user enable --now light-addons.timer >/dev/null 2>&1; then echo "It updates by itself from now on."
+		else echo "Updating by itself could not be turned on. The icon still works."; fi
+	else echo "Updating by itself needs systemd, which isn't here. The icon still works."; fi
+elif [ "$auto" = no ]; then
+	systemctl --user disable --now light-addons.timer >/dev/null 2>&1 || true
+	rm -f "$units/light-addons.service" "$units/light-addons.timer"
+	echo "It no longer updates by itself."
+fi
+if [ "$quiet" = yes ] && [ $changed -gt 0 ] && command -v notify-send >/dev/null; then
+	if [ $restart = yes ]; then say="Is the game running? Close it and start it again."; else say="Is the game running? Click the sun button by the minimap, then Reload."; fi
+	notify-send -a "Light addons" -i "$icon" "Light addons are updated" "$say" || true
 fi
 
 echo

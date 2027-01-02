@@ -404,6 +404,7 @@ local function far()
 		ns.db.farTried, ns.db.farOld = nil, nil
 	end
 end
+function ns.Tanking() role(); return tank end
 function ns.Distance() local d = distance(); return d and math.floor(d * 0.9144 + 0.5) end -- in metres
 local on
 function ns.StartPlates() role() end

@@ -13,7 +13,7 @@ They speak English or Swedish: press the button by the minimap, then **Language*
 | **Encounterlight** | Dungeon tips for each boss, and a warning when enemies cast |
 | **Combolight** | Combo points as five lights below your character, for rogues and druids in cat form; warns a druid when mana is too low to change form |
 | **Friendlight** | Shows who is a friend, a guild member or somebody you have played with before: over their head and in the tooltip |
-| **Threatlight** | Colours on the name plates of enemies: who has the threat, which ones your quests want, elite and rare. Off until you turn it on |
+| **Threatlight** | A threat meter for groups, and colours on the name plates of enemies: who has the threat, which ones your quests want, elite and rare. Off until you turn it on |
 | **An'she UI** (optional) | Bars for you and your target, threat colours, faces and marks on the plates of enemies, and clear signs when you are stunned or hidden |
 
 ## Install and update on Linux
@@ -39,6 +39,12 @@ Right-click the Start button, choose **Terminal** or **Windows PowerShell** (not
 It does the same as on Linux and puts the icon **Update Light addons** on the desktop. The version you had is kept in `%LOCALAPPDATA%\LightAddons\before`.
 
 If it can't find the folder, add it at the end of the line: `-Folder "C:\...\Interface\AddOns"`
+
+## Updating by itself
+
+Add `--auto` at the end of the Linux line, or `-Auto` at the end of the Windows line, once. Every four hours it looks whether there is something new, which takes a moment, and shows a message when it has updated. `--no-auto` or `-NoAuto` turns it off. The icon goes on working.
+
+`--admin` or `-Admin` gets the test version, before it is released. It can have faults. `--no-admin` or `-NoAdmin` goes back.
 
 ## An'she UI is a choice
 
