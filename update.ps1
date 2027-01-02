@@ -196,7 +196,7 @@ function Update-All {
 	$self = Join-Path $data "update.ps1"
 	# A new updater may know of an addon that this one does not: then the next run by itself must not think that nothing is new
 	$newer = Join-Path $src "update.ps1"
-	if ((Test-Path -LiteralPath $newer) -and (Test-Path -LiteralPath $self) -and ([IO.File]::ReadAllText($newer) -ne [IO.File]::ReadAllText($self))) { $rev = ""; if (Test-Path -LiteralPath $revFile) { Remove-Item -LiteralPath $revFile -Force } }
+	if ((Test-Path -LiteralPath $newer) -and (-not (Test-Path -LiteralPath $self) -or ([IO.File]::ReadAllText($newer) -ne [IO.File]::ReadAllText($self)))) { $rev = ""; if (Test-Path -LiteralPath $revFile) { Remove-Item -LiteralPath $revFile -Force } }
 	if (Test-Path -LiteralPath (Join-Path $src "update.ps1")) { Copy-Item -LiteralPath (Join-Path $src "update.ps1") -Destination $self -Force }
 	$icon = "shell32.dll,238"
 	try {
