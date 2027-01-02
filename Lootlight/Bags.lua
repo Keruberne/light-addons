@@ -1792,7 +1792,7 @@ local function room()
 	print("|cffffd100Lootlight:|r " .. text)
 	if free == 0 then
 		if RaidNotice_AddMessage and RaidWarningFrame then RaidNotice_AddMessage(RaidWarningFrame, ns.T("Your bags are full"), ChatTypeInfo and ChatTypeInfo.RAID_WARNING or { r = 1, g = 0.3, b = 0.1 }) end
-		if ns.db.sound and PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959) end
+		if ns.db.sound then ns.Ring("sound", 1) end
 	end
 end
 -- A small window that makes room: the pile worth least of what can go. In a dungeon at two free slots, for a boss may drop

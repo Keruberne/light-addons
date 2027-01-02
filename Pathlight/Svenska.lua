@@ -579,6 +579,7 @@ Click: target it, and put a star over it	Klicka: välj den, och sätt en stjärn
 a rare one is close by: %s.	en sällsynt fiende är nära: %s.
 Careful, it is strong.	Var försiktig, den är stark.
 %s walks up and down here. The arrow leads to the nearest part of the way: follow it from there.	%s går fram och tillbaka här. Pilen leder till närmaste delen av vägen: följ den därifrån.
+Drag: move it	Dra: flytta det
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.
@@ -1105,4 +1106,12 @@ stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
 With a sound	Med ljud
 Help	Hjälp
+Warning	Varning
+Ping	Ping
+Ready check	Redo-koll
+Whisper	Viskning
+Alarm	Alarm
+Chime	Klocka
+Page	Blad
+Test	Testa
 ]==]

@@ -2,30 +2,29 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.42.2"
-local W, ROW = 340, 24
-local panel, y
+ns.VERSION = "0.42.3"
+local W, ROW = 500, 24
+local panel, host, y -- host: the page that is being filled
 local refresh = {}
 
 local function label(font, x, str)
-	local t = panel:CreateFontString(nil, "OVERLAY", font)
-	t:SetPoint("LEFT", panel, "TOPLEFT", x, y - ROW / 2)
+	local t = host:CreateFontString(nil, "OVERLAY", font)
+	t:SetPoint("LEFT", host, "TOPLEFT", x, y - ROW / 2)
 	t:SetText(str)
 	return t
 end
 local function button(str, width, x, fn)
-	local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+	local b = CreateFrame("Button", nil, host, "UIPanelButtonTemplate")
 	b:SetSize(width, 20)
-	b:SetPoint("LEFT", panel, "TOPLEFT", x, y - ROW / 2)
+	b:SetPoint("LEFT", host, "TOPLEFT", x, y - ROW / 2)
 	b:SetText(str)
 	b:SetScript("OnClick", fn)
 	return b
 end
-local col = 0 -- how far right the column begins
 local function check(key, str, after)
-	local b = CreateFrame("Button", nil, panel)
+	local b = CreateFrame("Button", nil, host)
 	b:SetSize(W - 32, ROW)
-	b:SetPoint("TOPLEFT", 16 + col, y)
+	b:SetPoint("TOPLEFT", 16, y)
 	local box = b:CreateTexture(nil, "BORDER")
 	box:SetSize(24, 24); box:SetPoint("LEFT", -3, 0)
 	box:SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
@@ -50,7 +49,10 @@ local function build()
 	panel:SetFrameStrata("DIALOG")
 	panel:EnableMouse(true)
 	ns.GameFrame(panel, "Lootlight options", function() panel:Hide() end)
-	y = -34
+	panel:SetSize(W, 400)
+	local pages, deep = ns.Tabs(panel, { "Rolls", "Tooltips", "Bags", "Vendor, mail", "More" }, W, -32), 0
+	local function page(i) host, y = pages[i], -68 end
+	page(1)
 	label("GameFontHighlightSmall", 18, "Judge loot for")
 	local pick
 	local function name()
@@ -117,15 +119,33 @@ local function build()
 	check("history", "Remember who rolled what")
 	check("quest", "Help me choose quest rewards")
 	check("loot", "Show upgrades I find in a loot window")
+	check("chat", "Say it in the chat too")
+	ns.Bell(host, "sound", 1, -16, y - ROW / 2)
+	check("sound", "Sound when it is an upgrade")
+	deep = math.min(deep, y)
+	page(2)
 	check("tip", "Line in item tooltips")
 	check("keep", "Also for other things: keep it or not, and why")
 	check("source", "Who drops it, where and how often")
 	check("notes", "Count what enemies drop, and show my own numbers")
 	check("makes", "What a material is used for")
 	check("recipes", "Tell me of recipes my professions can use")
-	local left, top = y, y + 8 * ROW
-	col, y = W, top -- the second column: bags, vendors, mail
+	check("levels", "Item level on worn gear, also when I inspect", function() ns.Marks() end)
+	check("marks", "Item level, and arrows for better or worse, in bags", function() ns.Marks() end)
+	check("boe", "And BoE on gear that isn't bound yet", function() ns.Marks() end)
+	deep = math.min(deep, y)
+	page(3)
 	check("beside", "The bag list beside the vendor, mail or bank", function() ns.PlaceBags() end)
+	check("room", "Warn when the bags fill up")
+	check("wear", "Put on clear upgrades that are bound to me")
+	check("bare", "And BoE gear where I wear nothing at all")
+	check("drop", "Bags full: show the cheapest thing to throw away")
+	check("scrap", "Delete button for leftovers of finished quests")
+	check("bless", "What to take for Blood Shards")
+	check("bank", "Show what to take out when I open my bank")
+	check("noted", "Say at login what my other characters now know")
+	deep = math.min(deep, y)
+	page(4)
 	check("under", "\"My bags\" button under the vendor", ns.VendorButton)
 	check("shop", "Show what can go when I open a vendor")
 	check("sell", "Sell my worse gear when I open a vendor")
@@ -133,41 +153,29 @@ local function build()
 	check("junk", "Sell grey junk when I open a vendor")
 	check("repair", "Repair my gear when a vendor can")
 	check("learn", "Learn from what I sell and buy back")
-	check("room", "Warn when the bags fill up")
-	check("wear", "Put on clear upgrades that are bound to me")
-	check("bare", "And BoE gear where I wear nothing at all")
-	check("drop", "Bags full: show the cheapest thing to throw away")
-	check("auction", "Show what to sell at the Auction House")
 	check("purse", "Count what I sell and pay for repairs", ns.Redraw)
+	check("auction", "Show what to sell at the Auction House")
 	check("market", "Auction House prices, if you have Auctionator")
-	check("scrap", "Delete button for leftovers of finished quests")
 	check("post", "Show what my other characters can use at a mailbox")
-	check("bless", "What to take for Blood Shards")
-	check("bank", "Show what to take out when I open my bank")
-	local right = y
-	col, y = 0, left
-	check("noted", "Say at login what my other characters now know")
-	check("chat", "Say it in the chat too")
-	check("sound", "Sound when it is an upgrade")
-	check("levels", "Item level on worn gear, also when I inspect", function() ns.Marks() end)
-	check("marks", "Item level, and arrows for better or worse, in bags", function() ns.Marks() end)
-	check("boe", "And BoE on gear that isn't bound yet", function() ns.Marks() end)
+	deep = math.min(deep, y)
+	page(5)
+	check("lock", "Lock the list in place", ns.Lock)
 	check("mini", "Menu button by the minimap", function() ns.ShareButton() end)
 	check("frame", "Frame like the game's own windows", function() ns.WearFrames() end)
-	check("lock", "Lock the list in place", ns.Lock)
-	y = math.min(y, right)
-	y = y - 10
-	button("Check my bags", 130, 16, function() panel:Hide(); ns.ShowBags() end)
-	button("Help", 110, 152, function() panel:Hide(); ns.ToggleHelp() end)
+	deep = math.min(deep, y)
+	host, y = panel, deep - 10
+	button("Check my bags", 146, 16, function() panel:Hide(); ns.ShowBags() end)
+	button("Who rolled what", 146, 176, function() panel:Hide(); ns.ToggleRolls() end)
+	button("Help", 146, 336, function() panel:Hide(); ns.ToggleHelp() end)
 	y = y - ROW - 4
-	button("Show an example", 130, 16, ns.Test)
-	button("Reset position", 110, 152, function() ns.Place(true) end)
-	button("Copy notes", 110, 268, function() LightNotes.Show() end)
-	button("Who rolled what", 130, 384, function() panel:Hide(); ns.ToggleRolls() end)
+	button("Show an example", 146, 16, ns.Test)
+	button("Reset position", 146, 176, function() ns.Place(true) end)
+	button("Copy notes", 146, 336, function() LightNotes.Show() end)
+	y = y - 16
 	local v = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	v:SetPoint("BOTTOMRIGHT", -12, 12)
 	v:SetText("v" .. ns.VERSION)
-	panel:SetSize(W * 2, -y + ROW + 12)
+	panel:SetSize(W, -y + ROW + 12)
 	if UISpecialFrames and not ns.Pad then table.insert(UISpecialFrames, "LootlightOptions") end
 end
 

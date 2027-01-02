@@ -2,12 +2,12 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.5.1"
+ns.VERSION = "0.5.2"
 function Combolight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 local class = select(2, UnitClass("player"))
 if class ~= "ROGUE" and class ~= "DRUID" then return end -- nothing to count: no frame, no event
 
-local DEFAULTS = { bleeds = true, bleedBars = true, bleedSound = false, stay = true, energy = false, number = false, always = false, forms = true, mini = true, frame = true, lock = true, scale = 1 }
+local DEFAULTS = { bleeds = true, bleedBars = true, bleedSound = false, stay = true, energy = false, energyTop = true, number = false, always = false, forms = true, mini = true, frame = true, lock = true, scale = 1 }
 local PATH = "Interface\\AddOns\\Combolight\\"
 local SIZE, GAP, MAX, ENERGY, CAT = 30, 4, 5, 3, 1
 local function readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
@@ -188,8 +188,10 @@ function ns.Refresh(lights) -- lights: only them, as when the target changes
 	if lights ~= true then forms() end
 	bar:SetShown(placing() or not ns.db.lock or fits() and (ns.db.always or enemy()) or false)
 	power:ClearAllPoints()
-	power:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -3 - below())
-	power:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -2, -3 - below())
+	local under = ns.db.energyTop and 0 or below() -- right below the lights, or below the bleeds
+	power:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, -3 - under)
+	power:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -2, -3 - under)
+	if ns.PlaceBleeds then ns.PlaceBleeds(ns.db.energy and ns.db.energyTop and 9 or 0) end
 	power:SetShown(ns.db.energy)
 	count:SetShown(ns.db.number)
 	fill()
@@ -252,8 +254,6 @@ if class == "DRUID" then
 	-- The bars: only while the bleed is on the enemy.
 	for i, s in ipairs({ RAKE, RIP }) do
 		local b = CreateFrame("StatusBar", "Combolight" .. s.key .. "Bar", bar)
-		b:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, 9 - i * 14)
-		b:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -2, 9 - i * 14)
 		b:SetHeight(12)
 		b:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
 		local back = b:CreateTexture(nil, "BACKGROUND")
@@ -268,6 +268,14 @@ if class == "DRUID" then
 		pulse(b)
 		s.bar = b
 	end
+	function ns.PlaceBleeds(lower)
+		for i, s in ipairs({ RAKE, RIP }) do
+			s.bar:ClearAllPoints()
+			s.bar:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 2, 9 - i * 14 - lower)
+			s.bar:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", -2, 9 - i * 14 - lower)
+		end
+	end
+	ns.PlaceBleeds(0)
 	-- The boxes above the lights: what to press now, with a word above.
 	local function box(name, parent, picture, points)
 		local f = CreateFrame("Frame", name, parent)
@@ -360,7 +368,7 @@ if class == "DRUID" then
 		if f.word then f.word:SetText(word)
 		elseif f.said ~= word then f.said = word; f.says:SetStatusBarTexture(PATH .. "word-" .. word) end
 	end
-	local function ping() if ns.db.bleedSound and PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.MAP_PING or 3175, "Master") end end
+	local function ping() if ns.db.bleedSound then ns.Ring("bleedSound", 2) end end
 	function wounds()
 		local test = placing()
 		local cat = readable(call(UnitAffectingCombat, "player")) == true and fits() and enemy()
@@ -380,7 +388,7 @@ if class == "DRUID" then
 				s.bar:SetValue(left)
 				if soon then s.bar:SetStatusBarColor(1, 0.2, 0.16) else s.bar:SetStatusBarColor(s.color[1], s.color[2], s.color[3]) end
 				s.bar.name:SetText(nameOf(s) or s.key)
-				s.bar.left:SetText(("%d"):format(math.ceil(left)))
+				s.bar.left:SetText(("%d"):format(math.floor(left)))
 				beat(s.bar, soon)
 			else beat(s.bar, false) end
 			local now = ns.db.bleeds and (test or can and left <= WARN) or false
@@ -501,9 +509,9 @@ if class == "DRUID" then
 	}) do table.insert(ns.HELP, e) end
 end
 ---------------------------------------------------------------- the options
-local LIST = { { "lock", "Lock it in place" }, { "energy", "Energy bar below" }, { "number", "Show the number too" }, { "always", "Show without an enemy too" }, { "forms", "Warn when mana is too low to change form" }, { "mini", "Menu button by the minimap" },
-	{ "stay", "Keep me in form in a fight without mana to change back" }, { "bleedBars", "Bars for Rake and Rip while they bleed" }, { "bleeds", "Remind me of Rake, and of Rip at five points" }, { "bleedSound", "With a sound" }, { "frame", "Frame like the game's own windows" } }
-if class ~= "DRUID" then for i = #LIST, 1, -1 do if LIST[i][1] == "forms" or LIST[i][1] == "stay" or LIST[i][1]:find("^bleed") then table.remove(LIST, i) end end end
+local LIST = { { "lock", "Lock it in place" }, { "energy", "Energy bar" }, { "energyTop", "Energy above the bleeds" }, { "number", "Show the number too" }, { "always", "Show without an enemy too" }, { "forms", "Warn when mana is too low to change form" }, { "mini", "Menu button by the minimap" },
+	{ "stay", "Keep me in form when mana is out" }, { "bleedBars", "Bars for Rake and Rip while they bleed" }, { "bleeds", "Remind me of Rake, and of Rip at five points" }, { "bleedSound", "With a sound" }, { "frame", "Frame like the game's own windows" } }
+if class ~= "DRUID" then for i = #LIST, 1, -1 do if LIST[i][1] == "forms" or LIST[i][1] == "stay" or LIST[i][1] == "energyTop" or LIST[i][1]:find("^bleed") then table.remove(LIST, i) end end end
 local function make()
 	options = CreateFrame("Frame", "CombolightOptions", UIParent)
 	options:SetSize(350, 84 + #LIST * 26 + 34)
@@ -535,6 +543,7 @@ local function make()
 		local s = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 		s:SetPoint("LEFT", c, "RIGHT", 4, 0)
 		s:SetText(o[2])
+		if o[1] == "bleedSound" then ns.Bell(options, "bleedSound", 2, -14, -58 - i * 26) end
 	end
 	local size = options:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	size:SetPoint("BOTTOMLEFT", 78, 18)

@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.1.1"
 function Baglight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 local DEFAULTS = { on = false, groups = false, signs = true, glow = true, edge = true, junk = true, columns = 10, scale = 1, lock = false, mini = true, frame = true }
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end

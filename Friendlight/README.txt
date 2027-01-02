@@ -1,4 +1,4 @@
-Friendlight 0.5.1 (World of Warcraft: Forever, English game client)
+Friendlight 0.5.2 (World of Warcraft: Forever, English game client)
 Right click a player to note a bad experience, with a reason. The sign and the tooltip warn you when you meet again. Only you can see it, on this computer.
 
 Shows who you know when you run around the world: a heart for a friend, a green banner for your guild, two blue people for somebody you have been in a group with.

@@ -1,7 +1,7 @@
 -- One button by the minimap for Pathlight, Professionlight, Lootlight, Talentlight and Encounterlight together.
 -- Each of them carries this file; the first one loaded makes the button, the others add their line to its menu.
 local addon, ns = ...
-local VERSION = 16
+local VERSION = 17
 local M = LightMenu
 if type(M) ~= "table" or (M.version or 0) < VERSION then
 	M = type(M) == "table" and M or { list = {} }
@@ -587,6 +587,81 @@ local function wear(p)
 	if p.skin then p.skin:SetShown(on) end
 	p.plain:SetAlpha(on and p.skin and 0 or 1)
 end
+-- A line of the options that is too long for its window, as some are in Swedish, is written a little smaller instead of over the edge.
+local function fit(f)
+	local edge = f:GetRight()
+	if type(edge) ~= "number" then return end
+	local function look(o, depth)
+		for _, c in ipairs({ o:GetChildren() }) do
+			for _, r in ipairs({ c:GetRegions() }) do
+				if r.SetTextScale and r.GetText and r:GetText() then
+					r:SetTextScale(1)
+					local a, b = r:GetLeft(), r:GetRight()
+					if type(a) == "number" and type(b) == "number" and b > edge - 10 and a < edge - 40 then r:SetTextScale(math.max(0.6, (edge - 10 - a) / (b - a))) end
+				end
+			end
+			if depth < 2 then look(c, depth + 1) end
+		end
+	end
+	look(f, 0)
+end
+-- Pages in a window with a row of buttons above them. -> the pages, and turn(i)
+function ns.Tabs(f, names, wide, y)
+	local pages, tabs, each = {}, {}, (wide - 26) / #names
+	local function turn(i)
+		for n = 1, #names do
+			pages[n]:SetShown(n == i)
+			tabs[n].line:SetShown(n == i)
+			tabs[n]:SetAlpha(n == i and 1 or 0.75)
+		end
+		pcall(fit, f)
+	end
+	for i, name in ipairs(names) do
+		pages[i] = CreateFrame("Frame", nil, f)
+		pages[i]:SetAllPoints()
+		local b = ns.CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+		b:SetSize(each - 6, 20)
+		b:SetPoint("TOPLEFT", 16 + (i - 1) * each, y)
+		b:SetText(name)
+		b:SetScript("OnClick", function() turn(i) end)
+		b.line = b:CreateTexture(nil, "OVERLAY") -- under the open one
+		b.line:SetPoint("TOPLEFT", b, "BOTTOMLEFT", 3, -1)
+		b.line:SetPoint("TOPRIGHT", b, "BOTTOMRIGHT", -3, -1)
+		b.line:SetHeight(2)
+		b.line:SetColorTexture(1, 0.82, 0)
+		tabs[i] = b
+	end
+	turn(1)
+	return pages, turn, tabs
+end
+-- Sounds: the game's own, chosen for each thing that makes one. ns.Ring(key, usual) plays it; ns.Bell puts "Test" and the choice beside its line.
+local BELLS = { { "Warning", "RAID_WARNING", 8959 }, { "Ping", "MAP_PING", 3175 }, { "Ready check", "READY_CHECK", 8960 }, { "Whisper", "TELL_MESSAGE", 3081 }, { "Alarm", "ALARM_CLOCK_WARNING_2", 12867 }, { "Chime", "UI_BNET_TOAST", 18019 }, { "Page", "IG_QUEST_LIST_OPEN", 875 } }
+local function bell(key, usual) return ns.db and type(ns.db.bells) == "table" and BELLS[ns.db.bells[key]] and ns.db.bells[key] or usual end
+function ns.Ring(key, usual)
+	local b = BELLS[bell(key, usual)] or BELLS[1]
+	if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT[b[2]] or b[3], "Master") end
+end
+function ns.Bell(parent, key, usual, x, y, short) -- short: no room for the choice; its right edge at x, its middle at y, from the top right of the parent
+	local function press(w, at, fn)
+		local b = ns.CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+		b:SetSize(w, 18)
+		b:SetPoint("RIGHT", parent, "TOPRIGHT", at, y)
+		b:SetFrameLevel((tonumber((parent:GetFrameLevel())) or 1) + 6)
+		b:SetScript("OnClick", fn)
+		return b
+	end
+	press(44, x, function() ns.Ring(key, usual) end):SetText("Test")
+	if short then return end
+	local pick
+	pick = press(84, x - 46, function()
+		if type(ns.db.bells) ~= "table" then ns.db.bells = {} end
+		ns.db.bells[key] = bell(key, usual) % #BELLS + 1
+		pick:SetText(BELLS[ns.db.bells[key]][1])
+		ns.Ring(key, usual)
+	end)
+	pick:SetText(BELLS[bell(key, usual)][1])
+	return pick
+end
 local sheet
 function ns.GameFrame(f, title, close, on) -- on: who says whether, when it is not this addon alone
 	if f.SetClampRectInsets then f:SetClampRectInsets(-7, 5, 6, -6) end -- the metal lies outside: it has to stay on the screen too
@@ -607,6 +682,13 @@ function ns.GameFrame(f, title, close, on) -- on: who says whether, when it is n
 	x:SetPoint("TOPRIGHT", f, "TOPRIGHT", 1, 0)
 	x:SetScript("OnClick", close)
 	local called = f.GetName and f:GetName()
+	if type(called) == "string" and called:find("Options$") then
+		if f.SetToplevel then f:SetToplevel(true) end -- not half under the window of somebody else
+		top:SetScript("OnShow", function()
+			pcall(fit, f)
+			if f.Raise and not (InCombatLockdown and InCombatLockdown()) then f:Raise() end
+		end)
+	end
 	if ns.HELP and f ~= sheet and type(called) == "string" and called:find("Options$") then -- "?" in the corner of the options
 		local q = CreateFrame("Button", nil, top, "UIPanelButtonTemplate")
 		q:SetFrameLevel(512)

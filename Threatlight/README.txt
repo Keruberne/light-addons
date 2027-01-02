@@ -1,4 +1,4 @@
-Threatlight 0.2.0 (World of Warcraft: Forever, English game client)
+Threatlight 0.2.1 (World of Warcraft: Forever, English game client)
 In a fight in a group a small meter shows how close everybody is to pulling the enemy. Drag it where you want it; it can be locked or turned off.
 
 Colours the game's own name plates of enemies by threat. It does nothing until you turn it on in the menu by the minimap, for each character.

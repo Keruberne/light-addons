@@ -3,7 +3,7 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.10.1"
+ns.VERSION = "0.10.2"
 local DEFAULTS = { talents = true, legacy = true, train = true, marks = true, banner = true, why = true, chat = true, mini = true, sound = false, frame = true, lock = false }
 local DONE, NEXT = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12|t ", "|TInterface\\ChatFrame\\ChatFrameExpandArrow:12:12|t "
 local function frame(name, w, h, strata, title, close)
@@ -209,7 +209,7 @@ local function remind()
 	note:SetHeight(math.max(spend and old and 106 or (spend or old) and 82 or 58, body:GetStringHeight() + 42))
 	note:Show()
 	speak(sum, T, L, lessons)
-	if ns.db.sound and (not shown or sum > shown) then PlaySound(SOUNDKIT and SOUNDKIT.IG_QUEST_LIST_OPEN or 875) end
+	if ns.db.sound and (not shown or sum > shown) then ns.Ring("sound", 7) end
 	shown = sum
 end
 function shut()
@@ -522,6 +522,7 @@ local function make()
 		local t = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		t:SetPoint("LEFT", 26, 0)
 		t:SetText(o[2])
+		if o[1] == "sound" then ns.Bell(b, "sound", 7, -2, -12) end
 		b:SetScript("OnClick", function()
 			ns.db[o[1]] = not ns.db[o[1]]
 			tick:SetShown(ns.db[o[1]])

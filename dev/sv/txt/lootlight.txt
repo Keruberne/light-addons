@@ -539,3 +539,6 @@ not its own kind of armor	inte sin egen sorts rustning
 "Ask" button at a roll: may I need it?	Knappen "Fråga" vid ett slag: får jag ta den?
 Remember who rolled what	Kom ihåg vem som slog vad
 Not gear	Inte utrustning
+Tooltips	Inforutor
+Bags	Väskor
+Vendor, mail	Handel, post

@@ -5,9 +5,9 @@ local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 local AGAIN, STAY, LATE = 600, 60, 45 -- seconds: told again about the same one; the window stays; still told after a fight
+local MOST, HIGH = 5, 62 -- cards at once, the height of one
 local told = {}
-local now, due -- who the window shows; who waits for the end of a fight
-local win
+local cards, list, due = {}, {}, {} -- the windows; who they show, the first on top; who waits for the end of a fight
 local function ask(fn, ...)
 	if not fn then return end
 	local ok, a = pcall(fn, ...)
@@ -15,9 +15,10 @@ local function ask(fn, ...)
 end
 local function fighting() return InCombatLockdown and InCombatLockdown() end
 
-local function make()
-	win = CreateFrame("Frame", "PathlightRare", UIParent)
-	win:SetSize(230, 62)
+local redraw
+local function make(n) -- all hang below the first: that one is where they stand
+	local win = CreateFrame("Frame", n == 1 and "PathlightRare" or "PathlightRare" .. n, UIParent)
+	win:SetSize(230, HIGH)
 	win:SetFrameStrata("HIGH")
 	win:SetClampedToScreen(true)
 	win:SetMovable(true)
@@ -32,22 +33,23 @@ local function make()
 		if p[3] > 0 then t:SetWidth(p[3]) else t:SetHeight(p[4]) end
 		t:SetColorTexture(0.82, 0.88, 0.96, 0.9)
 	end
-	local b = CreateFrame("Button", "PathlightRareButton", win, "SecureActionButtonTemplate")
+	local b = CreateFrame("Button", "PathlightRareButton" .. (n == 1 and "" or n), win, "SecureActionButtonTemplate")
 	b:SetAllPoints()
 	b:RegisterForClicks("AnyUp", "AnyDown")
 	b:RegisterForDrag("LeftButton")
 	b:SetAttribute("type1", "macro")
-	b:SetScript("OnDragStart", function() if not ns.db.lock and not fighting() then win:StartMoving() end end)
+	b:SetScript("OnDragStart", function() if not fighting() then cards[1]:StartMoving() end end) -- also when the other windows are locked: it comes and goes, and may lie in the way
 	b:SetScript("OnDragStop", function()
 		if fighting() then return end
-		win:StopMovingOrSizing()
-		local p, _, rp, x, y = win:GetPoint(1)
+		cards[1]:StopMovingOrSizing()
+		local p, _, rp, x, y = cards[1]:GetPoint(1)
 		ns.db.rareAt = { p, rp, x, y }
 	end)
 	b:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-		ns.TipText(GameTooltip, now and now.name or "")
+		ns.TipText(GameTooltip, win.r and win.r.name or "")
 		ns.AddLine(GameTooltip, "Click: target it, and put a star over it", 1, 0.82, 0)
+		ns.AddLine(GameTooltip, "Drag: move it", 1, 0.82, 0)
 		GameTooltip:Show()
 	end)
 	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -69,13 +71,14 @@ local function make()
 	x:SetSize(20, 20)
 	x:SetPoint("TOPRIGHT", 0, 0)
 	x:SetFrameLevel((b:GetFrameLevel() or 1) + 2)
-	x:SetScript("OnClick", function() if not fighting() then now = nil; win:Hide() end end)
+	x:SetScript("OnClick", function() if not fighting() and win.r then ns.RareGone(win.r) end end)
 	win.way = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
 	win.way:SetSize(72, 18)
 	win.way:SetPoint("BOTTOMRIGHT", -6, 6)
 	win.way:SetFrameLevel((b:GetFrameLevel() or 1) + 2)
 	win.way:SetText("Show way")
-	win.way:SetScript("OnClick", function() if now and now.x then PathlightTo({ name = now.name, map = now.map, x = now.x, y = now.y }) end end)
+	win.way:SetScript("OnClick", function() local r = win.r; if r and r.x then PathlightTo({ name = r.name, map = r.map, x = r.x, y = r.y }) end end)
+	return win
 end
 local function portrait(t, r)
 	t:SetTexCoord(0, 1, 0, 1)
@@ -84,21 +87,48 @@ local function portrait(t, r)
 	if id and SetPortraitTextureFromCreatureDisplayID and pcall(SetPortraitTextureFromCreatureDisplayID, t, id) then return end
 	t:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
 end
-local function show(r)
-	if not win then make() end
-	now = r
+local function paint(win, r)
+	win.r = r
 	win.name:SetText(r.name)
 	win.what:SetText(r.level and ("level %d, %s"):format(r.level, r.elite and "rare elite" or "rare") or "rare")
 	portrait(win.face, r)
 	win.way:SetShown(r.x ~= nil)
 	local safe = not r.name:find("[%c/;%[%]]")
 	win.button:SetAttribute("macrotext1", safe and "/cleartarget\n/targetexact " .. r.name .. (ns.db.star and "\n/tm [exists,noharm][dead] 0; [exists] !1" or "") or "")
-	win:ClearAllPoints()
-	local p = ns.db.rareAt
-	if p then win:SetPoint(p[1], UIParent, p[2], p[3], p[4]) else win:SetPoint("TOP", UIParent, "TOP", 0, -190) end
-	win:Show()
-	C_Timer.After(STAY, function() if now == r and not fighting() then now = nil; win:Hide() end end)
 end
+function redraw()
+	if fighting() then return end -- the game lets nobody change such a button in a fight
+	for i = 1, math.max(#list, #cards) do
+		local r, c = list[i], cards[i]
+		if r and not c then
+			c = make(i)
+			cards[i] = c
+			if i == 1 then
+				local p = ns.db.rareAt
+				if p then c:SetPoint(p[1], UIParent, p[2], p[3], p[4]) else c:SetPoint("TOP", UIParent, "TOP", 0, -190) end
+			else c:SetPoint("TOP", cards[i - 1], "BOTTOM", 0, -4) end
+		end
+		if r then paint(c, r) else c.r = nil end
+		c:SetShown(r ~= nil)
+	end
+end
+function ns.RareGone(r)
+	for i = #list, 1, -1 do if list[i] == r then table.remove(list, i) end end
+	redraw()
+end
+function ns.ResetRare()
+	ns.db.rareAt = nil
+	if cards[1] and not fighting() then cards[1]:ClearAllPoints(); cards[1]:SetPoint("TOP", UIParent, "TOP", 0, -190) end
+end
+local function show(r)
+	local key = r.id or r.name
+	for i = #list, 1, -1 do if (list[i].id or list[i].name) == key then table.remove(list, i) end end
+	list[#list + 1] = r
+	if #list > MOST then table.remove(list, 1) end
+	redraw()
+	C_Timer.After(STAY, function() if not fighting() then ns.RareGone(r) end end)
+end
+local rang = -60
 local function meet(r)
 	local key, t = r.id or r.name, GetTime()
 	if told[key] and t - told[key] < AGAIN then return end
@@ -106,8 +136,8 @@ local function meet(r)
 	r.at = t
 	local hard = r.level and ns.level and r.level >= ns.level + (r.elite and 1 or 4)
 	ns.Say(("a rare one is close by: %s."):format(r.name .. (r.level and " (" .. r.level .. (r.elite and ", elite" or "") .. ")" or "")) .. (hard and " Careful, it is strong." or ""))
-	if ns.db.rareSound and PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959, "Master") end
-	if fighting() then due = r else show(r) end -- the game lets nobody change such a button in a fight
+	if ns.db.rareSound and t - rang > 3 then rang = t; ns.Ring("rareSound", 1) end -- once for a whole group of them
+	if fighting() then due[#due + 1] = r else show(r) end
 end
 local function unit(u)
 	if not (ns.db and ns.db.rare) then return end
@@ -140,10 +170,11 @@ f:SetScript("OnEvent", function(_, e, a, on)
 	elseif e == "PLAYER_TARGET_CHANGED" then unit("target")
 	elseif e == "VIGNETTE_MINIMAP_UPDATED" then if readable(on) then mark(a) end
 	else
-		local r = due
-		due = nil
-		if r and GetTime() - r.at < LATE then show(r)
-		elseif win and now and GetTime() - now.at > STAY then now = nil; win:Hide() end
+		for i = #list, 1, -1 do if GetTime() - list[i].at > STAY then table.remove(list, i) end end
+		local l = due
+		due = {}
+		for _, r in ipairs(l) do if GetTime() - r.at < LATE then show(r) end end
+		redraw()
 	end
 end)
 ns.RareSeen = unit -- for the tests

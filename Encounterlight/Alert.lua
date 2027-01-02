@@ -50,7 +50,7 @@ end
 local function sound()
 	if not ns.db.sound or GetTime() - heard < 2.5 then return end -- not a storm of them
 	heard = GetTime()
-	if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959, "Master") end
+	ns.Ring("sound", 1)
 end
 
 local function bosses() -- whether the game names bosses here

@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.14.2"
+ns.VERSION = "0.14.3"
 local DEFAULTS = { stats = true, ready = true, trash = true, way = true, target = true, mana = true, alert = true, kick = true, sound = true, alertMobs = true, record = true, mini = true, frame = true, lock = false, scale = 1 } 
 local W, PAD = 420, 14
 local TANKS = { DRUID = true, WARRIOR = true, PALADIN = true }
@@ -323,6 +323,7 @@ function ns.ToggleOptions()
 			local s = text(c, "GameFontHighlightSmall")
 			s:SetPoint("LEFT", c, "RIGHT", 4, 0)
 			s:SetText(o[2])
+			if o[1] == "sound" then ns.Bell(options, "sound", 1, -14, -17 - i * 24) end
 		end
 		local num = text(options, "GameFontHighlightSmall")
 		num:SetPoint("BOTTOMLEFT", 76, 18)

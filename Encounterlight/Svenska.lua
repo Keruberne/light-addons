@@ -299,4 +299,13 @@ stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
 Help	Hjälp
 Good to know	Bra att veta
+Warning	Varning
+Ping	Ping
+Ready check	Redo-koll
+Whisper	Viskning
+Alarm	Alarm
+Chime	Klocka
+Page	Blad
+Test	Testa
+More	Mer
 ]==]

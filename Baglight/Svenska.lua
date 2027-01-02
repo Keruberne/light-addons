@@ -121,4 +121,13 @@ Less than half of the usual FPS, or a hitch. At the end: what our addons took ju
 With a sound	Med ljud
 Help	Hjälp
 Good to know	Bra att veta
+Warning	Varning
+Ping	Ping
+Ready check	Redo-koll
+Whisper	Viskning
+Alarm	Alarm
+Chime	Klocka
+Page	Blad
+Test	Testa
+More	Mer
 ]==]

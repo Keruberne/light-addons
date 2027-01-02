@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.36.0"
+ns.VERSION = "0.36.1"
 local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
 local W = COL + GAP * 2
 local panel, host, x, y -- host: the page that is being filled
@@ -59,6 +59,8 @@ local function check(key, str, note, after)
 		y = y - 18
 	end
 end
+
+local function bell(key, usual, short) ns.Bell(host, key, usual, -GAP, y - ROW / 2, short) end -- on the line that comes next
 
 local function button(str, width, left, fn)
 	local b = CreateFrame("Button", nil, host, "UIPanelButtonTemplate")
@@ -213,9 +215,11 @@ local function build()
 	check("item", "Button for quest items to use")
 	check("findButton", "Button that targets the animals I hunt", "The nearest one that is alive.", ns.Refresh)
 	check("chance", "And one that may carry the start of a quest", "Only when I pass its places. No arrow.", ns.Refresh)
+	bell("findSound", 2)
 	check("findSound", "Ping when it finds one of few in a wide area", "Once for each animal.")
 	part("Rare enemies")
 	check("rare", "A small window when one is close by", "Click it to target the enemy.")
+	bell("rareSound", 1)
 	check("rareSound", "With a sound")
 	check("rarePins", "Where they can turn up, on the map", nil, ns.Refresh)
 	part("Who to talk to")
@@ -241,6 +245,7 @@ local function build()
 	button("Reset positions", 170, GAP, ns.ResetPlaces)
 	y = y - ROW
 	part("More")
+	bell("alert", 1, true)
 	check("alert", "Alerts: junk to sell, shop sold out, wrong zeppelin")
 	check("mini", "Menu button by the minimap", nil, function() ns.ShareButton() end)
 	check("frame", "Frame like the game's own windows", nil, function() ns.WearFrames() end)

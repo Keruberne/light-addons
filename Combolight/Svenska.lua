@@ -31,6 +31,9 @@ No mana	Ingen mana
 You can't change back. Other spells don't take you out of the form then. The form's own button still does	Du kan inte byta tillbaka. Då tar andra trollformler dig inte ur formen. Formens egen knapp gör det fortfarande
 Keep me in form in a fight without mana to change back	Håll mig kvar i formen i strid utan mana att byta tillbaka
 Bars for Rake and Rip while they bleed	Mätare för Rake och Rip medan de blöder
+Energy bar	Energistapel
+Energy above the bleeds	Energin ovanför blödningarna
+Keep me in form when mana is out	Håll mig kvar i formen när manan är slut
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -100,4 +103,13 @@ Less than half of the usual FPS, or a hitch. At the end: what our addons took ju
 With a sound	Med ljud
 Help	Hjälp
 Good to know	Bra att veta
+Warning	Varning
+Ping	Ping
+Ready check	Redo-koll
+Whisper	Viskning
+Alarm	Alarm
+Chime	Klocka
+Page	Blad
+Test	Testa
+More	Mer
 ]==]

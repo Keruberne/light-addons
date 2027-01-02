@@ -12,7 +12,7 @@ function ns.Alert(msg)
 	ns.Say(msg)
 	if not ns.db.alert then return end
 	if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, ns.T(msg), 1, 0.82, 0) end
-	if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959, "Master") end
+	ns.Ring("alert", 1)
 end
 
 local win = CreateFrame("Frame", "PathlightFrame", UIParent)
@@ -960,6 +960,7 @@ end
 function ns.ResetPlaces()
 	ns.ResetItem()
 	ns.db.winAt, ns.db.arrowAt = nil, nil
+	if ns.ResetRare then ns.ResetRare() end
 	win:ClearAllPoints(); win:SetPoint("RIGHT", UIParent, "RIGHT", -40, 60)
 	hold()
 	arrow:ClearAllPoints(); arrow:SetPoint("TOP", UIParent, "TOP", 0, -130)

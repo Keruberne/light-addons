@@ -160,7 +160,7 @@ local function draw()
 		if not e.greed then tell(e) end
 		if e.v.kind == "up" and not e.v.slight and not rang[e.key] and not example and not quest then
 			rang[e.key] = true
-			if ns.db.sound then PlaySound(SOUNDKIT and SOUNDKIT.RAID_WARNING or 8959) end
+			if ns.db.sound then ns.Ring("sound", 1) end
 		end
 	end
 	for i = n + 1, #rows do rows[i]:Hide() end

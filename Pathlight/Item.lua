@@ -249,7 +249,7 @@ find:HookScript("PostClick", function()
 	local new = found and (id and not heard[id] or not id and not before) -- no id given: when there was none before
 	before = found
 	if id then heard[id] = true end
-	if new and PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.MAP_PING or 3175, "Master") end
+	if new then ns.Ring("findSound", 2) end
 end)
 function ns.FindButton(list) -- called five times a second: nothing to do unless it changed
 	if not ns.db.findButton then list = nil end

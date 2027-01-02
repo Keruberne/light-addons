@@ -55,6 +55,14 @@ White line	Vitt streck
 That is you. Drag the meter to where you want it, then lock it in the options	Det är du. Dra mätaren dit du vill ha den, och lås den sedan i valen
 Threat	Hot
 You	Du
+Plates	Skyltar
+Meter	Mätare
+Open by itself in a fight with others	Öppna av sig själv i strid med andra
+Open or close it	Öppna eller stäng
+Fight an enemy to see the threat	Slåss mot en fiende för att se hotet
+Threat (an example)	Hot (ett exempel)
+Threat: %s	Hot: %s
+The button in our menu opens the meter at any time. Its cross closes it	Knappen i vår meny öppnar mätaren när du vill. Krysset stänger den
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -124,4 +132,13 @@ Less than half of the usual FPS, or a hitch. At the end: what our addons took ju
 With a sound	Med ljud
 Help	Hjälp
 Good to know	Bra att veta
+Warning	Varning
+Ping	Ping
+Ready check	Redo-koll
+Whisper	Viskning
+Alarm	Alarm
+Chime	Klocka
+Page	Blad
+Test	Testa
+More	Mer
 ]==]

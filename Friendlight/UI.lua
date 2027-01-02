@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.5.1"
+ns.VERSION = "0.5.2"
 function Friendlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 local readable = ns.readable
@@ -401,12 +401,16 @@ local function tooltip()
 end
 
 ---------------------------------------------------------------- the options
-local LIST = { { "friend", "Friends (a heart)" }, { "guild", "Guild members (a green banner)" }, { "met", "People I have been in a group with (two blue people)" }, { "bad", "People I had a bad experience with (a warning sign)" }, { "tip", "Say it in the tooltip, with where and when" }, { "kin", "Say in the tooltip who shares my last name" },
-	{ "plates", "Show the sign over their head" }, { "role", "Tank and healer of my group" }, { "marks", "In dungeons: a small button that marks them" }, { "word", "With a word above the sign" }, { "names", "Name plates for other players, as names only" }, { "city", "But not in the large cities" }, { "last", "Last names too" }, { "clan", "Guild names below" }, { "edge", "Black edge round the letters" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
+-- key, text, page
+local LIST = {
+	{ "friend", "Friends (a heart)", 1 }, { "guild", "Guild members (a green banner)", 1 }, { "met", "People I have been in a group with (two blue people)", 1 }, { "bad", "People I had a bad experience with (a warning sign)", 1 }, { "plates", "Show the sign over their head", 1 }, { "word", "With a word above the sign", 1 }, { "role", "Tank and healer of my group", 1 }, { "marks", "In dungeons: a small button that marks them", 1 },
+	{ "names", "Name plates for other players, as names only", 2 }, { "city", "But not in the large cities", 2 }, { "last", "Last names too", 2 }, { "clan", "Guild names below", 2 }, { "edge", "Black edge round the letters", 2 },
+	{ "tip", "Say it in the tooltip, with where and when", 3 }, { "kin", "Say in the tooltip who shares my last name", 3 }, { "mini", "Menu button by the minimap", 3 }, { "frame", "Frame like the game's own windows", 3 },
+}
 local options
 local function make()
 	options = CreateFrame("Frame", "FriendlightOptions", UIParent)
-	options:SetSize(400, 104 + #LIST * 26 + 94)
+	options:SetSize(400, 370)
 	options:SetPoint("CENTER", 0, 100)
 	options:SetFrameStrata("DIALOG")
 	options:SetClampedToScreen(true)
@@ -421,11 +425,15 @@ local function make()
 	t:SetPoint("TOPLEFT", 16, -34)
 	t:SetWidth(368)
 	t:SetJustifyH("LEFT")
-	t:SetText("The signs over their heads need name plates for other players. That is a setting of the game: the tick below turns it on and off.")
-	for i, o in ipairs(LIST) do
-		local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
+	t:SetText("The signs over their heads need name plates for other players. That is a setting of the game: the first tick under Names turns it on and off.")
+	local pages = ns.Tabs(options, { "Signs", "Names", "More" }, 400, -72)
+	local line = { 0, 0, 0 }
+	for _, o in ipairs(LIST) do
+		local p = o[3]
+		line[p] = line[p] + 1
+		local c = CreateFrame("CheckButton", nil, pages[p], "UICheckButtonTemplate")
 		c:SetSize(24, 24)
-		c:SetPoint("TOPLEFT", 12, -62 - i * 26)
+		c:SetPoint("TOPLEFT", 12, -76 - line[p] * 26)
 		c:SetChecked(ns.db[o[1]])
 		c:SetScript("OnClick", function(self)
 			local on = self:GetChecked() and true or false
@@ -441,9 +449,9 @@ local function make()
 		s:SetPoint("LEFT", c, "RIGHT", 4, 0)
 		s:SetText(o[2])
 	end
-	local turn = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
+	local turn = CreateFrame("Button", nil, pages[2], "UIPanelButtonTemplate")
 	turn:SetSize(260, 20)
-	turn:SetPoint("TOPLEFT", 16, -62 - (#LIST + 1) * 26 - 4)
+	turn:SetPoint("TOPLEFT", 16, -240)
 	turn:SetText(COLORS[ns.db.color])
 	turn:SetScript("OnClick", function(self)
 		if InCombatLockdown and InCombatLockdown() then return print("|cff86c4ffFriendlight:|r not during a fight.") end
@@ -452,25 +460,25 @@ local function make()
 		color()
 	end)
 	options.turn = turn
-	local size = options:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	size:SetPoint("TOPLEFT", 78, -62 - (#LIST + 2) * 26 - 7)
+	local size = pages[2]:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	size:SetPoint("TOPLEFT", 78, -271)
 	local function set(d)
 		ns.db.size = math.max(9, math.min(28, ns.db.size + d))
 		size:SetText(("Size of the names: %d"):format(ns.db.size))
 		if d ~= 0 then color() end
 	end
 	for i, d in ipairs({ -1, 1 }) do
-		local b = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
+		local b = CreateFrame("Button", nil, pages[2], "UIPanelButtonTemplate")
 		b:SetSize(26, 20)
-		b:SetPoint("TOPLEFT", 16 + (i - 1) * 30, -62 - (#LIST + 2) * 26 - 4)
+		b:SetPoint("TOPLEFT", 16 + (i - 1) * 30, -268)
 		b:SetText(d < 0 and "-" or "+")
 		b:SetScript("OnClick", function() set(d) end)
 	end
 	set(0)
 	options.set = set
-	local who = CreateFrame("Button", nil, options, "UIPanelButtonTemplate")
+	local who = CreateFrame("Button", nil, pages[3], "UIPanelButtonTemplate")
 	who:SetSize(100, 20)
-	who:SetPoint("TOPLEFT", 284, -62 - (#LIST + 1) * 26 - 4)
+	who:SetPoint("TOPLEFT", 16, -218)
 	who:SetText("My groups")
 	who:SetScript("OnClick", function() ns.TogglePeople() end)
 	local count = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

@@ -541,6 +541,9 @@ can't use it	kan inte använda det
 not its own kind of armor	inte sin egen sorts rustning
 "Ask" button at a roll: may I need it?	Knappen "Fråga" vid ett slag: får jag ta den?
 Remember who rolled what	Kom ihåg vem som slog vad
+Tooltips	Inforutor
+Bags	Väskor
+Vendor, mail	Handel, post
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -608,4 +611,13 @@ stood still %s s	stod still %s s
 Less than half of the usual FPS, or a hitch. At the end: what our addons took just then.	Mindre än hälften av vanlig FPS, eller ett hack. Sist: vad våra tillägg tog just då.
 With a sound	Med ljud
 Good to know	Bra att veta
+Warning	Varning
+Ping	Ping
+Ready check	Redo-koll
+Whisper	Viskning
+Alarm	Alarm
+Chime	Klocka
+Page	Blad
+Test	Testa
+More	Mer
 ]==]

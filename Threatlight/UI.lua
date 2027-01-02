@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.2.0"
+ns.VERSION = "0.2.1"
 function Threatlight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
 ns.PATH = "Interface\\AddOns\\Threatlight\\"
 local DEFAULTS = { on = false, meter = true, meterLock = false, meterSay = true, meterSound = false, plates = true, tank = "form", words = true, percent = true, aim = true, health = true, marks = true, quest = true, far = true, faces = false, faceTarget = false, mini = true, frame = true }
@@ -36,12 +36,16 @@ local function switch(quiet)
 end
 ns.Switch = switch
 
-local LIST = { { "on", "Threatlight on, for this character" }, { "plates", "Colour of the threat on the plates" }, { "words", "Words below the bar" }, { "percent", "My threat in percent" }, { "aim", "Whom the enemy looks at, in a group" }, { "health", "Health on the plates" },
-	{ "marks", "Mark elite and rare" }, { "quest", "Mark enemies for my quests" }, { "far", "Plates from farther away" }, { "faces", "Faces beside the plates" }, { "faceTarget", "Face only on my target" }, { "meter", "Threat meter: a bar for everybody in the group" }, { "meterLock", "Lock the meter in place" }, { "meterSay", "Tell me when I get too much threat" }, { "meterSound", "With a sound" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
+-- key, text, page (none: above the pages)
+local LIST = { { "on", "Threatlight on, for this character" },
+	{ "plates", "Colour of the threat on the plates", 1 }, { "words", "Words below the bar", 1 }, { "percent", "My threat in percent", 1 }, { "aim", "Whom the enemy looks at, in a group", 1 }, { "health", "Health on the plates", 1 },
+	{ "marks", "Mark elite and rare", 1 }, { "quest", "Mark enemies for my quests", 1 }, { "far", "Plates from farther away", 1 }, { "faces", "Faces beside the plates", 1 }, { "faceTarget", "Face only on my target", 1 },
+	{ "meter", "Open by itself in a fight with others", 2 }, { "meterLock", "Lock the meter in place", 2 }, { "meterSay", "Tell me when I get too much threat", 2 }, { "meterSound", "With a sound", 2 },
+	{ "mini", "Menu button by the minimap", 3 }, { "frame", "Frame like the game's own windows", 3 } }
 local NEXT, SAYS = { form = "always", always = "never", never = "form" }, { form = "I am the tank: by my form", always = "I am the tank: always", never = "I am the tank: never" }
 local function make()
 	options = CreateFrame("Frame", "ThreatlightOptions", UIParent)
-	options:SetSize(340, 50 + #LIST * 26 + 62)
+	options:SetSize(340, 424)
 	options:SetScript("OnShow", function() if ns.DrawMeter then ns.DrawMeter() end end)
 	options:SetScript("OnHide", function() if ns.DrawMeter then ns.DrawMeter() end end)
 	options:SetPoint("CENTER", -300, 60)
@@ -55,11 +59,16 @@ local function make()
 	options:Hide()
 	ns.GameFrame(options, "Threatlight", function() options:Hide() end)
 	local ticks = {}
+	local pages = ns.Tabs(options, { "Plates", "Meter", "More" }, 340, -64)
+	local line = { 0, 0, 0 }
 	for i, o in ipairs(LIST) do
-		local c = CreateFrame("CheckButton", nil, options, "UICheckButtonTemplate")
+		local p = o[3]
+		if p then line[p] = line[p] + 1 end
+		local c = CreateFrame("CheckButton", nil, p and pages[p] or options, "UICheckButtonTemplate")
 		ticks[i] = c
 		c:SetSize(24, 24)
-		c:SetPoint("TOPLEFT", 12, -6 - i * 26 - (i > 1 and 8 or 0))
+		c:SetPoint("TOPLEFT", 12, p and -68 - line[p] * 26 or -32)
+		if o[1] == "meterSound" then ns.Bell(pages[p], "meterSound", 1, -14, -80 - line[p] * 26) end
 		c:SetScript("OnClick", function(self)
 			if o[1] == "on" then return switch() end
 			ns.db[o[1]] = self:GetChecked() and true or false
@@ -79,6 +88,15 @@ local function make()
 		ns.Refresh()
 	end)
 	options.who = who
+	local function press(str, x, fn)
+		local b = CreateFrame("Button", nil, pages[2], "UIPanelButtonTemplate")
+		b:SetSize(150, 22)
+		b:SetPoint("TOPLEFT", x, -206)
+		b:SetText(str)
+		b:SetScript("OnClick", fn)
+	end
+	press("Open or close it", 14, function() ns.OpenMeter() end)
+	press("Reset position", 172, function() ns.ResetMeter() end)
 	local v = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	v:SetPoint("BOTTOMRIGHT", -14, 14)
 	v:SetText("v" .. ns.VERSION)
@@ -125,6 +143,7 @@ ns.HELP = { title = "Threatlight help",
 	{ mark = "|cffffffff84%|r", "How close each one is to pulling the enemy. At 100% it turns round" },
 	{ mark = "|cfff58020Orange bar|r", "Close to the tank: hit less for a moment" },
 	{ mark = "|cffffffffWhite line|r", "That is you. Drag the meter to where you want it, then lock it in the options" },
+	{ mark = "|cffffd100Meter|r", "The button in our menu opens the meter at any time. Its cross closes it" },
 	{ head = "Signs" },
 	{ bar = { 1, 0.8, 0.3 }, word = "ELITE", "A gold edge: elite, much stronger than others of its level" },
 	{ bar = { 0.82, 0.88, 0.96 }, word = "RARE", "A silver edge: a rare one" },
@@ -132,4 +151,4 @@ ns.HELP = { title = "Threatlight help",
 	{ head = "No plates over the enemies?" },
 	{ mark = "|cffffd100V|r", "Press V: the game turns them on and off" },
 }
-ns.Menu({ name = "Threatlight", order = 6.5, db = function() return ns.db end, { function() return ns.db.on and "Turn off" or "Turn on" end, function() switch() end }, { "Options", function() ns.ToggleOptions() end }, { "Help", function() ns.ShowHelp() end } })
+ns.Menu({ name = "Threatlight", order = 6.5, db = function() return ns.db end, { function() return ns.db.on and "Turn off" or "Turn on" end, function() switch() end }, { "Meter", function() ns.OpenMeter() end }, { "Options", function() ns.ToggleOptions() end } })

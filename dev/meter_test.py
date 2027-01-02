@@ -10,7 +10,7 @@ g.T.player=lua.table(False,40); g.T.party1=lua.table(True,100); g.T.party2=lua.t
 ns.Meter(); assert not g.ThreatlightMeter # off as a whole
 ns.Switch(True); assert not g.ThreatlightMeter # no fight
 g.FIGHT.player=True; g.fire('PLAYER_REGEN_DISABLED'); g.flush(); w=g.ThreatlightMeter; assert w and w.shown
-R=up('rows'); see=lambda:[(r.name.str,r.v if False else r.part.fmt) for r in R.values() if r.shown]; print(w.title.str,see()); assert w.title.str=='Boar' and see()==[('Tank',100),('Mage',70),('Me',40)] and R[3].me.on and not R[1].me.on
+R=up('rows'); see=lambda:[(r.name.str,r.v if False else r.part.fmt) for r in R.values() if r.shown]; print(w.title.fmt,see()); assert w.title.fmt=='Boar' and see()==[('Tank',100),('Mage',70),('Me',40)] and R[3].me.on and not R[1].me.on
 def set(p): g.T.player=lua.table(False,p); g.fire('UNIT_THREAT_LIST_UPDATE','target'); g.flush()
 set(85); assert see()[1]==('Me',85) and not g.ERR; set(93); set(97); assert g.ERR==1; set(60); set(95); assert g.ERR==2
 ns.db.meterSay=False; set(10); set(99); assert g.ERR==2; ns.db.meterSay=True
@@ -24,6 +24,9 @@ g.ATT.target=True; g.FIGHT.player=False; g.fire('PLAYER_REGEN_ENABLED'); g.flush
 ns.ToggleOptions(); o=g.ThreatlightOptions; lua.execute('ThreatlightOptions.IsShown=function(s) return s.shown end'); o.onOnShow(o); assert w.shown and see()[0]==('Tank',100) # to look at and to place
 ns.db.meter=False; ns.Refresh(); assert not w.shown; ns.db.meter=True; ns.Refresh(); o.shown=False; o.onOnHide(o); assert not w.shown
 g.FIGHT.player=True; g.GROUP=False; g.fire('PLAYER_REGEN_DISABLED'); g.flush(); assert not w.shown; g.EX.pet=True; g.fire('PLAYER_TARGET_CHANGED'); g.flush(); assert w.shown # with a pet there is somebody to lose it to
+# opened by hand: alone, without a fight, even with Threatlight off; its cross closes it
+g.EX.pet=False; g.FIGHT.player=False; g.fire('PLAYER_REGEN_ENABLED'); g.flush(); assert not w.shown; ns.OpenMeter(); assert w.shown and see()==[] and w.none.on is not False
+g.FIGHT.player=True; lua.execute('T.player={true,100}'); g.fire('PLAYER_REGEN_DISABLED'); g.flush(); assert see()[0][1]==100; ns.Switch(True); g.flush(); assert w.shown; ns.OpenMeter(); assert not w.shown; ns.Switch(True); g.EX.pet=True
 g.RAID=True; g.GROUP=True
 for i in range(1,11): g.EX['raid%d'%i]=True; g.T['raid%d'%i]=lua.table(i==9,100-i if i!=9 else 100)
 lua.execute('function GetNumGroupMembers() return 10 end function UnitIsUnit(a,b) return a=="raid10" and b=="player" end function UnitName(u) return u end'); g.fire('PLAYER_TARGET_CHANGED'); g.flush(); print(see()); assert len(see())==6 and see()[0][0]=='raid9' and see()[5][0]=='raid10'

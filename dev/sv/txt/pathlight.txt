@@ -576,3 +576,4 @@ Click: target it, and put a star over it	Klicka: välj den, och sätt en stjärn
 a rare one is close by: %s.	en sällsynt fiende är nära: %s.
 Careful, it is strong.	Var försiktig, den är stark.
 %s walks up and down here. The arrow leads to the nearest part of the way: follow it from there.	%s går fram och tillbaka här. Pilen leder till närmaste delen av vägen: följ den därifrån.
+Drag: move it	Dra: flytta det

@@ -21,7 +21,7 @@ Say it in the tooltip, with where and when	Säg det i rutan vid muspekaren, med 
 Show the sign over their head	Visa märket över huvudet
 With a word above the sign	Med ett ord ovanför märket
 Name plates for other players, as names only	Namnskyltar för andra spelare, bara namnet
-The signs over their heads need name plates for other players. That is a setting of the game: the tick below turns it on and off.	Märkena över huvudet behöver namnskyltar för andra spelare. Det är en inställning i spelet: rutan nedan slår på och av den.
+The signs over their heads need name plates for other players. That is a setting of the game: the first tick under Names turns it on and off.	Tecknen över deras huvuden behöver namnskyltar för andra spelare. Det är en inställning i spelet: den första rutan under Namn slår på och av den.
 People remembered from your groups: %d	Ihågkomna från dina grupper: %d
 not during a fight.	inte under en strid.
 point at players to see whether you know them. For signs over their heads, turn on name plates in its options.	peka på spelare för att se om du känner dem. För märken över huvudet, slå på namnskyltar i alternativen.
@@ -72,6 +72,8 @@ Only you can see these notes. Nothing is sent to anybody.	Bara du kan se anteckn
 No signs over anybody?	Inga tecken över någon?
 They need name plates for other players: a tick in the options. In dungeons the game doesn't allow them.	De behöver namnskyltar för andra spelare: en bock i valen. I dungeons tillåter spelet dem inte.
 Groups	Grupper
+Signs	Tecken
+Names	Namn
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
@@ -141,4 +143,13 @@ Less than half of the usual FPS, or a hitch. At the end: what our addons took ju
 With a sound	Med ljud
 Help	Hjälp
 Good to know	Bra att veta
+Warning	Varning
+Ping	Ping
+Ready check	Redo-koll
+Whisper	Viskning
+Alarm	Alarm
+Chime	Klocka
+Page	Blad
+Test	Testa
+More	Mer
 ]==]

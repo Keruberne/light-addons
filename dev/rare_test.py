@@ -14,7 +14,13 @@ g.fire('NAME_PLATE_UNIT_ADDED','nameplate3'); assert not g.PathlightRare
 g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); w=g.PathlightRare; assert w.shown and w.name.text=='Dishu' and w.what.text=='level 13, rare'
 w.shown=False; g.fire('UPDATE_MOUSEOVER_UNIT'); g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert not w.shown # told once
 g.NOWT+=700; g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert w.shown
-g.FIGHT=True; g.fire('NAME_PLATE_UNIT_ADDED','nameplate2'); assert w.name.text=='Dishu'; g.FIGHT=False; g.fire('PLAYER_REGEN_ENABLED'); assert w.name.text=='Brother Ravenoak' and w.what.text=='level 29, rare elite'
+g.FIGHT=True; g.fire('NAME_PLATE_UNIT_ADDED','nameplate2'); assert w.name.text=='Dishu'; g.FIGHT=False; g.fire('PLAYER_REGEN_ENABLED'); w2=g.PathlightRare2; assert w.name.text=='Dishu' and w2.shown and w2.name.text=='Brother Ravenoak' and w2.what.text=='level 29, rare elite'
+# a whole group of them: one below the other, each with its own button; a cross takes one away and the rest close up; the sixth pushes the oldest out
+g.UU.nameplate4=lua.table_from({'k':'rareelite','n':'Thora','l':25,'id':'D'}); g.fire('NAME_PLATE_UNIT_ADDED','nameplate4'); w3=g.PathlightRare3; assert [x.name.text for x in(w,w2,w3)]==['Dishu','Brother Ravenoak','Thora'] and w3.shown
+ns.RareGone(w2.r); assert w2.name.text=='Thora' and not w3.shown
+for i in range(5,9): g.UU['nameplate%d'%i]=lua.table_from({'k':'rare','n':'R%d'%i,'l':20,'id':'x%d'%i}); g.fire('NAME_PLATE_UNIT_ADDED','nameplate%d'%i)
+assert w.name.text=='Thora' and g.PathlightRare5.name.text=='R8' and not g.PathlightRare6
+g.FIGHT=True; g.NOWT+=70; n=w.name.text; ns.RareGone(w.r); assert w.name.text==n; g.FIGHT=False; g.fire('PLAYER_REGEN_ENABLED'); assert not w.shown and not w2.shown
 ns.db.rare=False; g.NOWT+=700; w.shown=False; g.fire('NAME_PLATE_UNIT_ADDED','nameplate1'); assert not w.shown; ns.db.rare=True
 # the game's own mark says where
 lua.execute('C_VignetteInfo={GetVignetteInfo=function(x) return {name="Rathorian",atlasName=x=="v" and "VignetteKill" or "VignetteLoot",isDead=false,objectGUID="R"} end,GetVignettePosition=function() return {x=.5,y=.25} end}')

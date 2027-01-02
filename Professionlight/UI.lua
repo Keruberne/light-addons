@@ -4,7 +4,7 @@ local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language 
 local print = ns.print or print
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.21.17"
+ns.VERSION = "0.21.18"
 local DEFAULTS = { beside = true, only = true, frame = true, go = true, shown = true, main = true, others = true, camp = true, quests = true, spots = true, alert = true, buy = true, skins = true, cost = true, mini = true, fish = false, lock = false, scale = 1 }
 local W, PAD, TOP = 460, 14, 52 -- TOP: the title bar and the row of buttons
 -- What one costs at the Auction House, as Auctionator saw it last: nil without a price, false without Auctionator.
@@ -651,6 +651,7 @@ function ns.ToggleOptions()
 			local s = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 			s:SetPoint("LEFT", c, "RIGHT", 4, 0)
 			s:SetText(o[2])
+			if o[1] == "alert" then ns.Bell(options, "alert", 2, -14, -17 - i * 24, true) end
 		end
 		local size = options:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		size:SetPoint("BOTTOMLEFT", 74, 16)
@@ -1168,7 +1169,7 @@ local function tell()
 			local msg = ("%s %d: you can become %s now%s."):format(p.name, p.rank, t.rank, who and " (" .. who .. ")" or "")
 			ns.Say(msg)
 			if UIErrorsFrame and UIErrorsFrame.AddMessage then pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, ns.T(msg), 1, 0.82, 0) end
-			if PlaySound then pcall(PlaySound, SOUNDKIT and SOUNDKIT.MAP_PING or 3175, "Master") end
+			ns.Ring("alert", 2)
 		end
 	end
 end
