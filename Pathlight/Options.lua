@@ -3,7 +3,7 @@ local ADDON, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local readable = ns.readable
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.32.0"
+ns.VERSION = "0.33.0"
 local COL, GAP, ROW = 460, 20, 23 -- width of the lines, space at their sides, row height
 local W = COL + GAP * 2
 local panel, host, x, y -- host: the page that is being filled
@@ -182,6 +182,9 @@ local function build()
 	check("odds", "How often things drop, as players counted it", nil, ns.Refresh)
 	check("strong", "Name strong enemies close to my quest", nil, ns.Refresh)
 	check("danger", "Warn in zones far above my level", nil, ns.Refresh)
+	check("notes", "Note what is new or different in the game", "Quests, people, flights. Kept on this computer only. Send them with the button below.")
+	button("Copy notes", 110, GAP, function() LightNotes.Show() end)
+	y = y - ROW
 	done()
 
 	page(4)

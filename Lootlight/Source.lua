@@ -27,9 +27,15 @@ function ns.Source(id)
 	end
 	return out[1] and out or nil
 end
+local own, of, who -- how often this player found it himself
+function ns.SourceStale() last = nil end
 function ns.SourceTip(tip, id)
 	if not id then return end
-	if id ~= last then last, lines = id, ns.Source(id) end
+	if id ~= last then
+		last, lines, own = id, ns.Source(id), nil
+		if ns.Counted and ns.db.notes then own, of, who = ns.Counted(id) end
+	end
+	if own then ns.AddTwo(tip, "You found it: " .. who, ("%d of %d"):format(own, of), 0.6, 0.85, 0.6, 1, 1, 1) end
 	if not lines then return end
 	-- Of more than are shown, one in the zone the player is in comes first.
 	local zone, here = GetRealZoneText and readable(GetRealZoneText()), nil

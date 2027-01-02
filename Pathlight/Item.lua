@@ -232,7 +232,7 @@ local function seek()
 			end
 			find:SetAttribute("macrotext", text .. last)
 			aim(names[1])
-			prey:SetText(names[1] .. (names[2] and "\n" .. names[2] or "") .. (names[3] and "\n" .. (names[4] and "and " .. #names - 2 .. " more" or names[3]) or ""))
+			prey:SetText(names[1] .. (names[2] and " +" .. #names - 1 or "")) -- the others: in the tooltip
 		end
 		find:SetShown(names ~= nil)
 	end
@@ -256,6 +256,15 @@ function ns.FindButton(list) -- called five times a second: nothing to do unless
 	if list ~= names then names = list; seek() end
 end
 
+-- The names stand below the buttons; above them low on the screen, where the action bars are.
+local function labels()
+	local _, y = b:GetCenter()
+	local low = type(y) == "number" and y * b:GetEffectiveScale() < UIParent:GetHeight() * UIParent:GetEffectiveScale() * 0.35
+	for f, t in pairs({ [b] = name, [find] = prey }) do
+		t:ClearAllPoints()
+		t:SetPoint(low and "BOTTOM" or "TOP", f, low and "TOP" or "BOTTOM", 0, low and 7 or -7)
+	end
+end
 function ns.PlaceItem()
 	if fighting() then waiting = true; return end
 	local p = ns.db.itemAt
@@ -263,6 +272,7 @@ function ns.PlaceItem()
 	find:SetScale(ns.db.itemScale)
 	b:ClearAllPoints()
 	if p then b:SetPoint(p[1], UIParent, p[2], p[3], p[4]) else b:SetPoint("TOP", UIParent, "TOP", 90, -134) end
+	labels()
 end
 function ns.ResetItem() ns.db.itemAt = nil; ns.PlaceItem() end
 
@@ -273,7 +283,16 @@ b:SetScript("OnDragStop", function(self)
 	self:StopMovingOrSizing()
 	local p, _, rp, x, y = self:GetPoint(1)
 	ns.db.itemAt = { p, rp, x, y }
+	labels()
 end)
+find:SetScript("OnEnter", function(self)
+	if not (names and names[2] and GameTooltip) then return end
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	GameTooltip:SetText(names[1])
+	for i = 2, math.min(#names, 8) do GameTooltip:AddLine(names[i], 1, 0.82, 0) end
+	GameTooltip:Show()
+end)
+find:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 find:SetScript("OnDragStart", function() b:GetScript("OnDragStart")(b) end) -- they move together
 find:SetScript("OnDragStop", function() b:GetScript("OnDragStop")(b) end)
 b:SetScript("OnEnter", function(self)

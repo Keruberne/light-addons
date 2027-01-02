@@ -521,3 +521,9 @@ Library book: 	Biblioteksbok:
 Click: the arrow leads there	Klicka: pilen visar vägen dit
 She stands on top of the mountain above the Wailing Caverns, not in the cave. The path up starts south-west of the Crossroads, at 50.2, 34.3.	Hon står högst upp på berget ovanför Wailing Caverns, inte i grottan. Stigen upp börjar sydväst om Crossroads, vid 50.2, 34.3.
 scrolls at the far end of the cave, not in the dungeon	rullar längst in i grottan, inte i dungeonen
+Look around here	Leta här omkring
+Note what is new or different in the game	Anteckna det som är nytt eller annorlunda i spelet
+Quests, people, flights. Kept on this computer only. Send them with the button below.	Uppdrag, personer, flygturer. Sparas bara på den här datorn. Skicka dem med knappen nedanför.
+Copy notes	Kopiera anteckningar
+Notes	Anteckningar
+Nothing noted yet.	Inget antecknat än.

@@ -226,7 +226,15 @@ for gid in ids:
       ', r = "%s"'%','.join(g.races.values()) if g.races else '', ', c = "%s"'%','.join(g.classes.values()) if g.classes else '', ','.join(map(str,sorted(SEC[gid]))), body))
 import dungeons
 QNAMES={}
-o+=dungeons.build(QL,CLS)
+o+=dungeons.build(QL,CLS,{int(x) for x in re.findall(r'^A\t(\d+)\t','\n'.join(o),re.M)})
+def bearers(): # named enemies that carry the start of a quest: quest -> who
+    N={x['id']:x.get('name') for x in dungeons.T('npc')}; B={}; A={int(x) for x in re.findall(r'^A\t(\d+)\t','\n'.join(o),re.M)}; K={}
+    for x in dungeons.T('item_source'):
+        if x['kind']=='npc' and (x.get('chance') or 0)>=50 and N.get(x['id']): K.setdefault(x['item'],set()).add(N[x['id']])
+    for x in dungeons.T('quest_start'):
+        if x['kind']=='item' and x['quest'] in A and 0<len(K.get(x['id'],()))<5: B[x['quest']]=sorted(K[x['id']])
+    return B
+o.append('ns.Bearer = {'+','.join('[%d]={%s}'%(q,','.join('"%s"'%n for n in w)) for q,w in sorted(bearers().items()))+'}\n')
 o.append('ns.Q = {'+','.join('[%d]=%d'%x for x in sorted(QL.items()))+'}\n')
 o.append('ns.F = {\n'+''.join('\t[%d] = { %d, %g, %g, %g, %g },\n'%(m,f['c'],f['left'],f['right'],f['top'],f['bottom']) for m,f in sorted(FR.items()))+'}\n')
 o.append('-- Flight points the Horde uses (id: continent, north, west, map, name), boats and zeppelins: from Polestar\'s Nav/TravelData.lua.\nns.Taxi = {\n')

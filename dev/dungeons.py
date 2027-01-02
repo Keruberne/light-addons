@@ -12,7 +12,8 @@ AREAS=[('Ragefire Chasm',2437,'ragefire-chasm'),('Wailing Caverns',718,'wailing-
  ('Scholomance',2057,'scholomance'),('Stratholme',2017,'stratholme'),('Dire Maul',2557,'dire-maul')]
 CB={1:'WARRIOR',2:'PALADIN',4:'HUNTER',8:'ROGUE',16:'PRIEST',64:'SHAMAN',128:'MAGE',256:'WARLOCK',1024:'DRUID'}
 RB={2:'Orc',16:'Scourge',32:'Tauren',128:'Troll',1<<33:'Skyborne'}
-def build(QL,keep):
+FOLLOW={3369:6981} # a quest that only comes after another, which the database doesn't say
+def build(QL,keep,have=()):
     Q={x['id']:x for x in T('quest') if x.get('title')}
     npc={x['id']:x.get('name') for x in T('npc')}; obj={x['id']:x.get('name') for x in T('object')}; item={x['id']:x.get('name') for x in T('item')}
     S=collections.defaultdict(list)
@@ -92,6 +93,15 @@ def build(QL,keep):
     res=[]; report=[]
     for title,area,key in AREAS:
         D=[q for q in Q if ok(q) and (Q[q].get('zone_area')==area or q in J[key]) and (st[q] or en[q])]
+        # what the giver has next, when it is only an errand that no other section has
+        first=set(); todo=list(D)
+        while todo:
+            for m,p in pre[todo.pop()]:
+                if p not in first: first.add(p); todo.append(p)
+        more=[q for q in Q if q not in D and q not in first and q!=8734 and ok(q) and q not in have and (FOLLOW.get(q) in D or any(p in D for m,p in pre[q])) and all(o['kind']=='talk' or q in FOLLOW for o in ob[q]) and st[q] and en[q] and where(st[q])[0] and where(en[q])[0]]
+        for q in more:
+            if q in FOLLOW: pre[q]=[('all',FOLLOW[q])]
+        D+=more
         # leave out what only other sections' classes can take
         D=[q for q in D if not masks(q)[0] or set(masks(q)[0].split(','))]
         e=E[key]; f=FR.get(e['map'])
@@ -139,7 +149,7 @@ def build(QL,keep):
                 else: body.append(put(t))
             if body: lines+=[head(title,'The arrow and pin lead to the entrance. Go in with a group: most dungeons need five players.')]+body
             lines+=bygroup(tin,'Hand in',None)
-        lv=[Q[q]['level'] for q in D if Q[q].get('level')]
+        lv=[Q[q]['level'] for q in D if Q[q].get('level') and q not in more]
         if not D: continue
         ids=sorted(set(D)|{p for p,_ in before})
         res.append('G["dungeon/%s"] = { t = "%s", a = %d, b = %d, cat = "Dungeon", q = ",%s,", s = [==[\n%s]==] }\n'%(key,title,min(lv),max(lv),','.join(map(str,ids)),'\n'.join(lines)))

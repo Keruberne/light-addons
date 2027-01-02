@@ -2,7 +2,7 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 -- Kept here too: the game may read the .toc only when it starts, not on /reload.
-ns.VERSION = "0.40.27"
+ns.VERSION = "0.41.0"
 local W, ROW = 340, 24
 local panel, y
 local refresh = {}
@@ -118,6 +118,7 @@ local function build()
 	check("tip", "Line in item tooltips")
 	check("keep", "Also for other things: keep it or not, and why")
 	check("source", "Who drops it, where and how often")
+	check("notes", "Count what enemies drop, and show my own numbers")
 	check("makes", "What a material is used for")
 	check("recipes", "Tell me of recipes my professions can use")
 	local left, top = y, y + 8 * ROW
@@ -159,6 +160,7 @@ local function build()
 	y = y - ROW - 4
 	button("Show an example", 130, 16, ns.Test)
 	button("Reset position", 110, 152, function() ns.Place(true) end)
+	button("Copy notes", 110, 268, function() LightNotes.Show() end)
 	local v = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	v:SetPoint("BOTTOMRIGHT", -12, 12)
 	v:SetText("v" .. ns.VERSION)

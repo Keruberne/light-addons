@@ -387,15 +387,21 @@ local function tick(_, dt)
 		among = prey and not up and to == target and not ns.Above(target, x, y) and ns.Among(prey, x, y, best, among) or false
 		setRing(among and ns.db.ring or false)
 		-- The button that targets them: among them, or close to the one that is wanted.
-		ns.FindButton(hunt and not up and (among or best < 130) and hunt.names or nil)
+		local bearer = to == target and not up and best < 250 and target.bearer or nil
+		ns.FindButton(hunt and not up and (among or best < 130) and hunt.names or bearer)
 		if ring or best < (to.corpse and 38 or 12) then tex:SetVertexColor(0.4, 1, 0.4) else tex:SetVertexColor(1, 0.82, 0.2) end
 		-- The person to talk to, once they are close enough to be targeted.
 		local npc = not (UnitOnTaxi and readable(UnitOnTaxi("player"))) and best < (ns.near and 130 or 100) and (leg and leg.npc or not leg and goalNpc) or nil
 		if npc ~= ns.near then ns.near = npc; ns.ItemButton(ns.rows); ns.MarkPlates() end
 		-- The game's marker from 50 m on; once shown it stays to 60 m, so that it does not flicker at the edge.
 		beacon = (leg and leg.npc or not leg and goalNpc) and not to.corpse and best < (beacon == to and 66 or 55) and to or nil
-		ns.Beacon(beacon, px, py)
+		local tome = ns.book -- a library book: the same; in a cave only from within, as it lies below the spot on the map
+		if tome and ns.leg and not to.corpse and (not tome.mouth or IsIndoors and readable(IsIndoors())) and (tome[1] - x) ^ 2 + (tome[2] - y) ^ 2 < 3600 then
+			beacon = nil
+			ns.Beacon(tome, tome[1], tome[2])
+		else ns.Beacon(beacon, px, py) end
 		if ring then dist:SetText("|cff66ff66You are in the quest area|r")
+		elseif bearer and best < 50 then dist:SetText("|cff66ff66Look around here|r")
 		elseif up and ns.InAir() then
 			local left, place = ns.InAir()
 			dist:SetText(left)
@@ -518,6 +524,8 @@ local function aim(rows)
 					w.doors = r.goal.mouths and #r.goal.mouths > 0 and (#w == 2 or r.goal.deep or r.goal.mapf:sub(1, 1) == "w") and r.goal.mouths or nil
 					w.deep = r.goal.deep
 					w.outside = not (r.goal.mouths and #r.goal.mouths > 0)
+					w.bearer = r.goal.k == "A" and ns.Bearer[r.goal.q] or nil -- an enemy that carries the start of the quest
+					if w.bearer then w.bearer.rare = true end
 					goalNpc = r.goal.npc
 					ns.nearKind = r.goal.k
 					local does = r.goal.k == "A" and "Take quest" or r.goal.k == "T" and "Hand in quest"
@@ -544,7 +552,7 @@ local function aim(rows)
 	lastX, slow = nil, 1
 	arrow:SetShown(target ~= nil and ns.Shown())
 	if not target or not ns.Shown() then beacon = nil; ns.Beacon(nil) end
-	if not (prey and ns.Shown()) then ns.FindButton(nil) end
+	if not ((prey or target and target.bearer) and ns.Shown()) then ns.FindButton(nil) end
 	ns.MapGoals(rows)
 end
 
@@ -972,7 +980,7 @@ local function handle(_, event, a)
 		PathlightDB = PathlightDB or {}
 		local db = PathlightDB
 		ns.db = db
-		for k, v in pairs({ bookPins = true, low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
+		for k, v in pairs({ notes = true, bookPins = true, low = 2, bank = true, tunnels = true, first = true, passing = true, tips = true, strong = true, speak = false, arrow = true, ring = true, corpse = true, roam = true, odds = true, caves = true, miniPin = true, mini = true, setHome = true, books = true, rested = true, streets = true, take = true, hand = true, winScale = 1, arrowScale = 1, lock = false, item = true, findButton = true, findSound = true, gain = true, flyTime = true, sailTime = true, danger = true, sell = true, passes = true, hills = true, fly = true, paths = true, flyPin = true, autoFly = false, npcButton = true, face = true, star = true, frame = true, winFrame = false, npcPlate = true, hearth = true, hideIn = true, alert = true, beacon = false, itemScale = 1, prequests = false, map = true, shown = true, dungeons = false, groups = false, groupLog = true }) do
 			if db[k] == nil then db[k] = v end
 		end
 		if db.auto == false then db.take, db.hand = false, false end -- the one switch of 0.4.0

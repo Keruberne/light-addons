@@ -524,6 +524,12 @@ Library book:	Biblioteksbok:
 Click: the arrow leads there	Klicka: pilen visar vägen dit
 She stands on top of the mountain above the Wailing Caverns, not in the cave. The path up starts south-west of the Crossroads, at 50.2, 34.3.	Hon står högst upp på berget ovanför Wailing Caverns, inte i grottan. Stigen upp börjar sydväst om Crossroads, vid 50.2, 34.3.
 scrolls at the far end of the cave, not in the dungeon	rullar längst in i grottan, inte i dungeonen
+Look around here	Leta här omkring
+Note what is new or different in the game	Anteckna det som är nytt eller annorlunda i spelet
+Quests, people, flights. Kept on this computer only. Send them with the button below.	Uppdrag, personer, flygturer. Sparas bara på den här datorn. Skicka dem med knappen nedanför.
+Copy notes	Kopiera anteckningar
+Notes	Anteckningar
+Nothing noted yet.	Inget antecknat än.
 Gornek waits inside the Den, the building just west of Kaltunk.	Gornek väntar inne i the Den, huset strax väster om Kaltunk.
 The weapons lie around the Den and the training grounds; the Mottled Boars roam the whole valley floor.	Vapnen ligger runt the Den och träningsplatsen. Vildsvinen (Mottled Boars) finns i hela dalen.
 Gornek stands just inside the cave mouth; Kzan Thornslash at the back of the cave behind him.	Gornek står precis innanför grottans öppning. Kzan Thornslash står längst in bakom honom.

@@ -154,6 +154,7 @@ local function landed()
 		flown.scale = scale
 	end
 	flown[now.from .. ">" .. now.to] = floor(s + 0.5)
+	if ns.NoteFlight then ns.NoteFlight(now.from, now.to, s, usual) end
 end
 local watch
 local function follow() -- twice a second, from choosing a flight to landing
@@ -823,6 +824,8 @@ local function outpost(x, y, goal, now)
 				if d < 400 then clear = { at = all, d = d } end
 				return nil
 			end
+			-- That way runs below a cliff, or behind one: straight on then, and everybody finds his own way down.
+			if rest(p, aim, goal[1], goal[2]) + far(x, y, p[aim][1], p[aim][2]) > d * 2 and ns.Ground and ns.Ground[goal.c] and not ns.Straight(goal.c, x, y, p[1][1], p[1][2]) then return nil end
 			local key = ("town%d:%d,%d"):format(aim, floor(p[1][1]), floor(p[1][2]))
 			if now and now.key == key then return now end
 			local leg = {}

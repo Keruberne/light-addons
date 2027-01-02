@@ -18,6 +18,7 @@ Nine addons for World of Warcraft: Forever (Horde, English client): Pathlight, L
 - `ns.Menu` in Menu.lua is the same file in all nine and is loaded first.
 - `GetItemCount(id, true)` counts the bank too.
 - Plates: AnsheUI dresses the game's own (`plate.UnitFrame.HealthBarsContainer.healthBar`), it never replaces them. The threat of the player on a plate is mostly not secret; loss of control always is: hand the duration object on.
+- Notes.lua in Pathlight and Lootlight is the notebook: what the game shows that our data lacks (PathlightNotes, LootlightNotes). Its head is the same in both (notes_test.py). To use it: the owner sends the saved files, or pastes "Copy notes". Check a note before it goes into the data.
 - Plates.lua is the same file in Threatlight and AnsheUI (threat_test.py checks it); where both are, Threatlight does the plates.
 - Auras (dots, buffs) of others can't be read in a fight. The game's own container shows them: `CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate")`, see `row` in AnsheUI/Bars.lua. Call `UpdateAllAuras` when the target changes.
 - Whether a hidden number is above a limit: a curve of steps (`UnitPowerPercent(unit, type, false, curve)`) gives 1 or 0, also hidden, straight into `SetAlpha`: `mana` in Combolight/UI.lua.

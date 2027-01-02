@@ -521,6 +521,12 @@ At a roll, Need only for my own kind of armor	Vid tärningskast: Need bara för 
 %s, but cloth: others first	%s, men tyg: andra först
 %s, but leather: others first	%s, men läder: andra först
 %s, but mail: others first	%s, men ringbrynja: andra först
+Count what enemies drop, and show my own numbers	Räkna vad fiender tappar, och visa mina egna siffror
+You found it:	Du hittade den:
+%d of %d	%d av %d
+Copy notes	Kopiera anteckningar
+Notes	Anteckningar
+Nothing noted yet.	Inget antecknat än.
 Light addons	Light-tillägg
 Click: the menu	Klicka: menyn
 Drag: move the button	Dra: flytta knappen
