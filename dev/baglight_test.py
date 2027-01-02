@@ -22,7 +22,7 @@ def new(db=None,bagnon=False,loot=True):
     items={1:('Linen Cloth',1,7,'Trade Goods','Cloth'),2:('Sharp Axe',2,2,'Weapon','Axes'),3:('Big Roast',1,0,'Consumable','Food'),4:('Broken Tooth',0,15,'Junk',''),5:('Sealed Letter',1,12,'Quest',''),6:('Iron Key',1,13,'Key','')}
     for i,(n,q,c,k,s) in items.items(): g.IT[i]=lua.table_from({'n':n,'q':q,'c':c,'k':k,'s':s})
     run=lua.eval('function(s,n) local f,e=loadstring(s,n) assert(f,e) f("Baglight",NS) end')
-    for f in('Menu','Svenska','UI','Bags'): run(open(f'Baglight/{f}.lua',encoding='utf8').read(),'@'+f)
+    for f in('Menu','Svenska','UI','Count','Bags'): run(open(f'Baglight/{f}.lua',encoding='utf8').read(),'@'+f)
     if db: g.BaglightDB=lua.table_from(db)
     g.fire('PLAYER_LOGIN'); g.flush(); return lua,g,g.NS
 def put(g,lua,k,*v): g.BAG[k]=lua.table(*v) if v else None
@@ -52,8 +52,8 @@ e=g.BaglightSearch; lua.execute('BaglightSearch.GetText=function() return TXT en
 g.SIZE[6]=4; put(g,lua,'6/2',2); g.fire('BANKFRAME_OPENED'); g.LATER(); c=g.BaglightAccount.chars['Ann Longfield-R']; assert len(c.bags)==5 and c.bags[1][1]=='item:1:0:0' and len(c.bank)==1 and c.money==35571; g.fire('BANKFRAME_CLOSED')
 g.SIZE[6]=0; g.fire('PLAYER_LOGOUT'); assert len(g.BaglightAccount.chars['Ann Longfield-R'].bank)==1
 lua.execute('ME={"Bo","Short"}'); w.who.onOnClick(w.who); p=lua.eval('up(up(NS.Layout,"draw") and BaglightFrame.who.onOnClick,"picker")'); R=[r.text.text for r in p.rows.values() if r.shown]; print(R); assert R==['My bags','Ann Longfield']
-p.rows[2].onOnClick(p.rows[2]); assert w.who.text=='Ann Longfield' and len(shown(g,lua))==0; gh=lua.eval('up(up(up(NS.Layout,"draw"),"ghost"),"ghosts")'); assert sum(1 for x in gh.values() if x.shown)==6 and gh[1].link=='item:1:0:0'
-w.Hide(w); g.OpenAllBags(); g.LATER(); assert len(shown(g,lua))>0 and w.who.text=='My bags' # the next time the own bags
+p.rows[2].onOnClick(p.rows[2]); assert w.who.text=='Ann Longfield' and not [k for k in shown(g,lua) if k[0]<6]; gh=lua.eval('up(up(up(NS.Layout,"draw"),"ghost"),"ghosts")'); assert sum(1 for x in gh.values() if x.shown)==6 and gh[1].link=='item:1:0:0'
+w.Hide(w); g.OpenAllBags(); g.LATER(); assert len(shown(g,lua))>0 and w.who.text=='Characters' # the next time the own bags
 w.tidy.onOnClick(w.tidy); assert g.SORTED==1; ns.Switch(); assert HOME() and not w.shown # off: all is the game's again
 # without Lootlight: grey things go, the rest by kind
 lua,g,ns=new({'on':True,'groups':True},loot=False); grab(lua); fill(lua,g); g.OpenAllBags(); g.flush(); assert g.BaglightFrame.shown and len(shown(g,lua))==7
@@ -61,4 +61,23 @@ lua,g,ns=new({'on':True,'groups':True},loot=False); grab(lua); fill(lua,g); g.Op
 lua,g,ns=new(bagnon=True); ns.Switch(); assert not ns.db.on and g.BaglightAsk.shown; y=next(f for f in g.frames.values() if f.text=='Yes'); y.onOnClick(y); assert ns.db.on and g.RELOADED==1 and 'Bagnon' in list(g.OFF.values())
 lua,g,ns=new({'on':True},bagnon=True); assert not ns.db.on
 ns.ToggleOptions(); ns.ShowHelp(); assert g.BaglightHelpWindow.shown
+# the bank: our window, the game's one unseen but open; "Bag places" brings it back; closing it takes both away
+lua,g,ns=new({'on':True}); grab(lua); fill(lua,g)
+lua.execute('BankFrame=CreateFrame("Frame","BankFrame",UIParent) BankFrame.sc=1 BankFrame.SetScale=function(s,v) s.sc=v end BankFrame.GetScale=function(s) return s.sc end CLOSED=0 C_Bank={CloseBankFrame=function() CLOSED=CLOSED+1 end} Enum.BankType={Character=0} C_Container.SortBank=function(t) SB=t end AFTER={} C_Timer.After=function(t,f) AFTER[#AFTER+1]=f end function LATER() local l=AFTER AFTER={} for _,f in ipairs(l) do f() end end')
+g.OpenAllBags(); g.LATER(); n=len(shown(g,lua)); assert n==24
+g.SIZE[6]=24; g.SIZE[7]=6; put(g,lua,'6/2',1,20); put(g,lua,'7/1',2); g.fire('BANKFRAME_OPENED'); g.LATER(); v=g.BaglightBank; S=shown(g,lua); assert v.shown and g.BankFrame.sc==.01 and g.BankFrame.alpha==0 and len(S)==54 and S[(6,1)]==(12,-58) and (7,6) in S and v.room.text=='2/30'
+g.LATER(); put(g,lua,'6/5',3,2); g.fire('BAG_UPDATE_DELAYED'); g.LATER(); assert v.room.text=='3/30' and len(shown(g,lua))==54
+ns.BankSwitch('theirs'); assert not v.shown and g.BankFrame.sc==1 and g.BankFrame.alpha==1; ns.Layout(); assert not v.shown
+g.fire('BANKFRAME_CLOSED'); g.fire('BANKFRAME_OPENED'); g.LATER(); assert v.shown and g.BankFrame.sc==.01; g.fire('BANKFRAME_CLOSED'); assert not v.shown and g.BankFrame.sc==1
+ns.db.bank=False; g.fire('BANKFRAME_OPENED'); g.LATER(); assert not v.shown and g.BankFrame.sc==1; g.fire('BANKFRAME_CLOSED'); ns.db.bank=True; g.SIZE[6]=0; g.SIZE[7]=0
+# the counts: who has how many; the own bags alone say nothing
+C=lambda i:[(re.sub(r'\|c.{8}|\|r|\|A.*?\|a ?','',l[1]),re.sub(r'\|c.{8}|\|r','',l[2])) for l in ns.Counts(i)[0].values()]
+print(C(1)); assert C(1)==[('Ann Longfield','Bags 27  Bank 20  47')] and C(4)==[]
+lua.execute('ME={"Bo","Short"}'); g.BAG=lua.table(); put(g,lua,'0/1',1,3); g.fire('BAG_UPDATE_DELAYED'); print(C(1)); assert C(1)==[('Bo Short','Bags 3  3'),('Ann Longfield','Bags 27  Bank 20  47')] and ns.Counts(1)[1]==50 and C(4)==[('Ann Longfield','Bags 1  1')]
+# the guild's bank: each tab asked for, then noted; to look at from afar; forgotten again
+lua.execute('QU={} Enum.PlayerInteractionType={GuildBanker=10} function GetGuildInfo() return "The Herd" end function GetNumGuildBankTabs() return 2 end function GetGuildBankTabInfo(i) return "Tab"..i,1,i==1 end function QueryGuildBankTab(i) QU[#QU+1]=i end function GetGuildBankItemLink(t,s) if t==1 and s==3 then return LK(1) end end function GetGuildBankItemInfo() return 1,12 end')
+g.fire('PLAYER_INTERACTION_MANAGER_FRAME_SHOW',10); g.LATER(); g.LATER(); assert list(g.QU.values())==[1]; assert C(1)[-1]==('Guild bank: The Herd','12'); g.fire('GUILDBANKFRAME_CLOSED')
+k='guild:The Herd-R'; assert ns.GuildOf(k).name=='The Herd' and len(ns.GuildTabs(ns.GuildOf(k)))==1
+w=g.BaglightFrame; w.who.onOnClick(w.who); p=lua.eval('up(BaglightFrame.who.onOnClick,"picker")'); print([r.text.text for r in p.rows.values() if r.shown]); r=p.rows[3]; assert r.key==k; r.onOnClick(r,'LeftButton'); assert w.who.text=='The Herd'
+lua.execute('function IsShiftKeyDown() return true end'); w.who.onOnClick(w.who); r=p.rows[3]; r.onOnClick(r,'RightButton'); assert ns.GuildOf(k) is None and w.who.text=='Characters'
 print('baglight ok')

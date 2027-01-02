@@ -40,11 +40,11 @@ local function read(bags)
 	end
 	return l
 end
-local banking = false
-local function bankTabs()
+local banking, dirty = false, true
+local function bankTabs(shared)
 	local l = {}
 	for name, i in pairs(Enum and Enum.BagIndex or {}) do
-		if type(name) == "string" and type(i) == "number" and i > 5 and (name:find("^CharacterBankTab_") or name:find("^BankBag_")) then l[#l + 1] = i end
+		if type(name) == "string" and type(i) == "number" and i > 5 and (shared and name:find("^AccountBankTab_") or not shared and (name:find("^CharacterBankTab_") or name:find("^BankBag_"))) then l[#l + 1] = i end
 	end
 	table.sort(l)
 	return l
@@ -57,7 +57,13 @@ local function note()
 	c.name, c.class, c.at = key:match("^(.*)%-[^%-]*$") or key, readable(select(2, UnitClass("player"))), time and time() or 0
 	c.side = UnitFactionGroup and readable((UnitFactionGroup("player"))) or c.side
 	c.money = tonumber(call(GetMoney)) or c.money
+	c.race, c.sex = UnitRace and readable(select(2, UnitRace("player"))) or c.race, UnitSex and readable((UnitSex("player"))) or c.sex
 	c.bags = read(HELD)
+	c.worn = {}
+	for at = 1, 19 do
+		local s = GetInventoryItemLink and short(readable(GetInventoryItemLink("player", at)))
+		if s then c.worn[#c.worn + 1] = { s, 1 } end
+	end
 	local n = 0
 	for _, b in ipairs(HELD) do n = n + slots(b) end
 	c.room = n
@@ -67,7 +73,10 @@ local function note()
 		for _, b in ipairs(t) do if slots(b) > 0 then any = true end end
 		if any then c.bank = read(t) end
 	end
+	dirty = false
+	if ns.Noted then ns.Noted(key) end
 end
+function ns.Fresh() if dirty then note() end return me() end -- the own notes, as of now: -> whose they are
 
 ---------------------------------------------------------------- one button
 local function pictures(b)
@@ -82,10 +91,10 @@ local function pictures(b)
 	art[b] = a
 	return a
 end
-local function button(bag, slot)
+local function button(bag, slot, window)
 	local h = holders[bag]
 	if not h then
-		h = _G.CreateFrame("Frame", nil, win)
+		h = _G.CreateFrame("Frame", nil, window or win)
 		h:SetID(bag) -- the button asks the frame above it for the number of its bag
 		h:SetAllPoints()
 		holders[bag], buttons[bag] = h, {}
@@ -225,8 +234,8 @@ local function blocks()
 	end
 	return out, total, free
 end
-local heads = {}
-local function head(n)
+local heads, heads2 = {}, {} -- the titles in the bag window and in the bank
+local function head(n, heads, win)
 	if not heads[n] then
 		heads[n] = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 		heads[n]:SetJustifyH("LEFT")
@@ -234,7 +243,8 @@ local function head(n)
 	return heads[n]
 end
 -- Small groups stand side by side. place(entry, x, y) puts one down. -> height used
-local function lay(list, place)
+local function lay(list, place, window)
+	local heads = window and heads2 or heads
 	local cols = ns.db.columns
 	local x, y, high, n = 0, 0, 0, 0
 	for _, b in ipairs(list) do
@@ -245,7 +255,7 @@ local function lay(list, place)
 		local up = title and 17 or 0
 		if title then
 			n = n + 1
-			local h = head(n)
+			local h = head(n, heads, window or win)
 			h:ClearAllPoints()
 			h:SetPoint("TOPLEFT", SIDE + x * TILE, -TOP - y - 2)
 			h:SetText(title)
@@ -300,21 +310,28 @@ local function seen(c) -- -> blocks of somebody's things
 		for i, e in ipairs(l) do t[i] = e end
 		out[#out + 1] = { title, t }
 	end
-	if look ~= "bank" then add("Bags", c.bags) end
+	if look ~= "bank" then add("Worn", c.worn); add("Bags", c.bags) end
 	add("Bank", c.bank)
 	return out
 end
 
 ---------------------------------------------------------------- the window
 local function coins(n) return n and (GetMoneyString and readable(GetMoneyString(n, true)) or math.floor(n / 10000) .. "g " .. math.floor(n / 100) % 100 .. "s " .. n % 100 .. "c") or "" end
-local function press(str, w, fn)
-	local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+local function press(str, w, fn, tip, window)
+	local b = CreateFrame("Button", nil, window or win, "UIPanelButtonTemplate")
 	b:SetSize(w, 20)
 	b:SetText(str)
 	b:SetScript("OnClick", fn)
+	b:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		ns.TipText(GameTooltip, tip)
+		GameTooltip:Show()
+	end)
+	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	return b
 end
 local function people() -- the own bags first, then the bank, then the others by name
+	note()
 	local l = { { nil, "My bags" } }
 	local mine = BaglightAccount.chars[me()]
 	if mine and mine.bank then l[2] = { "bank", "My bank, as last seen" } end
@@ -324,6 +341,8 @@ local function people() -- the own bags first, then the bank, then the others by
 	end
 	table.sort(others, function(a, b) return a[2] < b[2] end)
 	for _, o in ipairs(others) do l[#l + 1] = o end
+	for key, g in pairs(BaglightAccount.guilds or {}) do l[#l + 1] = { "guild:" .. key, ("Guild bank: %s"):format(g.name) } end
+	if #others == 0 then l[#l + 1] = { false, "Log in once on another character\nto see its bags here" } end
 	return l
 end
 local function pick()
@@ -345,12 +364,27 @@ local function pick()
 			r = CreateFrame("Button", nil, picker)
 			r:SetSize(172, 20)
 			r:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 20)
+			r:SetScript("OnEnter", function(self)
+				if type(self.key) ~= "string" or self.key == "bank" then return end
+				GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+				ns.TipText(GameTooltip, "Click: look into it")
+				ns.AddLine(GameTooltip, "Shift-right-click: forget what is noted here", 0.7, 0.7, 0.7)
+				GameTooltip:Show()
+			end)
+			r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 			local glow = r:CreateTexture(nil, "HIGHLIGHT")
 			glow:SetAllPoints()
 			glow:SetColorTexture(1, 1, 1, 0.12)
 			r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 			r.text:SetPoint("LEFT", 6, 0)
-			r:SetScript("OnClick", function(self) look = self.key; picker:Hide(); order = nil; draw() end)
+			r:SetScript("OnClick", function(self, press)
+				if self.key == false then return end
+				if press == "RightButton" then
+					if type(self.key) == "string" and self.key ~= "bank" and IsShiftKeyDown() then ns.Forget(self.key); if look == self.key then look = nil end picker:Hide(); order = nil; draw() end
+					return
+				end
+				 look = self.key; picker:Hide(); order = nil; draw() end)
 			picker.rows[i] = r
 		end
 		r.key = p[1]
@@ -360,7 +394,7 @@ local function pick()
 		r:Show()
 	end
 	for i = #l + 1, #picker.rows do picker.rows[i]:Hide() end
-	picker:SetSize(180, 8 + #l * 20)
+	picker:SetSize(180, 8 + #l * 20 + (l[#l][1] == false and 12 or 0))
 	picker:ClearAllPoints()
 	picker:SetPoint("TOPRIGHT", win.who, "BOTTOMRIGHT", 0, -2)
 	picker:Show()
@@ -388,14 +422,15 @@ local function build()
 	search:HookScript("OnTextChanged", function(self)
 		wanted = (readable(self:GetText()) or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
 		draw(true)
+		ns.DrawBank(true)
 	end)
-	win.who = press("My bags", 104, pick)
+	win.who = press("Characters", 104, pick, "Look into the bags and the bank of your other characters")
 	win.who:SetPoint("TOPRIGHT", -SIDE, -30)
-	win.tidy = press("Tidy up", 62, function() if C_Container.SortBags and not (InCombatLockdown and InCombatLockdown()) then order = nil; C_Container.SortBags() end end)
+	win.tidy = press("Tidy up", 62, function() if C_Container.SortBags and not (InCombatLockdown and InCombatLockdown()) then order = nil; C_Container.SortBags() end end, "The game puts your bags in order")
 	win.tidy:SetPoint("RIGHT", win.who, "LEFT", -3, 0)
-	win.sort = press("Groups", 62, function() ns.db.groups = not ns.db.groups; order = nil; draw() end)
+	win.sort = press("Groups", 62, function() ns.db.groups = not ns.db.groups; order = nil; draw() end, "Sort by what to do with each item, or show every slot in its place")
 	win.sort:SetPoint("RIGHT", win.tidy, "LEFT", -3, 0)
-	win.list = press("List", 40, function() if Lootlight and Lootlight.List then Lootlight.List() end end) -- Lootlight's own list, with the reasons
+	win.list = press("List", 40, function() if Lootlight and Lootlight.List then Lootlight.List() end end, "Lootlight's list: what can go, and why") -- Lootlight's own list, with the reasons
 	win.list:SetPoint("BOTTOMLEFT", 92, 7)
 	win.list:SetShown(type(Lootlight) == "table" and Lootlight.List ~= nil)
 	win.none = win:CreateFontString(nil, "OVERLAY", "GameFontDisable")
@@ -427,14 +462,14 @@ function draw(soft)
 	if not (win and win:IsShown()) then return end
 	local cols = ns.db.columns
 	win:SetWidth(cols * TILE - 4 + SIDE * 2)
-	win.who:SetText(look == "bank" and "My bank" or look and (BaglightAccount.chars[look] or {}).name or "My bags")
+	win.who:SetText(look == "bank" and "My bank" or look and (BaglightAccount.chars[look] or ns.GuildOf(look) or {}).name or "Characters")
 	win.sort:SetText(ns.db.groups and "All slots" or "Groups")
 	for _, b in ipairs({ win.sort, win.tidy }) do b:SetShown(look == nil) end
-	local other = look and (look == "bank" and BaglightAccount.chars[me()] or BaglightAccount.chars[look])
+	local other = look and (look == "bank" and BaglightAccount.chars[me()] or BaglightAccount.chars[look] or ns.GuildOf(look))
 	if other then
-		for _, l in pairs(buttons) do for _, b in pairs(l) do b:Hide() end end
+		for bag, l in pairs(buttons) do if bag <= 5 then for _, b in pairs(l) do b:Hide() end end end
 		local n = 0
-		local list = seen(other)
+		local list = other.tabs and ns.GuildTabs(other) or seen(other)
 		local high = lay(list, function(e, x, y)
 			n = n + 1
 			local g = ghost(n)
@@ -462,7 +497,7 @@ function draw(soft)
 	if not soft then ask() end
 	local hold = order and ns.db.groups and win.IsMouseOver and win:IsMouseOver()
 	if not order or not soft and not hold then
-		for _, l in pairs(buttons) do for _, b in pairs(l) do b:Hide() end end
+		for bag, l in pairs(buttons) do if bag <= 5 then for _, b in pairs(l) do b:Hide() end end end
 		local list, total, free = blocks()
 		order = {}
 		local high = lay(list, function(e, x, y)
@@ -493,7 +528,7 @@ function draw(soft)
 	space:SetText(("%d/%d"):format(order.total - order.free, order.total))
 	space:SetTextColor(1, order.free < 3 and 0.4 or 1, order.free < 3 and 0.3 or 1)
 end
-function ns.Layout() order = nil; ns.Put(); draw() end
+function ns.Layout() order = nil; ns.Put(); draw(); ns.BankSwitch() end
 
 ---------------------------------------------------------------- open and close with the game's own windows, which stand out of sight
 local cage, home, hooked, quiet = nil, {}, false, false
@@ -550,6 +585,99 @@ function ns.Take() -- on or off
 		for f, p in pairs(home) do f:SetParent(p); home[f] = nil end
 	end
 	ns.Listen()
+	ns.BankSwitch()
+end
+
+---------------------------------------------------------------- the bank: a window of its own, with the same buttons
+-- The game's bank window stays open, as the bank closes with it and a right click in the bags asks it where things go. It is only made
+-- so small and clear that nobody sees it. "Bag places" brings it back: there one buys places and puts bags in.
+local vault, theirSize, count = nil, nil, -1
+local function small(on)
+	if not BankFrame then return end
+	if on then
+		if not theirSize then theirSize = BankFrame:GetScale() end
+		BankFrame:SetAlpha(0)
+		BankFrame:SetScale(0.01)
+	elseif theirSize then
+		BankFrame:SetAlpha(1)
+		BankFrame:SetScale(theirSize)
+		theirSize = nil
+	end
+end
+local function buildVault()
+	vault = CreateFrame("Frame", "BaglightBank", UIParent)
+	vault:SetFrameStrata("MEDIUM")
+	vault:SetToplevel(true)
+	vault:SetClampedToScreen(true)
+	vault:SetMovable(true)
+	vault:EnableMouse(true)
+	vault:RegisterForDrag("LeftButton")
+	vault:Hide()
+	vault:SetScript("OnDragStart", function(self) if not ns.db.lock then self:StartMoving() end end)
+	vault:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		local x, y = self:GetLeft(), self:GetTop()
+		if x and y then ns.db.bankAt = { x, y } end
+	end)
+	ns.GameFrame(vault, "Bank", function() if C_Bank and C_Bank.CloseBankFrame then C_Bank.CloseBankFrame() end end)
+	local tidy = press("Tidy up", 74, function()
+		if not (InCombatLockdown and InCombatLockdown()) and C_Container.SortBank and Enum.BankType then C_Container.SortBank(Enum.BankType.Character) end
+	end, "The game puts your bank in order", vault)
+	tidy:SetPoint("TOPLEFT", SIDE, -30)
+	local own = press("Bag places", 92, function() ns.BankSwitch("theirs") end, "The game's own bank window: buy more places there, and put bags in", vault)
+	own:SetPoint("LEFT", tidy, "RIGHT", 4, 0)
+	vault.room = vault:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	vault.room:SetPoint("TOPRIGHT", -SIDE - 2, -35)
+end
+function ns.DrawBank(soft)
+	if not (vault and vault:IsShown()) then return end
+	local list, all, free = {}, 0, 0
+	for i, tabs in ipairs({ bankTabs(), bankTabs(true) }) do
+		local l = {}
+		for _, bag in ipairs(tabs) do
+			for slot = 1, slots(bag) do
+				l[#l + 1] = { bag, slot }
+				if not item(bag, slot) then free = free + 1 end
+			end
+		end
+		all = all + #l
+		if #l > 0 then list[#list + 1] = { i == 2 and "Shared bank" or nil, l } end
+	end
+	if not soft and count ~= all + ns.db.columns / 100 then -- as many places as before: nothing to move
+		count = all + ns.db.columns / 100
+		for bag, l in pairs(buttons) do if bag > 5 then for _, b in pairs(l) do b:Hide() end end end
+		local high = lay(list, function(e, x, y)
+			local b = button(e[1], e[2], vault)
+			b:ClearAllPoints()
+			b:SetPoint("TOPLEFT", vault, "TOPLEFT", x, y)
+			b:Show()
+		end, vault)
+		vault:SetSize(ns.db.columns * TILE - 4 + SIDE * 2, TOP + math.max(high, TILE) + 10)
+	end
+	for _, b in ipairs(list) do for _, e in ipairs(b[2]) do paint(e[1], e[2]) end end
+	vault.room:SetText(("%d/%d"):format(all - free, all))
+end
+function ns.BankSwitch(how) -- "theirs": the game's own window, until the bank is opened again
+	local on = banking and ns.db.on and ns.db.bank and how ~= "theirs"
+	if on then -- nothing in it that the game tells of: its own window then
+		local n = 0
+		for _, bag in ipairs(bankTabs()) do n = n + slots(bag) end
+		on = n > 0
+	end
+	if vault and vault.theirs and how ~= "open" then on = false end
+	if not on then
+		if vault then vault.theirs = how == "theirs" or vault.theirs and banking; vault:Hide() end
+		return small(false)
+	end
+	if not vault then buildVault() end
+	vault.theirs = nil
+	small(true)
+	vault:SetScale(ns.db.scale)
+	vault:ClearAllPoints()
+	local at = ns.db.bankAt
+	if at then vault:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", at[1], at[2]) else vault:SetPoint("LEFT", UIParent, "LEFT", 40, 60) end
+	vault:Show()
+	ns.DrawBank()
 end
 
 ---------------------------------------------------------------- when to look
@@ -557,21 +685,26 @@ local f, waiting = CreateFrame("Frame"), false
 local function later(soft)
 	if waiting then if not soft then waiting = "all" end return end
 	waiting = soft and "soft" or "all"
-	C_Timer.After(0.1, function() local w = waiting; waiting = false; draw(w == "soft") end)
+	C_Timer.After(0.1, function() local w = waiting; waiting = false; draw(w == "soft"); ns.DrawBank(w == "soft") end)
 end
-local LIVE = { "BAG_UPDATE_DELAYED", "ITEM_LOCK_CHANGED", "BAG_UPDATE_COOLDOWN", "PLAYER_MONEY", "QUEST_ACCEPTED", "QUEST_REMOVED", "GET_ITEM_INFO_RECEIVED" }
+local LIVE = { "ITEM_LOCK_CHANGED", "BAG_UPDATE_COOLDOWN", "PLAYER_MONEY", "QUEST_ACCEPTED", "QUEST_REMOVED", "GET_ITEM_INFO_RECEIVED" }
 function ns.Listen() -- only while it is on
 	for _, e in ipairs(LIVE) do if ns.db.on then pcall(f.RegisterEvent, f, e) else pcall(f.UnregisterEvent, f, e) end end
 end
 function ns.Start()
-	for _, e in ipairs({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYER_LOGOUT" }) do pcall(f.RegisterEvent, f, e) end
+	for _, e in ipairs({ "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "BANK_TABS_CHANGED", "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LOGOUT" }) do pcall(f.RegisterEvent, f, e) end
 	C_Timer.After(5, note)
 	f:SetScript("OnEvent", function(_, e)
 		if e == "PLAYER_LOGOUT" then return note()
-		elseif e == "BANKFRAME_OPENED" then banking = true; C_Timer.After(0.6, function() if banking then note() end end); return
-		elseif e == "BANKFRAME_CLOSED" then banking = false; return end
+		elseif e == "BANKFRAME_OPENED" then
+			banking = true
+			C_Timer.After(0, function() ns.BankSwitch("open") end)
+			C_Timer.After(0.6, function() if banking then note(); ns.BankSwitch() end end) -- by then the game knows what is in it
+			return
+		elseif e == "BANKFRAME_CLOSED" then banking = false; return ns.BankSwitch() end
+		if e == "BAG_UPDATE_DELAYED" or e == "PLAYER_EQUIPMENT_CHANGED" then dirty = true end
 		if e == "BAG_UPDATE_DELAYED" and banking then note() end
-		if not (win and win:IsShown()) then return end
-		later(e ~= "BAG_UPDATE_DELAYED" and e ~= "QUEST_ACCEPTED" and e ~= "QUEST_REMOVED")
+		if not ns.db.on or not (win and win:IsShown() or vault and vault:IsShown()) then return end
+		later(e ~= "BAG_UPDATE_DELAYED" and e ~= "QUEST_ACCEPTED" and e ~= "QUEST_REMOVED" and e ~= "BANK_TABS_CHANGED")
 	end)
 end

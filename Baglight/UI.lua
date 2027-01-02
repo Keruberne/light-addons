@@ -2,9 +2,9 @@
 local _, ns = ...
 local CreateFrame = ns.CreateFrame or CreateFrame -- speaks the chosen language (Menu.lua)
 local print = ns.print or print
-ns.VERSION = "0.1.1"
+ns.VERSION = "0.2.0"
 function Baglight_OnCompartment() if ns.ToggleOptions then ns.ToggleOptions() end end -- the game's own addon list by the minimap
-local DEFAULTS = { on = false, groups = false, signs = true, glow = true, edge = true, junk = true, columns = 10, scale = 1, lock = false, mini = true, frame = true }
+local DEFAULTS = { on = false, groups = false, bank = true, counts = true, signs = true, glow = true, edge = true, junk = true, columns = 10, scale = 1, lock = false, mini = true, frame = true }
 function ns.readable(v) if issecretvalue and issecretvalue(v) then return nil end return v end
 function ns.call(fn, ...) -- what the game answers; nil when it refuses
 	if type(fn) ~= "function" then return end
@@ -54,7 +54,7 @@ function ns.Switch()
 end
 
 ---------------------------------------------------------------- the options
-local LIST = { { "on", "Baglight on, for this character" }, { "groups", "Sort the items into groups" }, { "signs", "Lootlight's signs: can go, send, use now" }, { "glow", "Show what is new" }, { "edge", "Colour of the quality round the items" }, { "junk", "Grey junk a little darker" },
+local LIST = { { "on", "Baglight on, for this character" }, { "groups", "Sort the items into groups" }, { "bank", "My bank in the same look" }, { "counts", "How many my other characters have, in tooltips" }, { "signs", "Lootlight's signs: can go, send, use now" }, { "glow", "Show what is new" }, { "edge", "Colour of the quality round the items" }, { "junk", "Grey junk a little darker" },
 	{ "lock", "Lock the window in place" }, { "mini", "Menu button by the minimap" }, { "frame", "Frame like the game's own windows" } }
 local function make()
 	options = CreateFrame("Frame", "BaglightOptions", UIParent)
@@ -104,7 +104,7 @@ local function make()
 	r:SetSize(120, 20)
 	r:SetPoint("BOTTOMLEFT", 16, 12)
 	r:SetText("Reset position")
-	r:SetScript("OnClick", function() ns.db.at = nil; ns.Layout() end)
+	r:SetScript("OnClick", function() ns.db.at, ns.db.bankAt = nil, nil; ns.Layout() end)
 	local v = options:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	v:SetPoint("BOTTOMRIGHT", -14, 16)
 	v:SetText("v" .. ns.VERSION)
@@ -121,13 +121,16 @@ ns.HELP = { title = "Baglight help",
 	{ head = "The buttons at the top" },
 	{ mark = "|cffffd100Groups|r", "Sorts the items into groups: use now, can go, send, quests, food and so on. Once more: every slot in its place" },
 	{ mark = "|cffffd100Tidy up|r", "The game itself puts your bags in order" },
-	{ mark = "|cffffd100A name|r", "Look into the bags and the bank of another character. Log in there once first" },
+	{ mark = "|cffffd100Characters|r", "Look into the bags and the bank of your other characters, and the guild bank as last seen. Log in on each of them once first, and open its bank once" },
 	{ mark = "|cffffd100Search|r", "Write a part of a name, or a kind: leather, potion, quest" },
 	{ head = "Signs on the items, with Lootlight" },
 	{ icon = "Interface\\MoneyFrame\\UI-GoldIcon", "You don't need it: sell it" },
 	{ icon = "Interface\\Minimap\\Tracking\\Mailbox", "One of your other characters can use it" },
 	{ icon = "Interface\\RaidFrame\\ReadyCheck-Ready", "Use it now: put it on, learn it, open it or eat it" },
 	{ mark = "|cff40ff1aArrow|r", "Gear: see Lootlight's own help" },
+	{ head = "Tooltips and the bank" },
+	{ mark = "|cffffffffBags 12  Bank 8|r", "Which of your characters have the item, and how many" },
+	{ mark = "|cffffd100Bag places|r", "In the bank: the game's own window, to buy more places and put bags in" },
 	{ head = "Good to know" },
 	{ mark = "", "Clicks work as in the game's own bags. Nothing is sold or moved without your click." },
 }

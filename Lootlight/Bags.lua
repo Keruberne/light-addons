@@ -1521,7 +1521,7 @@ end
 -- Beside the window it is about: the vendor, the mail, the bank or the auctions. Else where the player has put it.
 local function host()
 	if not ns.db.beside then return nil end
-	for _, w in ipairs({ MerchantFrame or false, OpenMailFrame or false, MailFrame or false, AuctionHouseFrame or false, banking and BankFrame or false }) do
+	for _, w in ipairs({ MerchantFrame or false, OpenMailFrame or false, MailFrame or false, AuctionHouseFrame or false, banking and (BaglightBank and BaglightBank:IsShown() and BaglightBank or BankFrame) or false }) do
 		if w and w:IsShown() and w.GetRight and readable(w:GetRight()) then return w end
 	end
 end

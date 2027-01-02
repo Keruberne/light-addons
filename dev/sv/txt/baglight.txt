@@ -17,12 +17,10 @@ The buttons at the top	Knapparna högst upp
 Groups	Grupper
 All slots	Alla platser
 Tidy up	Städa
-A name	Ett namn
 Search	Sök
 List	Lista
 Sorts the items into groups: use now, can go, send, quests, food and so on. Once more: every slot in its place	Sorterar sakerna i grupper: använd nu, kan säljas, skicka, uppdrag, mat och så vidare. En gång till: varje plats för sig
 The game itself puts your bags in order	Spelet självt ställer i ordning dina väskor
-Look into the bags and the bank of another character. Log in there once first	Titta i en annan karaktärs väskor och bank. Logga in där en gång först
 Write a part of a name, or a kind: leather, potion, quest	Skriv en del av ett namn, eller en sort: leather, potion, quest
 Signs on the items, with Lootlight	Tecken på sakerna, med Lootlight
 You don't need it: sell it	Du behöver den inte: sälj den
@@ -49,3 +47,29 @@ My bags	Mina väskor
 My bank	Min bank
 My bank, as last seen	Min bank, som den sågs sist
 Nothing noted yet. Log in there once.	Inget antecknat än. Logga in där en gång.
+My bank in the same look	Min bank med samma utseende
+How many my other characters have, in tooltips	Hur många mina andra karaktärer har, i inforutorna
+Characters	Karaktärer
+Look into the bags and the bank of your other characters	Titta i dina andra karaktärers väskor och bank
+The game puts your bags in order	Spelet städar dina väskor
+The game puts your bank in order	Spelet städar din bank
+Sort by what to do with each item, or show every slot in its place	Sortera efter vad du kan göra med varje sak, eller visa alla platser
+Lootlight's list: what can go, and why	Lootlights lista: vad som kan säljas, och varför
+Worn	På kroppen
+Guild bank: %s	Gillets bank: %s
+Log in once on another character	Logga in en gång med en annan karaktär
+to see its bags here	så syns dess väskor här
+Click: look into it	Klicka: titta i den
+Shift-right-click: forget what is noted here	Skift och högerklick: glöm det som är antecknat här
+Bag places	Väskplatser
+The game's own bank window: buy more places there, and put bags in	Spelets eget bankfönster: köp fler platser där och lägg i väskor
+Shared bank	Gemensam bank
+Tab %d	Flik %d
+Bags %d	Väskor %d
+Bank %d	Bank %d
+Worn %d	På kroppen %d
+All together	Allt som allt
+Tooltips and the bank	Inforutor och banken
+Which of your characters have the item, and how many	Vilka av dina karaktärer som har saken, och hur många
+In the bank: the game's own window, to buy more places and put bags in	I banken: spelets eget fönster, för att köpa fler platser och lägga i väskor
+Look into the bags and the bank of your other characters, and the guild bank as last seen. Log in on each of them once first, and open its bank once	Titta i dina andra karaktärers väskor och bank, och i gillets bank som den sågs sist. Logga in en gång med var och en först, och öppna banken en gång

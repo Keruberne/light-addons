@@ -1,4 +1,4 @@
-Baglight 0.1.1 (World of Warcraft: Forever, English game client)
+Baglight 0.2.0 (World of Warcraft: Forever, English game client)
 
 All your bags in one window, in place of the game's own. Off until you turn it on in the menu by the minimap.
 Two ways to look: every slot in its place, or sorted into groups (use now, can go, send, quests, food, materials and so on).
